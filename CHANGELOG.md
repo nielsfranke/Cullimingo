@@ -3,7 +3,7 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
-## Unreleased
+## 1.15.0 — 2026-12-09
 
 ### Added
 - **`V` cycles which files the grid shows** (#33): all → RAW only → JPEG
