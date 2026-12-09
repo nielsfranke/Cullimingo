@@ -3,7 +3,7 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
-## Unreleased
+## 1.16.0 — 2026-12-09
 
 ### Added
 - **Ratings for JPEGs now reach Lightroom Classic** (#32): Lightroom Classic
