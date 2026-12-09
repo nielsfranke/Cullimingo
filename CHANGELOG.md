@@ -3,6 +3,13 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Added
+- **`V` cycles which files the grid shows** (#33): all → RAW only → JPEG
+  only → all, the same choice as the Grouping menu, with a short notice
+  naming the current step. Rebindable like the other cull keys.
+
 ## 1.14.2 — 2026-11-25
 
 ### Fixed

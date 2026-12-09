@@ -86,6 +86,27 @@ mixin _CullKeyboard on _CullJobs {
       _showShortcuts();
       return KeyEventResult.handled;
     }
+    // Cycle all / RAW / JPEG (GitHub #33). Before the empty-set bail-out below:
+    // "JPEG only" on a RAW-only shoot shows nothing, and the key must still
+    // step on from there. Grid only — in the loupe/compare the photo on
+    // screen could vanish under the user.
+    if (!_loupeOpen &&
+        !_compareOpen &&
+        !HardwareKeyboard.instance.isMetaPressed &&
+        !HardwareKeyboard.instance.isControlPressed &&
+        ref.read(cullShortcutsControllerProvider).actionFor(event.logicalKey) ==
+            CullAction.cycleFileType) {
+      if (event is KeyRepeatEvent) return KeyEventResult.handled;
+      final type = ref
+          .read(photoFilterControllerProvider.notifier)
+          .cycleFileType();
+      _notify(switch (type) {
+        FileTypeFilter.all => 'Showing all files',
+        FileTypeFilter.raw => 'Showing RAW only',
+        FileTypeFilter.jpeg => 'Showing JPEG only',
+      });
+      return KeyEventResult.handled;
+    }
     // Navigate over the filtered set the user actually sees.
     final photos = ref.read(filteredPhotosProvider);
     if (photos.isEmpty) return KeyEventResult.ignored;

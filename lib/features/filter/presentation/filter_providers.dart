@@ -73,6 +73,18 @@ class PhotoFilterController extends _$PhotoFilterController {
     state.fileType == type ? FileTypeFilter.all : type,
   );
 
+  /// Steps the file-type constraint all → RAW → JPEG → all (the keyboard's
+  /// cycle key, GitHub #33). Returns the new value.
+  FileTypeFilter cycleFileType() {
+    final next = switch (state.fileType) {
+      FileTypeFilter.all => FileTypeFilter.raw,
+      FileTypeFilter.raw => FileTypeFilter.jpeg,
+      FileTypeFilter.jpeg => FileTypeFilter.all,
+    };
+    state = state.withFileType(next);
+    return next;
+  }
+
   /// Sets the file-type constraint directly (the radio group in the Grouping
   /// menu picks one of all/RAW/JPEG).
   void setFileType(FileTypeFilter type) => state = state.withFileType(type);

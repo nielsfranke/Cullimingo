@@ -126,7 +126,12 @@ enum CullAction {
   zoom100('Loupe zoom: 100%', LogicalKeyboardKey.keyD),
 
   /// Loupe zoom to 200% of true 1:1, at the mouse pointer.
-  zoom200('Loupe zoom: 200%', LogicalKeyboardKey.keyW);
+  zoom200('Loupe zoom: 200%', LogicalKeyboardKey.keyW),
+
+  /// Cycle the file-type filter: all → RAW only → JPEG only → all — the same
+  /// radio group as the Grouping menu, from the keyboard (GitHub #33). `V` for
+  /// view — free across the keymap. Grid only. Rebindable.
+  cycleFileType('Show: all / RAW / JPEG', LogicalKeyboardKey.keyV);
 
   const CullAction(this.label, this.defaultKey);
 

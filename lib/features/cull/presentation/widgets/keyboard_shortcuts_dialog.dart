@@ -47,6 +47,7 @@ const List<({String title, List<CullAction> actions})> kShortcutActionGroups = [
       CullAction.compare,
       CullAction.compareBurst,
       CullAction.expandBrackets,
+      CullAction.cycleFileType,
       CullAction.inspector,
     ],
   ),

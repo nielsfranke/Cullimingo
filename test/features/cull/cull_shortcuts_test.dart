@@ -33,6 +33,8 @@ void main() {
     expect(s.keyFor(CullAction.toggleHistogram), LogicalKeyboardKey.keyH);
     expect(s.keyFor(CullAction.toggleClipping), LogicalKeyboardKey.keyJ);
     expect(s.keyFor(CullAction.toggleFocusPeaking), LogicalKeyboardKey.keyE);
+    // File-type cycle (all / RAW / JPEG) on V (#33).
+    expect(s.keyFor(CullAction.cycleFileType), LogicalKeyboardKey.keyV);
     // No two actions share a key.
     final keys = [for (final a in CullAction.values) s.keyFor(a)];
     expect(keys.toSet().length, keys.length);
