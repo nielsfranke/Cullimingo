@@ -3,6 +3,18 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Added
+- **`U` shows only RAW files, `L` only JPEGs** (#33): press the same key again
+  to show everything. Next to `V`, which cycles all → RAW → JPEG. Both are
+  rebindable.
+
+### Fixed
+- **The AppImage window is recognised on GNOME** (#34): its desktop entry now
+  names the window class, so Alt+Tab and the dock show the Cullimingo icon
+  instead of a generic one (the window no longer appears as "untracked").
+
 ## 1.16.1 — 2026-12-09
 
 ### Added

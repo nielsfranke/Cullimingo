@@ -348,7 +348,7 @@ jobs:
       id-token: write # deploy-pages
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy-retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
 
@@ -383,5 +383,18 @@ jobs:
         with:
           path: site
 
+      # deploy-pages sometimes can't see the artifact uploaded a moment ago
+      # ("Fetching artifact metadata failed" / no "github-pages" artifact —
+      # three of four releases on 2026-12-09). Give it one retry after a
+      # pause instead of failing the whole publish. Rerunning the job later
+      # doesn't help: the rerun trips over the previous attempt's artifact.
       - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+
+      - id: deploy-retry
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v5

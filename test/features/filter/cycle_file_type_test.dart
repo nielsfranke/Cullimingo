@@ -19,4 +19,19 @@ void main() {
     expect(controller.cycleFileType(), FileTypeFilter.all);
     expect(current(), FileTypeFilter.all);
   });
+
+  test('toggleFileType jumps to one type and back to all (U / L, #33)', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final controller = container.read(photoFilterControllerProvider.notifier);
+    FileTypeFilter current() =>
+        container.read(photoFilterControllerProvider).fileType;
+
+    controller.toggleFileType(FileTypeFilter.raw);
+    expect(current(), FileTypeFilter.raw);
+    controller.toggleFileType(FileTypeFilter.jpeg); // switches straight over
+    expect(current(), FileTypeFilter.jpeg);
+    controller.toggleFileType(FileTypeFilter.jpeg); // again = all
+    expect(current(), FileTypeFilter.all);
+  });
 }

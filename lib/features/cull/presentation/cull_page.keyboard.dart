@@ -86,20 +86,31 @@ mixin _CullKeyboard on _CullJobs {
       _showShortcuts();
       return KeyEventResult.handled;
     }
-    // Cycle all / RAW / JPEG (GitHub #33). Before the empty-set bail-out below:
-    // "JPEG only" on a RAW-only shoot shows nothing, and the key must still
-    // step on from there. Grid only — in the loupe/compare the photo on
+    // File-type keys (GitHub #33): V cycles all / RAW / JPEG, U and L jump
+    // to RAW-only / JPEG-only (again = all). Before the empty-set bail-out
+    // below: "JPEG only" on a RAW-only shoot shows nothing, and the keys must
+    // still work from there. Grid only — in the loupe/compare the photo on
     // screen could vanish under the user.
+    final fileTypeAction = ref
+        .read(cullShortcutsControllerProvider)
+        .actionFor(event.logicalKey);
     if (!_loupeOpen &&
         !_compareOpen &&
         !HardwareKeyboard.instance.isMetaPressed &&
         !HardwareKeyboard.instance.isControlPressed &&
-        ref.read(cullShortcutsControllerProvider).actionFor(event.logicalKey) ==
-            CullAction.cycleFileType) {
+        (fileTypeAction == CullAction.cycleFileType ||
+            fileTypeAction == CullAction.showRawOnly ||
+            fileTypeAction == CullAction.showJpegOnly)) {
       if (event is KeyRepeatEvent) return KeyEventResult.handled;
-      final type = ref
-          .read(photoFilterControllerProvider.notifier)
-          .cycleFileType();
+      final filter = ref.read(photoFilterControllerProvider.notifier);
+      if (fileTypeAction == CullAction.showRawOnly) {
+        filter.toggleFileType(FileTypeFilter.raw);
+      } else if (fileTypeAction == CullAction.showJpegOnly) {
+        filter.toggleFileType(FileTypeFilter.jpeg);
+      } else {
+        filter.cycleFileType();
+      }
+      final type = ref.read(photoFilterControllerProvider).fileType;
       _notify(switch (type) {
         FileTypeFilter.all => 'Showing all files',
         FileTypeFilter.raw => 'Showing RAW only',

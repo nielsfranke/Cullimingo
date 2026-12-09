@@ -131,7 +131,15 @@ enum CullAction {
   /// Cycle the file-type filter: all → RAW only → JPEG only → all — the same
   /// radio group as the Grouping menu, from the keyboard (GitHub #33). `V` for
   /// view — free across the keymap. Grid only. Rebindable.
-  cycleFileType('Show: all / RAW / JPEG', LogicalKeyboardKey.keyV);
+  cycleFileType('Show: all / RAW / JPEG', LogicalKeyboardKey.keyV),
+
+  /// Show only RAW files; pressed again, show all (GitHub #33). `U` for
+  /// unprocessed — free across the keymap. Grid only. Rebindable.
+  showRawOnly('Show: RAW only', LogicalKeyboardKey.keyU),
+
+  /// Show only JPEG files; pressed again, show all (GitHub #33). `L` for
+  /// lossy — free across the keymap. Grid only. Rebindable.
+  showJpegOnly('Show: JPEG only', LogicalKeyboardKey.keyL);
 
   const CullAction(this.label, this.defaultKey);
 

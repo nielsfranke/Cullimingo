@@ -52,6 +52,12 @@ cp "$ICON_SRC" "$APPDIR/$APP.png"
 install -Dm644 "$ICON_SRC" \
   "$APPDIR/usr/share/icons/hicolor/256x256/apps/$APP.png"
 
+# StartupWMClass must match the GTK application ID the runner sets (Wayland
+# app_id / X11 WM_CLASS), or GNOME can't tie the window to this entry: it shows
+# as "<untracked>" with a generic icon in Alt+Tab (GitHub #34).
+WM_CLASS=$(sed -n 's/^set(APPLICATION_ID "\(.*\)")$/\1/p' linux/CMakeLists.txt)
+[[ -n "$WM_CLASS" ]] || { echo "APPLICATION_ID not found in linux/CMakeLists.txt" >&2; exit 1; }
+
 cat > "$APPDIR/$APP.desktop" <<EOF
 [Desktop Entry]
 Type=Application
@@ -59,6 +65,7 @@ Name=$NAME
 Comment=Fast cross-platform photo culling
 Exec=$APP
 Icon=$APP
+StartupWMClass=$WM_CLASS
 Categories=Graphics;Photography;
 Terminal=false
 EOF
