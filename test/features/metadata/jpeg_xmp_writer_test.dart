@@ -12,6 +12,7 @@ import 'package:cullimingo/features/metadata/domain/xmp_data.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 /// One JPEG header segment: marker + 16-bit length + payload.
 List<int> _segment(int marker, List<int> payload) {
@@ -139,7 +140,7 @@ void main() {
     expect((await readEmbeddedXmp(jpg.path))?.rating, 5);
     expect(_endsWithScan(jpg.readAsBytesSync()), isTrue);
     // No temp file left behind; RAWs are never touched.
-    expect(dir.listSync().map((e) => e.path.split('/').last).toSet(), {
+    expect(dir.listSync().map((e) => p.basename(e.path)).toSet(), {
       'a.jpg',
       'a.nef',
     });
