@@ -3,7 +3,7 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
-## Unreleased
+## 1.16.2 — 2026-12-09
 
 ### Added
 - **`U` shows only RAW files, `L` only JPEGs** (#33): press the same key again
