@@ -159,7 +159,8 @@ mixin _CullSelections on _CullWorkspace {
   /// that mode gets the matching selection behaviour without an extra click.
   bool _rawOnlyDefault() {
     final filter = ref.read(photoFilterControllerProvider);
-    return filter.fileType == FileTypeFilter.raw || filter.hideJpegPairs;
+    return filter.fileType == FileTypeFilter.raw ||
+        (filter.hideJpegPairs && filter.fileType != FileTypeFilter.jpeg);
   }
 
   /// A "Only RAWs (skip JPEG twins)" checkbox row for the find/import dialogs.

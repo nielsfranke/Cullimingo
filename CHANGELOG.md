@@ -14,6 +14,11 @@ All notable user-facing changes to Cullimingo. The format loosely follows
 - **The AppImage window is recognised on GNOME** (#34): its desktop entry now
   names the window class, so Alt+Tab and the dock show the Cullimingo icon
   instead of a generic one (the window no longer appears as "untracked").
+- When a filter left the grid empty ("No photos match"), the keyboard stopped
+  working: `V` (and now `U`/`L`) couldn't switch back. The keys now work there
+  too.
+- "JPEG only" now shows paired JPEGs even while **Hide JPEG** is on, instead
+  of an empty grid.
 
 ## 1.16.1 — 2026-12-09
 

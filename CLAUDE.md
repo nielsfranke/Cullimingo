@@ -55,6 +55,6 @@ Key invariants (from `ARCHITECTURE.md`):
 - **Two-tier disk cache:** grid thumbnails + screen-res loupe previews, keyed by `path + size + mtime` (+ tier/long-edge salt; no file content is read). Decode once, reuse.
 - libvips must be initialised once on the main isolate before worker isolates spawn (`Vips.warmUpProcess` in `main.dart`) — first-use races freeze the app.
 
-Keyboard shortcuts live in `lib/features/cull/domain/cull_shortcuts.dart` and `lib/features/cull/presentation/cull_page.keyboard.dart`; the wiki's Keyboard page is the as-built source of truth for the keymap, not BUILD_PLAN §7.
+Keyboard shortcuts live in `lib/features/cull/domain/cull_shortcuts.dart` and `lib/features/cull/presentation/cull_page.keyboard.dart`; the wiki's Keyboard page is the as-built source of truth for the keymap, not BUILD_PLAN §7. The grid key handler (`Focus(_gridFocus, onKeyEvent: _onKey)` in `cull_page.dart`) wraps both the grid and `NoMatchesState`; keep it above that branch, or filter keys stop working once a filter empties the grid.
 
 Non-goals (v1): not a RAW developer, not a forever catalog, no AI culling, no in-app video playback.

@@ -55,7 +55,7 @@ install -Dm644 "$ICON_SRC" \
 # StartupWMClass must match the GTK application ID the runner sets (Wayland
 # app_id / X11 WM_CLASS), or GNOME can't tie the window to this entry: it shows
 # as "<untracked>" with a generic icon in Alt+Tab (GitHub #34).
-WM_CLASS=$(sed -n 's/^set(APPLICATION_ID "\(.*\)")$/\1/p' linux/CMakeLists.txt)
+WM_CLASS=$(sed -n 's/^set(APPLICATION_ID "\(.*\)")$/\1/p' linux/CMakeLists.txt | head -n1)
 [[ -n "$WM_CLASS" ]] || { echo "APPLICATION_ID not found in linux/CMakeLists.txt" >&2; exit 1; }
 
 cat > "$APPDIR/$APP.desktop" <<EOF

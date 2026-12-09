@@ -350,8 +350,10 @@ final filteredPhotosProvider = Provider<List<Photo>>((ref) {
         ? ref.watch(cullControllerProvider.select((s) => s.selectedIds))
         : null;
     // `hideJpegPairs`: drop the JPEG side of a RAW+JPEG pair (the RAW stays).
-    // Pairing lives outside the value object, so apply it here.
-    final hiddenJpeg = filter.hideJpegPairs
+    // Pairing lives outside the value object, so apply it here. "JPEG only"
+    // overrides it: asking for JPEGs must not hide the paired ones (#33).
+    final hiddenJpeg =
+        filter.hideJpegPairs && filter.fileType != FileTypeFilter.jpeg
         ? ref.watch(rawJpegPairsProvider).hiddenJpegIds
         : null;
     // `collapseBrackets`: hide the non-reference frames of each exposure

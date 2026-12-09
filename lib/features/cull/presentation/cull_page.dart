@@ -318,11 +318,19 @@ class _CullPageState extends ConsumerState<CullPage>
                               child: CircularProgressIndicator(),
                             ),
                             error: (e, _) => Center(child: Text('Error: $e')),
+                            // The key handler sits above the no-matches
+                            // view too, so V/U/L (and ?) still work when a
+                            // filter empties the grid (#33).
                             data: (photos) => photos.isEmpty
                                 ? CullEmptyState(onOpenFolder: _openFolder)
-                                : filtered.isEmpty
-                                ? const NoMatchesState()
-                                : _grid(filtered),
+                                : Focus(
+                                    focusNode: _gridFocus,
+                                    autofocus: true,
+                                    onKeyEvent: _onKey,
+                                    child: filtered.isEmpty
+                                        ? const NoMatchesState()
+                                        : _grid(filtered),
+                                  ),
                           ),
                         ),
                         if (inspectorOpen) const InspectorPanel(),
@@ -451,93 +459,88 @@ class _CullPageState extends ConsumerState<CullPage>
     // The scroll is re-anchored around the captured photo synchronously in
     // _onZoomChanged, so the grid zooms in place (see _onZoomStart).
     final decodeWidth = _zoomDragging ? _frozenDecodeWidth : cellWidth;
-    return Focus(
-      focusNode: _gridFocus,
-      autofocus: true,
-      onKeyEvent: _onKey,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final newColumns = (constraints.maxWidth / cellWidth).floor().clamp(
-            1,
-            12,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final newColumns = (constraints.maxWidth / cellWidth).floor().clamp(
+          1,
+          12,
+        );
+        // A width-driven reflow (the inspector panel opening/closing narrows
+        // the grid → fewer/more columns) would otherwise leave the same
+        // scroll offset pointing at a different row, scrolling the focused
+        // photo away. Re-anchor on it too, the same as a zoom change — unless
+        // the zoom path already queued an anchor this frame (don't clobber it
+        // with the now-updated cell extent).
+        if (!_zoomDragging &&
+            _pendingZoomAnchor == null &&
+            _columns > 0 &&
+            newColumns != _columns) {
+          _queueZoomReanchor(
+            photos,
+            oldColumns: _columns,
+            oldExtent: _cellExtent,
           );
-          // A width-driven reflow (the inspector panel opening/closing narrows
-          // the grid → fewer/more columns) would otherwise leave the same
-          // scroll offset pointing at a different row, scrolling the focused
-          // photo away. Re-anchor on it too, the same as a zoom change — unless
-          // the zoom path already queued an anchor this frame (don't clobber it
-          // with the now-updated cell extent).
-          if (!_zoomDragging &&
-              _pendingZoomAnchor == null &&
-              _columns > 0 &&
-              newColumns != _columns) {
-            _queueZoomReanchor(
-              photos,
-              oldColumns: _columns,
-              oldExtent: _cellExtent,
-            );
-          }
-          _columns = newColumns;
-          _viewportHeight = constraints.maxHeight;
-          _gridWidth = constraints.maxWidth;
-          // The grid is laid out for this tab now — apply any pending scroll
-          // restore (jump to the tab's saved offset, clamped to its content),
-          // then warm the visible window + lookahead. A pending re-anchor (from
-          // an inspector-driven reflow) is held while a zoom drag is live so it
-          // can't jump the scroll mid-resize.
-          _applyPendingScrollRestore();
-          if (!_zoomDragging) _applyPendingZoomReanchor();
-          _schedulePrefetch();
-          // A click that lands on empty grid space (the padding, the gaps, or
-          // below the last row) clears the selection. Cells select on their own
-          // pointer-down and are opaque, so this only fires off a thumbnail —
-          // we still hit-test to be sure. A drag (scroll) wins the arena and
-          // never triggers onTapUp, so scrolling is unaffected.
-          return GestureDetector(
-            behavior: HitTestBehavior.deferToChild,
-            onTapUp: (details) {
-              if (_photoIdAt(details.globalPosition) != null) return;
-              ref.read(cullControllerProvider.notifier).clearSelection();
-              _gridFocus.requestFocus();
-            },
-            child: GridView.builder(
-              controller: _scroll,
-              padding: const EdgeInsets.all(AppSpacing.md),
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: _columns,
-                mainAxisSpacing: _cellSpacing,
-                crossAxisSpacing: _cellSpacing,
-                mainAxisExtent: _cellExtent,
-              ),
-              itemCount: photos.length,
-              itemBuilder: (context, i) => GridCell(
-                photo: photos[i],
-                cellWidth: decodeWidth,
-                onOpenLoupe: _openLoupe,
-                onTransfer: _transfer,
-                onSendTo: (editor) => unawaited(_sendTo(editor)),
-                onEditMetadata: () => unawaited(
-                  showIptcEditor(
-                    context,
-                    ref,
-                  ).then((_) => _gridFocus.requestFocus()),
-                ),
-                onRename: () => unawaited(_rename()),
-                onApplyTemplate: () => unawaited(_applyTemplate()),
-                onGeocode: () => unawaited(_geocodeSelection()),
-                onExport: _export,
-                onExpandBrackets: _expandSelectionToBrackets,
-                onApplyMarksToBracket: () => unawaited(_applyMarksToBracket()),
-                onStack: () => unawaited(_stackSelection()),
-                onUnstack: () => unawaited(_unstackSelection()),
-                onContactSheet: (pull) =>
-                    unawaited(_openContactSheet(pullMode: pull)),
-                onDelete: () => unawaited(_deleteSelected()),
-              ),
+        }
+        _columns = newColumns;
+        _viewportHeight = constraints.maxHeight;
+        _gridWidth = constraints.maxWidth;
+        // The grid is laid out for this tab now — apply any pending scroll
+        // restore (jump to the tab's saved offset, clamped to its content),
+        // then warm the visible window + lookahead. A pending re-anchor (from
+        // an inspector-driven reflow) is held while a zoom drag is live so it
+        // can't jump the scroll mid-resize.
+        _applyPendingScrollRestore();
+        if (!_zoomDragging) _applyPendingZoomReanchor();
+        _schedulePrefetch();
+        // A click that lands on empty grid space (the padding, the gaps, or
+        // below the last row) clears the selection. Cells select on their own
+        // pointer-down and are opaque, so this only fires off a thumbnail —
+        // we still hit-test to be sure. A drag (scroll) wins the arena and
+        // never triggers onTapUp, so scrolling is unaffected.
+        return GestureDetector(
+          behavior: HitTestBehavior.deferToChild,
+          onTapUp: (details) {
+            if (_photoIdAt(details.globalPosition) != null) return;
+            ref.read(cullControllerProvider.notifier).clearSelection();
+            _gridFocus.requestFocus();
+          },
+          child: GridView.builder(
+            controller: _scroll,
+            padding: const EdgeInsets.all(AppSpacing.md),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: _columns,
+              mainAxisSpacing: _cellSpacing,
+              crossAxisSpacing: _cellSpacing,
+              mainAxisExtent: _cellExtent,
             ),
-          );
-        },
-      ),
+            itemCount: photos.length,
+            itemBuilder: (context, i) => GridCell(
+              photo: photos[i],
+              cellWidth: decodeWidth,
+              onOpenLoupe: _openLoupe,
+              onTransfer: _transfer,
+              onSendTo: (editor) => unawaited(_sendTo(editor)),
+              onEditMetadata: () => unawaited(
+                showIptcEditor(
+                  context,
+                  ref,
+                ).then((_) => _gridFocus.requestFocus()),
+              ),
+              onRename: () => unawaited(_rename()),
+              onApplyTemplate: () => unawaited(_applyTemplate()),
+              onGeocode: () => unawaited(_geocodeSelection()),
+              onExport: _export,
+              onExpandBrackets: _expandSelectionToBrackets,
+              onApplyMarksToBracket: () => unawaited(_applyMarksToBracket()),
+              onStack: () => unawaited(_stackSelection()),
+              onUnstack: () => unawaited(_unstackSelection()),
+              onContactSheet: (pull) =>
+                  unawaited(_openContactSheet(pullMode: pull)),
+              onDelete: () => unawaited(_deleteSelected()),
+            ),
+          ),
+        );
+      },
     );
   }
 }
