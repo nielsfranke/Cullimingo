@@ -42,6 +42,7 @@ class CullTopBar extends StatelessWidget {
     this.onApplyTemplate,
     this.onGeocode,
     this.onResync,
+    this.onEmbedMarksInJpegs,
     this.onRefresh,
     this.onDeleteRejects,
     this.onContactSheet,
@@ -127,6 +128,10 @@ class CullTopBar extends StatelessWidget {
 
   /// Re-reads sidecars from disk (null = disabled, no folder open).
   final Future<void> Function()? onResync;
+
+  /// Writes the folder's JPEG marks into the files themselves, for Lightroom
+  /// Classic (GitHub #32; null = disabled, no folder open).
+  final Future<void> Function()? onEmbedMarksInJpegs;
 
   /// Re-scans the folder for added/removed files (null = disabled, no folder).
   final Future<void> Function()? onRefresh;
@@ -392,6 +397,11 @@ class CullTopBar extends StatelessWidget {
           ),
         if (onResync != null)
           item('Re-sync sidecars from disk', () => unawaited(onResync!())),
+        if (onEmbedMarksInJpegs != null)
+          item(
+            'Write marks into JPEG files…',
+            () => unawaited(onEmbedMarksInJpegs!()),
+          ),
       ],
       // Destructive, so it sits alone behind a divider.
       [

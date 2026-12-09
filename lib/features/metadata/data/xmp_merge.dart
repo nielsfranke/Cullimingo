@@ -221,25 +221,34 @@ String _merge(
     ],
   );
 
-  for (final a in freshDesc.attributes) {
-    if (_isXmlnsDeclaration(a)) continue;
-    if (a.name.local == 'about') continue; // the target keeps its own rdf:about
-    // Only what this merge owns (and so just removed) may be re-added.
-    if (!owned(_attributeUri(freshDesc, a), a.name.local)) continue;
-    target.attributes.add(
-      XmlAttribute(
-        XmlName.parts(
-          a.name.local,
-          prefix: prefixFor(_attributeUri(freshDesc, a)),
+  // Same for the element-form properties (keywords…): graft them before any
+  // attribute lands, so every declaration they need is already in place.
+  final freshChildren = [
+    for (final c in freshDesc.childElements)
+      if (owned(_elementUri(c), c.name.local)) graft(c),
+  ];
+  // Build the new properties first and append them in one go: prefixFor may
+  // declare a namespace on the target, and interleaving those declarations
+  // with the properties would make the first merge's attribute order differ
+  // from every later one — an identical re-write would then still change
+  // bytes (and rewrite an original JPEG for nothing).
+  final freshAttributes = <XmlAttribute>[
+    for (final a in freshDesc.attributes)
+      // Only what this merge owns (and so just removed) may be re-added; the
+      // target keeps its own rdf:about.
+      if (!_isXmlnsDeclaration(a) &&
+          a.name.local != 'about' &&
+          owned(_attributeUri(freshDesc, a), a.name.local))
+        XmlAttribute(
+          XmlName.parts(
+            a.name.local,
+            prefix: prefixFor(_attributeUri(freshDesc, a)),
+          ),
+          a.value,
         ),
-        a.value,
-      ),
-    );
-  }
-  for (final c in freshDesc.childElements) {
-    if (!owned(_elementUri(c), c.name.local)) continue;
-    target.children.add(graft(c));
-  }
+  ];
+  target.attributes.addAll(freshAttributes);
+  target.children.addAll(freshChildren);
   return doc.toXmlString();
 }
 

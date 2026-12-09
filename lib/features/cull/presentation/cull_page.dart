@@ -260,6 +260,7 @@ class _CullPageState extends ConsumerState<CullPage>
                         ? () => unawaited(_geocodeSelection())
                         : null,
                     onResync: total > 0 ? _resyncSidecars : null,
+                    onEmbedMarksInJpegs: total > 0 ? _embedMarksInJpegs : null,
                     onRefresh: total > 0 ? _refreshFolder : null,
                     onDeleteRejects: total > 0
                         ? () => unawaited(_deleteRejects())

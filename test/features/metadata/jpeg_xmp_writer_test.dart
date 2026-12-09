@@ -93,15 +93,23 @@ void main() {
     // IPTC the read model may not carry (empty here) is never cleared from
     // the original: only the marks are replaced.
     expect(text, contains('photoshop:City="Basel"'));
+    // Merging into a foreign packet (namespaces it didn't declare yet: the
+    // cullimingo flag, dc keywords) is stable at once — an identical second
+    // write leaves the original alone.
+    const marks = XmpData(
+      rating: 5,
+      flag: PickFlag.pick,
+      keywords: ['beach'],
+    );
+    final merged = setJpegXmp(input, marks)!;
+    expect(setJpegXmp(merged, marks), isNull);
   });
 
   test('a second identical write changes nothing', () {
     const data = XmpData(rating: 3, flag: PickFlag.pick);
-    // The first write creates a packet; re-merging it may re-serialise once,
-    // after that the file must stay byte-identical (no needless rewrites).
+    // The original must not be rewritten when nothing changed.
     final once = setJpegXmp(_jpeg(), data)!;
-    final settled = setJpegXmp(once, data) ?? once;
-    expect(setJpegXmp(settled, data), isNull);
+    expect(setJpegXmp(once, data), isNull);
   });
 
   test('leaves Extended XMP, non-JPEGs and broken headers alone', () {
@@ -149,5 +157,9 @@ void main() {
       isFalse,
     );
     expect(raw.readAsBytesSync(), [1, 2, 3]);
+  });
+
+  test('an unmarked JPEG without XMP gets no empty packet', () {
+    expect(setJpegXmp(_jpeg(), const XmpData()), isNull);
   });
 }

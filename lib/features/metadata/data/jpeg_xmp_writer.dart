@@ -7,6 +7,7 @@ import 'package:cullimingo/core/files/supported_files.dart';
 import 'package:cullimingo/features/metadata/data/xmp_codec.dart';
 import 'package:cullimingo/features/metadata/data/xmp_merge.dart';
 import 'package:cullimingo/features/metadata/domain/xmp_data.dart';
+import 'package:cullimingo/shared/models/cull_marks.dart';
 
 // Embedded XMP for JPEGs (GitHub #32). Lightroom Classic reads `.xmp` sidecars
 // only for RAW files; for a JPEG it reads just the XMP packet inside the file.
@@ -119,13 +120,22 @@ Uint8List? setJpegXmp(Uint8List bytes, XmpData data) {
       return null; // a packet we can't parse: don't clobber foreign metadata
     }
   } else {
-    packet = encodeXmp(
-      XmpData(
-        rating: data.rating,
-        color: data.color,
-        flag: data.flag,
-        keywords: data.keywords,
+    // No packet yet and nothing to say: leave the original alone rather than
+    // adding an empty one.
+    if (!hasMarks(data)) return null;
+    // Born in merged form: re-merging a raw encodeXmp packet re-serialises it
+    // once, which would rewrite the original again on the next identical
+    // write. Merging straight away makes the second write a no-op.
+    packet = mergeXmpMarks(
+      encodeXmp(
+        XmpData(
+          rating: data.rating,
+          color: data.color,
+          flag: data.flag,
+          keywords: data.keywords,
+        ),
       ),
+      data,
     );
   }
 
@@ -165,3 +175,11 @@ bool _sameBytes(Uint8List a, List<int> b) {
   }
   return true;
 }
+
+/// Whether [data] carries any mark the embedded packet would record: a
+/// rating, colour label, pick/reject flag or keyword.
+bool hasMarks(XmpData data) =>
+    data.rating != 0 ||
+    data.color != ColorLabel.none ||
+    data.flag != PickFlag.none ||
+    data.keywords.isNotEmpty;

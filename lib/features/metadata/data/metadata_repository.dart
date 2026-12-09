@@ -188,6 +188,68 @@ class MetadataRepository {
     return failed.length;
   }
 
+  /// Writes the current marks of [photoIds]' JPEGs into each file's embedded
+  /// XMP — the one-off "Write marks into JPEG files…" command for photos rated
+  /// before the setting was on (GitHub #32). Runs regardless of the setting;
+  /// non-JPEGs and JPEGs without marks are skipped. Only rating, label,
+  /// pick/reject and keywords change in the file ([writeEmbeddedXmpToJpeg]).
+  /// The new file mtimes are recorded so a refresh doesn't report our own
+  /// writes as outside edits.
+  Future<({int written, int unchanged, int failed})> embedMarksInJpegs(
+    List<int> photoIds,
+  ) async {
+    final rows = [
+      for (final photo in await _db.photosByIds(photoIds))
+        if (isJpegPath(photo.path)) photo,
+    ];
+    if (rows.isEmpty) return (written: 0, unchanged: 0, failed: 0);
+    final mtimes = <int, DateTime>{};
+    var unchanged = 0;
+    var failed = 0;
+    onSync?.call(rows.length);
+    try {
+      var next = 0;
+      Future<void> worker() async {
+        while (next < rows.length) {
+          final photo = rows[next++];
+          final data = XmpData(
+            rating: photo.rating,
+            color: photo.colorLabel,
+            flag: photo.flag,
+            keywords: photo.keywords,
+          );
+          try {
+            if (await writeEmbeddedXmpToJpeg(photo.path, data)) {
+              // ignore: avoid_slow_async_io — one stat per written JPEG.
+              mtimes[photo.id] = await File(photo.path).lastModified();
+            } else {
+              unchanged++;
+            }
+          } on Object catch (e) {
+            appTalker.warning('Embedding XMP failed (${photo.path}): $e');
+            failed++;
+          }
+        }
+      }
+
+      const concurrency = 4;
+      await Future.wait([
+        for (var w = 0; w < concurrency && w < rows.length; w++) worker(),
+      ]);
+      if (mtimes.isNotEmpty) {
+        await _db.transaction(() async {
+          for (final entry in mtimes.entries) {
+            await (_db.update(_db.photos)..where((t) => t.id.equals(entry.key)))
+                .write(PhotosCompanion(mtime: Value(entry.value)));
+          }
+        });
+      }
+    } finally {
+      onSync?.call(-rows.length);
+    }
+    return (written: mtimes.length, unchanged: unchanged, failed: failed);
+  }
+
   /// Seeds the read model from any pre-existing external marks on import —
   /// Capture One / Lightroom are the durable truth, so they override the
   /// freshly-scanned defaults. Marks come from a `.xmp` sidecar (RAW) or from

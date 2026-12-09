@@ -230,6 +230,70 @@ mixin _CullWorkspace on _CullGrid {
     );
   }
 
+  /// "Write marks into JPEG files…" (GitHub #32): copies the rating, colour
+  /// label, pick/reject and keywords of every marked JPEG in the folder into
+  /// the file's own XMP, which is what Lightroom Classic reads for JPEGs. For
+  /// photos marked before Settings → JPEG metadata was on. Modifies
+  /// originals, so it asks first.
+  Future<void> _embedMarksInJpegs() async {
+    final all = ref.read(photosProvider).value ?? const <Photo>[];
+    final targets = [
+      for (final photo in all)
+        if (isJpegPath(photo.path) &&
+            (photo.rating != 0 ||
+                photo.colorLabel != ColorLabel.none ||
+                photo.flag != PickFlag.none ||
+                photo.keywords.isNotEmpty))
+          photo.id,
+    ];
+    if (targets.isEmpty) {
+      _notify('No marked JPEGs in this folder');
+      return;
+    }
+    final n = targets.length;
+    final files = n == 1 ? '1 JPEG file' : '$n JPEG files';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Write marks into JPEG files'),
+        content: Text(
+          'Write the rating, colour label, pick/reject and keywords into '
+          '$files, so Lightroom Classic can read them?\n\n'
+          'This changes the original files. Only those fields are updated: '
+          'the image data is not re-compressed and other metadata stays as '
+          'it is. The .xmp sidecars are kept.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Write marks'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    _gridFocus.requestFocus();
+    if (confirmed != true) return;
+
+    final result = await ref
+        .read(metadataRepositoryProvider)
+        .embedMarksInJpegs(targets);
+    if (!mounted) return;
+    final parts = [
+      'Wrote marks into ${result.written} JPEG(s)',
+      if (result.unchanged > 0) '${result.unchanged} unchanged',
+      if (result.failed > 0) '${result.failed} failed',
+    ];
+    _notify(
+      parts.join(' · '),
+      kind: result.failed > 0 ? NoticeKind.warning : NoticeKind.success,
+    );
+  }
+
   Future<void> _applyTemplate() async {
     final outcome = await applySavedTemplateToSelection(ref);
     if (!mounted) return;

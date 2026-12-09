@@ -3,6 +3,19 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Added
+- **Write marks into JPEG files…** (More menu, #32): copies the rating,
+  colour label, pick/reject and keywords of every marked JPEG in the folder
+  into the file itself, for photos you rated before turning on Settings →
+  JPEG metadata. Asks first, since it changes the originals; the image data
+  is never re-compressed and other metadata stays as it was.
+
+### Fixed
+- With *write into JPEG files* on, marking a JPEG again with unchanged marks
+  no longer rewrites the file a second time.
+
 ## 1.16.0 — 2026-12-09
 
 ### Added
