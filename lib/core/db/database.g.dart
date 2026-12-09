@@ -1178,7 +1178,9 @@ class Photo extends DataClass implements Insertable<Photo> {
   /// Primary key.
   final int id;
 
-  /// Owning import.
+  /// The import that first brought this file in. Not what a tab shows: an
+  /// import shows every photo under its folder, whichever import inserted it
+  /// (see `AppDatabase.photosForImport`), so overlapping tabs both show it.
   final int? importId;
 
   /// Absolute path to the image file (RAW or JPEG).

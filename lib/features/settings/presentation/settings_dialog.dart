@@ -145,6 +145,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
   late bool _autoAdvanceAfterMark = ref.read(autoAdvanceAfterMarkProvider);
   late bool _propagateMarksToStack = ref.read(propagateMarksToStackProvider);
   late bool _propagateMarksToPair = ref.read(propagateMarksToPairProvider);
+  late bool _embedXmpInJpeg = ref.read(embedXmpInJpegProvider);
   late bool _autoExpandBrackets = ref.read(autoExpandBracketsOnSelectProvider);
   late bool _markConfirmation = ref.read(markConfirmationEnabledProvider);
   late FilmstripPosition _filmstripPosition = ref.read(
@@ -189,6 +190,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
         .read(propagateMarksToStackProvider.notifier)
         .set(_propagateMarksToStack);
     ref.read(propagateMarksToPairProvider.notifier).set(_propagateMarksToPair);
+    ref.read(embedXmpInJpegProvider.notifier).set(_embedXmpInJpeg);
     ref
         .read(autoExpandBracketsOnSelectProvider.notifier)
         .set(_autoExpandBrackets);
@@ -611,6 +613,21 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
         value: _propagateMarksToPair,
         onChanged: (v) => setState(() => _propagateMarksToPair = v ?? false),
         label: 'Apply ratings, flags and colours to both files of a pair',
+      ),
+      const SizedBox(height: AppSpacing.lg),
+      const DialogSection('JPEG metadata'),
+      DialogCheckbox(
+        value: _embedXmpInJpeg,
+        onChanged: (v) => setState(() => _embedXmpInJpeg = v ?? false),
+        label:
+            'Also write ratings, labels and keywords into JPEG files '
+            '(for Lightroom Classic)',
+      ),
+      const Text(
+        'Lightroom Classic ignores .xmp sidecars for JPEGs. With this on, '
+        'Cullimingo also updates the XMP inside each JPEG you mark. The image '
+        'data is never re-compressed, and the sidecar is still written.',
+        style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
       ),
       const SizedBox(height: AppSpacing.lg),
       const DialogSection('Exposure brackets'),

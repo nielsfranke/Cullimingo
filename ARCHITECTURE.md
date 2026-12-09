@@ -56,6 +56,16 @@ packages/
   `CullController._grown`, using `RawJpegPairs.groupOf` (same folder only).
   Rename always takes a target's same-folder, same-stem twins
   (`withStemPartners`) so a `{seq}` rename never splits a pair.
+- **Embedded XMP in JPEGs** (opt-in, GitHub #32): Lightroom Classic reads
+  sidecars only for RAW files, so Settings → JPEG metadata also writes the
+  marks into the JPEG's own XMP APP1 segment
+  (`features/metadata/data/jpeg_xmp_writer.dart`), after the sidecar write in
+  `MetadataRepository`. Only rating, label, pick/reject and keywords are
+  replaced (`mergeXmpMarks`), so camera/LR IPTC in the original survives; the
+  scan data is copied byte for byte (tmp + rename, on an isolate). Extended
+  XMP or a packet over 64 KB leaves the file alone. The new photo mtime is
+  stored so ⌘R doesn't report our own write as a change. Off by default: the
+  only other write to originals is the lossless EXIF rotate.
 - **UI isolate is sacred:** decode/encode/hash/large I/O/XMP go through the
   isolate pool (built in Phase 2). The UI only ever receives results.
 - **Two-tier disk cache:** grid thumbnails + screen-res loupe previews, keyed by

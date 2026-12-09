@@ -384,6 +384,16 @@ class AppSettings {
   Future<void> setPropagateMarksToPair(bool value) =>
       _setAll({'propagateMarksToPair': value});
 
+  /// Whether marks are also written into JPEG files as embedded XMP (default
+  /// false: Cullimingo leaves originals alone and writes only the sidecar).
+  /// Lightroom Classic reads sidecars only for RAW files (GitHub #32).
+  bool get embedXmpInJpeg => _data['embedXmpInJpeg'] as bool? ?? false;
+
+  /// Sets the embed-XMP-in-JPEG preference.
+  // ignore: avoid_positional_boolean_parameters — simple flag setter.
+  Future<void> setEmbedXmpInJpeg(bool value) =>
+      _setAll({'embedXmpInJpeg': value});
+
   /// Whether pulling client picks in (Find-by-list / ContactSheet) auto-expands
   /// the selection to each pick's exposure bracket (default false).
   bool get autoExpandBracketsOnSelect =>

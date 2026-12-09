@@ -255,7 +255,7 @@ final class MetadataRepositoryProvider
 }
 
 String _$metadataRepositoryHash() =>
-    r'5aaf929ee8e3bfb8aff88693459d5d053a6b2cb4';
+    r'98d36b9487a21fe1edcdc7158705a8182e94fc63';
 
 /// Repository that imports folders into the read model.
 
@@ -969,6 +969,119 @@ String _$propagateMarksToPairHash() =>
 /// persisted.
 
 abstract class _$PropagateMarksToPair extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Startup seed for [EmbedXmpInJpeg].
+
+@ProviderFor(embedXmpInJpegSeed)
+final embedXmpInJpegSeedProvider = EmbedXmpInJpegSeedProvider._();
+
+/// Startup seed for [EmbedXmpInJpeg].
+
+final class EmbedXmpInJpegSeedProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Startup seed for [EmbedXmpInJpeg].
+  EmbedXmpInJpegSeedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'embedXmpInJpegSeedProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$embedXmpInJpegSeedHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return embedXmpInJpegSeed(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$embedXmpInJpegSeedHash() =>
+    r'550ecec243e92b53fa59e8dd80d28d072363ce7d';
+
+/// Whether marks are also written into JPEG files as embedded XMP, so
+/// Lightroom Classic sees them (it ignores sidecars for JPEGs, GitHub #32).
+/// Read by [MetadataRepository] on every write; persisted. Default off.
+
+@ProviderFor(EmbedXmpInJpeg)
+final embedXmpInJpegProvider = EmbedXmpInJpegProvider._();
+
+/// Whether marks are also written into JPEG files as embedded XMP, so
+/// Lightroom Classic sees them (it ignores sidecars for JPEGs, GitHub #32).
+/// Read by [MetadataRepository] on every write; persisted. Default off.
+final class EmbedXmpInJpegProvider
+    extends $NotifierProvider<EmbedXmpInJpeg, bool> {
+  /// Whether marks are also written into JPEG files as embedded XMP, so
+  /// Lightroom Classic sees them (it ignores sidecars for JPEGs, GitHub #32).
+  /// Read by [MetadataRepository] on every write; persisted. Default off.
+  EmbedXmpInJpegProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'embedXmpInJpegProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$embedXmpInJpegHash();
+
+  @$internal
+  @override
+  EmbedXmpInJpeg create() => EmbedXmpInJpeg();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$embedXmpInJpegHash() => r'08ecbf337901698e72f030509f1a5194b4551edd';
+
+/// Whether marks are also written into JPEG files as embedded XMP, so
+/// Lightroom Classic sees them (it ignores sidecars for JPEGs, GitHub #32).
+/// Read by [MetadataRepository] on every write; persisted. Default off.
+
+abstract class _$EmbedXmpInJpeg extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override

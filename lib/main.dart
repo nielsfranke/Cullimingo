@@ -104,6 +104,7 @@ Future<void> main() async {
         propagateMarksToPairSeedProvider.overrideWithValue(
           settings.propagateMarksToPair,
         ),
+        embedXmpInJpegSeedProvider.overrideWithValue(settings.embedXmpInJpeg),
         autoExpandBracketsOnSelectSeedProvider.overrideWithValue(
           settings.autoExpandBracketsOnSelect,
         ),

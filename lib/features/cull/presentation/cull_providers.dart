@@ -96,6 +96,7 @@ MetadataRepository metadataRepository(Ref ref) => MetadataRepository(
   ref.watch(appDatabaseProvider),
   onSync: ref.read(sidecarSyncProvider.notifier).add,
   onWriteError: ref.read(sidecarWriteErrorProvider.notifier).report,
+  embedInJpeg: () => ref.read(embedXmpInJpegProvider),
 );
 
 /// Repository that imports folders into the read model.
@@ -265,6 +266,26 @@ class PropagateMarksToPair extends _$PropagateMarksToPair {
   void set(bool value) {
     state = value;
     unawaited(updateSettings((s) => s.setPropagateMarksToPair(value)));
+  }
+}
+
+/// Startup seed for [EmbedXmpInJpeg].
+@Riverpod(keepAlive: true)
+bool embedXmpInJpegSeed(Ref ref) => false;
+
+/// Whether marks are also written into JPEG files as embedded XMP, so
+/// Lightroom Classic sees them (it ignores sidecars for JPEGs, GitHub #32).
+/// Read by [MetadataRepository] on every write; persisted. Default off.
+@Riverpod(keepAlive: true)
+class EmbedXmpInJpeg extends _$EmbedXmpInJpeg {
+  @override
+  bool build() => ref.watch(embedXmpInJpegSeedProvider);
+
+  /// Turns JPEG embedding on or off and remembers the choice.
+  // ignore: avoid_positional_boolean_parameters — simple flag setter.
+  void set(bool value) {
+    state = value;
+    unawaited(updateSettings((s) => s.setEmbedXmpInJpeg(value)));
   }
 }
 

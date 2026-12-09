@@ -59,7 +59,7 @@ final class NoticesControllerProvider
   }
 }
 
-String _$noticesControllerHash() => r'bd3fda69c0bfb62da9405bbd102af0dd385fcc27';
+String _$noticesControllerHash() => r'f4c437cab9b507f253634be74e00d931ccaa807a';
 
 /// The single app-wide notification surface (`BUILD_PLAN.md` §7), as state:
 /// the page's bottom bar watches this, and long-running jobs (which outlive

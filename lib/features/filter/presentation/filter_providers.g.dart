@@ -45,7 +45,7 @@ final class PhotoFilterControllerProvider
 }
 
 String _$photoFilterControllerHash() =>
-    r'd0954e795742bbd6355cac403fab52075de70f1a';
+    r'6233fd4ea1adab42934cf169c0231c28bc5a10fa';
 
 /// Holds the active grid filter and toggles for the quick-filter chips.
 

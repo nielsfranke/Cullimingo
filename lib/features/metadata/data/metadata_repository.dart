@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:cullimingo/core/db/database.dart';
+import 'package:cullimingo/core/files/supported_files.dart';
 import 'package:cullimingo/core/logging/app_logger.dart';
 import 'package:cullimingo/core/raw/orientation_math.dart';
+import 'package:cullimingo/features/metadata/data/jpeg_xmp_writer.dart';
 import 'package:cullimingo/features/metadata/data/marks_reader.dart';
 import 'package:cullimingo/features/metadata/data/xmp_sidecar.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
@@ -39,8 +43,16 @@ class MetadataRepository {
   /// whose sidecar couldn't be written (a read-only volume, a full disk, a
   /// removed drive), so the UI can warn instead of the failure being invisible.
   /// Both are left null in tests / where the write isn't user-visible.
-  const MetadataRepository(AppDatabase db, {this.onSync, this.onWriteError})
-    : _db = db;
+  ///
+  /// [embedInJpeg] (optional) is asked on every write whether JPEGs should
+  /// also get the marks as embedded XMP (Settings → JPEG metadata, GitHub
+  /// #32); null means never.
+  const MetadataRepository(
+    AppDatabase db, {
+    this.onSync,
+    this.onWriteError,
+    this.embedInJpeg,
+  }) : _db = db;
 
   // The read-model database. Private: queries stay behind named AppDatabase
   // methods so the schema never becomes this repository's public API.
@@ -51,6 +63,9 @@ class MetadataRepository {
 
   /// Sidecar-write failure reporter (see the constructor).
   final void Function(int failedPhotos)? onWriteError;
+
+  /// Whether to embed marks in JPEGs too (see the constructor).
+  final bool Function()? embedInJpeg;
 
   /// Mirrors a photo's current marks out to its XMP sidecar (call after a
   /// rating/flag/colour/keyword change) and records the new sidecar mtime so a
@@ -87,10 +102,14 @@ class MetadataRepository {
   /// number of photos whose sidecar write failed.
   Future<int> _writeSidecarsForRows(List<Photo> rows) async {
     final mtimes = <int, DateTime?>{};
+    // New photo mtimes for JPEGs we embedded into, so the next folder refresh
+    // doesn't report our own write as an outside edit.
+    final photoMtimes = <int, DateTime>{};
     final failed = <int>{};
     // One folder listing for the whole batch (RAW+JPEG pairing, see
     // [SidecarResolver]).
     final resolver = SidecarResolver();
+    final embed = embedInJpeg?.call() ?? false;
     var next = 0;
     Future<void> worker() async {
       while (next < rows.length) {
@@ -100,20 +119,26 @@ class MetadataRepository {
           photo.userRotation,
         );
         try {
-          await writeSidecar(
-            photo.path,
-            XmpData(
-              rating: photo.rating,
-              color: photo.colorLabel,
-              flag: photo.flag,
-              keywords: photo.keywords,
-              iptc: photo.iptc,
-              dateCreated: photo.capturedAt,
-              orientation: orientation,
-              stackId: photo.stackId,
-            ),
-            resolver: resolver,
+          final data = XmpData(
+            rating: photo.rating,
+            color: photo.colorLabel,
+            flag: photo.flag,
+            keywords: photo.keywords,
+            iptc: photo.iptc,
+            dateCreated: photo.capturedAt,
+            orientation: orientation,
+            stackId: photo.stackId,
           );
+          await writeSidecar(photo.path, data, resolver: resolver);
+          // Opt-in: the same marks inside the JPEG itself, for Lightroom
+          // Classic (#32). After the sidecar, so the durable copy lands first;
+          // a failure here counts like a sidecar failure.
+          if (embed &&
+              isJpegPath(photo.path) &&
+              await writeEmbeddedXmpToJpeg(photo.path, data)) {
+            // ignore: avoid_slow_async_io — one stat per embedded JPEG.
+            photoMtimes[photo.id] = await File(photo.path).lastModified();
+          }
           mtimes[photo.id] = await readSidecarMtime(
             photo.path,
             resolver: resolver,
@@ -152,6 +177,9 @@ class MetadataRepository {
               // second-truncated file mtime.)
               marksMtime: const Value(null),
               xmpConflict: const Value(false),
+              mtime: photoMtimes.containsKey(photo.id)
+                  ? Value(photoMtimes[photo.id]!)
+                  : const Value.absent(),
             ),
           );
         }

@@ -85,6 +85,16 @@ const Map<String, Set<String>> _ownedByNs = {
   },
 };
 
+/// The marks subset of [_ownedByNs] — rating, colour label, pick/reject and
+/// keywords. [mergeXmpMarks] touches only these, so writing into an original
+/// file (an embedded JPEG packet, #32) never clears camera or Lightroom IPTC
+/// (copyright, creator, city…) that the read model may not carry.
+const Map<String, Set<String>> _marksOwnedByNs = {
+  _nsXmp: {'Rating', 'Label'},
+  kCullimingoNs: {'flag'},
+  _nsDc: {'subject'},
+};
+
 /// Preferred prefixes when the existing packet has no binding of its own.
 const Map<String, String> _canonicalPrefix = {
   _nsXmp: 'xmp',
@@ -110,7 +120,29 @@ const Map<String, String> _canonicalPrefix = {
 /// (exiftool splits them per namespace). The fresh values land on the first
 /// description. Throws on unparseable input — callers fall back to a fresh
 /// [encodeXmp] packet, matching how readers treat a corrupt sidecar.
-String mergeXmp(String existing, XmpData data) {
+String mergeXmp(String existing, XmpData data) =>
+    _merge(existing, data, _ownedByNs);
+
+/// Like [mergeXmp] but replaces only the marks — rating, colour label,
+/// pick/reject and keywords — and leaves every other property (IPTC,
+/// orientation, stack id…) exactly as it was. For packets inside the user's
+/// original files.
+String mergeXmpMarks(String existing, XmpData data) => _merge(
+  existing,
+  XmpData(
+    rating: data.rating,
+    color: data.color,
+    flag: data.flag,
+    keywords: data.keywords,
+  ),
+  _marksOwnedByNs,
+);
+
+String _merge(
+  String existing,
+  XmpData data,
+  Map<String, Set<String>> ownedByNs,
+) {
   final doc = XmlDocument.parse(existing);
   // Top-level descriptions only: rdf:Description also appears *inside*
   // foreign structured properties (a crs mask, an exiftool struct), and those
@@ -127,7 +159,7 @@ String mergeXmp(String existing, XmpData data) {
   }
 
   bool owned(String? uri, String local) =>
-      uri != null && (_ownedByNs[uri]?.contains(local) ?? false);
+      uri != null && (ownedByNs[uri]?.contains(local) ?? false);
 
   for (final desc in descs) {
     desc.attributes.removeWhere(
@@ -192,6 +224,8 @@ String mergeXmp(String existing, XmpData data) {
   for (final a in freshDesc.attributes) {
     if (_isXmlnsDeclaration(a)) continue;
     if (a.name.local == 'about') continue; // the target keeps its own rdf:about
+    // Only what this merge owns (and so just removed) may be re-added.
+    if (!owned(_attributeUri(freshDesc, a), a.name.local)) continue;
     target.attributes.add(
       XmlAttribute(
         XmlName.parts(
@@ -203,6 +237,7 @@ String mergeXmp(String existing, XmpData data) {
     );
   }
   for (final c in freshDesc.childElements) {
+    if (!owned(_elementUri(c), c.name.local)) continue;
     target.children.add(graft(c));
   }
   return doc.toXmlString();

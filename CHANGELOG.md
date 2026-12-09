@@ -3,6 +3,17 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Added
+- **Ratings for JPEGs now reach Lightroom Classic** (#32): Lightroom Classic
+  ignores `.xmp` sidecars for JPEGs. Turn on Settings → JPEG metadata →
+  *Also write ratings, labels and keywords into JPEG files* and Cullimingo
+  also updates the XMP inside each JPEG you mark. Only those marks change:
+  the image data is never re-compressed, other metadata (copyright, creator,
+  location…) stays as it was, and the sidecar is still written. Off by
+  default.
+
 ## 1.15.0 — 2026-12-09
 
 ### Added
