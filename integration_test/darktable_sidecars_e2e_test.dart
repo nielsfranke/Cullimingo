@@ -66,8 +66,9 @@ void main() {
     final sample = File(Platform.environment['RAW_SAMPLE']!);
     final a = p.join(shoot.path, 'A.ARW');
     final b = p.join(shoot.path, 'B.ARW');
-    sample.copySync(a);
-    sample.copySync(b);
+    sample
+      ..copySync(a)
+      ..copySync(b);
 
     final db = AppDatabase(NativeDatabase.memory());
     await tester.pumpWidget(
@@ -121,6 +122,7 @@ void main() {
     expect(File(p.join(shoot.path, 'A.xmp')).existsSync(), isFalse);
     final aText = aXmp.readAsStringSync();
     final bText = bXmp.readAsStringSync();
+    // Manual run: the packets are the evidence, so show them in the log.
     // ignore: avoid_print
     print('A.ARW.xmp:\n$aText\nB.ARW.xmp:\n$bText');
     expect(aText, contains('xmp:Rating="3"'));
