@@ -3,7 +3,7 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
-## Unreleased
+## 1.17.0 — 2026-12-17
 
 ### Added
 - **darktable sidecars** (#35): Settings → darktable → "Write sidecars the way
