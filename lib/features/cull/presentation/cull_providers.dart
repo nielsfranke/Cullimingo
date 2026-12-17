@@ -97,6 +97,7 @@ MetadataRepository metadataRepository(Ref ref) => MetadataRepository(
   onSync: ref.read(sidecarSyncProvider.notifier).add,
   onWriteError: ref.read(sidecarWriteErrorProvider.notifier).report,
   embedInJpeg: () => ref.read(embedXmpInJpegProvider),
+  darktableSidecars: () => ref.read(darktableSidecarsProvider),
 );
 
 /// Repository that imports folders into the read model.
@@ -286,6 +287,27 @@ class EmbedXmpInJpeg extends _$EmbedXmpInJpeg {
   void set(bool value) {
     state = value;
     unawaited(updateSettings((s) => s.setEmbedXmpInJpeg(value)));
+  }
+}
+
+/// Startup seed for [DarktableSidecars].
+@Riverpod(keepAlive: true)
+bool darktableSidecarsSeed(Ref ref) => false;
+
+/// Whether sidecars follow darktable's conventions (per-file `DSC1.ARW.xmp`,
+/// reject as rating -1, darktable colour labels) instead of Lightroom's and
+/// Capture One's (GitHub #35). Read by [MetadataRepository] on every read and
+/// write; persisted. Default off.
+@Riverpod(keepAlive: true)
+class DarktableSidecars extends _$DarktableSidecars {
+  @override
+  bool build() => ref.watch(darktableSidecarsSeedProvider);
+
+  /// Turns darktable sidecars on or off and remembers the choice.
+  // ignore: avoid_positional_boolean_parameters — simple flag setter.
+  void set(bool value) {
+    state = value;
+    unawaited(updateSettings((s) => s.setDarktableSidecars(value)));
   }
 }
 

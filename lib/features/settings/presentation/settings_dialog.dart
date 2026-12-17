@@ -146,6 +146,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
   late bool _propagateMarksToStack = ref.read(propagateMarksToStackProvider);
   late bool _propagateMarksToPair = ref.read(propagateMarksToPairProvider);
   late bool _embedXmpInJpeg = ref.read(embedXmpInJpegProvider);
+  late bool _darktableSidecars = ref.read(darktableSidecarsProvider);
   late bool _autoExpandBrackets = ref.read(autoExpandBracketsOnSelectProvider);
   late bool _markConfirmation = ref.read(markConfirmationEnabledProvider);
   late FilmstripPosition _filmstripPosition = ref.read(
@@ -191,6 +192,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
         .set(_propagateMarksToStack);
     ref.read(propagateMarksToPairProvider.notifier).set(_propagateMarksToPair);
     ref.read(embedXmpInJpegProvider.notifier).set(_embedXmpInJpeg);
+    ref.read(darktableSidecarsProvider.notifier).set(_darktableSidecars);
     ref
         .read(autoExpandBracketsOnSelectProvider.notifier)
         .set(_autoExpandBrackets);
@@ -627,6 +629,21 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
         'Lightroom Classic ignores .xmp sidecars for JPEGs. With this on, '
         'Cullimingo also updates the XMP inside each JPEG you mark. The image '
         'data is never re-compressed, and the sidecar is still written.',
+        style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+      ),
+      const SizedBox(height: AppSpacing.lg),
+      const DialogSection('darktable'),
+      DialogCheckbox(
+        value: _darktableSidecars,
+        onChanged: (v) => setState(() => _darktableSidecars = v ?? false),
+        label: 'Write sidecars the way darktable reads them',
+      ),
+      const Text(
+        'Marks go to IMG_0001.CR2.xmp instead of IMG_0001.xmp, a reject is '
+        'saved as rating -1 and colour labels as darktable labels. darktable '
+        'reads sidecars when it imports a folder, so cull first, then import '
+        '(or turn on "look for updated XMP files on startup" in darktable). '
+        'Lightroom and Capture One will no longer see new marks on RAW files.',
         style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
       ),
       const SizedBox(height: AppSpacing.lg),

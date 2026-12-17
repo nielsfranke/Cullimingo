@@ -45,12 +45,13 @@ Future<RejectDeleteResult> deleteRejectedPhotos({
   if (rejects.isEmpty) {
     return const RejectDeleteResult(deleted: 0, failedPaths: []);
   }
-  // Each reject's own sidecar, resolved per photo so trashing the JPEG of a
-  // RAW+JPEG pair takes `DSC1.JPG.xmp`, never the RAW's `DSC1.xmp`. A missing
+  // Each reject's own sidecars, resolved per photo so trashing the JPEG of a
+  // RAW+JPEG pair takes `DSC1.JPG.xmp`, never the RAW's `DSC1.xmp` — and a
+  // RAW takes both its stem and darktable's `DSC1.ARW.xmp` (#35). A missing
   // sidecar is skipped by the trasher.
   final resolver = SidecarResolver();
-  final sidecars = <String, String>{
-    for (final photo in rejects) photo.path: await resolver.resolve(photo.path),
+  final sidecars = <String, List<String>>{
+    for (final photo in rejects) photo.path: await resolver.owned(photo.path),
   };
   // Photos first, then only the sidecars of photos that actually went: a
   // photo the OS refused (locked, on a share without trash) keeps its marks
@@ -66,11 +67,12 @@ Future<RejectDeleteResult> deleteRejectedPhotos({
   await trash(
     [
       for (final photo in rejects)
-        if (!refused.contains(photo.path)) sidecars[photo.path]!,
+        if (!refused.contains(photo.path)) ...sidecars[photo.path]!,
     ],
     onProgress: onProgress == null
         ? null
-        : (done, _) => onProgress(rejects.length + done, total),
+        : (done, _) =>
+              onProgress((rejects.length + done).clamp(0, total), total),
   );
   onProgress?.call(total, total);
 

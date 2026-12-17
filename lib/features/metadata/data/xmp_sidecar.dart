@@ -31,20 +31,23 @@ Future<XmpData?> readSidecar(
 /// ([mergeXmp]): only Cullimingo-owned properties are replaced, so Lightroom
 /// develop settings, GPS and other foreign tags survive a rating keystroke.
 /// A missing or unparseable sidecar gets a fresh packet. Pass a shared
-/// [resolver] when writing a batch.
+/// [resolver] when writing a batch; its darktable mode also picks darktable's
+/// dialect for the marks (GitHub #35).
 Future<void> writeSidecar(
   String photoPath,
   XmpData data, {
   SidecarResolver? resolver,
 }) async {
-  final file = File(await (resolver ?? SidecarResolver()).resolve(photoPath));
+  final sidecars = resolver ?? SidecarResolver();
+  final file = File(await sidecars.resolveForWrite(photoPath));
+  final darktable = sidecars.darktable;
   String packet;
   try {
-    packet = mergeXmp(await file.readAsString(), data);
+    packet = mergeXmp(await file.readAsString(), data, darktable: darktable);
   } on Object {
     // No sidecar yet, or one we can't parse (readers already treat that as
     // "no marks") — start a fresh packet rather than failing the write.
-    packet = encodeXmp(data);
+    packet = encodeXmp(data, darktable: darktable);
   }
   // Write-to-tmp + atomic rename: the sidecar is the durable source of truth,
   // so a crash mid-write must never leave a truncated packet behind.
@@ -52,6 +55,7 @@ Future<void> writeSidecar(
   try {
     await tmp.writeAsString(packet, flush: true);
     await tmp.rename(file.path);
+    await sidecars.noteWritten(file.path);
   } on Object {
     try {
       await tmp.delete();

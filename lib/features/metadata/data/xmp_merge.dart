@@ -25,6 +25,7 @@ const String _nsXml = 'http://www.w3.org/XML/1998/namespace';
 const Map<String, Set<String>> _ownedByNs = {
   _nsXmp: {'Rating', 'Label'},
   kCullimingoNs: {'flag', 'StackId', 'EditStatus'},
+  kDarktableNs: {'colorlabels'},
   _nsTiff: {'Orientation'},
   _nsDc: {'subject', 'description', 'title', 'rights', 'creator'},
   _nsPhotoshop: {
@@ -99,6 +100,7 @@ const Map<String, Set<String>> _marksOwnedByNs = {
 const Map<String, String> _canonicalPrefix = {
   _nsXmp: 'xmp',
   kCullimingoNs: 'cullimingo',
+  kDarktableNs: 'darktable',
   _nsTiff: 'tiff',
   _nsDc: 'dc',
   _nsPhotoshop: 'photoshop',
@@ -120,8 +122,17 @@ const Map<String, String> _canonicalPrefix = {
 /// (exiftool splits them per namespace). The fresh values land on the first
 /// description. Throws on unparseable input — callers fall back to a fresh
 /// [encodeXmp] packet, matching how readers treat a corrupt sidecar.
-String mergeXmp(String existing, XmpData data) =>
-    _merge(existing, data, _ownedByNs);
+///
+/// The marks are written in darktable's dialect ([encodeXmp]) when [darktable]
+/// is set or [existing] already is a darktable packet — so writing into a
+/// sidecar darktable owns never plants an `xmp:Label` there (GitHub #35).
+String mergeXmp(String existing, XmpData data, {bool darktable = false}) =>
+    _merge(
+      existing,
+      data,
+      _ownedByNs,
+      darktable: darktable || isDarktablePacket(existing),
+    );
 
 /// Like [mergeXmp] but replaces only the marks — rating, colour label,
 /// pick/reject and keywords — and leaves every other property (IPTC,
@@ -141,9 +152,18 @@ String mergeXmpMarks(String existing, XmpData data) => _merge(
 String _merge(
   String existing,
   XmpData data,
-  Map<String, Set<String>> ownedByNs,
-) {
+  Map<String, Set<String>> ownedByNs, {
+  bool darktable = false,
+}) {
   final doc = XmlDocument.parse(existing);
+  // darktable allows several colour labels; Cullimingo shows the first. Leave
+  // them all alone unless the colour actually changed.
+  final ownedNow = darktable && darktableColorOf(doc) == data.color
+      ? {
+          for (final e in ownedByNs.entries)
+            if (e.key != kDarktableNs) e.key: e.value,
+        }
+      : ownedByNs;
   // Top-level descriptions only: rdf:Description also appears *inside*
   // foreign structured properties (a crs mask, an exiftool struct), and those
   // inner ones must never be stripped.
@@ -159,7 +179,7 @@ String _merge(
   }
 
   bool owned(String? uri, String local) =>
-      uri != null && (ownedByNs[uri]?.contains(local) ?? false);
+      uri != null && (ownedNow[uri]?.contains(local) ?? false);
 
   for (final desc in descs) {
     desc.attributes.removeWhere(
@@ -173,9 +193,12 @@ String _merge(
   // Render the current values as a fresh packet and graft its description's
   // attributes and children onto the first existing description, translating
   // prefixes into the target document's bindings.
-  final freshDesc = XmlDocument.parse(encodeXmp(data)).descendants
-      .whereType<XmlElement>()
-      .firstWhere((e) => e.name.local == 'Description');
+  final freshDesc =
+      XmlDocument.parse(
+        encodeXmp(data, darktable: darktable),
+      ).descendants.whereType<XmlElement>().firstWhere(
+        (e) => e.name.local == 'Description',
+      );
   final target = descs.first;
 
   // In-scope bindings at the target; `namespaces` yields nearest-first, so

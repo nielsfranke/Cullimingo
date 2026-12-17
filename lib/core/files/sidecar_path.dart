@@ -37,21 +37,35 @@ String followSidecarPath(
 
 /// Which sidecar [photoPath] uses, given what sits next to it on disk:
 ///
-/// * RAW → always the shared-stem sidecar (LR/C1 round-trip).
+/// * RAW → the shared-stem sidecar (LR/C1 round-trip), unless only its
+///   per-file one exists (darktable wrote it, GitHub #35) — then that one.
 /// * Non-RAW with a RAW sibling of the same stem → its own per-file sidecar.
 /// * Non-RAW alone → the shared-stem sidecar, unless only a per-file one
 ///   exists (its RAW was deleted after marking) — then that one, so the marks
 ///   aren't orphaned.
+///
+/// With [darktable] (Settings → darktable sidecars, #35) every photo uses the
+/// per-file sidecar darktable reads (`DSC1.ARW.xmp`). Until that exists, an
+/// existing stem sidecar is still read ([forWrite] false) so earlier marks
+/// show; the next write ([forWrite] true) creates the per-file one.
 String chooseSidecarPath(
   String photoPath, {
   required bool hasRawSibling,
   required bool hasFileSidecar,
   required bool hasStemSidecar,
+  bool darktable = false,
+  bool forWrite = false,
 }) {
-  if (isRawPath(photoPath)) return stemSidecarPath(photoPath);
-  if (hasRawSibling || (hasFileSidecar && !hasStemSidecar)) {
-    return fileSidecarPath(photoPath);
+  final onlyFile = hasFileSidecar && !hasStemSidecar;
+  if (darktable) {
+    return forWrite || hasFileSidecar || !hasStemSidecar
+        ? fileSidecarPath(photoPath)
+        : stemSidecarPath(photoPath);
   }
+  if (isRawPath(photoPath)) {
+    return onlyFile ? fileSidecarPath(photoPath) : stemSidecarPath(photoPath);
+  }
+  if (hasRawSibling || onlyFile) return fileSidecarPath(photoPath);
   return stemSidecarPath(photoPath);
 }
 
@@ -59,18 +73,60 @@ String chooseSidecarPath(
 /// listing each folder at most once — reuse one instance across a batch so a
 /// thousand-photo sync costs one listing per folder, not one per photo.
 ///
-/// RAW paths never touch the disk. Callers run off the UI isolate (the
-/// listing is async I/O).
+/// [darktable] picks darktable's per-file sidecars (#35). Callers run off the
+/// UI isolate (the listing is async I/O).
 class SidecarResolver {
+  /// Creates a resolver; see [chooseSidecarPath] for [darktable].
+  SidecarResolver({this.darktable = false});
+
+  /// Whether darktable's per-file sidecars are preferred.
+  final bool darktable;
+
   final _dirs = <String, Future<_DirIndex>>{};
 
-  /// The sidecar path for [photoPath].
-  Future<String> resolve(String photoPath) async {
-    if (isRawPath(photoPath)) return stemSidecarPath(photoPath);
-    final index = await _dirs.putIfAbsent(
-      p.dirname(photoPath),
-      () => _DirIndex.list(p.dirname(photoPath)),
-    );
+  /// The sidecar path to read [photoPath]'s marks from.
+  Future<String> resolve(String photoPath) => _resolve(photoPath, false);
+
+  /// The sidecar path to write [photoPath]'s marks to — differs from
+  /// [resolve] only in darktable mode, before the per-file sidecar exists.
+  Future<String> resolveForWrite(String photoPath) => _resolve(photoPath, true);
+
+  /// Every sidecar of [photoPath] on disk that belongs to it alone, the
+  /// [resolve]d one first: a RAW can carry both the stem and darktable's
+  /// per-file sidecar, and deleting or copying the photo must take both.
+  /// The resolved path is included even when it doesn't exist (callers skip
+  /// missing files), the other only when it does.
+  Future<List<String>> owned(String photoPath) async {
+    final primary = await resolve(photoPath);
+    if (!isRawPath(photoPath)) return [primary];
+    final index = await _index(photoPath);
+    return [
+      primary,
+      for (final other in [
+        stemSidecarPath(photoPath),
+        fileSidecarPath(photoPath),
+      ])
+        if (other != primary &&
+            index.names.contains(p.basename(other).toLowerCase()))
+          other,
+    ];
+  }
+
+  /// Records that [sidecarPath] now exists, so later lookups in this batch
+  /// (the mtime read right after a write) see it.
+  Future<void> noteWritten(String sidecarPath) async {
+    final dir = p.dirname(sidecarPath);
+    final index = await _dirs.putIfAbsent(dir, () => _DirIndex.list(dir));
+    index.names.add(p.basename(sidecarPath).toLowerCase());
+  }
+
+  Future<_DirIndex> _index(String photoPath) {
+    final dir = p.dirname(photoPath);
+    return _dirs.putIfAbsent(dir, () => _DirIndex.list(dir));
+  }
+
+  Future<String> _resolve(String photoPath, bool forWrite) async {
+    final index = await _index(photoPath);
     final stem = p.basenameWithoutExtension(photoPath).toLowerCase();
     final fileSidecar = p.basename(fileSidecarPath(photoPath)).toLowerCase();
     return chooseSidecarPath(
@@ -78,6 +134,8 @@ class SidecarResolver {
       hasRawSibling: index.rawStems.contains(stem),
       hasFileSidecar: index.names.contains(fileSidecar),
       hasStemSidecar: index.names.contains('$stem.xmp'),
+      darktable: darktable,
+      forWrite: forWrite,
     );
   }
 }
@@ -106,5 +164,5 @@ class _DirIndex {
 }
 
 /// One-off [SidecarResolver.resolve] for a single photo.
-Future<String> resolveSidecarPath(String photoPath) =>
-    SidecarResolver().resolve(photoPath);
+Future<String> resolveSidecarPath(String photoPath, {bool darktable = false}) =>
+    SidecarResolver(darktable: darktable).resolve(photoPath);

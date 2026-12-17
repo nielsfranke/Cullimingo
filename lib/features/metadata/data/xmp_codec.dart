@@ -18,19 +18,49 @@ const Map<ColorLabel, String> _labelToXmp = {
   ColorLabel.purple: 'Purple',
 };
 
+/// darktable's private XMP namespace (`darktable:colorlabels`, history, …).
+const String kDarktableNs = 'http://darktable.sf.net/';
+
+/// darktable's colour-label indices (`darktable:colorlabels`, 0 = red …
+/// 4 = purple; darktable calls the last one magenta).
+const Map<ColorLabel, int> _labelToDarktable = {
+  ColorLabel.red: 0,
+  ColorLabel.yellow: 1,
+  ColorLabel.green: 2,
+  ColorLabel.blue: 3,
+  ColorLabel.purple: 4,
+};
+
+/// Whether [packet] is in darktable's dialect: it binds darktable's namespace
+/// (darktable wrote or rewrote it, or Cullimingo did in darktable mode).
+bool isDarktablePacket(String packet) => packet.contains(kDarktableNs);
+
 /// Serialises [data] to an XMP packet that Capture One and Lightroom read.
 ///
 /// Cull marks are simple attributes (`xmp:Rating`, `xmp:Label`, our private
 /// flag). IPTC Core is split by XMP shape: the language-alternative fields
 /// (`dc:description`, `dc:rights`, alt-text) become `rdf:Alt`, the creator an
 /// `rdf:Seq`, and the plain fields (`photoshop:`/`Iptc4xmpCore:`) attributes.
-String encodeXmp(XmpData data) {
+///
+/// With [darktable] the marks follow darktable's dialect instead (GitHub #35):
+/// reject is `xmp:Rating="-1"` (darktable has no pick, so only a pick keeps
+/// the private flag), the rating is always written (darktable gives a sidecar
+/// without one its default import rating, 1 star), and the colour goes to
+/// `darktable:colorlabels` — never `xmp:Label`, which darktable reads but never
+/// writes, so a stale one would override every later label change made there.
+String encodeXmp(XmpData data, {bool darktable = false}) {
   final attrs = StringBuffer();
-  if (data.rating > 0) attrs.write(' xmp:Rating="${data.rating}"');
-  final label = _labelToXmp[data.color];
-  if (label != null) attrs.write(' xmp:Label="$label"');
-  if (data.flag != PickFlag.none) {
-    attrs.write(' cullimingo:flag="${data.flag.name}"');
+  if (darktable) {
+    final rating = data.flag == PickFlag.reject ? -1 : data.rating;
+    attrs.write(' xmp:Rating="$rating"');
+    if (data.flag == PickFlag.pick) attrs.write(' cullimingo:flag="pick"');
+  } else {
+    if (data.rating > 0) attrs.write(' xmp:Rating="${data.rating}"');
+    final label = _labelToXmp[data.color];
+    if (label != null) attrs.write(' xmp:Label="$label"');
+    if (data.flag != PickFlag.none) {
+      attrs.write(' cullimingo:flag="${data.flag.name}"');
+    }
   }
   // A manual bracket-stack decision (non-empty id, or "" for a deliberate
   // unstack). null stays silent so an untouched sidecar is byte-identical.
@@ -213,6 +243,15 @@ String encodeXmp(XmpData data) {
             '$lis\n'
             '    </rdf:Bag>\n'
             '   </dc:subject>\n';
+  final darktableIndex = darktable ? _labelToDarktable[data.color] : null;
+  final colorlabels = darktableIndex == null
+      ? ''
+      : '   <darktable:colorlabels>\n'
+            '    <rdf:Seq>\n'
+            '     <rdf:li>$darktableIndex</rdf:li>\n'
+            '    </rdf:Seq>\n'
+            '   </darktable:colorlabels>\n';
+  final darktableNs = darktable ? '\n    xmlns:darktable="$kDarktableNs"' : '';
 
   return '<?xpacket begin="\u{FEFF}" id="W5M0MpCehiHzreSzNTczkc9d"?>\n'
       '<x:xmpmeta xmlns:x="adobe:ns:meta/">\n'
@@ -226,7 +265,8 @@ String encodeXmp(XmpData data) {
       '    xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/"\n'
       '    xmlns:plus="http://ns.useplus.org/ldf/xmp/1.0/"\n'
       '    xmlns:tiff="http://ns.adobe.com/tiff/1.0/"\n'
-      '    xmlns:cullimingo="$kCullimingoNs"$attrs>\n'
+      '    xmlns:cullimingo="$kCullimingoNs"$darktableNs$attrs>\n'
+      '$colorlabels'
       '$subject'
       '$children'
       '  </rdf:Description>\n'
@@ -732,11 +772,34 @@ XmpData decodeXmp(String source) {
     registryEntries: registryEntries,
   );
 
+  // Rating -1 is "rejected" in both Lightroom and darktable (GitHub #35).
+  final rawRating = int.tryParse(simpleOrNull('Rating')?.trim() ?? '');
+  final rejectedByRating = rawRating != null && rawRating < 0;
+  var flag = _flagFromXmp(simpleOrNull('flag'));
+  if (rejectedByRating) {
+    flag = PickFlag.reject;
+  } else if (flag == PickFlag.reject &&
+      rawRating != null &&
+      isDarktablePacket(source)) {
+    // darktable keeps reject only in the rating: it un-rejected the photo and
+    // left our foreign flag behind.
+    flag = PickFlag.none;
+  }
+  // Like darktable: an `xmp:Label` (even an unknown one) wins; only without
+  // it do darktable's own labels count — the first, as Cullimingo has one.
+  final label = simpleOrNull('Label');
+  final color = label != null
+      ? _labelFromXmp(label)
+      : _labelFromDarktable(lisUnder('colorlabels'));
+
   return XmpData(
-    rating: int.tryParse(simpleOrNull('Rating') ?? '') ?? 0,
-    color: _labelFromXmp(simpleOrNull('Label')),
-    flag: _flagFromXmp(simpleOrNull('flag')),
-    keywords: lisUnder('subject'),
+    rating: rejectedByRating ? 0 : (rawRating ?? 0).clamp(0, 5),
+    color: color,
+    flag: flag,
+    keywords: _withoutDarktableTags(
+      lisUnder('subject'),
+      isDarktablePacket(source) ? lisUnder('hierarchicalSubject') : const [],
+    ),
     iptc: iptc,
     dateCreated: DateTime.tryParse(simple('DateCreated')),
     orientation: _orientationFromXmp(simpleOrNull('Orientation')),
@@ -795,6 +858,52 @@ ColorLabel _labelFromXmp(String? raw) {
     if (entry.value.toLowerCase() == lower) return entry.key;
   }
   return ColorLabel.none;
+}
+
+/// [keywords] without darktable's automatic tags: darktable writes its
+/// internal `darktable|format|arw`-style tags into a sidecar as hierarchical
+/// keywords, which flatten into `dc:subject` as "darktable", "format", "arw".
+/// A word that is also part of a user tag in [hierarchical] stays.
+List<String> _withoutDarktableTags(
+  List<String> keywords,
+  List<String> hierarchical,
+) {
+  final internal = <String>{};
+  final user = <String>{};
+  for (final tag in hierarchical) {
+    (tag.startsWith('darktable|') ? internal : user).addAll(tag.split('|'));
+  }
+  if (internal.isEmpty) return keywords;
+  return [
+    for (final k in keywords)
+      if (!internal.contains(k) || user.contains(k)) k,
+  ];
+}
+
+/// The first `darktable:colorlabels` entry Cullimingo knows, or none.
+ColorLabel _labelFromDarktable(List<String> indices) {
+  for (final raw in indices) {
+    final n = int.tryParse(raw);
+    for (final entry in _labelToDarktable.entries) {
+      if (entry.value == n) return entry.key;
+    }
+  }
+  return ColorLabel.none;
+}
+
+/// The colour [packet]'s `darktable:colorlabels` stand for (their first
+/// entry), or null when it has none — lets a merge keep darktable's extra
+/// labels when the colour itself didn't change.
+ColorLabel? darktableColorOf(XmlDocument packet) {
+  final parent = packet.descendants
+      .whereType<XmlElement>()
+      .where((e) => e.name.local == 'colorlabels')
+      .firstOrNull;
+  if (parent == null) return null;
+  return _labelFromDarktable([
+    for (final li in parent.descendants.whereType<XmlElement>())
+      if (li.name.local == 'li') li.innerText.trim(),
+  ]);
 }
 
 PickFlag _flagFromXmp(String? raw) => switch (raw?.trim().toLowerCase()) {

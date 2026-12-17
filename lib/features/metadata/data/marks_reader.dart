@@ -36,9 +36,14 @@ typedef MarksRead = (XmpData? xmp, DateTime? sidecarMtime);
 /// entry point (run via `Isolate.run`) so the file I/O and XMP parsing never
 /// touch the UI isolate (`BUILD_PLAN.md` §2). Reads run with bounded
 /// concurrency so a big import's I/O overlaps instead of going file-by-file.
-Future<List<MarksRead>> readMarksForPaths(List<String> paths) async {
+///
+/// [darktable] prefers darktable's per-file sidecars (GitHub #35).
+Future<List<MarksRead>> readMarksForPaths(
+  List<String> paths, {
+  bool darktable = false,
+}) async {
   final results = List<MarksRead>.filled(paths.length, (null, null));
-  final resolver = SidecarResolver();
+  final resolver = SidecarResolver(darktable: darktable);
   const concurrency = 16;
   for (var start = 0; start < paths.length; start += concurrency) {
     final end = (start + concurrency).clamp(0, paths.length);
@@ -72,11 +77,13 @@ typedef SidecarSyncState = (DateTime? fileMtime, XmpData? xmp);
 /// [queries] — a background-isolate entry point (run via `compute`) so the file
 /// I/O and XMP parsing never touch the UI isolate (`BUILD_PLAN.md` §2). Bounded
 /// concurrency mirrors [readMarksForPaths].
+/// [darktable] as for [readMarksForPaths].
 Future<List<SidecarSyncState>> readSidecarSyncStates(
-  List<SidecarSyncQuery> queries,
-) async {
+  List<SidecarSyncQuery> queries, {
+  bool darktable = false,
+}) async {
   final results = List<SidecarSyncState>.filled(queries.length, (null, null));
-  final resolver = SidecarResolver();
+  final resolver = SidecarResolver(darktable: darktable);
   const concurrency = 16;
   for (var start = 0; start < queries.length; start += concurrency) {
     final end = (start + concurrency).clamp(0, queries.length);
@@ -97,3 +104,13 @@ Future<List<SidecarSyncState>> readSidecarSyncStates(
   }
   return results;
 }
+
+/// [readMarksForPaths] with its darktable mode, as one `compute` message.
+Future<List<MarksRead>> readMarksForPathsIn(
+  ({List<String> paths, bool darktable}) request,
+) => readMarksForPaths(request.paths, darktable: request.darktable);
+
+/// [readSidecarSyncStates] with its darktable mode, as one `compute` message.
+Future<List<SidecarSyncState>> readSidecarSyncStatesIn(
+  ({List<SidecarSyncQuery> queries, bool darktable}) request,
+) => readSidecarSyncStates(request.queries, darktable: request.darktable);

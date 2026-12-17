@@ -105,6 +105,9 @@ Future<void> main() async {
           settings.propagateMarksToPair,
         ),
         embedXmpInJpegSeedProvider.overrideWithValue(settings.embedXmpInJpeg),
+        darktableSidecarsSeedProvider.overrideWithValue(
+          settings.darktableSidecars,
+        ),
         autoExpandBracketsOnSelectSeedProvider.overrideWithValue(
           settings.autoExpandBracketsOnSelect,
         ),

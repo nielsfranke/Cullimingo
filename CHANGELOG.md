@@ -3,6 +3,21 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Added
+- **darktable sidecars** (#35): Settings → darktable → "Write sidecars the way
+  darktable reads them". Marks then go to `IMG_0001.CR2.xmp` (the name
+  darktable looks for) instead of `IMG_0001.xmp`, a reject is saved as rating
+  −1 and colour labels as darktable labels, so darktable shows your stars,
+  rejects and colours when it imports the folder. Off by default.
+
+### Changed
+- A RAW file whose only sidecar is darktable's `IMG_0001.CR2.xmp` now shows
+  the marks from it, and deleting a reject also trashes that sidecar.
+- A rating of −1 (how Lightroom and darktable store a reject) now reads as
+  a reject.
+
 ## 1.16.2 — 2026-12-09
 
 ### Added

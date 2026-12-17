@@ -50,7 +50,24 @@ packages/
   shared-stem `DSC1.xmp`. The non-RAW half of a RAW+JPEG pair uses a per-file
   `DSC1.JPG.xmp` (darktable style) so both keep independent marks; a lone
   JPEG keeps `DSC1.xmp` (or an orphaned `DSC1.JPG.xmp` once its RAW is gone).
+  A RAW with only darktable's `DSC1.ARW.xmp` reads and writes that one.
   Resolved against the folder listing by `SidecarResolver` (GitHub #3).
+- **darktable sidecars** (opt-in, GitHub #35): darktable reads `DSC1.ARW.xmp`
+  (5.0 also takes stars and `xmp:Label` from a stem `DSC1.xmp` on import,
+  but not a -1 reject; the per-file one wins), rejects as `xmp:Rating=-1`
+  (no pick) and labels as
+  `darktable:colorlabels`; an `xmp:Label` wins over those but darktable never
+  writes it, so a stale one would override later label changes made there.
+  With Settings → darktable on, `SidecarResolver(darktable: true)` reads the
+  per-file sidecar (falling back to an existing stem one until the first
+  write) and `encodeXmp(darktable: true)` writes that dialect: rating always
+  (darktable gives a sidecar without one its default 1 star), reject as -1,
+  only a pick in `cullimingo:flag`, colour as a dt label. A sidecar that
+  binds darktable's namespace is always merged in that dialect, setting or
+  not, and its extra labels survive while the colour is unchanged. Reading
+  takes rating -1 as reject in every dialect. darktable reads sidecars only
+  on import (or with "look for updated XMP files on startup") and rewrites
+  them from its own DB, keeping foreign keys like `cullimingo:flag`.
   Marks stay per-file by default; the opt-in propagate-to-pair setting
   (GitHub #12) writes the same mark to both halves (and both sidecars) via
   `CullController._grown`, using `RawJpegPairs.groupOf` (same folder only).

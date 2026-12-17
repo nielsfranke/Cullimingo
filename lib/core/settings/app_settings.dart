@@ -394,6 +394,16 @@ class AppSettings {
   Future<void> setEmbedXmpInJpeg(bool value) =>
       _setAll({'embedXmpInJpeg': value});
 
+  /// Whether sidecars follow darktable's conventions — `DSC1.ARW.xmp`,
+  /// reject as rating -1, `darktable:colorlabels` (default false: the
+  /// Lightroom/Capture One `DSC1.xmp` form, GitHub #35).
+  bool get darktableSidecars => _data['darktableSidecars'] as bool? ?? false;
+
+  /// Sets the darktable-sidecars preference.
+  // ignore: avoid_positional_boolean_parameters — simple flag setter.
+  Future<void> setDarktableSidecars(bool value) =>
+      _setAll({'darktableSidecars': value});
+
   /// Whether pulling client picks in (Find-by-list / ContactSheet) auto-expands
   /// the selection to each pick's exposure bracket (default false).
   bool get autoExpandBracketsOnSelect =>

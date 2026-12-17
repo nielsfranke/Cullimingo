@@ -255,7 +255,7 @@ final class MetadataRepositoryProvider
 }
 
 String _$metadataRepositoryHash() =>
-    r'98d36b9487a21fe1edcdc7158705a8182e94fc63';
+    r'a9e817d27b8d4d7759df2613d9c2e2121de53b7e';
 
 /// Repository that imports folders into the read model.
 
@@ -1082,6 +1082,123 @@ String _$embedXmpInJpegHash() => r'08ecbf337901698e72f030509f1a5194b4551edd';
 /// Read by [MetadataRepository] on every write; persisted. Default off.
 
 abstract class _$EmbedXmpInJpeg extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Startup seed for [DarktableSidecars].
+
+@ProviderFor(darktableSidecarsSeed)
+final darktableSidecarsSeedProvider = DarktableSidecarsSeedProvider._();
+
+/// Startup seed for [DarktableSidecars].
+
+final class DarktableSidecarsSeedProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Startup seed for [DarktableSidecars].
+  DarktableSidecarsSeedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'darktableSidecarsSeedProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$darktableSidecarsSeedHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return darktableSidecarsSeed(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$darktableSidecarsSeedHash() =>
+    r'ce2a4eeaaf00c9ce240be7ab802a04f228e8a2dc';
+
+/// Whether sidecars follow darktable's conventions (per-file `DSC1.ARW.xmp`,
+/// reject as rating -1, darktable colour labels) instead of Lightroom's and
+/// Capture One's (GitHub #35). Read by [MetadataRepository] on every read and
+/// write; persisted. Default off.
+
+@ProviderFor(DarktableSidecars)
+final darktableSidecarsProvider = DarktableSidecarsProvider._();
+
+/// Whether sidecars follow darktable's conventions (per-file `DSC1.ARW.xmp`,
+/// reject as rating -1, darktable colour labels) instead of Lightroom's and
+/// Capture One's (GitHub #35). Read by [MetadataRepository] on every read and
+/// write; persisted. Default off.
+final class DarktableSidecarsProvider
+    extends $NotifierProvider<DarktableSidecars, bool> {
+  /// Whether sidecars follow darktable's conventions (per-file `DSC1.ARW.xmp`,
+  /// reject as rating -1, darktable colour labels) instead of Lightroom's and
+  /// Capture One's (GitHub #35). Read by [MetadataRepository] on every read and
+  /// write; persisted. Default off.
+  DarktableSidecarsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'darktableSidecarsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$darktableSidecarsHash();
+
+  @$internal
+  @override
+  DarktableSidecars create() => DarktableSidecars();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$darktableSidecarsHash() => r'29dd4e804e021aa7787673e2e7ed056142f60a48';
+
+/// Whether sidecars follow darktable's conventions (per-file `DSC1.ARW.xmp`,
+/// reject as rating -1, darktable colour labels) instead of Lightroom's and
+/// Capture One's (GitHub #35). Read by [MetadataRepository] on every read and
+/// write; persisted. Default off.
+
+abstract class _$DarktableSidecars extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override

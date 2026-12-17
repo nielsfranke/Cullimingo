@@ -47,11 +47,16 @@ class MetadataRepository {
   /// [embedInJpeg] (optional) is asked on every write whether JPEGs should
   /// also get the marks as embedded XMP (Settings → JPEG metadata, GitHub
   /// #32); null means never.
+  ///
+  /// [darktableSidecars] (optional) is asked on every read and write whether
+  /// to use darktable's per-file sidecars and dialect (Settings → darktable,
+  /// GitHub #35); null means never.
   const MetadataRepository(
     AppDatabase db, {
     this.onSync,
     this.onWriteError,
     this.embedInJpeg,
+    this.darktableSidecars,
   }) : _db = db;
 
   // The read-model database. Private: queries stay behind named AppDatabase
@@ -66,6 +71,11 @@ class MetadataRepository {
 
   /// Whether to embed marks in JPEGs too (see the constructor).
   final bool Function()? embedInJpeg;
+
+  /// Whether darktable's sidecars are used (see the constructor).
+  final bool Function()? darktableSidecars;
+
+  bool get _darktable => darktableSidecars?.call() ?? false;
 
   /// Mirrors a photo's current marks out to its XMP sidecar (call after a
   /// rating/flag/colour/keyword change) and records the new sidecar mtime so a
@@ -108,7 +118,7 @@ class MetadataRepository {
     final failed = <int>{};
     // One folder listing for the whole batch (RAW+JPEG pairing, see
     // [SidecarResolver]).
-    final resolver = SidecarResolver();
+    final resolver = SidecarResolver(darktable: _darktable);
     final embed = embedInJpeg?.call() ?? false;
     var next = 0;
     Future<void> worker() async {
@@ -276,7 +286,10 @@ class MetadataRepository {
     final paths = [for (final photo in targets) photo.path];
     // `compute` sends only [paths] to the isolate — a closure over `readMarks`
     // here would capture `this` (and the unsendable drift `db`) with it.
-    final reads = await compute(readMarksForPaths, paths);
+    final reads = await compute(readMarksForPathsIn, (
+      paths: paths,
+      darktable: _darktable,
+    ));
 
     // Apply them in a SINGLE batch so the drift stream re-emits once, not once
     // per photo. A per-row write made ratings/flags trickle in after the
@@ -362,7 +375,10 @@ class MetadataRepository {
     final queries = [for (final photo in rows) (photo.path, photo.xmpMtime)];
     // `compute` sends only [queries] to the isolate — a closure here would
     // capture `this` (and the unsendable drift `db`) with it.
-    final states = await compute(readSidecarSyncStates, queries);
+    final states = await compute(readSidecarSyncStatesIn, (
+      queries: queries,
+      darktable: _darktable,
+    ));
 
     var updated = 0;
     var conflicts = 0;

@@ -58,8 +58,11 @@ void main() {
         hasStemSidecar: stem,
       );
 
-      // RAW keeps the LR/C1 stem sidecar whatever sits next to it.
-      expect(choose('/x/A.ARW', file: true), '/x/A.xmp');
+      // RAW keeps the LR/C1 stem sidecar…
+      expect(choose('/x/A.ARW', file: true, stem: true), '/x/A.xmp');
+      expect(choose('/x/A.ARW'), '/x/A.xmp');
+      // …unless only darktable's per-file one exists (#35).
+      expect(choose('/x/A.ARW', file: true), '/x/A.ARW.xmp');
       // Paired JPEG → per-file sidecar, even while the shared one exists.
       expect(choose('/x/A.JPG', raw: true, stem: true), '/x/A.JPG.xmp');
       // Lone JPEG → stem sidecar as before…
