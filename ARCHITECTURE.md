@@ -26,8 +26,9 @@ packages/
   else uses codegen.
 - **Read model vs. truth:** drift (SQLite) is the fast read model the UI binds
   to; the filesystem + XMP sidecars are the durable source of truth. Sync on
-  import and on manual refresh (⌘R re-scans the folder; sidecars resync on
-  focus/refresh) — there is **no** filesystem watcher. A refresh only removes
+  import and on manual refresh (⌘R re-scans the folder *and* re-reads the
+  sidecars, since 1.17.1 — before that it only picked up added/removed files;
+  reopening a folder does both too) — there is **no** filesystem watcher. A refresh only removes
   rows when the listing is complete: a missing/empty root, or a scan that
   couldn't read part of the folder (`FolderScan.unreadable`), adds and
   updates but never deletes. The ingest scan reports the same unreadable

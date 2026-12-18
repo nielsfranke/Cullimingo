@@ -3,6 +3,15 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Fixed
+- **Refresh (Ctrl+R / ⌘R) now picks up marks changed in other programs**
+  (#35): ratings, flags, labels and metadata edited in darktable, Lightroom or
+  Capture One since the folder was opened. Before, Refresh only found added
+  or removed files; changed sidecars were read only when the folder was
+  reopened or via ⋮ → Re-sync sidecars from disk.
+
 ## 1.17.0 — 2026-12-17
 
 ### Added

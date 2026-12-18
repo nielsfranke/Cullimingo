@@ -514,15 +514,33 @@ mixin _CullWorkspace on _CullGrid {
       );
       return;
     }
+    // Also re-read the sidecars: marks edited in darktable, Lightroom or
+    // Capture One since the last sync (GitHub #35 — a refresh used to pick up
+    // only added/removed files, so outside rating changes never arrived).
+    final marks = await ref
+        .read(metadataRepositoryProvider)
+        .syncSidecarsFromDisk(importId);
+    if (!mounted) return;
     final upToDate =
-        result.added == 0 && result.removed == 0 && result.changedPaths.isEmpty;
+        result.added == 0 &&
+        result.removed == 0 &&
+        result.changedPaths.isEmpty &&
+        marks.isEmpty;
+    final parts = <String>[
+      if (result.added > 0 || result.removed > 0)
+        '+${result.added} / −${result.removed} photo(s)',
+      if (result.changedPaths.isNotEmpty)
+        '${result.changedPaths.length} changed',
+      if (marks.updated > 0) '${marks.updated} mark(s) from disk',
+      if (marks.conflicts > 0) '${marks.conflicts} conflict(s)',
+    ];
     _notify(
-      upToDate
-          ? 'Folder up to date'
-          : 'Refreshed: +${result.added} / −${result.removed} photo(s)'
-                '${result.changedPaths.isEmpty ? '' : ' · '
-                          '${result.changedPaths.length} changed'}',
-      kind: upToDate ? NoticeKind.info : NoticeKind.success,
+      upToDate ? 'Folder up to date' : 'Refreshed: ${parts.join(' · ')}',
+      kind: upToDate
+          ? NoticeKind.info
+          : marks.conflicts > 0
+          ? NoticeKind.warning
+          : NoticeKind.success,
     );
   }
 
