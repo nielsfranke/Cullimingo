@@ -3,7 +3,7 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
-## Unreleased
+## 1.17.1 — 2026-12-18
 
 ### Fixed
 - **Refresh (Ctrl+R / ⌘R) now picks up marks changed in other programs**
