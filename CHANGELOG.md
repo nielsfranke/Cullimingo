@@ -3,7 +3,7 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
-## Unreleased
+## 1.18.0 — 2026-12-19
 
 ### Added
 - **Only import picks** (#36). Cull on the card and copy just the keepers
