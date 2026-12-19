@@ -52,6 +52,7 @@ import 'package:cullimingo/features/handoff/domain/external_editor.dart';
 import 'package:cullimingo/features/handoff/presentation/contactsheet_dialog.dart';
 import 'package:cullimingo/features/handoff/presentation/send_to_providers.dart';
 import 'package:cullimingo/features/handoff/presentation/transfer_dialog.dart';
+import 'package:cullimingo/features/ingest/data/ingest_service.dart';
 import 'package:cullimingo/features/ingest/data/removable_media.dart';
 import 'package:cullimingo/features/ingest/data/volume_detector.dart';
 import 'package:cullimingo/features/ingest/presentation/ingest_dialog.dart';

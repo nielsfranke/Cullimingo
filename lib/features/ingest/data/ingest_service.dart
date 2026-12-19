@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:cullimingo/core/files/part_cleanup.dart';
 import 'package:cullimingo/core/files/rel_path.dart';
@@ -6,6 +7,7 @@ import 'package:cullimingo/core/files/sidecar_path.dart';
 import 'package:cullimingo/core/files/verified_copy.dart';
 import 'package:cullimingo/core/files/watched_copy.dart';
 import 'package:cullimingo/core/naming/rename_template.dart';
+import 'package:cullimingo/core/raw/preview_extractor.dart';
 import 'package:cullimingo/features/library/data/folder_scanner.dart';
 import 'package:path/path.dart' as p;
 
@@ -35,6 +37,71 @@ class IngestSource {
 
   /// Sibling sidecar/companion file paths to carry along (`.xmp`, `.thm`, …).
   final List<String> companions;
+}
+
+/// The active tab's picks when Import was opened. Match the full path so
+/// repeated camera filenames in other DCIM folders never count as picks.
+class IngestPicks {
+  /// Takes a snapshot, using the host's path comparison rules.
+  IngestPicks({
+    required this.folder,
+    required this.filterActive,
+    required Iterable<String> paths,
+  }) : _paths = HashSet<String>(equals: p.equals, hashCode: p.hash)
+         ..addAll(paths);
+
+  /// Folder open in the cull grid (possibly a subfolder on a card).
+  final String folder;
+
+  /// Whether the grid was showing Picks, including any extra grid filters.
+  final bool filterActive;
+
+  final Set<String> _paths;
+
+  /// The card can be opened at its root in one view and at DCIM in the other.
+  bool matches(String source) =>
+      p.equals(source, folder) ||
+      p.isWithin(source, folder) ||
+      p.isWithin(folder, source);
+
+  /// Intersects a fresh scan with the snapshot once, before date and type
+  /// filters. An empty result is meaningful and must never import everything.
+  List<IngestSource> select(List<IngestSource> sources) {
+    if (_paths.isEmpty) return const [];
+    // The scanner attaches IMG.xmp to both IMG.RAW and IMG.JPG. It belongs
+    // to the RAW even if only the JPEG was picked. Keep IMG.JPG.xmp and
+    // other companions, and leave the unfiltered scan intact.
+    final rawSidecars = {
+      for (final s in sources)
+        if (isRawPath(s.path)) stemSidecarPath(s.path).toLowerCase(),
+    };
+    final picked = <IngestSource>[];
+    for (final s in sources) {
+      if (!_paths.contains(s.path)) continue;
+      if (s.companions.isEmpty || isRawPath(s.path)) {
+        picked.add(s);
+        continue;
+      }
+      final stemXmp = stemSidecarPath(s.path).toLowerCase();
+      if (!rawSidecars.contains(stemXmp)) {
+        picked.add(s);
+        continue;
+      }
+      picked.add(
+        IngestSource(
+          path: s.path,
+          capturedAt: s.capturedAt,
+          camera: s.camera,
+          sizeBytes: s.sizeBytes,
+          companions: [
+            for (final c in s.companions)
+              if (c.toLowerCase() != stemXmp) c,
+          ],
+        ),
+      );
+    }
+    return picked;
+  }
 }
 
 /// A planned copy: one [source] to a destination-relative path [relPath].

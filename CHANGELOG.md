@@ -3,6 +3,14 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Added
+- **Only import picks** (#36). Cull on the card and copy just the keepers
+  to the destination and optional backup. With the Picks filter active,
+  Import starts with the visible picks on the matching source. The import
+  preview updates as you change the date and JPEG filters.
+
 ## 1.17.1 — 2026-12-18
 
 ### Fixed

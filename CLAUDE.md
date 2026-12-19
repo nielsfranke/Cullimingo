@@ -12,6 +12,7 @@ dart run build_runner watch --delete-conflicting-outputs   # keep running during
 flutter run -d macos                                       # or: -d linux / -d windows
 
 flutter test                                               # all unit/widget tests
+CULLIMINGO_SAMPLES=~/.cache/cullimingo/samples flutter test  # include local RAW/EXIF tests when expectations.json is present
 flutter test test/features/cull/some_test.dart             # single test file
 flutter test --plain-name "name substring"                 # single test by name
 flutter test integration_test/<file> -d macos              # integration tests need a device

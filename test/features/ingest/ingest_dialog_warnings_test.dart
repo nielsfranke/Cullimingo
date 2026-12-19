@@ -46,6 +46,7 @@ Future<DestinationCheck> _ok({
 Future<void> _pumpDialog(
   WidgetTester tester, {
   required SourceScan scan,
+  IngestPicks? picks,
   Future<DestinationCheck> Function({
         required List<String> roots,
         required List<PlannedCopy> files,
@@ -64,6 +65,7 @@ Future<void> _pumpDialog(
         home: Scaffold(
           body: IngestDialog(
             initialSource: _card,
+            picks: picks,
             initialDestination: _dest,
             volumeSearchRoots: const ['/cm-no-root'],
             scan: (_) async => scan,
@@ -94,6 +96,45 @@ Future<void> _import(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('the picks preview, space check, copies and summary agree', (
+    tester,
+  ) async {
+    final checked = <String>[];
+    final copied = <String>[];
+    const pick = '$_card/DCIM/A002.ARW';
+    await _pumpDialog(
+      tester,
+      scan: _scanWith(unreadable: _locked),
+      picks: IngestPicks(folder: _card, filterActive: true, paths: [pick]),
+      check:
+          ({
+            required roots,
+            required files,
+            rememberedMounts = const {},
+          }) async {
+            checked.addAll(files.map((f) => f.source));
+            return const DestinationCheck();
+          },
+      copier:
+          ({
+            required source,
+            required destinations,
+            verify = true,
+            alwaysVerify = const {},
+          }) async {
+            copied.add(source);
+            return CopyResult(source: source, outcome: CopyOutcome.copied);
+          },
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Import 1 photo'));
+    await _settle(tester);
+    expect(checked, [pick]);
+    expect(copied, [pick]);
+    expect(find.text('Excluded by filters'), findsOneWidget);
+    expect(find.text("Couldn't read on the source"), findsOneWidget);
+    expect(find.text('Import complete'), findsNothing);
+  });
+
   testWidgets('warns before importing when part of the card is unreadable', (
     tester,
   ) async {

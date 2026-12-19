@@ -4,6 +4,9 @@ import 'package:cullimingo/core/raw/preview_extractor.dart';
 import 'package:cullimingo/features/cull/presentation/cull_page.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/photo_cell.dart';
+import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
+import 'package:cullimingo/features/ingest/data/ingest_service.dart';
+import 'package:cullimingo/features/ingest/presentation/ingest_dialog.dart';
 import 'package:cullimingo/features/metadata/data/metadata_repository.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:drift/drift.dart' show Value;
@@ -117,6 +120,28 @@ void main() {
     await tester.tap(find.textContaining('Picks'));
     await tester.pump();
     expect(find.byType(PhotoCell), findsOneWidget);
+
+    // Add a second pick. With the rating filter on, only the first shot
+    // qualifies even though the second shot was selected with Space.
+    final photos = await rows();
+    await tester.runAsync(
+      () => db.setFlagAll([photos.first.id], PickFlag.pick),
+    );
+    await tester.pump();
+    expect(find.byType(PhotoCell), findsNWidgets(2));
+    container.read(photoFilterControllerProvider.notifier).toggleMinRating(3);
+    await tester.pump();
+    expect(find.byType(PhotoCell), findsOneWidget);
+    await tester.tap(find.text('Import'));
+    await tester.pump();
+    final picks = tester.widget<IngestDialog>(find.byType(IngestDialog)).picks!;
+    expect(picks.folder, '/shoot');
+    expect(picks.filterActive, isTrue);
+    final files = [
+      for (final row in photos)
+        IngestSource(path: row.path, capturedAt: row.mtime),
+    ];
+    expect(picks.select(files).single.path, '/shoot/DSC_0001.jpg');
   });
 
   testWidgets('Cmd+A selects every photo in the grid', (tester) async {

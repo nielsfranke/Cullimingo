@@ -180,16 +180,35 @@ mixin _CullWorkspace on _CullGrid {
   // auto-open a second one on top.
   bool _ingestDialogOpen = false;
 
+  // With Picks on, honour the exact grid result (including e.g. a rating
+  // filter). Otherwise offer all picks in the tab as an opt-in. A selection
+  // or the focused frame alone is never a pick.
+  IngestPicks? _ingestPicks() {
+    final tab = ref.read(workspaceProvider).active;
+    if (tab == null) return null;
+    final active =
+        ref.read(photoFilterControllerProvider).flag == PickFlag.pick;
+    final photos = active
+        ? ref.read(filteredPhotosProvider)
+        : ref.read(photosProvider).value ?? const <Photo>[];
+    return IngestPicks(
+      folder: tab.sourcePath,
+      filterActive: active,
+      paths: photos.where((p) => p.flag == PickFlag.pick).map((p) => p.path),
+    );
+  }
+
   /// Opens the Phase 3 ingest dialog (optionally preselecting [source], e.g. a
   /// just-inserted card); if it returns a destination root (the import ran),
   /// opens that folder in the grid.
   Future<void> _ingest([String? source]) async {
+    final picks = _ingestPicks();
     _ingestDialogOpen = true;
     final String? dest;
     try {
       dest = await showDialog<String>(
         context: context,
-        builder: (_) => IngestDialog(initialSource: source),
+        builder: (_) => IngestDialog(initialSource: source, picks: picks),
       );
     } finally {
       _ingestDialogOpen = false;

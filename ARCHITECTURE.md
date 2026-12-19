@@ -41,6 +41,14 @@ packages/
   by side, both full; `importId` only records who inserted the row. The
   "sub-folders" toggle is a view filter (direct children only) and deletes
   nothing.
+- **Import picks** (#36). `_ingestPicks` snapshots the active tab when the
+  dialog opens. The Picks filter uses the visible grid result, including
+  other filters. Manually enabling "Only import picks" otherwise uses every
+  pick in the tab. `IngestPicks` matches full paths against the card scan,
+  including when the tab is a DCIM subfolder. In `IngestDialog` a null
+  `_pickedSources` means no matching tab. An empty list means zero matches
+  and must keep a picks-only import disabled. A paired JPEG leaves the
+  shared-stem XMP with its RAW even if only the JPEG was picked.
 - **Delete = OS Trash** (`core/files/move_to_trash.dart`), never a silent hard
   delete. Where the trash refuses (network shares have none, GitHub #14) the
   user picks a fallback per run (`core/files/trash_fallback.dart`): a

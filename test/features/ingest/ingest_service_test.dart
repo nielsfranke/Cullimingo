@@ -506,6 +506,73 @@ void main() {
       expect(scan.unreadable, isEmpty);
     });
 
+    test(
+      'only picked files and their own XMP reach both destinations',
+      () async {
+        final card = Directory(p.join(tmp.path, 'CARD'))..createSync();
+        final dcim = Directory(p.join(card.path, 'DCIM'))..createSync();
+        final other = Directory(p.join(dcim.path, '101'))..createSync();
+        // EXIF-readable fixtures keep the test independent of LibRaw.
+        for (final name in ['A.ARW', 'A.JPG', 'B.ARW', 'B.JPG', 'C.JPG']) {
+          jpeg(
+            p.join('CARD', 'DCIM', name),
+            dateTimeOriginal: '2026:06:01 10:30:45',
+          );
+        }
+        for (final name in [
+          'A.xmp',
+          'A.JPG.xmp',
+          'B.xmp',
+          'B.ARW.xmp',
+          'B.JPG.xmp',
+          'C.xmp',
+          'video.MOV',
+        ]) {
+          File(p.join(dcim.path, name)).writeAsStringSync(name);
+        }
+        File(p.join(other.path, 'A.JPG')).writeAsStringSync('different shot');
+        final picks = IngestPicks(
+          folder: dcim.path,
+          filterActive: true,
+          paths: ['A.JPG', 'B.ARW', 'C.JPG'].map((n) => p.join(dcim.path, n)),
+        );
+        expect(picks.matches(card.path), isTrue);
+        expect(picks.matches(other.path), isTrue);
+        expect(picks.matches('${card.path}2'), isFalse);
+        final scan = await scanSources(card.path);
+        final plan = buildPlan(
+          sources: picks.select(scan.sources),
+          template: RenameTemplate.keepNames,
+        );
+        expect(plan.items, hasLength(3));
+        final roots = [p.join(tmp.path, 'primary'), p.join(tmp.path, 'backup')];
+        final ticks = await runIngest(
+          plan: plan,
+          destinationRoots: roots,
+          copier: verifiedCopy,
+        ).toList();
+        expect(ticks.map((t) => t.last.ok), everyElement(isTrue));
+        for (final root in roots) {
+          final files = Directory(root).listSync().whereType<File>();
+          expect(files.map((f) => p.basename(f.path)).toSet(), {
+            'A.JPG',
+            'A.JPG.xmp',
+            'B.ARW',
+            'B.xmp',
+            'B.ARW.xmp',
+            'C.JPG',
+            'C.xmp',
+          });
+          for (final file in files) {
+            final original = File(p.join(dcim.path, p.basename(file.path)));
+            expect(file.readAsBytesSync(), original.readAsBytesSync());
+          }
+        }
+        expect(File(p.join(dcim.path, 'A.ARW')).existsSync(), isTrue);
+        expect(File(p.join(dcim.path, 'B.JPG')).existsSync(), isTrue);
+      },
+    );
+
     test('no or impossible EXIF date falls back to the file date', () async {
       jpeg('none.jpg');
       jpeg('bad.jpg', dateTimeOriginal: '2026:02:31 10:00:00');

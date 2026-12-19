@@ -99,10 +99,12 @@ All builds are self-contained — no Homebrew, apt or other libraries needed. Se
 - **Ingest** — verified (SHA-256) card import with a token-based rename template,
   dual-destination (the backup is always read back), throughput readout, and
   auto card-detect that opens Import on insert. Pick which shooting days to
-  bring in, with or without the JPEGs. Copies land under a hidden part name
-  and are published only once verified, never replacing an existing file; a
-  full disk or an unplugged destination is caught before anything is copied,
-  and a partly unreadable card is reported instead of passing as imported.
+  bring in, with or without the JPEGs. To cull before copying, open the card,
+  flag keepers with `P`, then choose **Import → Only import picks**. Turn on
+  the Picks filter first to import just the picks visible in the grid.
+  Cullimingo writes to hidden temporary files and never replaces existing
+  files. It checks for full or disconnected drives before copying and warns
+  you if it couldn't read part of the card.
 - **Metadata & interop** — XMP sidecars round-trip rating + colour + keywords
   with Capture One and Lightroom (read embedded XMP too); pick/reject lives in a
   private `cullimingo:` namespace. Re-sync adopts external edits, flags conflicts.

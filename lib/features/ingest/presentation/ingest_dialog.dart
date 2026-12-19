@@ -9,6 +9,7 @@ import 'package:cullimingo/core/files/verified_copy.dart';
 import 'package:cullimingo/core/logging/app_logger.dart';
 import 'package:cullimingo/core/naming/rename_template.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
+import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/ingest/data/ingest_service.dart';
 import 'package:cullimingo/features/ingest/data/volume_detector.dart';
 import 'package:cullimingo/features/ingest/presentation/free_space_line.dart';
@@ -32,6 +33,7 @@ class IngestDialog extends ConsumerStatefulWidget {
   /// sees finish.
   const IngestDialog({
     this.initialSource,
+    this.picks,
     this.volumeSearchRoots,
     @visibleForTesting this.initialDestination,
     @visibleForTesting this.scan = scanSources,
@@ -43,6 +45,9 @@ class IngestDialog extends ConsumerStatefulWidget {
 
   /// Source path to preselect, if any.
   final String? initialSource;
+
+  /// Picks from the active tab, available only on a matching source.
+  final IngestPicks? picks;
 
   /// Override for [listVolumes] search roots (tests).
   final List<String>? volumeSearchRoots;
@@ -94,6 +99,10 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
   // shoot name only re-runs the (instant, pure) buildPlan — no re-scan, no
   // flicker. Re-scan only when the source changes.
   List<IngestSource>? _sources;
+  // Null for a different card, empty when this source has no matching picks.
+  // The toggle belongs to this scan only, never to the saved import settings.
+  List<IngestSource>? _pickedSources;
+  bool _onlyPicks = false;
   String? _scannedKey;
   // What the cached scan couldn't read on the source — warned about before
   // the run and carried into the summary, so a partly unreadable card never
@@ -210,99 +219,92 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
     if (!mounted) return;
     setState(() {
       _volumes = vols;
-      // Auto-select a likely camera card as the source.
-      _source ??= vols.where((v) => v.hasDcim).map((v) => v.path).firstOrNull;
+      // An explicitly chosen card always wins. With Picks active, prefer
+      // the card being culled if more than one is mounted.
+      final cards = vols.where((v) => v.hasDcim).map((v) => v.path);
+      final picks = widget.picks;
+      _source ??= picks != null && picks.filterActive
+          ? cards.where(picks.matches).firstOrNull ??
+                cards.firstOrNull ??
+                picks.folder
+          : cards.firstOrNull;
     });
     await _refresh();
   }
 
-  /// Scans the source only when needed (the source changed), then rebuilds
-  /// the plan. Cheap calls (shoot/template tweaks) skip the scan.
   // A whole-drive root in the volume list that isn't a camera card — scanning
   // an entire disk (e.g. an external drive) is never wanted and can OOM.
   bool _isWholeDriveRoot(String path) =>
       _volumes.any((v) => v.path == path && !v.hasDcim);
 
+  /// Keep a cached scan for naming and filter changes. A different source
+  /// invalidates the entire plan, including its picks, before any await.
   Future<void> _refresh() async {
     final source = _source;
-    if (source == null) {
-      setState(() {
-        _sources = null;
-        _unreadable = const [];
-        _plan = null;
-        _wholeDrive = false;
-        _excludedDates.clear();
-      });
+    if (_sources != null && source == _scannedKey) {
+      _rebuildPlan();
       return;
     }
-    if (_isWholeDriveRoot(source)) {
-      setState(() {
-        _sources = null;
-        _unreadable = const [];
-        _plan = null;
-        _wholeDrive = true;
-        _excludedDates.clear();
-      });
-      return;
-    }
-    _wholeDrive = false;
-    // The scan always includes videos and caches them; the "include videos"
-    // toggle just filters the plan (see `_visibleSources`), so flipping it is
-    // instant and never re-scans the card. EXIF (capture date + camera) is
-    // always read, so the naming template isn't part of the key either.
-    final key = source;
-    if (_sources == null || _scannedKey != key) {
-      // Overlapping scans (slow card scan still running while the user picks
-      // another source) used to land in completion order — source A's files
-      // could end up under source B's dropdown and get imported. Only the
-      // newest scan may touch the state, and its result is only adopted when
-      // the source it scanned is still the one selected.
-      final seq = ++_scanSeq;
-      setState(() {
-        _scanning = true;
-        _scanError = null;
-        // Drop the previous scan's plan: while this one runs (or if it fails)
-        // Import used to stay enabled and copy the *previous* source — pick
-        // card A, switch to card B, and "Import N photos" imported A.
-        _sources = null;
-        _scannedKey = null;
-        _unreadable = const [];
-        _plan = null;
-      });
-      final SourceScan scan;
-      try {
-        // Always scans videos too (scanSources defaults includeVideos: true);
-        // the toggle filters the plan, not the scan.
-        scan = await widget.scan(source);
-      } on Object catch (e) {
-        // Never leave the dialog stuck on "Scanning…": surface the failure and
-        // let the user pick another source or retry.
+    // Overlapping scans can finish out of order. Only the latest request
+    // may populate the plan, even if the new source won't be scanned.
+    final seq = ++_scanSeq;
+    setState(() {
+      _wholeDrive = source != null && _isWholeDriveRoot(source);
+      _scanning = source != null && !_wholeDrive;
+      _scanError = null;
+      _scannedKey = null;
+      _sources = null;
+      _pickedSources = null;
+      _onlyPicks = false;
+      _unreadable = const [];
+      _plan = null;
+      _excludedDates.clear();
+    });
+    if (source == null || _wholeDrive) return;
+
+    final picks = widget.picks;
+    final matching = picks != null && picks.matches(source);
+    final SourceScan scan;
+    try {
+      // Picks reach the grid before their XMP files reach the card. Listing
+      // the folder too soon would leave those files out of both copies.
+      if (matching && ref.read(sidecarSyncProvider) > 0) {
+        await ref.read(sidecarSyncProvider.notifier).drain();
         if (!mounted || seq != _scanSeq) return;
-        setState(() {
-          _scanning = false;
-          _scanError = '$e';
-        });
-        return;
+        if (ref.read(sidecarSyncProvider) > 0) {
+          setState(() {
+            _scanning = false;
+            _scanError = 'Still saving marks. Retry when syncing finishes.';
+          });
+          return;
+        }
       }
+      // Always scan videos and EXIF too, so filters never require a re-scan.
+      scan = await widget.scan(source);
+    } on Object catch (e) {
       if (!mounted || seq != _scanSeq) return;
-      if (key == _source) {
-        _sources = scan.sources;
-        _unreadable = scan.unreadable;
-        _scannedKey = key;
-        // A fresh scan may cover different capture dates than before, so any
-        // earlier exclusions no longer mean anything — start unfiltered.
-        _excludedDates.clear();
-      }
-      setState(() => _scanning = false);
+      setState(() {
+        _scanning = false;
+        _scanError = '$e';
+      });
+      return;
+    }
+    if (!mounted || seq != _scanSeq || source != _source) return;
+    _scanning = false;
+    _sources = scan.sources;
+    _unreadable = scan.unreadable;
+    _scannedKey = source;
+    if (matching) {
+      _pickedSources = picks.select(scan.sources);
+      _onlyPicks = picks.filterActive;
     }
     _rebuildPlan();
   }
 
-  /// The cached scan minus videos when "include videos" is off — the set the
-  /// plan and the date chips are built from. Filtering here (not in the scan)
-  /// keeps the videos toggle instant.
+  /// The plan, date chips and naming example share these cached sources.
+  /// Videos never appear in the cull grid, so they cannot be picks.
   List<IngestSource> get _visibleSources {
-    final sources = _sources;
+    final sources = _onlyPicks ? _pickedSources : _sources;
     if (sources == null) return const [];
     if (_includeVideos && _includeJpegs) return sources;
     return [
@@ -338,12 +340,12 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
     _rebuildPlan();
   }
 
-  /// Rebuilds the plan from the cached sources, minus videos (when off) and any
-  /// excluded capture dates — pure and instant (no I/O, no re-scan).
+  /// Rebuilds the plan from the cached sources without re-scanning.
   void _rebuildPlan() {
     if (_sources == null) return;
     final included = excludeCaptureDates(_visibleSources, _excludedDates);
     setState(() {
+      _destProblems = const [];
       _plan = buildPlan(
         sources: included,
         template: _template,
@@ -546,7 +548,15 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
               const SizedBox(height: AppSpacing.lg),
               Flexible(
                 child: SingleChildScrollView(
-                  child: _summary != null ? _summaryView() : _form(),
+                  child: _summary != null
+                      ? _summaryView()
+                      : IgnorePointer(
+                          ignoring: _running,
+                          child: ExcludeFocus(
+                            excluding: _running,
+                            child: _form(),
+                          ),
+                        ),
                 ),
               ),
               // Progress lives outside the scroll area so it's always visible.
@@ -583,6 +593,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
 
   Widget _sourceCard() {
     final status = _scanStatus();
+    final dates = _dateCounts;
     return DialogCard(
       title: 'Source',
       children: [
@@ -604,9 +615,30 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
           const SizedBox(height: AppSpacing.sm),
           _unreadableWarning(),
         ],
-        if (_dateCounts.length > 1) ...[
+        if (_pickedSources case final picks?)
+          DialogCheckbox(
+            label: 'Only import picks',
+            trailing: Text(
+              widget.picks!.filterActive
+                  ? '${picks.length} from the filtered grid'
+                  : '${picks.length} from the open folder',
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+            value: _onlyPicks,
+            onChanged: (v) {
+              _onlyPicks = v ?? false;
+              _rebuildPlan();
+            },
+          ),
+        // A single day left by the picks/type filters may itself be
+        // excluded. Keep its chip accessible so it can be re-included.
+        if (dates.length > 1 ||
+            dates.any((e) => _excludedDates.contains(e.key))) ...[
           const SizedBox(height: AppSpacing.md),
-          _dayFilter(),
+          _dayFilter(dates),
         ],
         const SizedBox(height: AppSpacing.xs),
         // File-type filters belong to the source (they narrow what's taken
@@ -627,20 +659,21 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
                 ),
               ),
             ),
-            Expanded(
-              child: Tooltip(
-                message: 'Videos are copied alongside the photos',
-                child: DialogCheckbox(
-                  value: _includeVideos,
-                  onChanged: (v) {
-                    setState(() => _includeVideos = v ?? true);
-                    // Instant: videos were already scanned, this re-filters.
-                    _rebuildPlan();
-                  },
-                  label: 'Include videos',
+            if (!_onlyPicks)
+              Expanded(
+                child: Tooltip(
+                  message: 'Videos are copied alongside the photos',
+                  child: DialogCheckbox(
+                    value: _includeVideos,
+                    onChanged: (v) {
+                      setState(() => _includeVideos = v ?? true);
+                      // Instant: videos were already scanned, this re-filters.
+                      _rebuildPlan();
+                    },
+                    label: 'Include videos',
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ],
@@ -769,12 +802,11 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
 
   /// A day-per-chip breakdown of the scan, so a card carrying more than one
   /// shoot's leftovers (an old day mixed in with today's) can be narrowed down
-  /// before import — tapping a day excludes/re-includes it. Only shown when
-  /// the scan actually found more than one distinct capture date. Chips are
+  /// before import — tapping a day excludes/re-includes it. Chips are
   /// grouped by year (cards routinely span several) and run newest-first,
   /// since the recent shoot is almost always the one being imported.
-  Widget _dayFilter() {
-    final counts = _dateCounts.reversed.toList(); // newest first
+  Widget _dayFilter(List<MapEntry<DateTime, int>> dates) {
+    final counts = dates.reversed.toList(); // newest first
     final byYear = <int, List<MapEntry<DateTime, int>>>{};
     for (final entry in counts) {
       byYear.putIfAbsent(entry.key.year, () => []).add(entry);
@@ -943,6 +975,13 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
     }
     final plan = _plan;
     if (plan == null || plan.items.isEmpty) {
+      if (_onlyPicks && _pickedSources!.isEmpty) {
+        return const Text(
+          'No matching picks on this source. Turn off “Only import picks” '
+          'to include other files.',
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+        );
+      }
       // Distinguish a genuinely empty source from one the filters emptied, so
       // the fix (re-include a day / file type) is obvious.
       final scannedSomething = (_sources ?? const []).isNotEmpty;
@@ -1061,6 +1100,8 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
           s.copied,
         ),
         _statRow('Already present (skipped)', s.skipped),
+        if (_onlyPicks)
+          _statRow('Excluded by filters', _sources!.length - s.planned),
         if (s.notStarted > 0) _statRow('Not copied (cancelled)', s.notStarted),
         if (s.conflicts > 0) _statRow('Conflicts (kept existing)', s.conflicts),
         if (s.stillBeingWritten > 0)
