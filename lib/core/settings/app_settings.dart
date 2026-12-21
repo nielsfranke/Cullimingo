@@ -153,6 +153,14 @@ class AppSettings {
   Future<void> setLastContactSheet(Map<String, dynamic> settings) =>
       _setAll({'lastContactSheet': settings});
 
+  /// Raw `{folder: link}` map of which ContactSheet gallery each shoot folder
+  /// was uploaded to (parsed by `parseCsLinks` in the handoff layer).
+  Object? get contactSheetLinks => _data['contactSheetLinks'];
+
+  /// Stores the folder → gallery links (see [contactSheetLinks]).
+  Future<void> setContactSheetLinks(Map<String, Object?> links) =>
+      _setAll({'contactSheetLinks': links});
+
   /// The configured "Send to" editors as raw persisted maps (`{label, path}`);
   /// empty when none set. The handoff layer parses these into `ExternalEditor`s
   /// (`BUILD_PLAN.md` §7).

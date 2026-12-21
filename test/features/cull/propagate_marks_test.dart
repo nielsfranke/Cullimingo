@@ -4,6 +4,7 @@ import 'package:cullimingo/core/raw/preview_extractor.dart';
 import 'package:cullimingo/features/cull/presentation/cull_page.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/metadata/data/metadata_repository.dart';
+import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -143,6 +144,30 @@ void main() {
     final rated = rows!.where((r) => r.rating == 5).map((r) => r.id).toList();
     expect(rated, [ids.first]);
   });
+
+  // ContactSheet pull: the client only saw the 0 EV frame; with `grow` the
+  // pulled colour follows the propagate setting like a batch mark does.
+  for (final propagate in [true, false]) {
+    testWidgets('a pulled colour with propagation '
+        '${propagate ? 'on marks the bracket' : 'off marks one frame'}', (
+      tester,
+    ) async {
+      final ids = await pumpPage(tester, propagate: propagate);
+      await container
+          .read(cullControllerProvider.notifier)
+          .setColorForIds({ids.first}, ColorLabel.green, grow: true);
+      await tester.pump();
+
+      final rows = await tester.runAsync(
+        () => db.watchPhotosForImport(importId).first,
+      );
+      final green = {
+        for (final r in rows!)
+          if (r.colorLabel == ColorLabel.green) r.id,
+      };
+      expect(green, propagate ? ids.toSet() : {ids.first});
+    });
+  }
 
   // GitHub #4: the loupe marks one photo, but must still honour the setting.
   for (final propagate in [true, false]) {

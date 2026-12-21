@@ -5,10 +5,14 @@ import 'dart:io';
 import 'package:cullimingo/core/secrets/secret_store.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/features/export/domain/export_plan.dart';
+import 'package:cullimingo/features/handoff/data/contactsheet_client.dart';
+import 'package:cullimingo/features/handoff/domain/pull_marks.dart';
 import 'package:cullimingo/features/handoff/presentation/contactsheet_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 // Test-only transitive deps (via path_provider) for mocking the platform.
 // ignore: depend_on_referenced_packages
@@ -51,11 +55,18 @@ void main() {
     WidgetTester tester, {
     List<ExportSource>? sources,
     bool pullMode = false,
+    bool nothingSelected = false,
+    String? folder,
+    http.Client? httpClient,
   }) async {
     ContactSheetAction? result;
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [secretStoreProvider.overrideWithValue(secrets)],
+        overrides: [
+          secretStoreProvider.overrideWithValue(secrets),
+          if (httpClient != null)
+            contactSheetHttpClientProvider.overrideWithValue(() => httpClient),
+        ],
         child: MaterialApp(
           home: Scaffold(
             body: Builder(
@@ -64,6 +75,8 @@ void main() {
                   context,
                   sources: sources ?? [_src('/s/a.JPG')],
                   initialPullMode: pullMode,
+                  nothingSelected: nothingSelected,
+                  folder: folder,
                 ),
                 child: const Text('open'),
               ),
@@ -144,6 +157,15 @@ void main() {
       'size': 2048,
       'quality': 85,
       'importCollections': true,
+      'pullFilter': 'all',
+      'job': {
+        'enabled': false,
+        'parentId': null,
+        'yearLevel': true,
+        'uploadInto': 'Proofs',
+        'siblings': '',
+        'review': true,
+      },
     });
   });
 
@@ -211,5 +233,274 @@ void main() {
 
     expect(find.text('3072 px'), findsOneWidget);
     expect(tester.widget<Slider>(find.byType(Slider)).value, 70);
+  });
+
+  group('with galleries on the server', () {
+    // perfecthome / 2026 / Musterstrasse 12 / unbearbeitet zur Auswahl
+    final tree = [
+      {
+        'id': 'c1',
+        'name': 'perfecthome',
+        'share_token': 'tok-c1',
+        'children': [
+          {
+            'id': 'y26',
+            'name': '2026',
+            'share_token': 'tok-y26',
+            'children': [
+              {
+                'id': 'j1',
+                'name': 'Musterstrasse 12',
+                'share_token': 'tok-j1',
+                'children': [
+                  {
+                    'id': 's1',
+                    'name': 'unbearbeitet zur Auswahl',
+                    'share_token': 'tok-s1',
+                    'image_count': 12,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {'id': 'c2', 'name': 'Other', 'share_token': 'tok-c2'},
+    ];
+    final server = MockClient(
+      (req) async => http.Response(jsonEncode(tree), 200),
+    );
+
+    void configure([Map<String, Object?> extra = const {}]) {
+      settingsFile.writeAsStringSync(
+        jsonEncode({'csBaseUrl': 'https://cs.example.com', ...extra}),
+      );
+      secrets.secrets[contactSheetTokenKey] = 'cs_pat_x';
+    }
+
+    testWidgets('New shoot builds the plan from parent, year and folder', (
+      tester,
+    ) async {
+      configure();
+      final result = await pumpAndOpen(
+        tester,
+        sources: [_src('/shoots/2026-12-21 Seeblick_7/a.CR3')],
+        folder: '/shoots/2026-12-21 Seeblick_7',
+        httpClient: server,
+      );
+
+      await tester.tap(find.text('New shoot'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(DropdownButton<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('perfecthome').last);
+      await tester.pumpAndSettle();
+
+      // Year from the capture date, shoot from the folder name; the preview
+      // marks what exists and what will be created.
+      expect(find.text('2026  ·  exists'), findsOneWidget);
+      expect(find.text('Seeblick 7  ·  new'), findsOneWidget);
+      expect(
+        find.text('Proofs  ·  new  ·  upload here · Review'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Send 1'));
+      await tester.pumpAndSettle();
+      final request = (result()! as ContactSheetSend).request;
+      expect(request.folder, '/shoots/2026-12-21 Seeblick_7');
+      final job = request.job!;
+      expect(job.parentId, 'c1');
+      expect(job.year, '2026');
+      expect(job.jobName, 'Seeblick 7');
+      expect(job.uploadInto, 'Proofs');
+      expect(job.siblings, isEmpty);
+      expect(job.reviewMode, isTrue);
+      final saved = await drainSave(tester, 'lastContactSheet');
+      expect(
+        (saved['lastContactSheet'] as Map)['job'],
+        containsPair('enabled', true),
+      );
+    });
+
+    testWidgets('top level, no year, straight into the shoot', (tester) async {
+      configure();
+      final result = await pumpAndOpen(
+        tester,
+        folder: '/shoots/Smith Wedding',
+        httpClient: server,
+      );
+      await tester.tap(find.text('New shoot'));
+      await tester.pumpAndSettle();
+      // The layout's Change (the server row has one too).
+      await tester.ensureVisible(find.text('Change').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Change').last);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Group shoots by year'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Group shoots by year'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byWidgetPredicate(
+          (w) =>
+              w is TextField &&
+              w.decoration?.hintText == 'Blank = straight into the shoot',
+        ),
+        ' ',
+      );
+      await tester.pump();
+
+      await tester.enterText(
+        find.byWidgetPredicate(
+          (w) =>
+              w is TextField &&
+              w.decoration?.hintText == 'Optional, comma-separated, e.g. Final',
+        ),
+        'Final, web, final',
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('(Top level)  ·  exists'), findsOneWidget);
+      expect(
+        find.text('Smith Wedding  ·  new  ·  upload here · Review'),
+        findsOneWidget,
+      );
+      expect(find.text('Final  ·  new'), findsOneWidget);
+      expect(find.text('web  ·  new'), findsOneWidget);
+
+      await tester.tap(find.text('Send 1'));
+      await tester.pumpAndSettle();
+      final job = (result()! as ContactSheetSend).request.job!;
+      expect(job.parentId, isNull);
+      expect(job.year, isNull);
+      expect(job.uploadInto, isNull);
+      expect(job.siblings, ['Final', 'web']);
+      await drainSave(tester, 'lastContactSheet');
+    });
+
+    testWidgets('older settings: client and sibling carry over', (
+      tester,
+    ) async {
+      configure({
+        'lastContactSheet': {
+          'job': {
+            'enabled': true,
+            'clientId': 'c1',
+            'uploadInto': 'unbearbeitet zur Auswahl',
+            'sibling': 'bearbeitet',
+          },
+        },
+      });
+      await pumpAndOpen(
+        tester,
+        folder: '/shoots/Musterstrasse 12',
+        httpClient: server,
+      );
+
+      expect(
+        find.text(
+          'unbearbeitet zur Auswahl  ·  exists · 12 photos  ·  upload here',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('bearbeitet  ·  new'), findsOneWidget);
+    });
+
+    testWidgets('a linked folder opens on its gallery, keeps New shoot on', (
+      tester,
+    ) async {
+      configure({
+        'lastContactSheet': {
+          'job': {'enabled': true, 'parentId': 'c1'},
+        },
+        'contactSheetLinks': {
+          '/shoots/Musterstrasse 12': {
+            'galleryId': 's1',
+            'baseUrl': 'https://cs.example.com',
+            'updatedAt': '2026-12-21T10:00:00.000',
+          },
+        },
+      });
+      final result = await pumpAndOpen(
+        tester,
+        folder: '/shoots/Musterstrasse 12',
+        httpClient: server,
+      );
+
+      // The deep preselection is spelled out and visible in the tree.
+      expect(
+        find.text(
+          'Into: perfecthome / 2026 / Musterstrasse 12 / '
+          'unbearbeitet zur Auswahl',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('unbearbeitet zur Auswahl'), findsOneWidget);
+
+      await tester.tap(find.text('Send 1'));
+      await tester.pumpAndSettle();
+      expect((result()! as ContactSheetSend).request.galleryId, 's1');
+      final saved = await drainSave(tester, 'lastContactSheet');
+      expect(
+        (saved['lastContactSheet'] as Map)['job'],
+        containsPair('enabled', true),
+      );
+    });
+
+    testWidgets("the folder's linked gallery is preselected for a pull", (
+      tester,
+    ) async {
+      configure({
+        'lastContactSheet': {'galleryId': 'c2', 'onlyGreen': true},
+        'contactSheetLinks': {
+          '/shoots/Musterstrasse 12': {
+            'galleryId': 's1',
+            'baseUrl': 'https://cs.example.com',
+            'updatedAt': '2026-12-21T10:00:00.000',
+          },
+        },
+      });
+      final result = await pumpAndOpen(
+        tester,
+        pullMode: true,
+        folder: '/shoots/Musterstrasse 12',
+        httpClient: server,
+      );
+
+      // The old "only green" setting became the Green filter; switch to Liked.
+      final menu = find.byType(DropdownButton<PullFilter>);
+      await tester.ensureVisible(menu);
+      await tester.pumpAndSettle();
+      expect(find.text('Green'), findsOneWidget);
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Liked').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Pull marks'));
+      await tester.pumpAndSettle();
+
+      final request = (result()! as ContactSheetPull).request;
+      expect(request.galleryId, 's1');
+      expect(request.shareToken, 'tok-s1');
+      expect(request.filter, PullFilter.liked);
+      final saved = await drainSave(tester, 'lastContactSheet');
+      expect(
+        (saved['lastContactSheet'] as Map)['pullFilter'],
+        'liked',
+      );
+    });
+  });
+
+  testWidgets('with nothing selected the dialog says it sends everything', (
+    tester,
+  ) async {
+    await pumpAndOpen(
+      tester,
+      sources: [_src('/s/a.JPG'), _src('/s/b.JPG')],
+      nothingSelected: true,
+    );
+    expect(find.text('Send all 2'), findsOneWidget);
+    expect(find.textContaining('Nothing is selected'), findsOneWidget);
   });
 }

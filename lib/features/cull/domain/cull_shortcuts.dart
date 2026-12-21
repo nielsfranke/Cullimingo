@@ -139,7 +139,13 @@ enum CullAction {
 
   /// Show only JPEG files; pressed again, show all (GitHub #33). `L` for
   /// lossy — free across the keymap. Grid only. Rebindable.
-  showJpegOnly('Show: JPEG only', LogicalKeyboardKey.keyL);
+  showJpegOnly('Show: JPEG only', LogicalKeyboardKey.keyL),
+
+  /// Stack exposure brackets: show one cell (the normal exposure) per bracket,
+  /// pressed again, show every frame — the Grouping menu's "Stack brackets"
+  /// from the keyboard. `O` for "one per bracket" — free across the keymap.
+  /// Grid only. Rebindable.
+  stackBrackets('Stack brackets (one per bracket)', LogicalKeyboardKey.keyO);
 
   const CullAction(this.label, this.defaultKey);
 
@@ -180,9 +186,8 @@ class CullShortcuts {
   const CullShortcuts(this._bindings);
 
   /// The default keymap.
-  factory CullShortcuts.defaults() => CullShortcuts({
-    for (final a in CullAction.values) a: a.defaultKey,
-  });
+  factory CullShortcuts.defaults() =>
+      CullShortcuts({for (final a in CullAction.values) a: a.defaultKey});
 
   /// Builds from persisted [overrides] (action name → key id), falling back to
   /// defaults for anything unset or unknown.

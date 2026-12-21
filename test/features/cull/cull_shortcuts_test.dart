@@ -38,6 +38,8 @@ void main() {
     // RAW only on U (unprocessed), JPEG only on L (lossy) (#33).
     expect(s.keyFor(CullAction.showRawOnly), LogicalKeyboardKey.keyU);
     expect(s.keyFor(CullAction.showJpegOnly), LogicalKeyboardKey.keyL);
+    // Stack brackets (one cell per bracket) on O.
+    expect(s.keyFor(CullAction.stackBrackets), LogicalKeyboardKey.keyO);
     // No two actions share a key.
     final keys = [for (final a in CullAction.values) s.keyFor(a)];
     expect(keys.toSet().length, keys.length);

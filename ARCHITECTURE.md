@@ -158,6 +158,23 @@ packages/
   (`/Volumes`, `/media`, fstab) don't apply on Windows, where a gone drive
   letter leaves no folder behind.
 
+- **ContactSheet jobs and folder links** (`features/handoff/`): a send
+  resolves its gallery *before* rendering. A "New shoot"
+  (`GalleryJobPlan`: optional parent, optional year, shoot, optional upload
+  sub-gallery, siblings; `data/gallery_job.dart`) re-lists the tree, matches
+  each level among its siblings only (trimmed, case-folded), refuses an
+  ambiguous level before creating anything, then creates the missing levels.
+  Only the upload target (sub-gallery, or the shoot itself when there is none)
+  gets `mode: collaboration` (Review), and only when asked; other levels send
+  no mode, so the server inherits parent/preset. After an upload the shoot
+folder is linked to the gallery in `AppSettings.contactSheetLinks`
+  (`domain/cs_links.dart`: gallery id, server, uploaded local paths, plus the
+  uploads into earlier galleries from that folder; capped, oldest pruned). The dialog preselects the folder's (or nearest ancestor's)
+  link; a pull uses the uploaded paths to narrow a filename shared across
+  sub-folders, and pins the import + photo list before the network call so a
+  tab switch can't redirect its marks. The job logic is UI-free so a later
+  automation front end (MCP) can reuse it.
+
 ## Deviations from BUILD_PLAN.md (keep this list honest)
 - **Missing/tiny-preview RAW fallback:** embedded JPEGs remain the normal fast
   path, including previews smaller than the current loupe tier. When a RAW has

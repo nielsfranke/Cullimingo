@@ -269,11 +269,30 @@ mixin _CullJobs on _CullSelections {
   /// The paths a selection action (copy/move/send-to) acts on: the
   /// [CullSelection.markTargets] photos in current grid order — the selection
   /// when the focused photo is part of it, otherwise the focused photo alone.
+  ///
+  /// With brackets stacked, a reference cell stands in for its whole stack,
+  /// so — like dragging it out — the hidden ±EV siblings come along too
+  /// (in grid order after their reference frame).
   List<String> _selectionPaths() {
     final targets = ref.read(cullControllerProvider).markTargets;
+    final filtered = ref.read(filteredPhotosProvider);
+    if (!ref.read(photoFilterControllerProvider).collapseBrackets) {
+      return [
+        for (final photo in filtered)
+          if (targets.contains(photo.id)) photo.path,
+      ];
+    }
+    final groups = ref.read(bracketGroupsProvider);
+    final pathById = {
+      for (final photo in ref.read(photosProvider).value ?? const <Photo>[])
+        photo.id: photo.path,
+    };
+    final seen = <int>{};
     return [
-      for (final photo in ref.read(filteredPhotosProvider))
-        if (targets.contains(photo.id)) photo.path,
+      for (final photo in filtered)
+        if (targets.contains(photo.id))
+          for (final id in [photo.id, ...groups.groupOf(photo.id)])
+            if (seen.add(id) && pathById[id] != null) pathById[id]!,
     ];
   }
 
@@ -366,6 +385,8 @@ mixin _CullJobs on _CullSelections {
       context,
       sources: sources,
       initialPullMode: pullMode,
+      nothingSelected: ref.read(cullControllerProvider).selectedIds.isEmpty,
+      folder: ref.read(workspaceProvider).active?.sourcePath,
     );
     if (!mounted) return;
     // The connection may have just been configured — refresh the menu gate.
@@ -375,7 +396,8 @@ mixin _CullJobs on _CullSelections {
       case ContactSheetSend(:final request):
         await _jobRunner.runContactSheetSend(request);
       case ContactSheetPull(:final request):
-        await _jobRunner.runContactSheetPull(request);
+        final selected = await _jobRunner.runContactSheetPull(request);
+        if (mounted) _revealFirstSelected(selected);
       case null:
         break;
     }

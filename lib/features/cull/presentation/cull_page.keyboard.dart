@@ -118,6 +118,27 @@ mixin _CullKeyboard on _CullJobs {
       });
       return KeyEventResult.handled;
     }
+    // O: stack exposure brackets (one cell per bracket) / show every frame.
+    // Same placement rules as the file-type keys above.
+    if (!_loupeOpen &&
+        !_compareOpen &&
+        !HardwareKeyboard.instance.isMetaPressed &&
+        !HardwareKeyboard.instance.isControlPressed &&
+        fileTypeAction == CullAction.stackBrackets) {
+      if (event is KeyRepeatEvent) return KeyEventResult.handled;
+      if (ref.read(bracketGroupsProvider).referenceIds.isEmpty &&
+          !ref.read(photoFilterControllerProvider).collapseBrackets) {
+        _notify('No exposure brackets in this folder');
+        return KeyEventResult.handled;
+      }
+      ref.read(photoFilterControllerProvider.notifier).toggleCollapseBrackets();
+      _notify(
+        ref.read(photoFilterControllerProvider).collapseBrackets
+            ? 'Brackets stacked: one photo per bracket'
+            : 'Showing every bracket frame',
+      );
+      return KeyEventResult.handled;
+    }
     // Navigate over the filtered set the user actually sees.
     final photos = ref.read(filteredPhotosProvider);
     if (photos.isEmpty) return KeyEventResult.ignored;
@@ -301,9 +322,7 @@ mixin _CullKeyboard on _CullJobs {
     }
     if (action == CullAction.reject) {
       unawaited(
-        flagAs(
-          photo.flag == PickFlag.reject ? PickFlag.none : PickFlag.reject,
-        ),
+        flagAs(photo.flag == PickFlag.reject ? PickFlag.none : PickFlag.reject),
       );
       _advanceAfterMark(index, photos);
       return KeyEventResult.handled;

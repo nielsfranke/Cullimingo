@@ -7,11 +7,15 @@ import 'package:cullimingo/features/export/domain/export_plan.dart';
 import 'package:cullimingo/features/export/domain/export_preset.dart';
 import 'package:cullimingo/features/handoff/data/contactsheet_client.dart';
 import 'package:cullimingo/features/handoff/data/cs_credentials.dart';
+import 'package:cullimingo/features/handoff/domain/cs_links.dart';
 import 'package:cullimingo/features/handoff/domain/cs_models.dart';
+import 'package:cullimingo/features/handoff/domain/gallery_path.dart';
 import 'package:cullimingo/features/handoff/domain/gallery_tree.dart';
+import 'package:cullimingo/features/handoff/domain/pull_marks.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 
 /// What the ContactSheet dialog resolved to: a [ContactSheetSend] (upload) or a
 /// [ContactSheetPull] (fetch client marks). The page runs it non-modally (§7b).
@@ -46,7 +50,16 @@ class ContactSheetPullRequest {
     required this.shareToken,
     required this.galleryName,
     required this.importCollections,
+    this.galleryId,
+    this.filter = PullFilter.all,
   });
+
+  /// The gallery's id — looks up which local photos were uploaded into it,
+  /// so a mark lands on that photo and not on a same-named one elsewhere.
+  final String? galleryId;
+
+  /// Which client marks to apply and select.
+  final PullFilter filter;
 
   /// ContactSheet base URL.
   final String baseUrl;
@@ -77,7 +90,22 @@ class ContactSheetRequest {
     this.galleryId,
     this.newGalleryNames = const [],
     this.parentId,
+    this.job,
+    this.folder,
+    this.shareToken,
   });
+
+  /// The existing [galleryId]'s share token, for the "Copy link" action.
+  final String? shareToken;
+
+  /// A "new shoot" (parent / year / shoot / sub-galleries) to create or reuse;
+  /// when set, it decides the destination and [galleryId]/[newGalleryNames]
+  /// are ignored.
+  final GalleryJobPlan? job;
+
+  /// The shoot folder the photos came from, linked to the destination gallery
+  /// after a successful upload (null = don't link).
+  final String? folder;
 
   /// ContactSheet base URL.
   final String baseUrl;
@@ -107,17 +135,36 @@ class ContactSheetRequest {
 /// Shows the ContactSheet dialog for [sources] (send) — it can also pull marks
 /// from an existing gallery. Returns the chosen [ContactSheetAction], or null
 /// on cancel.
+///
+/// [nothingSelected] says [sources] is the whole visible set rather than a
+/// selection (the dialog warns before sending all of it). [folder] is the open
+/// shoot folder: its linked gallery is preselected, a new shoot's name is
+/// suggested from it, and a successful upload links it to the gallery.
 Future<ContactSheetAction?> showContactSheetDialog(
   BuildContext context, {
   required List<ExportSource> sources,
   bool initialPullMode = false,
+  bool nothingSelected = false,
+  String? folder,
 }) {
   return showDialog<ContactSheetAction>(
     context: context,
-    builder: (_) =>
-        _ContactSheetDialog(sources: sources, initialPullMode: initialPullMode),
+    builder: (_) => _ContactSheetDialog(
+      sources: sources,
+      initialPullMode: initialPullMode,
+      nothingSelected: nothingSelected,
+      folder: folder,
+    ),
   );
 }
+
+/// Default name of the sub-gallery a new shoot uploads into (the user's own
+/// names are remembered after the first send).
+const String defaultJobUploadInto = 'Proofs';
+
+// Dropdown value for "no parent" (DropdownButton can't select a null item
+// that differs from "nothing chosen").
+const String _topLevel = '';
 
 const List<({String label, int value})> _sizeChoices = [
   (label: '1024 px', value: 1024),
@@ -129,12 +176,20 @@ class _ContactSheetDialog extends ConsumerStatefulWidget {
   const _ContactSheetDialog({
     required this.sources,
     this.initialPullMode = false,
+    this.nothingSelected = false,
+    this.folder,
   });
 
   final List<ExportSource> sources;
 
   /// Open straight into Pull (fetch marks) rather than Send (upload).
   final bool initialPullMode;
+
+  /// [sources] is every visible photo, not a selection.
+  final bool nothingSelected;
+
+  /// The open shoot folder, or null.
+  final String? folder;
 
   @override
   ConsumerState<_ContactSheetDialog> createState() =>
@@ -179,6 +234,31 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
   // first use so a manual Reload never overrides a deliberate "New gallery…".
   String? _lastGalleryId;
 
+  // The open folder's linked gallery (it was uploaded there before) — wins
+  // over _lastGalleryId; consumed the same way.
+  String? _linkedGalleryId;
+
+  // Pull side: which client marks to apply.
+  PullFilter _pullFilter = PullFilter.all;
+
+  // Send side: "New shoot" — [parent /] [year /] shoot [/ sub-galleries] —
+  // instead of picking a gallery in the tree. _jobMode is what shows now;
+  // _jobModePreferred is the user's own choice, remembered (an already linked
+  // folder opens on its gallery without flipping that choice).
+  bool _jobMode = false;
+  bool _jobModePreferred = false;
+  // The rarely changed layout settings are folded into one summary line.
+  bool _editLayout = false;
+  String? _jobParentId;
+  bool _jobYearLevel = true;
+  bool _jobReview = true;
+  final TextEditingController _jobYear = TextEditingController();
+  final TextEditingController _jobName = TextEditingController();
+  final TextEditingController _jobUploadInto = TextEditingController(
+    text: defaultJobUploadInto,
+  );
+  final TextEditingController _jobSiblings = TextEditingController();
+
   CsGallery? get _selectedGallery {
     final id = _selectedGalleryId;
     if (id == null) return null;
@@ -188,6 +268,13 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
       if (row.gallery.id == id) return row.gallery;
     }
     return null;
+  }
+
+  /// The chosen gallery's full path (top level first), or null.
+  List<String>? get _selectedPath {
+    final id = _selectedGalleryId;
+    final tree = _galleries;
+    return id == null || tree == null ? null : galleryPathNames(tree, id);
   }
 
   @override
@@ -202,12 +289,22 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
   /// and hits Send.
   Future<void> _restore() async {
     final creds = await loadCsCredentials(ref.read(secretStoreProvider));
-    final last = (await AppSettings.load()).lastContactSheet;
+    final settings = await AppSettings.load();
+    final last = settings.lastContactSheet;
+    final folder = widget.folder;
+    final link = folder == null
+        ? null
+        : linkForFolder(
+            parseCsLinks(settings.contactSheetLinks),
+            folder,
+            creds.baseUrl,
+          );
     if (!mounted) return;
     setState(() {
       _baseUrl.text = creds.baseUrl;
       _token.text = creds.token;
       _editServer = !_canConnect;
+      _linkedGalleryId = link?.galleryId;
       if (last != null) {
         final size = (last['size'] as num?)?.toInt();
         if (_sizeChoices.any((c) => c.value == size)) _sizeValue = size!;
@@ -215,8 +312,32 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
         if (quality != null) _quality = quality.clamp(50, 100);
         _importCollections =
             last['importCollections'] as bool? ?? _importCollections;
+        _pullFilter = last.containsKey('pullFilter')
+            ? PullFilter.parse(last['pullFilter'])
+            // Settings from before the filter menu.
+            : (last['onlyGreen'] == true ? PullFilter.green : PullFilter.all);
         _lastGalleryId = last['galleryId'] as String?;
+        final job = last['job'];
+        if (job is Map) {
+          _jobParentId =
+              (job['parentId'] as String?) ?? (job['clientId'] as String?);
+          _jobUploadInto.text =
+              job['uploadInto'] as String? ?? defaultJobUploadInto;
+          _jobSiblings.text =
+              (job['siblings'] as String?) ?? (job['sibling'] as String?) ?? '';
+          _jobYearLevel = job['yearLevel'] as bool? ?? true;
+          _jobReview = job['review'] as bool? ?? true;
+          _jobModePreferred = job['enabled'] as bool? ?? false;
+          // An already-linked folder goes back to its gallery; otherwise a
+          // shoot-style user starts in "New shoot" again.
+          _jobMode = link == null && _jobModePreferred;
+        }
       }
+      final year = suggestJobYear([
+        for (final s in widget.sources) s.capturedAt,
+      ], DateTime.now());
+      _jobYear.text = '$year';
+      _jobName.text = folder == null ? '' : suggestJobName(p.basename(folder));
     });
     if (_canConnect) await _loadGalleries();
   }
@@ -226,6 +347,10 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
     _baseUrl.dispose();
     _token.dispose();
     _fallbackName.dispose();
+    _jobYear.dispose();
+    _jobName.dispose();
+    _jobUploadInto.dispose();
+    _jobSiblings.dispose();
     super.dispose();
   }
 
@@ -240,8 +365,71 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
     return (host == null || host.isEmpty) ? url : host;
   }
 
+  /// The sibling names from the comma-separated field: trimmed, without
+  /// blanks, duplicates or the upload gallery itself.
+  List<String> _siblingNames(String into) {
+    final seen = {if (into.isNotEmpty) normalizeGalleryName(into)};
+    return [
+      for (final raw in _jobSiblings.text.split(','))
+        if (raw.trim().isNotEmpty && seen.add(normalizeGalleryName(raw)))
+          raw.trim(),
+    ];
+  }
+
+  /// The shoot plan from the "New shoot" fields, or null while incomplete.
+  GalleryJobPlan? get _jobPlan {
+    final tree = _galleries;
+    final parentId = _jobParentId;
+    final year = _jobYear.text.trim();
+    final name = _jobName.text.trim();
+    final into = _jobUploadInto.text.trim();
+    if (tree == null || name.isEmpty || (_jobYearLevel && year.isEmpty)) {
+      return null;
+    }
+    if (parentId != null && findGallery(tree, parentId) == null) return null;
+    return GalleryJobPlan(
+      parentId: parentId,
+      year: _jobYearLevel ? year : null,
+      jobName: name,
+      uploadInto: into.isEmpty ? null : into,
+      siblings: _siblingNames(into),
+      reviewMode: _jobReview,
+    );
+  }
+
+  /// How the plan resolves against the loaded tree: the steps from the parent
+  /// down to the shoot, then of each sub-gallery under the shoot.
+  ({List<GalleryPathStep> path, List<GalleryPathStep> subs})? get _jobPreview {
+    final plan = _jobPlan;
+    final tree = _galleries;
+    if (plan == null || tree == null) return null;
+    final path = resolveGalleryPath(
+      tree,
+      plan.shootPath,
+      parentId: plan.parentId,
+    );
+    final shoot =
+        path.length == plan.shootPath.length && path.last is ExistingStep
+        ? (path.last as ExistingStep).gallery
+        : null;
+    final subs = [
+      for (final name in plan.subGalleries)
+        shoot == null
+            ? MissingStep(name)
+            : resolveGalleryPath(tree, [name], parentId: shoot.id).single,
+    ];
+    return (path: path, subs: subs);
+  }
+
+  bool get _jobReady {
+    final preview = _jobPreview;
+    if (preview == null) return false;
+    return ![...preview.path, ...preview.subs].any((s) => s is AmbiguousStep);
+  }
+
   bool get _canSend {
     if (!_canConnect) return false;
+    if (_jobMode) return _jobReady;
     // No tree loaded yet → the fallback top-level name field.
     if (_galleries == null) return _fallbackName.text.trim().isNotEmpty;
     // An existing gallery is chosen, or every level of the new chain is named.
@@ -262,6 +450,7 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
     final client = ContactSheetClient(
       baseUrl: _baseUrl.text.trim(),
       token: _token.text.trim(),
+      client: ref.read(contactSheetHttpClientProvider)(),
     );
     try {
       final galleries = await client.listGalleries();
@@ -273,12 +462,19 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
         _newNames = [_fallbackName.text];
         // Preselect last time's gallery — once. If it's gone (or the user
         // already picked something), the choice stays as-is.
-        final last = _lastGalleryId;
+        // The open folder's own gallery wins over last time's.
+        final last = _linkedGalleryId ?? _lastGalleryId;
         _lastGalleryId = null;
+        _linkedGalleryId = null;
         if (last != null &&
             _selectedGalleryId == null &&
-            flattenGalleryTree(galleries).any((r) => r.gallery.id == last)) {
+            findGallery(galleries, last) != null) {
           _selectedGalleryId = last;
+        }
+        // A remembered parent that is gone falls back to the top level.
+        if (_jobParentId != null &&
+            findGallery(galleries, _jobParentId!) == null) {
+          _jobParentId = null;
         }
       });
     } on ContactSheetException catch (e) {
@@ -297,11 +493,29 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
     unawaited(() async {
       await saveCsCredentials(secrets, baseUrl: baseUrl, token: token);
       final settings = await AppSettings.load();
+      final previous = settings.lastContactSheet;
       await settings.setLastContactSheet({
         'size': _sizeValue,
         'quality': _quality,
         'importCollections': _importCollections,
-        if (_selectedGalleryId != null) 'galleryId': _selectedGalleryId,
+        'pullFilter': _pullFilter.name,
+        // A new gallery has no id yet: keep the previous one until the job
+        // runner stores the created gallery's id.
+        if (_selectedGalleryId != null)
+          'galleryId': _selectedGalleryId
+        else if (previous?['galleryId'] != null)
+          'galleryId': previous!['galleryId'],
+        if (!_pullMode)
+          'job': {
+            'enabled': _jobModePreferred,
+            'parentId': _jobParentId,
+            'yearLevel': _jobYearLevel,
+            'uploadInto': _jobUploadInto.text.trim(),
+            'siblings': _jobSiblings.text.trim(),
+            'review': _jobReview,
+          }
+        else if (previous?['job'] != null)
+          'job': previous!['job'],
       });
     }());
     final ContactSheetAction action;
@@ -314,6 +528,19 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
           shareToken: gallery.shareToken,
           galleryName: gallery.name,
           importCollections: _importCollections,
+          galleryId: gallery.id,
+          filter: _pullFilter,
+        ),
+      );
+    } else if (_jobMode) {
+      action = ContactSheetSend(
+        ContactSheetRequest(
+          baseUrl: baseUrl,
+          token: token,
+          sources: widget.sources,
+          preset: ExportPreset(longEdge: _sizeValue, quality: _quality),
+          job: _jobPlan,
+          folder: widget.folder,
         ),
       );
     } else {
@@ -334,6 +561,8 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
           galleryId: _selectedGalleryId,
           newGalleryNames: newNames,
           parentId: creatingNew && _galleries != null ? _newRootParentId : null,
+          folder: widget.folder,
+          shareToken: _selectedGallery?.shareToken,
         ),
       );
     }
@@ -356,10 +585,221 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
         ),
         FilledButton(
           onPressed: _canSubmit ? _submit : null,
-          child: Text(_pullMode ? 'Pull marks' : 'Send $count'),
+          child: Text(
+            _pullMode
+                ? 'Pull marks'
+                : (widget.nothingSelected ? 'Send all $count' : 'Send $count'),
+          ),
         ),
       ],
     );
+  }
+
+  /// The "New shoot" fields: parent (an existing gallery or the top level),
+  /// year (when grouped by year) and shoot name, a folded layout line for the
+  /// sub-galleries, and a preview of what exists and what will be created.
+  List<Widget> _jobForm() {
+    final tree = _galleries;
+    if (tree == null) {
+      return [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                _loading
+                    ? 'Loading galleries…'
+                    : 'Load the galleries to choose where the shoot goes.',
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: _canConnect && !_loading ? _loadGalleries : null,
+              child: const Text('Load'),
+            ),
+          ],
+        ),
+      ];
+    }
+    // Keyed by label: fields come and go (Year, the layout), and an unkeyed
+    // field would inherit a neighbour's state.
+    Widget field(String label, TextEditingController c, String hint) =>
+        DialogField(
+          key: ValueKey('job-$label'),
+          label: label,
+          child: TextField(
+            controller: c,
+            decoration: dialogInputDecoration(hint),
+            style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+            onChanged: (_) => setState(() {}),
+          ),
+        );
+    return [
+      DialogField(
+        label: 'Parent',
+        child: DialogDropdown<String>(
+          value: _jobParentId ?? _topLevel,
+          onChanged: (v) => setState(
+            () => _jobParentId = (v == null || v == _topLevel) ? null : v,
+          ),
+          items: [
+            const DropdownMenuItem(
+              value: _topLevel,
+              child: Text('(Top level)'),
+            ),
+            for (final row in flattenGalleryTree(tree))
+              DropdownMenuItem(
+                value: row.gallery.id,
+                child: Text(
+                  '${'    ' * row.depth}${row.gallery.name}',
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
+        ),
+      ),
+      if (_jobYearLevel) field('Year', _jobYear, '2026'),
+      field('Shoot', _jobName, 'e.g. Smith Wedding'),
+      _layoutRow(),
+      if (_editLayout) ...[
+        DialogCheckbox(
+          value: _jobYearLevel,
+          onChanged: (v) => setState(() => _jobYearLevel = v ?? false),
+          label: 'Group shoots by year',
+        ),
+        field('Upload into', _jobUploadInto, 'Blank = straight into the shoot'),
+        field(
+          'Also create',
+          _jobSiblings,
+          'Optional, comma-separated, e.g. Final',
+        ),
+        DialogCheckbox(
+          value: _jobReview,
+          onChanged: (v) => setState(() => _jobReview = v ?? false),
+          label: 'Create the upload gallery in Review mode',
+        ),
+      ],
+      const SizedBox(height: AppSpacing.xs),
+      ..._jobPreviewRows(tree),
+    ];
+  }
+
+  /// The folded layout: "Year · Proofs (Review) + Final" with Change/Done.
+  Widget _layoutRow() {
+    final into = _jobUploadInto.text.trim();
+    final siblings = _siblingNames(into);
+    final summary = [
+      if (_jobYearLevel) 'Year',
+      'Shoot',
+      if (into.isNotEmpty) into,
+    ].join(' / ');
+    final text =
+        'Layout: $summary${_jobReview ? ' (Review)' : ''}'
+        '${siblings.isEmpty ? '' : ' + ${siblings.join(', ')}'}';
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+            ),
+          ),
+        ),
+        TextButton(
+          onPressed: () => setState(() => _editLayout = !_editLayout),
+          child: Text(_editLayout ? 'Done' : 'Change'),
+        ),
+      ],
+    );
+  }
+
+  /// One line per level of the shoot: ✓ exists / + new / ⚠ ambiguous.
+  List<Widget> _jobPreviewRows(List<CsGallery> tree) {
+    final preview = _jobPreview;
+    final plan = _jobPlan;
+    if (preview == null || plan == null) {
+      return [
+        Text(
+          _jobYearLevel ? 'Fill in year and shoot.' : 'Fill in the shoot.',
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+        ),
+      ];
+    }
+    Widget line(int depth, String name, GalleryPathStep? step, {String? note}) {
+      final (icon, color, status) = switch (step) {
+        null || ExistingStep() => (
+          Icons.check,
+          AppColors.textSecondary,
+          step is ExistingStep && step.gallery.imageCount > 0
+              ? 'exists · ${step.gallery.imageCount} photos'
+              : 'exists',
+        ),
+        MissingStep() => (Icons.add, AppColors.labelGreen, 'new'),
+        AmbiguousStep(:final matches) => (
+          Icons.warning_amber_rounded,
+          AppColors.labelYellow,
+          '${matches.length} with this name — rename one on ContactSheet',
+        ),
+      };
+      return Padding(
+        padding: EdgeInsets.only(left: depth * 14.0, top: 2),
+        child: Row(
+          children: [
+            Icon(icon, size: 14, color: color),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: Text(
+                '$name  ·  $status${note == null ? '' : '  ·  $note'}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: color, fontSize: 12),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // "upload here", plus "Review" when the target is created in that mode.
+    String targetNote(GalleryPathStep? step) =>
+        plan.reviewMode && step is MissingStep
+        ? 'upload here · Review'
+        : 'upload here';
+    final names = plan.shootPath;
+    final parentId = plan.parentId;
+    final intoShoot = plan.uploadInto == null;
+    return [
+      line(
+        0,
+        parentId == null
+            ? '(Top level)'
+            : (galleryPathNames(tree, parentId) ?? const []).join(' / '),
+        null,
+      ),
+      for (var i = 0; i < names.length; i++)
+        line(
+          i + 1,
+          names[i],
+          i < preview.path.length ? preview.path[i] : null,
+          note: intoShoot && i == names.length - 1
+              ? targetNote(i < preview.path.length ? preview.path[i] : null)
+              : null,
+        ),
+      if (!preview.path.any((s) => s is AmbiguousStep))
+        for (var i = 0; i < preview.subs.length; i++)
+          line(
+            names.length + 1,
+            plan.subGalleries[i],
+            preview.subs[i],
+            note: !intoShoot && i == 0 ? targetNote(preview.subs[i]) : null,
+          ),
+    ];
   }
 
   Widget _form() => Column(
@@ -419,73 +859,110 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
         ),
       ],
       const SizedBox(height: AppSpacing.lg),
+      if (!_pullMode && widget.nothingSelected) ...[
+        Text(
+          'Nothing is selected — this sends all ${widget.sources.length} '
+          'visible photos. Select photos first to send only those.',
+          style: const TextStyle(color: AppColors.labelYellow, fontSize: 12),
+        ),
+        const SizedBox(height: AppSpacing.md),
+      ],
       const DialogSection('Gallery'),
-      Row(
-        children: [
-          Expanded(
-            child: Text(
-              _galleries == null
-                  ? (_pullMode
-                        ? 'Load the gallery the client reviewed.'
-                        : 'Create a new gallery, or load existing ones.')
-                  : '${flattenGalleryTree(_galleries!).length} galleries',
+      if (!_pullMode) ...[
+        SegmentedButton<bool>(
+          segments: const [
+            ButtonSegment(value: false, label: Text('Pick gallery')),
+            ButtonSegment(value: true, label: Text('New shoot')),
+          ],
+          selected: {_jobMode},
+          onSelectionChanged: (s) =>
+              setState(() => _jobMode = _jobModePreferred = s.first),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+      ],
+      if (!_pullMode && _jobMode)
+        ..._jobForm()
+      else ...[
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                _galleries == null
+                    ? (_pullMode
+                          ? 'Load the gallery the client reviewed.'
+                          : 'Create a new gallery, or load existing ones.')
+                    : '${flattenGalleryTree(_galleries!).length} galleries',
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            TextButton(
+              onPressed: _canConnect && !_loading ? _loadGalleries : null,
+              child: Text(
+                _loading
+                    ? 'Loading…'
+                    : (_galleries == null ? 'Load existing' : 'Reload'),
+              ),
+            ),
+          ],
+        ),
+        if (_galleries != null) ...[
+          if (_selectedPath case final path?) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              '${_pullMode ? 'From' : 'Into'}: ${path.join(' / ')}',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                color: AppColors.textSecondary,
+                color: AppColors.textPrimary,
                 fontSize: 13,
               ),
             ),
+          ],
+          const SizedBox(height: AppSpacing.sm),
+          _GalleryPicker(
+            tree: _galleries!,
+            baseUrl: _baseUrl.text.trim(),
+            selectedId: _selectedGalleryId,
+            newRootParentId: _newRootParentId,
+            newNames: _newNames,
+            allowNew: !_pullMode,
+            onSelectExisting: (id) => setState(() => _selectedGalleryId = id),
+            onStartNewUnder: (parentId) => setState(() {
+              _selectedGalleryId = null;
+              _newRootParentId = parentId;
+              _newNames = ['']; // fresh single-level chain
+            }),
+            onAddNestedLevel: () =>
+                setState(() => _newNames = [..._newNames, '']),
+            onRemoveLevel: () => setState(() {
+              if (_newNames.length > 1) {
+                _newNames = _newNames.sublist(0, _newNames.length - 1);
+              } else {
+                // Removing the only new level cancels new-creation: fall
+                // back to the parent gallery (upload straight into it) if
+                // there is one.
+                _selectedGalleryId = _newRootParentId;
+                _newNames = const [];
+              }
+            }),
+            onNameChanged: (i, v) => setState(() => _newNames[i] = v),
           ),
-          const SizedBox(width: AppSpacing.sm),
-          TextButton(
-            onPressed: _canConnect && !_loading ? _loadGalleries : null,
-            child: Text(
-              _loading
-                  ? 'Loading…'
-                  : (_galleries == null ? 'Load existing' : 'Reload'),
-            ),
+        ] else if (!_pullMode) ...[
+          // Galleries not loaded yet — a plain top-level name field so you
+          // can send to a new gallery without browsing the tree first. Load
+          // existing to nest it under another gallery inline.
+          const SizedBox(height: AppSpacing.sm),
+          TextField(
+            controller: _fallbackName,
+            decoration: dialogInputDecoration('New gallery name'),
+            style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+            onChanged: (_) => setState(() {}),
           ),
         ],
-      ),
-      if (_galleries != null) ...[
-        const SizedBox(height: AppSpacing.sm),
-        _GalleryPicker(
-          tree: _galleries!,
-          baseUrl: _baseUrl.text.trim(),
-          selectedId: _selectedGalleryId,
-          newRootParentId: _newRootParentId,
-          newNames: _newNames,
-          allowNew: !_pullMode,
-          onSelectExisting: (id) => setState(() => _selectedGalleryId = id),
-          onStartNewUnder: (parentId) => setState(() {
-            _selectedGalleryId = null;
-            _newRootParentId = parentId;
-            _newNames = ['']; // fresh single-level chain
-          }),
-          onAddNestedLevel: () =>
-              setState(() => _newNames = [..._newNames, '']),
-          onRemoveLevel: () => setState(() {
-            if (_newNames.length > 1) {
-              _newNames = _newNames.sublist(0, _newNames.length - 1);
-            } else {
-              // Removing the only new level cancels new-creation: fall back to
-              // the parent gallery (upload straight into it) if there is one.
-              _selectedGalleryId = _newRootParentId;
-              _newNames = const [];
-            }
-          }),
-          onNameChanged: (i, v) => setState(() => _newNames[i] = v),
-        ),
-      ] else if (!_pullMode) ...[
-        // Galleries not loaded yet — a plain top-level name field so you can
-        // send to a new gallery without browsing the tree first. Load existing
-        // to nest it under another gallery inline.
-        const SizedBox(height: AppSpacing.sm),
-        TextField(
-          controller: _fallbackName,
-          decoration: dialogInputDecoration('New gallery name'),
-          style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
-          onChanged: (_) => setState(() {}),
-        ),
       ],
       if (_error != null) ...[
         const SizedBox(height: AppSpacing.sm),
@@ -503,6 +980,17 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
           style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
         ),
         const SizedBox(height: AppSpacing.xs),
+        DialogField(
+          label: 'Apply',
+          child: DialogDropdown<PullFilter>(
+            value: _pullFilter,
+            onChanged: (v) => setState(() => _pullFilter = v ?? _pullFilter),
+            items: [
+              for (final f in PullFilter.values)
+                DropdownMenuItem(value: f, child: Text(f.label)),
+            ],
+          ),
+        ),
         DialogCheckbox(
           value: _importCollections,
           onChanged: (v) => setState(() => _importCollections = v ?? false),
@@ -622,6 +1110,11 @@ class _GalleryPickerState extends State<_GalleryPicker> {
     // the tree expands one level at a time.
     for (final row in flattenGalleryTree(widget.tree)) {
       if (row.hasChildren) _collapsed.add(row.gallery.id);
+    }
+    // …except the way down to a preselected gallery, so it is visible.
+    final selected = widget.selectedId;
+    if (selected != null) {
+      _collapsed.removeAll(galleryAncestorIds(widget.tree, selected) ?? []);
     }
   }
 

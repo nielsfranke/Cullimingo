@@ -25,7 +25,10 @@ import 'package:cullimingo/features/export/domain/export_plan.dart';
 import 'package:cullimingo/features/export/presentation/export_dialog.dart';
 import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:cullimingo/features/handoff/data/contactsheet_client.dart';
+import 'package:cullimingo/features/handoff/data/gallery_job.dart';
 import 'package:cullimingo/features/handoff/data/transfer_service.dart';
+import 'package:cullimingo/features/handoff/domain/cs_links.dart';
+import 'package:cullimingo/features/handoff/domain/cs_models.dart';
 import 'package:cullimingo/features/handoff/domain/pull_collections.dart';
 import 'package:cullimingo/features/handoff/domain/pull_marks.dart';
 import 'package:cullimingo/features/handoff/presentation/contactsheet_dialog.dart';
@@ -33,6 +36,7 @@ import 'package:cullimingo/features/handoff/presentation/transfer_dialog.dart';
 import 'package:cullimingo/shared/grouping/duplicate_groups.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:path/path.dart' as p;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -500,9 +504,40 @@ class CullJobRunner {
       token: request.token,
     );
     final cancel = _csCancel = _JobCancel();
-    _jobs.startContactSheet('Rendering', request.sources.length);
+    _jobs.startContactSheet('Preparing', request.sources.length);
     try {
-      // 1. Render to temp via the export pipeline.
+      // 1. Resolve the gallery first — before minutes of rendering — so a
+      // missing permission or an ambiguous name fails fast. A job creates its
+      // missing levels; a new chain is created level by level, each nested
+      // under the previous (the first under request.parentId).
+      CsGallery? target;
+      var galleryId = request.galleryId;
+      final job = request.job;
+      if (job != null) {
+        target = await ensureJobGalleries(client, job);
+        galleryId = target.id;
+      } else if (galleryId == null) {
+        var parentId = request.parentId;
+        for (final name in request.newGalleryNames) {
+          target = await client.createGallery(name: name, parentId: parentId);
+          parentId = target.id;
+        }
+        galleryId = parentId;
+      }
+      if (galleryId == null) {
+        throw const ContactSheetException('No gallery to upload into');
+      }
+      // Remember the destination right away (also a freshly created one), so
+      // the next open preselects it even if the upload is cancelled.
+      unawaited(_rememberGallery(galleryId));
+      if (cancel.cancelled) return;
+
+      // 2. Render to temp via the export pipeline.
+      _jobs.updateContactSheet(
+        verb: 'Rendering',
+        total: request.sources.length,
+        done: 0,
+      );
       final plan = buildExportPlan(request.sources, request.preset);
       await for (final tick in runExport(
         plan: plan,
@@ -516,35 +551,10 @@ class CullJobRunner {
 
       // Listed on an isolate: hundreds of rendered files, and directory
       // listing is blocking I/O (§0.6).
-      final tempPath = tempDir.path;
-      final filePaths = await Isolate.run(
-        () => Directory(tempPath)
-            .listSync(recursive: true)
-            .whereType<File>()
-            .map((f) => f.path)
-            .toList(),
-      );
+      final filePaths = await _listRenderedFiles(tempDir.path);
       final files = [for (final path in filePaths) File(path)];
       if (files.isEmpty) {
         throw const ContactSheetException('Nothing was rendered to upload');
-      }
-
-      // 2. Resolve the gallery. For a new destination, create the chain of
-      // new (sub-)galleries in order — each nested under the previous, the
-      // first under request.parentId — and upload into the deepest one.
-      var galleryId = request.galleryId;
-      if (galleryId == null) {
-        var parentId = request.parentId;
-        for (final name in request.newGalleryNames) {
-          parentId = (await client.createGallery(
-            name: name,
-            parentId: parentId,
-          )).id;
-        }
-        galleryId = parentId;
-      }
-      if (galleryId == null) {
-        throw const ContactSheetException('No gallery to upload into');
       }
 
       // 3. Upload in batches, reporting progress.
@@ -561,10 +571,37 @@ class CullJobRunner {
         _jobs.updateContactSheet(done: end);
       }
 
+      if (uploaded > 0 && request.folder != null) {
+        await _linkFolder(
+          folder: request.folder!,
+          baseUrl: client.baseUrl,
+          galleryId: galleryId,
+          uploaded: [for (final s in request.sources) s.path],
+        );
+      }
       if (!cancel.cancelled) {
-        _notify(
-          'Sent $uploaded photo(s) to ContactSheet',
-          kind: NoticeKind.success,
+        final shareToken = target?.shareToken ?? request.shareToken;
+        final link = (shareToken == null || shareToken.isEmpty)
+            ? null
+            : client.shareUrl(shareToken);
+        _notices.show(
+          Notice(
+            kind: NoticeKind.success,
+            icon: NoticeKind.success.icon,
+            message:
+                'Sent $uploaded photo(s) to ContactSheet'
+                '${target != null ? ' · “${target.name}”' : ''}',
+            actions: [
+              if (link != null)
+                (
+                  label: 'Copy link',
+                  onTap: () {
+                    unawaited(Clipboard.setData(ClipboardData(text: link)));
+                    _notify('Gallery link copied', kind: NoticeKind.success);
+                  },
+                ),
+            ],
+          ),
         );
       }
     } on ContactSheetException catch (e) {
@@ -578,6 +615,36 @@ class CullJobRunner {
     }
   }
 
+  /// Stores [galleryId] as the dialog's last-used gallery.
+  Future<void> _rememberGallery(String galleryId) async {
+    final settings = await AppSettings.load();
+    await settings.setLastContactSheet({
+      ...?settings.lastContactSheet,
+      'galleryId': galleryId,
+    });
+  }
+
+  /// Links [folder] to [galleryId] (see [CsFolderLink]), adding [uploaded].
+  Future<void> _linkFolder({
+    required String folder,
+    required String baseUrl,
+    required String galleryId,
+    required List<String> uploaded,
+  }) async {
+    final settings = await AppSettings.load();
+    final links = withCsLink(
+      parseCsLinks(settings.contactSheetLinks),
+      CsFolderLink(
+        folder: folder,
+        baseUrl: baseUrl,
+        galleryId: galleryId,
+        updatedAt: DateTime.now(),
+        uploadedPaths: uploaded,
+      ),
+    );
+    await settings.setContactSheetLinks(csLinksToJson(links));
+  }
+
   /// Cancels the in-flight ContactSheet send/pull.
   void cancelContactSheet() {
     _csCancel?.cancelled = true;
@@ -589,20 +656,40 @@ class CullJobRunner {
   /// back onto the matching photos, selects them, and optionally imports the
   /// client's collections as named saved selections. Non-modal (floating
   /// progress card).
-  Future<void> runContactSheetPull(ContactSheetPullRequest request) async {
+  ///
+  /// Returns the ids it selected (empty when none / the folder changed), so
+  /// the page can scroll the first one into view.
+  Future<Set<int>> runContactSheetPull(ContactSheetPullRequest request) async {
     final client = ContactSheetClient(
       baseUrl: request.baseUrl,
       token: request.token,
     );
     final cancel = _csCancel = _JobCancel();
+    // Pin the folder now: the network round trip can take a while, and a tab
+    // switch meanwhile must not land the marks (or collections) elsewhere.
+    final importId = _ref.read(currentImportProvider);
+    final photos = _ref.read(photosProvider).value ?? const <Photo>[];
+    final photoRefs = [
+      for (final photo in photos) (id: photo.id, path: photo.path),
+    ];
+    var selected = <int>{};
     _jobs.startContactSheet('Pulling', 0);
     try {
+      final galleryId = request.galleryId;
+      final uploaded = galleryId == null
+          ? null
+          : uploadedPathsFor(
+              parseCsLinks((await AppSettings.load()).contactSheetLinks),
+              galleryId,
+              client.baseUrl,
+            );
       final marks = await client.pullGalleryMarks(request.shareToken);
-      final photos = _ref.read(photosProvider).value ?? const <Photo>[];
-      final photoRefs = [
-        for (final photo in photos) (id: photo.id, path: photo.path),
-      ];
-      final resolved = resolvePulledMarks(marks, photoRefs);
+      final resolved = resolvePulledMarks(
+        marks,
+        photoRefs,
+        uploadedPaths: uploaded,
+        filter: request.filter,
+      );
 
       if (resolved.isNotEmpty) {
         _jobs.updateContactSheet(verb: 'Applying', total: resolved.length);
@@ -611,6 +698,8 @@ class CullJobRunner {
         // emit + one sidecar batch per distinct value. Per-photo setRating/
         // setColor ran the full update→re-emit→grid-rebuild→sidecar pipeline
         // once per pulled mark — hundreds of times for a busy gallery.
+        // `grow` honours the propagate-to-bracket/pair settings: the client
+        // only saw the normal exposure, the mark belongs to the whole stack.
         final byRating = <int, Set<int>>{};
         final byColor = <ColorLabel, Set<int>>{};
         for (final mark in resolved) {
@@ -629,23 +718,27 @@ class CullJobRunner {
 
         for (final entry in byRating.entries) {
           if (cancel.cancelled) break;
-          await controller.setRatingForIds(entry.value, entry.key);
+          await controller.setRatingForIds(entry.value, entry.key, grow: true);
           tickApplied(entry.value.length);
         }
         for (final entry in byColor.entries) {
           if (cancel.cancelled) break;
-          await controller.setColorForIds(entry.value, entry.key);
+          await controller.setColorForIds(entry.value, entry.key, grow: true);
         }
         if (!cancel.cancelled) tickApplied(resolved.length);
         // The client only ever saw the normal exposures, so their picks
-        // re-attach the ±EV bracket siblings when auto-expand is on.
-        _selectMaybeExpanding({for (final m in resolved) m.photoId});
+        // re-attach the ±EV bracket siblings when auto-expand is on. Only
+        // while the pulled folder is still the open one.
+        if (_ref.read(currentImportProvider) == importId) {
+          selected = _selectMaybeExpanding({
+            for (final m in resolved) m.photoId,
+          });
+        }
       }
 
       // Collections → saved selections (best-effort; a gallery with
       // collections disabled 403s, which we treat as "none").
       var savedCollections = 0;
-      final importId = _ref.read(currentImportProvider);
       if (request.importCollections && importId != null && !cancel.cancelled) {
         try {
           final collections = await client.pullCollections(request.shareToken);
@@ -669,11 +762,17 @@ class CullJobRunner {
       }
 
       if (!cancel.cancelled) {
+        final what = request.filter.adjective;
         if (resolved.isEmpty && savedCollections == 0) {
-          _notify('No matching client marks in “${request.galleryName}”');
+          _notify(
+            'No matching ${what}client marks in “${request.galleryName}”',
+          );
         } else {
+          final marked = {for (final m in resolved) m.photoId}.length;
+          final extra = selected.length - marked;
+          final frames = extra > 0 ? ' (+$extra bracket frames selected)' : '';
           final parts = [
-            if (resolved.isNotEmpty) '${resolved.length} marked photo(s)',
+            if (resolved.isNotEmpty) '$marked ${what}photo(s)$frames',
             if (savedCollections > 0) '$savedCollections collection(s)',
           ];
           _notify(
@@ -690,21 +789,24 @@ class CullJobRunner {
       client.close();
       _jobs.clearContactSheet();
     }
+    return selected;
   }
 
   /// Replaces the selection with [ids], first growing it to each photo's
   /// exposure bracket when the auto-expand-on-select setting is on (the
   /// client only ever saw the normal exposures, so their picks re-attach the
   /// siblings automatically).
-  void _selectMaybeExpanding(Set<int> ids) {
+  Set<int> _selectMaybeExpanding(Set<int> ids) {
     var selected = ids;
     if (ids.isNotEmpty && _ref.read(autoExpandBracketsOnSelectProvider)) {
       final groups = _ref.read(bracketGroupsProvider);
-      selected = {
-        for (final id in ids) ...groups.groupOf(id),
-      };
+      // The pulled ids first: setSelection focuses the first id, and with
+      // brackets stacked a sibling (often the −EV frame) is hidden — focus
+      // there made the next arrow key jump to the top of the folder.
+      selected = {...ids, for (final id in ids) ...groups.groupOf(id)};
     }
     _ref.read(cullControllerProvider.notifier).setSelection(selected);
+    return selected;
   }
 
   /// Computes perceptual hashes for every photo of the current import (off
@@ -789,3 +891,14 @@ class CullJobRunner {
     _hashCancel?.cancelled = true;
   }
 }
+
+/// Lists the files under [dir] on an isolate. A top-level function on
+/// purpose: a closure built inside a runner method shares that method's
+/// context, and once any other closure there uses `this`, the runner (and its
+/// Riverpod ref) would be copied into the isolate message and fail as
+/// unsendable.
+Future<List<String>> _listRenderedFiles(String dir) => Isolate.run(
+  () => Directory(
+    dir,
+  ).listSync(recursive: true).whereType<File>().map((f) => f.path).toList(),
+);

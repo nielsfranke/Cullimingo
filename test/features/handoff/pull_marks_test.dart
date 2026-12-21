@@ -81,5 +81,72 @@ void main() {
       ], photos);
       expect(out.single.rating, 5);
     });
+
+    test('a colour filter keeps just that colour', () {
+      final out = resolvePulledMarks(
+        [
+          _mark('_AIV9551.ARW', color: 'green', rating: 3),
+          _mark('_AIV9552.ARW', color: 'red'),
+          _mark('_AIV9553.ARW', rating: 5),
+        ],
+        photos,
+        filter: PullFilter.green,
+      );
+      expect(out.single.photoId, 1);
+      expect(out.single.rating, 3);
+    });
+
+    test('liked and rated filters', () {
+      final marks = [
+        _mark('_AIV9551.ARW', color: 'green'),
+        _mark('_AIV9552.ARW', likes: 1),
+        _mark('_AIV9553.ARW', rating: 4),
+      ];
+      expect(
+        resolvePulledMarks(
+          marks,
+          photos,
+          filter: PullFilter.liked,
+        ).map((m) => m.photoId),
+        [2],
+      );
+      expect(
+        resolvePulledMarks(
+          marks,
+          photos,
+          filter: PullFilter.rated,
+        ).map((m) => m.photoId),
+        [3],
+      );
+      expect(PullFilter.parse('blue'), PullFilter.blue);
+      expect(PullFilter.parse('nope'), PullFilter.all);
+    });
+
+    test('uploaded paths narrow a name shared across sub-folders', () {
+      const nested = [
+        (id: 1, path: '/shoot/a/DSC_0001.CR3'),
+        (id: 2, path: '/shoot/a/DSC_0001.JPG'),
+        (id: 3, path: '/shoot/b/DSC_0001.CR3'),
+      ];
+      final marks = [_mark('DSC_0001.jpg', color: 'green')];
+      // Without a record every same-named photo gets it (as before).
+      expect(resolvePulledMarks(marks, nested), hasLength(3));
+      // With one, only the uploaded folder — RAW+JPEG twins there both.
+      final out = resolvePulledMarks(
+        marks,
+        nested,
+        uploadedPaths: {'/shoot/a/DSC_0001.CR3'},
+      );
+      expect([for (final m in out) m.photoId], [1, 2]);
+      // A record that matches none of them falls back to all.
+      expect(
+        resolvePulledMarks(
+          marks,
+          nested,
+          uploadedPaths: {'/elsewhere/DSC_0001.CR3'},
+        ),
+        hasLength(3),
+      );
+    });
   });
 }

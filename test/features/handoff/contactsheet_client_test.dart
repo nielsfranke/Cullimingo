@@ -88,6 +88,17 @@ void main() {
       await client.createGallery(name: 'Sub', parentId: 'g2');
 
       expect(jsonDecode(seen.body), {'name': 'Sub', 'parent_id': 'g2'});
+
+      await client.createGallery(
+        name: 'Pick',
+        parentId: 'g2',
+        mode: 'collaboration',
+      );
+      expect(jsonDecode(seen.body), {
+        'name': 'Pick',
+        'parent_id': 'g2',
+        'mode': 'collaboration',
+      });
     });
 
     test('uploadImages posts multipart files and parses results', () async {

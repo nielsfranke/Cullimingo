@@ -4,6 +4,7 @@ import 'package:cullimingo/core/raw/preview_extractor.dart';
 import 'package:cullimingo/features/cull/presentation/cull_page.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/grid_cell.dart';
+import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:cullimingo/features/metadata/data/metadata_repository.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -131,6 +132,30 @@ void main() {
 
     // The two bracketed exposures are now selected alongside the reference.
     expect(container.read(cullControllerProvider).selectedIds, ids.toSet());
+  });
+
+  testWidgets('O stacks the brackets to one cell each, and back', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    await tester.tap(find.byType(GridCell).first);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyO);
+    await tester.pump();
+    expect(
+      container.read(photoFilterControllerProvider).collapseBrackets,
+      isTrue,
+    );
+    expect(container.read(filteredPhotosProvider), hasLength(1));
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyO);
+    await tester.pump();
+    expect(
+      container.read(photoFilterControllerProvider).collapseBrackets,
+      isFalse,
+    );
+    expect(container.read(filteredPhotosProvider), hasLength(3));
   });
 
   testWidgets('G leaves a non-bracket selection unchanged', (tester) async {

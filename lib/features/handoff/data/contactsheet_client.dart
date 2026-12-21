@@ -2,7 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cullimingo/features/handoff/domain/cs_models.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+
+/// Makes the HTTP client the ContactSheet dialog talks through — overridden in
+/// widget tests with a `MockClient`.
+final contactSheetHttpClientProvider = Provider<http.Client Function()>(
+  (ref) => http.Client.new,
+);
 
 /// A ContactSheet API error (network failure or a non-success HTTP status),
 /// with a message safe to surface to the user.
@@ -59,16 +66,20 @@ class ContactSheetClient {
     ];
   }
 
-  /// Creates a top-level gallery named [name] (`galleries:write`).
+  /// Creates a gallery named [name] (`galleries:write`), top-level or under
+  /// [parentId]. [mode] (`collaboration` = Review, `presentation` = Showcase)
+  /// is only sent when given — left out, the server inherits the parent's
+  /// mode / the admin's mode preset.
   Future<CsGallery> createGallery({
     required String name,
     String? parentId,
+    String? mode,
   }) async {
     final res = await _send(
       () => _client.post(
         _uri('/api/galleries'),
         headers: {..._authHeaders, 'Content-Type': 'application/json'},
-        body: jsonEncode({'name': name, 'parent_id': ?parentId}),
+        body: jsonEncode({'name': name, 'parent_id': ?parentId, 'mode': ?mode}),
       ),
     );
     _ensureStatus(res, 201);
@@ -93,9 +104,7 @@ class ContactSheetClient {
     );
     _ensureStatus(res, 201);
     final list = jsonDecode(res.body) as List<dynamic>;
-    return [
-      for (final e in list) CsUpload.fromJson(e as Map<String, dynamic>),
-    ];
+    return [for (final e in list) CsUpload.fromJson(e as Map<String, dynamic>)];
   }
 
   /// Pulls the client review state for a gallery via its public [shareToken]
@@ -126,6 +135,9 @@ class ContactSheetClient {
       for (final e in list) CsCollection.fromJson(e as Map<String, dynamic>),
     ];
   }
+
+  /// The public client link of a gallery (`{baseUrl}/g/{shareToken}`).
+  String shareUrl(String shareToken) => '$baseUrl/g/$shareToken';
 
   /// Closes the underlying client.
   void close() => _client.close();

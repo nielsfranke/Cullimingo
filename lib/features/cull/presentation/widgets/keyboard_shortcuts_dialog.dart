@@ -50,6 +50,7 @@ const List<({String title, List<CullAction> actions})> kShortcutActionGroups = [
       CullAction.cycleFileType,
       CullAction.showRawOnly,
       CullAction.showJpegOnly,
+      CullAction.stackBrackets,
       CullAction.inspector,
     ],
   ),
@@ -282,10 +283,7 @@ class _Row extends StatelessWidget {
       children: [
         SizedBox(
           width: keyWidth,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: _KeyCap(keys),
-          ),
+          child: Align(alignment: Alignment.centerLeft, child: _KeyCap(keys)),
         ),
         const SizedBox(width: AppSpacing.sm),
         Expanded(

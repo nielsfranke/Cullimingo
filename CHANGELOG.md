@@ -3,6 +3,48 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Added
+- **New shoot** in the ContactSheet dialog: choose a parent gallery (or the
+  top level), check the year (from the capture dates) and the shoot name
+  (from the folder name), and Cullimingo creates `parent / year / shoot` with
+  an upload sub-gallery in Review mode ("Proofs"). The layout folds into one
+  line: grouping by year, the upload sub-gallery (blank = straight into the
+  shoot), further sub-galleries to create alongside (e.g. "Final") and Review
+  mode can be changed there and are remembered. Only missing levels are
+  created; the dialog previews what exists and what is new, and two
+  galleries with the same name stop it instead of guessing.
+- Each shoot folder remembers the gallery it was uploaded to. Send and Pull
+  preselect it, also for a sub-folder tab of that shoot.
+- **Copy link** on the success notice after a ContactSheet upload.
+- Pulling client marks can apply all of them or only the liked, rated, or
+  red/yellow/green/blue ones.
+- The ContactSheet dialog shows the full path of the chosen gallery and opens
+  the tree down to it.
+- `O` stacks exposure brackets (one cell per bracket) and shows every frame
+  again.
+
+### Changed
+- Galleries are created before the JPEGs are rendered, so a missing token
+  permission or an ambiguous name fails at once. A newly created gallery is
+  remembered for next time.
+- Sending with nothing selected says so and labels the button "Send all".
+- Pulled marks follow "Apply ratings, flags and colours to the whole
+  bracket", like marks you set yourself.
+- "Send to" (⌘E) and Copy/Move carry the hidden bracket frames when brackets
+  are stacked, the same as dragging the photos out.
+
+### Fixed
+- A pull no longer marks same-named photos in other sub-folders when
+  Cullimingo knows which photo was uploaded, also after the same folder was
+  later sent to another gallery.
+- Switching tabs while a pull runs no longer lands its marks and collections
+  in the other folder.
+- After a pull with brackets stacked, focus stays on a visible photo (it
+  landed on a hidden −EV frame, so the next arrow key jumped to the top),
+  and the grid scrolls to the first pulled photo.
+
 ## 1.19.0 — 2026-12-21
 
 ### Added

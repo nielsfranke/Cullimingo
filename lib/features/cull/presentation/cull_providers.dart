@@ -246,9 +246,7 @@ class PropagateMarksToStack extends _$PropagateMarksToStack {
   // ignore: avoid_positional_boolean_parameters — simple flag setter.
   void set(bool value) {
     state = value;
-    unawaited(
-      updateSettings((s) => s.setPropagateMarksToStack(value)),
-    );
+    unawaited(updateSettings((s) => s.setPropagateMarksToStack(value)));
   }
 }
 
@@ -328,9 +326,7 @@ class AutoExpandBracketsOnSelect extends _$AutoExpandBracketsOnSelect {
   // ignore: avoid_positional_boolean_parameters — simple flag setter.
   void set(bool value) {
     state = value;
-    unawaited(
-      updateSettings((s) => s.setAutoExpandBracketsOnSelect(value)),
-    );
+    unawaited(updateSettings((s) => s.setAutoExpandBracketsOnSelect(value)));
   }
 }
 
@@ -374,9 +370,7 @@ class MarkConfirmationEnabled extends _$MarkConfirmationEnabled {
   // ignore: avoid_positional_boolean_parameters — simple flag setter.
   void set(bool value) {
     state = value;
-    unawaited(
-      updateSettings((s) => s.setMarkConfirmationOverlay(value)),
-    );
+    unawaited(updateSettings((s) => s.setMarkConfirmationOverlay(value)));
   }
 }
 
@@ -498,9 +492,7 @@ class AutoOpenImportOnCardInsert extends _$AutoOpenImportOnCardInsert {
   // ignore: avoid_positional_boolean_parameters — simple flag setter.
   void set(bool value) {
     state = value;
-    unawaited(
-      updateSettings((s) => s.setAutoOpenImportOnCardInsert(value)),
-    );
+    unawaited(updateSettings((s) => s.setAutoOpenImportOnCardInsert(value)));
   }
 }
 
@@ -640,9 +632,7 @@ class CullShortcutsController extends _$CullShortcutsController {
 
   void _persist() {
     final overrides = state.toOverrides();
-    unawaited(
-      updateSettings((s) => s.setShortcutOverrides(overrides)),
-    );
+    unawaited(updateSettings((s) => s.setShortcutOverrides(overrides)));
   }
 }
 
@@ -832,10 +822,7 @@ final photosProvider = StreamProvider<List<Photo>>((ref) {
   if (importId == null) return Stream.value(const []);
   return ref
       .watch(libraryRepositoryProvider)
-      .watchImport(
-        importId,
-        recursive: ref.watch(includeSubfoldersProvider),
-      );
+      .watchImport(importId, recursive: ref.watch(includeSubfoldersProvider));
 }, name: 'photos');
 
 /// The saved selections for the open import (empty when none is open). Classic
@@ -1177,13 +1164,18 @@ class CullController extends _$CullController {
   /// Sets [rating] on exactly [ids], independent of the live selection — the
   /// batch path for pulled ContactSheet marks: one UPDATE, one stream emit,
   /// one sidecar batch (applying pulled marks one by one ran the whole
-  /// grid-rebuild pipeline once per photo).
-  Future<void> setRatingForIds(Set<int> ids, int rating) =>
-      _setRatingAll(ids, rating);
+  /// grid-rebuild pipeline once per photo). With [grow], [ids] are first grown
+  /// to their brackets / RAW+JPEG twins per the propagate settings, like a
+  /// batch mark — a client only ever saw the normal exposure.
+  Future<void> setRatingForIds(Set<int> ids, int rating, {bool grow = false}) =>
+      _setRatingAll(grow ? _grown(ids) : ids, rating);
 
   /// Sets [label] on exactly [ids] (see [setRatingForIds]).
-  Future<void> setColorForIds(Set<int> ids, ColorLabel label) =>
-      _setColorAll(ids, label);
+  Future<void> setColorForIds(
+    Set<int> ids,
+    ColorLabel label, {
+    bool grow = false,
+  }) => _setColorAll(grow ? _grown(ids) : ids, label);
 
   /// Rotates every effective mark target by [quarterTurnsCW] clockwise
   /// quarter-turns (negative = counter-clockwise). Batch rotate.
