@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cullimingo/core/files/directory_picker.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -27,6 +28,28 @@ void main() {
     PathProviderPlatform.instance = _FakePathProvider(tempDir.path);
   });
   tearDown(() => tempDir.deleteSync(recursive: true));
+
+  test(
+    'Open Folder remembers the parent only after manual selection',
+    () async {
+      final parent = await tempDir.createTemp('photos');
+      final folder = p.join(parent.path, 'Monday');
+      final starts = <String?>[];
+      Future<String?> choose({String? initialDirectory}) async {
+        starts.add(initialDirectory);
+        return starts.length == 1 ? folder : null;
+      }
+
+      expect(await pickLibraryFolder(choose: choose), folder);
+      await (await AppSettings.load()).setRecentFolders([tempDir.path]);
+      expect(await pickLibraryFolder(choose: choose), isNull);
+      expect((await AppSettings.load()).openFolderParent, parent.path);
+      await parent.delete();
+      expect(await pickLibraryFolder(choose: choose), isNull);
+      expect(starts, [null, parent.path, null]);
+      expect((await AppSettings.load()).openFolderParent, parent.path);
+    },
+  );
 
   test(
     "concurrent writers from separate loads keep each other's keys",

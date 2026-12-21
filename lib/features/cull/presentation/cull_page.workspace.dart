@@ -146,8 +146,10 @@ mixin _CullWorkspace on _CullGrid {
   }
 
   Future<void> _openFolder() async {
-    final dir = await getDirectoryPath();
-    if (dir != null) await _importFolder(dir, recursive: _includeSubfolders);
+    final dir = await pickLibraryFolder();
+    if (dir != null && mounted) {
+      await _importFolder(dir, recursive: _includeSubfolders);
+    }
   }
 
   /// Toggles whether sub-folders are included. The grid follows at once (a
@@ -233,6 +235,11 @@ mixin _CullWorkspace on _CullGrid {
   Future<void> _resyncSidecars() async {
     final importId = ref.read(currentImportProvider);
     if (importId == null) return;
+    final photos = ref.read(photosProvider).value ?? const <Photo>[];
+    await ref.read(darktableIndexProvider.notifier).resync([
+      for (final photo in photos) photo.path,
+    ]);
+    if (!mounted) return;
     final result = await ref
         .read(metadataRepositoryProvider)
         .syncSidecarsFromDisk(importId);
@@ -411,6 +418,12 @@ mixin _CullWorkspace on _CullGrid {
   void _closeTab(int index) {
     final wasActive = index == ref.read(workspaceProvider).activeIndex;
     ref.read(workspaceProvider.notifier).close(index);
+    final tabs = ref.read(workspaceProvider).tabs;
+    ref
+        .read(darktableIndexProvider.notifier)
+        .retain(
+          (path) => tabs.any((tab) => p.isWithin(tab.sourcePath, path)),
+        );
     // Only reload when the active tab actually changed — closing a background
     // tab must not clobber the live tab's unsaved selection.
     if (wasActive) _restoreActiveLiveState();

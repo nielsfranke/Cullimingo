@@ -4,6 +4,7 @@ import 'dart:isolate';
 
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/core/db/database.dart';
+import 'package:cullimingo/core/files/directory_picker.dart';
 import 'package:cullimingo/core/files/filename_match.dart';
 import 'package:cullimingo/core/files/open_external.dart';
 import 'package:cullimingo/core/files/supported_files.dart';
@@ -60,6 +61,7 @@ import 'package:cullimingo/features/inspector/presentation/inspector_panel.dart'
 import 'package:cullimingo/features/inspector/presentation/inspector_providers.dart';
 import 'package:cullimingo/features/metadata/domain/xmp_data.dart';
 import 'package:cullimingo/features/metadata/presentation/apply_template.dart';
+import 'package:cullimingo/features/metadata/presentation/darktable_index.dart';
 import 'package:cullimingo/features/metadata/presentation/geocode_selection.dart';
 import 'package:cullimingo/features/metadata/presentation/iptc_editor_dialog.dart';
 import 'package:cullimingo/features/metadata/presentation/keyword_dialog.dart';

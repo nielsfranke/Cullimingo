@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:cullimingo/core/files/exif_reader.dart';
+import 'package:cullimingo/core/files/sidecar_path.dart';
 import 'package:cullimingo/core/files/supported_files.dart';
 import 'package:cullimingo/core/files/trash_fallback.dart';
 import 'package:cullimingo/core/logging/app_logger.dart';
@@ -250,6 +251,9 @@ Future<FolderScan> walkFolder(
 
   // Index sidecar files by their stem (dir + basename-no-ext) so each media
   // file can claim its companions with a single map lookup — no extra stat.
+  final extra = darktableCompanions(
+    entities.whereType<File>().map((e) => e.path),
+  );
   final sidecarsByStem = <String, List<String>>{};
   for (final e in entities) {
     if (e is File && isSidecarPath(e.path)) {
@@ -287,6 +291,7 @@ Future<FolderScan> walkFolder(
         companions: [
           ...?sidecarsByStem[_stem(e.path)],
           ...?sidecarsByStem[e.path.toLowerCase()],
+          ...?extra[e.path.toLowerCase()],
         ],
       ),
     );

@@ -3,6 +3,18 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Added
+- Open Folder starts in the parent of the last folder chosen in that dialog
+  when the parent is available (#39).
+- The grid, loupe and inspector indicate which photos have darktable edits
+  or duplicates. Click the duplicate count to rate, flag or label each
+  version in its XMP. The preview still shows the original (#37, #38).
+- Ingest, backups, transfers with sidecars and in-place renames carry
+  darktable duplicates and mask files. The trash confirmation warns when
+  duplicates depend on a selected original (#38).
+
 ## 1.18.0 — 2026-12-19
 
 ### Added

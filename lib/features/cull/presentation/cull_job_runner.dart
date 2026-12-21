@@ -392,7 +392,7 @@ class CullJobRunner {
       files: [
         for (final item in plan) ...[
           (source: item.source, relPath: item.relPath, sizeBytes: -1),
-          if (item.sidecar case final sc?)
+          for (final sc in item.sidecars)
             (source: sc.source, relPath: sc.relPath, sizeBytes: -1),
         ],
       ],

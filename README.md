@@ -83,8 +83,9 @@ All builds are self-contained — no Homebrew, apt or other libraries needed. Se
 - **Cull at speed** — open a folder of RAWs, JPEGs or HEIC/HIF → virtualized,
   dense dark grid → keyboard rate / flag / colour that persists instantly. Turn
   on auto-advance (Settings → General) to jump to the next photo after each mark.
-  Multi-select + batch marking, right-click palette (incl. Delete… to the
-  Trash, sidecars and all), tabs for multiple folders.
+  Multi-select + batch marking, a right-click menu and tabs for multiple
+  folders. Delete moves originals and their main XMP files to the Trash.
+  **Open Folder** starts one level above the last folder you chose.
 - **Loupe & compare** — full-screen loupe (zoom/pan, neighbour prefetch) and a
   2-up / n-up compare view, both keyboard-cullable.
 - **Exposure brackets** — auto-detected from EXIF and collapsed to one cell per
@@ -108,6 +109,15 @@ All builds are self-contained — no Homebrew, apt or other libraries needed. Se
 - **Metadata & interop** — XMP sidecars round-trip rating + colour + keywords
   with Capture One and Lightroom (read embedded XMP too); pick/reject lives in a
   private `cullimingo:` namespace. Re-sync adopts external edits, flags conflicts.
+- **darktable**. Open a folder or refresh it with `Ctrl+R` or `⌘R`.
+  `dt ✓` means the original's XMP reports a darktable edit. `dt ?` means
+  the history is inconclusive. Previews do not render darktable edits.
+  Click the `+N` count in the grid, loupe or inspector to rate, flag or
+  label individual duplicates. These controls save directly to the numbered
+  XMP files. Grid shortcuts and filters still apply to the original.
+  Picks are private to Cullimingo. To load changed marks in an existing
+  darktable library, enable [checking for updated XMP files on startup](https://docs.darktable.org/usermanual/5.8/en/overview/sidecar-files/sidecar/)
+  and accept the updates. Remove individual duplicates in darktable.
 - **Captioning for journalists** — a full IPTC Core editor (single photo or
   batch), saved metadata templates with named snapshots and apply-on-ingest,
   `=code=` replacements and multi-field "hot codes",

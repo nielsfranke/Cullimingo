@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:cullimingo/core/files/posix_fs.dart';
 import 'package:cullimingo/core/files/sidecar_path.dart';
 import 'package:cullimingo/core/naming/rename_template.dart';
 import 'package:cullimingo/core/raw/preview_extractor.dart';
@@ -134,15 +135,28 @@ Future<List<RenameItem>> buildRenamePlan(
   String shoot = '',
   bool includeSidecars = true,
 }) {
-  return Isolate.run(
-    () => planRenames(
+  return Isolate.run(() {
+    final dirs = {for (final source in sources) p.dirname(source.path)};
+    final extra = <String, List<String>>{};
+    if (includeSidecars) {
+      for (final dir in dirs) {
+        final paths = Directory(
+          dir,
+        ).listSync(followLinks: false).whereType<File>().map((e) => e.path);
+        extra.addAll(darktableCompanions(paths));
+      }
+    }
+    return planRenames(
       sources,
+      extra: extra,
       template: template,
       shoot: shoot,
       includeSidecars: includeSidecars,
-      exists: (path) => File(path).existsSync(),
-    ),
-  );
+      exists: (path) =>
+          FileSystemEntity.typeSync(path, followLinks: false) !=
+          FileSystemEntityType.notFound,
+    );
+  });
 }
 
 /// The key [planRenames] groups by: folder + lower-cased basename stem.
@@ -183,6 +197,7 @@ List<RenameItem> planRenames(
   List<RenameSource> sources, {
   required RenameTemplate template,
   required bool Function(String path) exists,
+  Map<String, List<String>> extra = const {},
   String shoot = '',
   bool includeSidecars = true,
 }) {
@@ -211,76 +226,80 @@ List<RenameItem> planRenames(
         shoot: shoot,
       ),
     );
-    final exts = [for (final s in group) p.extension(s.path)];
-    final stem = _uniqueStem(
-      dir,
-      p.basenameWithoutExtension(p.basename(rendered)),
-      exts: exts,
-      usedStems: usedStems,
-      batchSources: batchSources,
-      exists: exists,
-    );
-    usedStems.add('${p.canonicalize(dir)}\u0000${stem.toLowerCase()}');
-
-    // The shared sidecar (oldstem.xmp) is renamed once, with the RAW member
-    // it belongs to (else the first); each member's own per-file sidecar
-    // (`DSC1.JPG.xmp`) rides with that member.
     final sharedOwner = group.indexWhere((s) => isRawPath(s.path));
-    final sharedSidecar = stemSidecarPath(rep.path);
-    final hasShared = includeSidecars && exists(sharedSidecar);
-    for (var i = 0; i < group.length; i++) {
-      final s = group[i];
-      final target = p.join(dir, '$stem${p.extension(s.path)}');
-      final ownSidecar = fileSidecarPath(s.path);
+    final shared = stemSidecarPath(rep.path);
+    final files = <RenameSource, List<String>>{
+      for (final (i, s) in group.indexed)
+        s: [
+          if (includeSidecars) ...[
+            if (i == (sharedOwner < 0 ? 0 : sharedOwner) && exists(shared))
+              shared,
+            if (exists(fileSidecarPath(s.path))) fileSidecarPath(s.path),
+            ...?extra[s.path.toLowerCase()],
+          ],
+        ],
+    };
+    // Reserve every virtual filename as well. Otherwise a later photo
+    // could claim one of this group's darktable sidecars as its own.
+    final suffixes = <String>{
+      '',
+      for (final path in files.values.expand((paths) => paths))
+        if (darktableVersion(path) case final v?
+            when group.any(
+              (s) => s.path.toLowerCase() == v.photo.toLowerCase(),
+            ))
+          '_${v.number}',
+    };
+    String key(String stem) =>
+        '${p.canonicalize(dir)}\u0000${stem.toLowerCase()}';
+    String targetFor(RenameSource source, String stem) =>
+        p.join(dir, '$stem${p.extension(source.path)}');
+
+    bool taken(String stem) {
+      if (suffixes.any((suffix) => usedStems.contains(key('$stem$suffix')))) {
+        return true;
+      }
+      for (final s in group) {
+        final target = targetFor(s, stem);
+        if (!batchSources.contains(p.canonicalize(target)) && exists(target)) {
+          return true;
+        }
+        for (final sc in files[s]!) {
+          final next = followSidecarPath(sc, s.path, target);
+          if (p.equals(next, sc)) continue;
+          if (exists(next)) return true;
+          if (darktableVersion(sc)?.photo.toLowerCase() ==
+                  s.path.toLowerCase() &&
+              exists(p.withoutExtension(next))) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    final base = p.basenameWithoutExtension(p.basename(rendered));
+    var stem = base;
+    for (var n = 2; taken(stem); n++) {
+      stem = '${base}_$n';
+    }
+    usedStems.addAll(suffixes.map((suffix) => key('$stem$suffix')));
+    for (final s in group) {
+      final target = targetFor(s, stem);
       items.add(
         RenameItem(
           photoId: s.id,
           source: s.path,
           target: target,
           sidecars: [
-            if (hasShared && i == (sharedOwner < 0 ? 0 : sharedOwner))
-              (source: sharedSidecar, target: p.join(dir, '$stem.xmp')),
-            if (includeSidecars && exists(ownSidecar))
-              (source: ownSidecar, target: fileSidecarPath(target)),
+            for (final sc in files[s]!)
+              (source: sc, target: followSidecarPath(sc, s.path, target)),
           ],
         ),
       );
     }
   }
   return items;
-}
-
-/// Resolves a free basename [stem] in [dir] for a group with extensions [exts]:
-/// not already assigned to another group ([usedStems]), and not colliding with
-/// a bystander file on disk — a path owned by a [batchSources] member counts as
-/// free, since that source is being renamed away (two-phase frees it first).
-String _uniqueStem(
-  String dir,
-  String stem, {
-  required List<String> exts,
-  required Set<String> usedStems,
-  required Set<String> batchSources,
-  required bool Function(String path) exists,
-}) {
-  final dirKey = p.canonicalize(dir);
-  bool taken(String candidate) {
-    if (usedStems.contains('$dirKey\u0000${candidate.toLowerCase()}')) {
-      return true;
-    }
-    for (final ext in exts) {
-      final path = p.join(dir, '$candidate$ext');
-      if (batchSources.contains(p.canonicalize(path))) continue;
-      if (exists(path)) return true;
-    }
-    return false;
-  }
-
-  if (!taken(stem)) return stem;
-  var n = 2;
-  while (taken('${stem}_$n')) {
-    n++;
-  }
-  return '${stem}_$n';
 }
 
 /// Applies [plan] to disk off the UI isolate and returns a result per item.
@@ -292,102 +311,54 @@ Future<List<RenameResult>> runRename(List<RenameItem> plan) =>
 /// unique temp name first, then each temp to its final name. The `.xmp` sidecar
 /// rides along. Synchronous + isolate-free so a temp-dir test can drive it.
 List<RenameResult> applyRenamePlan(List<RenameItem> plan) {
-  final results = <RenameResult>[];
-  final staged =
-      <
-        ({
-          RenameItem item,
-          String temp,
-          List<({String source, String target, String temp})> sidecars,
-        })
-      >[];
-
-  // Phase 1: source (+ sidecar) → unique temp in the same folder.
-  var i = 0;
-  for (final item in plan) {
-    if (item.unchanged) {
-      results.add(
-        RenameResult(
-          photoId: item.photoId,
-          source: item.source,
-          newPath: null,
-          outcome: RenameOutcome.unchanged,
-        ),
-      );
-      continue;
-    }
-    try {
-      final temp = _tempPath(item.target, i);
-      File(item.source).renameSync(temp);
-      final sidecars = <({String source, String target, String temp})>[];
-      for (final (j, sc) in item.sidecars.indexed) {
-        if (!File(sc.source).existsSync()) continue;
-        final tempSidecar = _tempPath(sc.target, i, j + 1);
-        try {
-          File(sc.source).renameSync(tempSidecar);
-          sidecars.add((
-            source: sc.source,
-            target: sc.target,
-            temp: tempSidecar,
-          ));
-        } on Object {
-          // A lost sidecar is non-fatal.
-        }
+  // A single failure can involve several families (a → b, b → c). Undo
+  // completed targets back to their temps before restoring any sources,
+  // otherwise a target could still occupy another photo's original path.
+  final staged = <({String source, String temp, String target})>[];
+  var done = 0;
+  var failed = false;
+  try {
+    for (final (i, item) in plan.indexed) {
+      if (item.unchanged) continue;
+      final files = [
+        (source: item.source, target: item.target),
+        ...item.sidecars,
+      ];
+      for (final (j, file) in files.indexed) {
+        final temp = _tempPath(file.target, i, j);
+        File(file.source).renameSync(temp);
+        staged.add((source: file.source, target: file.target, temp: temp));
       }
-      staged.add((item: item, temp: temp, sidecars: sidecars));
-      i++;
-    } on Object {
-      results.add(
-        RenameResult(
-          photoId: item.photoId,
-          source: item.source,
-          newPath: null,
-          outcome: RenameOutcome.error,
-        ),
-      );
+    }
+    for (final file in staged) {
+      if (publishNoReplace(file.temp, file.target) !=
+          PublishOutcome.published) {
+        throw FileSystemException('Target already exists', file.target);
+      }
+      done++;
+    }
+  } on FileSystemException {
+    failed = true;
+    for (final file in staged.take(done)) {
+      _rollBack(file.target, file.temp);
+    }
+    for (final file in staged) {
+      _rollBack(file.temp, file.source);
     }
   }
-
-  // Phase 2: temp → final.
-  for (final s in staged) {
-    try {
-      File(s.temp).renameSync(s.item.target);
-      for (final sc in s.sidecars) {
-        try {
-          File(sc.temp).renameSync(sc.target);
-        } on Object {
-          // Best effort — the photo itself is what matters.
-        }
-      }
-      results.add(
-        RenameResult(
-          photoId: s.item.photoId,
-          source: s.item.source,
-          newPath: s.item.target,
-          outcome: RenameOutcome.renamed,
-        ),
-      );
-    } on Object {
-      // Phase 2 failed after phase 1 moved the file to a temp name: roll it
-      // (and any sidecar) back to the original path so a failed rename leaves
-      // the file exactly where the DB row still points — never stranded at the
-      // hidden temp name. If even the rollback fails there is nothing more we
-      // can do; the item is still reported as an error either way.
-      _rollBack(s.temp, s.item.source);
-      for (final sc in s.sidecars) {
-        _rollBack(sc.temp, sc.source);
-      }
-      results.add(
-        RenameResult(
-          photoId: s.item.photoId,
-          source: s.item.source,
-          newPath: null,
-          outcome: RenameOutcome.error,
-        ),
-      );
-    }
-  }
-  return results;
+  return [
+    for (final item in plan)
+      RenameResult(
+        photoId: item.photoId,
+        source: item.source,
+        newPath: failed || item.unchanged ? null : item.target,
+        outcome: item.unchanged
+            ? RenameOutcome.unchanged
+            : failed
+            ? RenameOutcome.error
+            : RenameOutcome.renamed,
+      ),
+  ];
 }
 
 /// A unique hidden temp path in [finalPath]'s folder for the phase-1 stage.
@@ -401,7 +372,7 @@ String _tempPath(String finalPath, int i, [int part = 0]) => p.join(
 /// phase 2 fails, so the file stays where the DB row expects it.
 void _rollBack(String temp, String original) {
   try {
-    File(temp).renameSync(original);
+    publishNoReplace(temp, original);
   } on Object {
     // Nothing more we can do; the item is already reported as an error.
   }

@@ -27,7 +27,7 @@ class TransferItem {
   const TransferItem({
     required this.source,
     required this.relPath,
-    this.sidecar,
+    this.sidecars = const [],
   });
 
   /// Absolute source path.
@@ -37,8 +37,11 @@ class TransferItem {
   /// within the batch).
   final String relPath;
 
-  /// The matching sidecar to carry along, or null when the photo has none.
-  final ({String source, String relPath})? sidecar;
+  /// All matching files, including darktable duplicates and masks.
+  final List<({String source, String relPath})> sidecars;
+
+  /// First sidecar, if present.
+  ({String source, String relPath})? get sidecar => sidecars.firstOrNull;
 }
 
 /// Builds a transfer plan for [sources] (absolute photo paths) into a flat
@@ -54,34 +57,29 @@ Future<List<TransferItem>> buildTransferPlan(
   final items = <TransferItem>[];
   final resolver = SidecarResolver();
   for (final source in sources) {
-    final rel = _unique(p.basename(source), used);
-    ({String source, String relPath})? sidecar;
+    final files = <String>[];
     if (includeSidecars) {
-      final sidecarSrc = await resolver.resolve(source);
-      // Async exists() (not existsSync) so a plan over an iCloud-synced folder
-      // never stalls the UI isolate (matches the metadata sidecar readers).
-      // ignore: avoid_slow_async_io
-      if (await File(sidecarSrc).exists()) {
-        sidecar = (
-          source: sidecarSrc,
-          relPath: followSidecarPath(sidecarSrc, source, rel),
-        );
+      final owned = await resolver.owned(source);
+      for (final path in owned) {
+        // Keep slow volume checks off the UI thread.
+        // ignore: avoid_slow_async_io
+        if (await File(path).exists()) files.add(path);
       }
+      files.addAll(await resolver.companions(source));
     }
-    items.add(TransferItem(source: source, relPath: rel, sidecar: sidecar));
+    final rel = reservePhotoPath(p.basename(source), used, source, files);
+    items.add(
+      TransferItem(
+        source: source,
+        relPath: rel,
+        sidecars: [
+          for (final path in files)
+            (source: path, relPath: followSidecarPath(path, source, rel)),
+        ],
+      ),
+    );
   }
   return items;
-}
-
-String _unique(String rel, Set<String> used) {
-  if (used.add(rel.toLowerCase())) return rel;
-  final ext = p.extension(rel);
-  final base = rel.substring(0, rel.length - ext.length);
-  var n = 2;
-  while (!used.add('${base}_$n$ext'.toLowerCase())) {
-    n++;
-  }
-  return '${base}_$n$ext';
 }
 
 /// Progress tick during a run: [done] of [total] photos handled, with the
@@ -198,7 +196,18 @@ Stream<TransferProgress> runTransfer({
       // Guard: transferring a file onto itself would, on a move, delete the one
       // and only copy. Treat it as a clean skip.
       CopyResult result;
-      if (p.equals(dest, item.source)) {
+      final clash = item.sidecars.isEmpty
+          ? null
+          : await conflictingVersion(item.source, item.sidecars, [
+              destinationRoot,
+            ]);
+      if (clash != null) {
+        result = CopyResult(
+          source: item.source,
+          outcome: CopyOutcome.conflict,
+          message: 'A darktable version would attach to $clash.',
+        );
+      } else if (p.equals(dest, item.source)) {
         result = CopyResult(source: item.source, outcome: CopyOutcome.skipped);
       } else {
         result = await copyOne(
@@ -208,19 +217,14 @@ Stream<TransferProgress> runTransfer({
           // and matched may stand in for it, whatever the caller asked.
           verify: verify || mode == TransferMode.move,
         );
-        if (result.ok && item.sidecar != null && !stopped) {
+        for (final sidecar in item.sidecars) {
+          if (!result.ok || stopped) break;
           final sidecarResult = await copySidecar(
-            source: item.sidecar!.source,
-            destinations: [joinRelPath(destinationRoot, item.sidecar!.relPath)],
+            source: sidecar.source,
+            destinations: [joinRelPath(destinationRoot, sidecar.relPath)],
             verify: verify || mode == TransferMode.move,
           );
-          if (sidecarResult.ok) {
-            // Only a verified sidecar copy may delete the source — a failed
-            // copy would otherwise erase the marks' one remaining home.
-            if (mode == TransferMode.move) {
-              _deleteQuietly(item.sidecar!.source);
-            }
-          } else {
+          if (!sidecarResult.ok) {
             // The photo arrived without its marks. Report it, and on a move
             // keep the original beside its sidecar: moving the photo alone
             // used to leave the marks behind while reporting success.
@@ -237,7 +241,11 @@ Stream<TransferProgress> runTransfer({
         // The !stopped guard matches the sidecar block above: a cancel between
         // the two must not move the photo while stranding its sidecar.
         if (result.ok && mode == TransferMode.move && !stopped) {
+          // Keep every source intact until the whole family has verified.
           _deleteQuietly(item.source);
+          for (final sc in item.sidecars) {
+            _deleteQuietly(sc.source);
+          }
         }
       }
 
@@ -260,7 +268,7 @@ Stream<TransferProgress> runTransfer({
         removeStalePartFiles({
           for (final item in plan) ...[
             p.dirname(joinRelPath(destinationRoot, item.relPath)),
-            if (item.sidecar case final sc?)
+            for (final sc in item.sidecars)
               p.dirname(joinRelPath(destinationRoot, sc.relPath)),
           ],
         }),

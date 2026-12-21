@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cullimingo/core/files/rel_path.dart';
 import 'package:cullimingo/core/raw/preview_extractor.dart';
 import 'package:path/path.dart' as p;
 
@@ -18,6 +19,54 @@ String stemSidecarPath(String photoPath) => p.setExtension(photoPath, '.xmp');
 /// sharing — and overwriting — the RAW's `DSC0001.xmp`.
 String fileSidecarPath(String photoPath) => '$photoPath.xmp';
 
+// A darktable duplicate takes at least two digits, with gaps allowed.
+// Preserve the exact suffix when copying, even after 99.
+final _numbered = RegExp(r'^(.+)_([0-9]{2,})(\.[^.]+)$');
+
+/// Parses a numbered XMP or mask file. The virtual photo need not exist.
+({String photo, String number})? darktableVersion(String sidecar) {
+  final ext = p.extension(sidecar).toLowerCase();
+  if (ext != '.xmp' && ext != '.dtdata') return null;
+  final name = p.basename(sidecar);
+  final match = _numbered.firstMatch(p.withoutExtension(name));
+  if (match == null || (int.tryParse(match[2]!) ?? 0) == 0) return null;
+  // Preserve the caller's exact directory prefix, including an empty one.
+  final prefix = sidecar.substring(0, sidecar.length - name.length);
+  return (photo: '$prefix${match[1]}${match[3]}', number: match[2]!);
+}
+
+/// Groups extra darktable files by photo in one pass over a listing. A real
+/// DSC_01.ARW always claims its own DSC_01.ARW.xmp. Keep version files even
+/// if the XMP is damaged, so a backup preserves the original bytes.
+Map<String, List<String>> darktableCompanions(Iterable<String> paths) {
+  final files = <String>{};
+  final sidecars = <String>[];
+  for (final path in paths) {
+    final ext = p.extension(path).toLowerCase();
+    if (ext == '.xmp' || ext == '.dtdata') {
+      sidecars.add(path);
+    } else {
+      files.add(path.toLowerCase());
+    }
+  }
+  final result = <String, List<String>>{};
+  for (final sidecar in sidecars) {
+    final direct = p.withoutExtension(sidecar).toLowerCase();
+    String owner;
+    if (files.contains(direct)) {
+      if (p.extension(sidecar).toLowerCase() != '.dtdata') continue;
+      owner = direct;
+    } else {
+      final version = darktableVersion(sidecar);
+      if (version == null) continue;
+      owner = version.photo.toLowerCase();
+      if (!files.contains(owner)) continue;
+    }
+    (result[owner] ??= []).add(sidecar);
+  }
+  return result;
+}
+
 /// Where [sidecar] (a companion of [photoPath]) goes when the photo moves to
 /// [newPhotoPath]: a per-file sidecar (`DSC1.JPG.xmp`) follows the full new
 /// filename, anything else (`DSC1.xmp`, `DSC1.thm`) swaps in its own
@@ -27,12 +76,71 @@ String followSidecarPath(
   String photoPath,
   String newPhotoPath,
 ) {
-  final isFileForm =
-      p.basename(sidecar).toLowerCase() ==
-      p.basename(fileSidecarPath(photoPath)).toLowerCase();
-  return isFileForm
-      ? fileSidecarPath(newPhotoPath)
-      : p.setExtension(newPhotoPath, p.extension(sidecar));
+  final ext = p.extension(sidecar);
+  if (p.basenameWithoutExtension(sidecar).toLowerCase() ==
+      p.basename(photoPath).toLowerCase()) {
+    return '$newPhotoPath$ext';
+  }
+  final version = darktableVersion(sidecar);
+  if (version != null &&
+      version.photo.toLowerCase() == photoPath.toLowerCase()) {
+    return '${p.withoutExtension(newPhotoPath)}_${version.number}'
+        '${p.extension(newPhotoPath)}$ext';
+  }
+  return p.setExtension(newPhotoPath, ext);
+}
+
+/// Allocates a destination name for a whole photo family, including virtual
+/// photo names. Flattening two folders must not turn a duplicate of one photo
+/// into the per-file sidecar of another photo in the same batch.
+String reservePhotoPath(
+  String rel,
+  Set<String> used,
+  String source,
+  List<String> companions,
+) {
+  final versions = <String>{
+    for (final c in companions)
+      if (darktableVersion(c) case final v?
+          when v.photo.toLowerCase() == source.toLowerCase())
+        v.number,
+  };
+  final base = p.withoutExtension(rel);
+  final ext = p.extension(rel);
+  for (var n = 1; ; n++) {
+    final stem = n == 1 ? base : '${base}_$n';
+    final names = [
+      '$stem$ext'.toLowerCase(),
+      for (final v in versions) '${stem}_$v$ext'.toLowerCase(),
+    ];
+    if (names.any(used.contains)) continue;
+    used.addAll(names);
+    return '$stem$ext';
+  }
+}
+
+/// A duplicate must never become a real destination photo's per-file XMP.
+/// Batch reservations cover incoming images, this checks existing images.
+Future<String?> conflictingVersion(
+  String source,
+  List<({String source, String relPath})> sidecars,
+  List<String> roots,
+) async {
+  for (final sc in sidecars) {
+    final version = darktableVersion(sc.source);
+    if (version == null ||
+        version.photo.toLowerCase() != source.toLowerCase()) {
+      continue;
+    }
+    for (final root in roots) {
+      final photo = p.withoutExtension(joinRelPath(root, sc.relPath));
+      // Network destinations must not block the foreground isolate.
+      // ignore: avoid_slow_async_io
+      final type = await FileSystemEntity.type(photo, followLinks: false);
+      if (type != FileSystemEntityType.notFound) return photo;
+    }
+  }
+  return null;
 }
 
 /// Which sidecar [photoPath] uses, given what sits next to it on disk:
@@ -112,6 +220,12 @@ class SidecarResolver {
     ];
   }
 
+  /// Extra files to carry when copying or renaming the entire original.
+  Future<List<String>> companions(String photoPath) async {
+    final index = await _index(photoPath);
+    return index.companions[photoPath.toLowerCase()] ?? const [];
+  }
+
   /// Records that [sidecarPath] now exists, so later lookups in this batch
   /// (the mtime read right after a write) see it.
   Future<void> noteWritten(String sidecarPath) async {
@@ -142,13 +256,15 @@ class SidecarResolver {
 
 /// Lower-cased file names and RAW stems of one folder.
 class _DirIndex {
-  _DirIndex(this.names, this.rawStems);
+  _DirIndex(this.names, this.rawStems, this.companions);
 
   static Future<_DirIndex> list(String dir) async {
     final names = <String>{};
     final rawStems = <String>{};
+    final paths = <String>[];
     try {
       await for (final e in Directory(dir).list(followLinks: false)) {
+        if (e is File) paths.add(e.path);
         final name = p.basename(e.path).toLowerCase();
         names.add(name);
         if (isRawPath(name)) rawStems.add(p.basenameWithoutExtension(name));
@@ -156,9 +272,10 @@ class _DirIndex {
     } on FileSystemException {
       // Unreadable/vanished folder: fall back to the plain stem convention.
     }
-    return _DirIndex(names, rawStems);
+    return _DirIndex(names, rawStems, darktableCompanions(paths));
   }
 
+  final Map<String, List<String>> companions;
   final Set<String> names;
   final Set<String> rawStems;
 }

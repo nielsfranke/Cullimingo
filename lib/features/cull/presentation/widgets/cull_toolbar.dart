@@ -49,62 +49,14 @@ class CullToolbar extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 1; i <= 5; i++)
-              _IconButton(
-                icon: i <= photo.rating
-                    ? Icons.star_rounded
-                    : Icons.star_outline_rounded,
-                color: i <= photo.rating
-                    ? AppColors.ratingGold
-                    : AppColors.textSecondary,
-                tooltip: 'Rate $i',
-                onTap: () => onRating(photo.rating == i ? 0 : i),
-              ),
-          ],
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _IconButton(
-              icon: Icons.check_rounded,
-              color: photo.flag == PickFlag.pick
-                  ? AppColors.selection
-                  : AppColors.textSecondary,
-              tooltip: 'Pick (P)',
-              onTap: () => onFlag(
-                photo.flag == PickFlag.pick ? PickFlag.none : PickFlag.pick,
-              ),
-            ),
-            _IconButton(
-              icon: Icons.close_rounded,
-              color: photo.flag == PickFlag.reject
-                  ? AppColors.labelRed
-                  : AppColors.textSecondary,
-              tooltip: 'Reject (X)',
-              onTap: () => onFlag(
-                photo.flag == PickFlag.reject ? PickFlag.none : PickFlag.reject,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final label in ColorLabel.values)
-              if (label != ColorLabel.none)
-                _ColorSwatch(
-                  label: label,
-                  selected: photo.colorLabel == label,
-                  onTap: () => onColor(
-                    photo.colorLabel == label ? ColorLabel.none : label,
-                  ),
-                ),
-          ],
+        MarkControls(
+          rating: photo.rating,
+          flag: photo.flag,
+          color: photo.colorLabel,
+          onRating: onRating,
+          onFlag: onFlag,
+          onColor: onColor,
+          shortcuts: true,
         ),
         const SizedBox(width: AppSpacing.md),
         _IconButton(
@@ -153,6 +105,108 @@ class CullToolbar extends StatelessWidget {
   }
 }
 
+/// Shared marks for photos and darktable duplicates. Only the main photo
+/// toolbar advertises the grid shortcuts.
+class MarkControls extends StatelessWidget {
+  /// Creates toggle buttons for a single set of marks.
+  const MarkControls({
+    required this.rating,
+    required this.flag,
+    required this.color,
+    required this.onRating,
+    required this.onFlag,
+    required this.onColor,
+    this.shortcuts = false,
+    super.key,
+  });
+
+  /// Current star count.
+  final int rating;
+
+  /// Current pick/reject state.
+  final PickFlag flag;
+
+  /// Current label.
+  final ColorLabel color;
+
+  /// Called with the new star count.
+  final ValueChanged<int> onRating;
+
+  /// Called with the new flag.
+  final ValueChanged<PickFlag> onFlag;
+
+  /// Called with the new label.
+  final ValueChanged<ColorLabel> onColor;
+
+  /// Whether the photo shortcuts apply here.
+  final bool shortcuts;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 1; i <= 5; i++)
+            _IconButton(
+              icon: i <= rating
+                  ? Icons.star_rounded
+                  : Icons.star_outline_rounded,
+              color: i <= rating
+                  ? AppColors.ratingGold
+                  : AppColors.textSecondary,
+              tooltip: 'Rate $i',
+              onTap: () => onRating(rating == i ? 0 : i),
+            ),
+        ],
+      ),
+      const SizedBox(width: AppSpacing.md),
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _IconButton(
+            icon: Icons.check_rounded,
+            color: flag == PickFlag.pick
+                ? AppColors.selection
+                : AppColors.textSecondary,
+            tooltip: shortcuts ? 'Pick (P)' : 'Pick',
+            onTap: () => onFlag(
+              flag == PickFlag.pick ? PickFlag.none : PickFlag.pick,
+            ),
+          ),
+          _IconButton(
+            icon: Icons.close_rounded,
+            color: flag == PickFlag.reject
+                ? AppColors.labelRed
+                : AppColors.textSecondary,
+            tooltip: shortcuts ? 'Reject (X)' : 'Reject',
+            onTap: () => onFlag(
+              flag == PickFlag.reject ? PickFlag.none : PickFlag.reject,
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(width: AppSpacing.md),
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final label in ColorLabel.values)
+            if (label != ColorLabel.none)
+              _ColorSwatch(
+                label: label,
+                shortcuts: shortcuts,
+                selected: color == label,
+                onTap: () => onColor(
+                  color == label ? ColorLabel.none : label,
+                ),
+              ),
+        ],
+      ),
+    ],
+  );
+}
+
 /// A compact icon button for the cull toolbar.
 class _IconButton extends StatelessWidget {
   const _IconButton({
@@ -185,11 +239,13 @@ class _IconButton extends StatelessWidget {
 class _ColorSwatch extends StatelessWidget {
   const _ColorSwatch({
     required this.label,
+    required this.shortcuts,
     required this.selected,
     required this.onTap,
   });
 
   final ColorLabel label;
+  final bool shortcuts;
   final bool selected;
   final VoidCallback onTap;
 
@@ -205,7 +261,7 @@ class _ColorSwatch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final key = _keys[label];
+    final key = shortcuts ? _keys[label] : null;
     return IconButton(
       onPressed: onTap,
       tooltip: key == null ? label.name : '${label.name} ($key)',

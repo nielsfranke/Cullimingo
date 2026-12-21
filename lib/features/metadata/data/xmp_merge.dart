@@ -134,6 +134,19 @@ String mergeXmp(String existing, XmpData data, {bool darktable = false}) =>
       darktable: darktable || isDarktablePacket(existing),
     );
 
+/// Edits one numbered darktable sidecar. Keep keywords, orientation, IPTC,
+/// history, and unrelated labels intact even if the library never read them.
+String mergeDarktableVariant(String existing, XmpData data) => _merge(
+  existing,
+  XmpData(rating: data.rating, color: data.color, flag: data.flag),
+  const {
+    _nsXmp: {'Rating', 'Label'},
+    kCullimingoNs: {'flag'},
+    kDarktableNs: {'colorlabels'},
+  },
+  darktable: true,
+);
+
 /// Like [mergeXmp] but replaces only the marks — rating, colour label,
 /// pick/reject and keywords — and leaves every other property (IPTC,
 /// orientation, stack id…) exactly as it was. For packets inside the user's

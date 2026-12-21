@@ -438,6 +438,14 @@ class AppSettings {
   Future<void> setLastFoldersWithActive(List<String> paths, int activeIndex) =>
       _setAll({'lastFolders': paths, 'lastActiveTab': activeIndex});
 
+  /// Parent of the last folder picked with Open Folder, independent of tabs,
+  /// drag and drop, card detection and ingest destinations.
+  String? get openFolderParent => _data['openFolderParent'] as String?;
+
+  /// Remembers where to start the next Open Folder dialog.
+  Future<void> setOpenFolderParent(String parent) =>
+      _setAll({'openFolderParent': parent});
+
   /// Recently opened folder paths, most-recent-first, for the "Open recent"
   /// menu. Empty until a folder has been opened.
   List<String> get recentFolders =>

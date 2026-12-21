@@ -19,6 +19,7 @@ class LibraryRepository {
   const LibraryRepository(
     AppDatabase db, {
     this.metadata,
+    this.onScan,
     FolderScanner scanner = scanFolder,
   }) : _db = db,
        _scan = scanner;
@@ -29,6 +30,9 @@ class LibraryRepository {
 
   /// Optional metadata repository for sidecar sync.
   final MetadataRepository? metadata;
+
+  /// Receives the same listing for darktable status on open and refresh.
+  final Future<void> Function(List<ScannedFile> files)? onScan;
 
   final FolderScanner _scan;
 
@@ -76,7 +80,10 @@ class LibraryRepository {
         ),
       ),
     );
-    await _backfillExif(files.map((f) => f.path).toList());
+    await Future.wait([
+      _backfillExif(files.map((f) => f.path).toList()),
+      if (onScan != null) onScan!(files),
+    ]);
     // Run the metadata pass when the scan saw either a `.xmp` sidecar (RAW) or
     // a file that can carry XMP embedded inside it (JPEG/HEIC/TIFF — how C1/LR
     // store marks on export). A fresh RAW card has neither, so this still skips
@@ -207,7 +214,10 @@ class LibraryRepository {
     // Backfill exposure fields for rows imported before the v8 schema. Runs
     // once per legacy row (sentinel-guarded), so a reopened shoot picks up
     // bracket detection without a manual re-import.
-    await _backfillExposure(existing);
+    await Future.wait([
+      _backfillExposure(existing),
+      if (onScan != null) onScan!(files),
+    ]);
     return (
       added: newFiles.length,
       removed: removedPaths.length,

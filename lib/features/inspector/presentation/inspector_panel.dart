@@ -10,6 +10,7 @@ import 'package:cullimingo/features/inspector/domain/exif_format.dart';
 import 'package:cullimingo/features/inspector/presentation/inspector_providers.dart';
 import 'package:cullimingo/features/metadata/domain/crop_rect.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
+import 'package:cullimingo/features/metadata/presentation/darktable_badge.dart';
 import 'package:cullimingo/features/metadata/presentation/iptc_editor_dialog.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:cullimingo/shared/widgets/color_dot.dart';
@@ -156,6 +157,9 @@ class InspectorPanel extends ConsumerWidget {
     return InspectorPanelBody(
       data: target == null ? null : InspectorData.from(target, exif),
       top: top,
+      status: target == null
+          ? null
+          : DarktableBadge(path: target.path, expanded: true),
       onClose: () => ref.read(inspectorOpenProvider.notifier).toggle(),
       onEditMetadata: () => showIptcEditor(context, ref),
       onSaveIptc: target == null
@@ -177,6 +181,7 @@ class InspectorPanelBody extends StatelessWidget {
     required this.onClose,
     this.onEditMetadata,
     this.onSaveIptc,
+    this.status,
     this.top,
     super.key,
   });
@@ -186,6 +191,9 @@ class InspectorPanelBody extends StatelessWidget {
 
   /// The metadata to show, or null when no photo is focused.
   final InspectorData? data;
+
+  /// Optional status and darktable version controls for the focused photo.
+  final Widget? status;
 
   /// Called when the close (chevron) button is tapped.
   final VoidCallback onClose;
@@ -299,6 +307,7 @@ class InspectorPanelBody extends StatelessWidget {
             ),
         ],
       ),
+      ?status,
       const SizedBox(height: AppSpacing.lg),
 
       const DialogSection('Marks'),

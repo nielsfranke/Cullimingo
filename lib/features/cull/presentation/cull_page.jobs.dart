@@ -61,6 +61,7 @@ mixin _CullJobs on _CullSelections {
     final confirmed = await showDeleteRejectsDialog(
       context,
       count: rejects.length,
+      duplicates: _duplicateCount(rejects),
     );
     if (!mounted) return;
     _gridFocus.requestFocus();
@@ -86,12 +87,21 @@ mixin _CullJobs on _CullSelections {
     final confirmed = await showDeleteSelectedPhotosDialog(
       context,
       count: photos.length,
+      duplicates: _duplicateCount(photos),
     );
     if (!mounted) return;
     _gridFocus.requestFocus();
     if (confirmed != true) return;
 
     await _trashPhotos(importId, photos);
+  }
+
+  int _duplicateCount(List<Photo> photos) {
+    final index = ref.read(darktableIndexProvider);
+    return photos.fold(
+      0,
+      (count, photo) => count + (index[photo.path]?.variants.length ?? 0),
+    );
   }
 
   /// Moves confirmed [photos] to the OS trash and drops their rows from the
@@ -212,11 +222,22 @@ mixin _CullJobs on _CullSelections {
     List<RenameSource> sources,
     RenameRequest request,
   ) async {
-    final plan = await buildRenamePlan(
-      sources,
-      template: request.template,
-      shoot: request.shoot,
-    );
+    final List<RenameItem> plan;
+    try {
+      plan = await buildRenamePlan(
+        sources,
+        template: request.template,
+        shoot: request.shoot,
+      );
+    } on FileSystemException {
+      if (mounted) {
+        _notify(
+          'Cannot check all sidecars. Check folder access before renaming.',
+          kind: NoticeKind.warning,
+        );
+      }
+      return;
+    }
     if (!mounted) return;
     final results = await runRename(plan);
     if (!mounted) return;
@@ -226,6 +247,11 @@ mixin _CullJobs on _CullSelections {
     };
     if (renamed.isNotEmpty) {
       await ref.read(appDatabaseProvider).renamePhotoPaths(renamed);
+      if (!mounted) return;
+      await ref.read(darktableIndexProvider.notifier).renamed({
+        for (final r in results)
+          if (r.ok) r.source: r.newPath!,
+      });
     }
     if (!mounted) return;
     final summary = RenameSummary(results);

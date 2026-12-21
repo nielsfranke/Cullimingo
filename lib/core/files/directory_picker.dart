@@ -1,7 +1,37 @@
 import 'dart:io';
 
+import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
+import 'package:path/path.dart' as p;
+
+/// Opens a library folder alongside the last manual selection. A disconnected
+/// share must not hold the picker up, and cancelling leaves the choice intact.
+Future<String?> pickLibraryFolder({
+  Future<String?> Function({String? initialDirectory}) choose =
+      getDirectoryPath,
+}) async {
+  final settings = await AppSettings.load();
+  final parent = settings.openFolderParent;
+  String? start;
+  if (parent != null && p.isAbsolute(parent)) {
+    try {
+      // A stalled network stat cannot block the UI or the timeout.
+      // ignore: avoid_slow_async_io
+      final available = await Directory(parent).exists().timeout(
+        const Duration(milliseconds: 500),
+        onTimeout: () => false,
+      );
+      if (available) start = parent;
+    } on FileSystemException {
+      // Let the platform choose its default directory.
+    }
+  }
+  final path = await choose(initialDirectory: start);
+  if (path == null || path.isEmpty) return null;
+  await settings.setOpenFolderParent(p.dirname(p.normalize(path)));
+  return path;
+}
 
 const MethodChannel _channel = MethodChannel('cullimingo/dialogs');
 

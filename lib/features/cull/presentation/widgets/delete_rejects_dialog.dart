@@ -8,8 +8,10 @@ import 'package:flutter/material.dart';
 Future<bool?> showDeleteRejectsDialog(
   BuildContext context, {
   required int count,
+  int duplicates = 0,
 }) => _showTrashConfirmDialog(
   context,
+  duplicates: duplicates,
   title: 'Delete rejected photos',
   count: count,
   descriptor: count == 1 ? 'rejected photo' : 'rejected photos',
@@ -21,8 +23,10 @@ Future<bool?> showDeleteRejectsDialog(
 Future<bool?> showDeleteSelectedPhotosDialog(
   BuildContext context, {
   required int count,
+  int duplicates = 0,
 }) => _showTrashConfirmDialog(
   context,
+  duplicates: duplicates,
   title: count == 1 ? 'Delete photo' : 'Delete $count photos',
   count: count,
   descriptor: count == 1 ? 'photo' : 'photos',
@@ -33,15 +37,21 @@ Future<bool?> _showTrashConfirmDialog(
   required String title,
   required int count,
   required String descriptor,
+  required int duplicates,
 }) {
+  final warning = duplicates == 0
+      ? ''
+      : '\n\nRemoving the original affects all its darktable versions '
+            '($duplicates ${duplicates == 1 ? 'duplicate' : 'duplicates'}). '
+            'To remove a single duplicate, use darktable.';
   return showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(title),
       content: Text(
         'Move $count $descriptor to the Trash?\n\n'
-        'The originals and their .xmp sidecars leave this folder. Nothing is '
-        'permanently deleted — you can restore them from the Trash.',
+        'You can restore the originals and their main XMP files from '
+        'the Trash.$warning',
       ),
       actions: [
         TextButton(

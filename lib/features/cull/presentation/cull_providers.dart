@@ -23,6 +23,7 @@ import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:cullimingo/features/library/data/library_repository.dart';
 import 'package:cullimingo/features/metadata/data/metadata_repository.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
+import 'package:cullimingo/features/metadata/presentation/darktable_index.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -105,6 +106,7 @@ MetadataRepository metadataRepository(Ref ref) => MetadataRepository(
 LibraryRepository libraryRepository(Ref ref) => LibraryRepository(
   ref.watch(appDatabaseProvider),
   metadata: ref.watch(metadataRepositoryProvider),
+  onScan: ref.read(darktableIndexProvider.notifier).scan,
 );
 
 /// Persistent isolate pool that extracts thumbnails (RAW + bitmap), keeping

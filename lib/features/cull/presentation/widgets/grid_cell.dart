@@ -11,6 +11,7 @@ import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:cullimingo/features/handoff/data/transfer_service.dart';
 import 'package:cullimingo/features/handoff/domain/external_editor.dart';
 import 'package:cullimingo/features/handoff/presentation/send_to_providers.dart';
+import 'package:cullimingo/features/metadata/presentation/darktable_badge.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -191,6 +192,7 @@ class GridCell extends ConsumerWidget {
               child: PhotoCell(
                 photo: photo,
                 thumbnail: thumb,
+                status: DarktableBadge(path: photo.path),
                 cellWidth: cellWidth,
                 focused: focused,
                 selected: selected,

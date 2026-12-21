@@ -307,7 +307,7 @@ final class LibraryRepositoryProvider
   }
 }
 
-String _$libraryRepositoryHash() => r'47d31d54237a58a7d9c1c520251a0c350d9771ba';
+String _$libraryRepositoryHash() => r'362582f558ef6c281a460dbd005b931c003abb9b';
 
 /// Persistent isolate pool that extracts thumbnails (RAW + bitmap), keeping
 /// libraw loaded once per worker. Disposed with the app.

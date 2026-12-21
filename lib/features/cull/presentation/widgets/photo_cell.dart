@@ -29,6 +29,7 @@ class PhotoCell extends StatefulWidget {
     this.groupColor,
     this.paired = false,
     this.bracketSize = 0,
+    this.status,
     this.onRotateLeft,
     this.onRotateRight,
     this.onEditMetadata,
@@ -37,6 +38,9 @@ class PhotoCell extends StatefulWidget {
 
   /// The photo row backing this cell.
   final Photo photo;
+
+  /// Optional file status beside the caption.
+  final Widget? status;
 
   /// Decoded preview bytes, or `null` for a placeholder.
   final Uint8List? thumbnail;
@@ -120,14 +124,21 @@ class _PhotoCellState extends State<PhotoCell> {
                 horizontal: AppSpacing.sm,
                 vertical: AppSpacing.xs,
               ),
-              child: Text(
-                p.basename(widget.photo.path),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textSecondary,
-                ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      p.basename(widget.photo.path),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                  if (widget.status != null) widget.status!,
+                ],
               ),
             ),
           ],

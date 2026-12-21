@@ -221,7 +221,7 @@ IngestPlan buildPlan({
         shoot: shoot,
       ),
     );
-    final uniqueRel = _unique(rel, used);
+    final uniqueRel = reservePhotoPath(rel, used, s.path, s.companions);
     items.add(
       IngestItem(
         source: s.path,
@@ -238,17 +238,6 @@ IngestPlan buildPlan({
     );
   }
   return IngestPlan(items);
-}
-
-String _unique(String rel, Set<String> used) {
-  if (used.add(rel.toLowerCase())) return rel;
-  final ext = p.extension(rel);
-  final base = rel.substring(0, rel.length - ext.length);
-  var n = 2;
-  while (!used.add('${base}_$n$ext'.toLowerCase())) {
-    n++;
-  }
-  return '${base}_$n$ext';
 }
 
 /// A scanned source: the files to plan from, plus whatever the scan couldn't
@@ -497,7 +486,20 @@ Stream<IngestProgress> runIngest({
       final dests = [
         for (final root in destinationRoots) joinRelPath(root, item.relPath),
       ];
-      var result = await copy(item.source, dests);
+      final clash = item.companions.isEmpty
+          ? null
+          : await conflictingVersion(
+              item.source,
+              item.companions,
+              destinationRoots,
+            );
+      var result = clash == null
+          ? await copy(item.source, dests)
+          : CopyResult(
+              source: item.source,
+              outcome: CopyOutcome.conflict,
+              message: 'A darktable version would attach to $clash.',
+            );
       // Carry the companions (sidecars) along once the media itself is safe.
       // The item reports its *worst* outcome: a photo that landed but lost
       // its `.xmp`/`.thm` used to count as fully ok — the summary said

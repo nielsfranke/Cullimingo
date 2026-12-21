@@ -23,6 +23,7 @@ import 'package:cullimingo/features/handoff/presentation/send_to_providers.dart'
 import 'package:cullimingo/features/inspector/presentation/inspector_panel.dart';
 import 'package:cullimingo/features/inspector/presentation/inspector_providers.dart';
 import 'package:cullimingo/features/metadata/domain/crop_rect.dart';
+import 'package:cullimingo/features/metadata/presentation/darktable_badge.dart';
 import 'package:cullimingo/features/metadata/presentation/iptc_editor_dialog.dart';
 import 'package:cullimingo/features/metadata/presentation/keyword_dialog.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
@@ -1293,16 +1294,24 @@ class _LoupeToolbar extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  p.basename(photo.path),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        p.basename(photo.path),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    DarktableBadge(path: photo.path),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 CullToolbar(

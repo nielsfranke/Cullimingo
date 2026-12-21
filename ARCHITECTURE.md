@@ -86,14 +86,24 @@ packages/
   `darktable:history_end` with automatic steps alone. [darktable](https://github.com/darktable-org/darktable/blob/release-5.8.0/src/common/history.c#L2051-L2078)
   compares `history_current_hash` with `history_basic_hash` and
   `history_auto_hash`. A match means basic or automatic processing.
-  Missing history metadata makes the edit status uncertain.
+  A legacy history without comparison data gets a question mark. The
+  sparse `DarktableIndex` reads per-file XMP on a worker on open, refresh
+  and XMP re-sync. Grid, loupe and inspector share it (#37). Image previews
+  still come from the original file.
 - **darktable versions** ([sidecar format](https://docs.darktable.org/usermanual/5.8/en/overview/sidecar-files/sidecar/)).
-  `DSC1_01.ARW.xmp` can describe a second edit of `DSC1.ARW`. Check
-  `xmpMM:DerivedFrom` when present, since `DSC1_01.ARW` could itself be a
-  photo. The scanner, rename planner and `SidecarResolver.owned` currently
-  skip numbered versions of the original, so ingest backups miss them too.
-  Deleting a version's XMP leaves its entry in darktable's library. The
-  reject deleter trashes the shared RAW and cannot remove a single version.
+  `DSC1_01.ARW.xmp` can describe another edit of `DSC1.ARW` (#38). A real
+  `DSC1_01.ARW` takes priority. `darktableCompanions` pairs numbered XMP
+  and DTDATA masks for ingest, backup, transfer and rename. Reserve virtual
+  names too. On rename failure, return completed targets to staging before
+  restoring the batch so name swaps remain reversible.
+  Duplicate marks bypass the photo row and its undo, filter and trash paths.
+  Check `xmpMM:DerivedFrom` against the original or its base packet (a
+  byte-preserving rename keeps the old reference). Re-read before merging
+  marks, reject changed marks and damaged XMP, then replace atomically.
+  Deleting a version's XMP leaves its entry in darktable's library. Remove
+  individual versions in darktable. Deleting the RAW affects all versions.
+- **Open Folder** (#39) stores `openFolderParent` only on a manual choice.
+  The recent folders list also includes drops and ingest destinations.
 - **Embedded XMP in JPEGs** (opt-in, GitHub #32): Lightroom Classic reads
   sidecars only for RAW files, so Settings → JPEG metadata also writes the
   marks into the JPEG's own XMP APP1 segment
