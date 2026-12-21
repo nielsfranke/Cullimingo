@@ -41,7 +41,7 @@ final class BackgroundJobsProvider
         argument: null,
         retry: null,
         name: r'backgroundJobsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -62,7 +62,7 @@ final class BackgroundJobsProvider
   }
 }
 
-String _$backgroundJobsHash() => r'4841eee98d63238d2831bab6551e3e10a452f7da';
+String _$backgroundJobsHash() => r'8b6c946ac8d93ecc9b130cbe411bbd73905b6c1a';
 
 /// Holds the progress of the page's non-modal background jobs (export,
 /// ContactSheet send, find-similar). Pure state transitions — the runner drives

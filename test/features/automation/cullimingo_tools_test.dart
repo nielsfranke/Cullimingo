@@ -1,0 +1,525 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:cullimingo/core/cache/preview_cache.dart';
+import 'package:cullimingo/core/db/database.dart';
+import 'package:cullimingo/core/raw/preview_extractor.dart';
+import 'package:cullimingo/core/secrets/secret_store.dart';
+import 'package:cullimingo/core/settings/app_settings.dart';
+import 'package:cullimingo/features/automation/domain/mcp_protocol.dart';
+import 'package:cullimingo/features/automation/presentation/automation_bridge.dart';
+import 'package:cullimingo/features/automation/presentation/cullimingo_tools.dart';
+import 'package:cullimingo/features/cull/presentation/cull_page.dart';
+import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
+import 'package:cullimingo/features/filter/domain/photo_filter.dart';
+import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
+import 'package:cullimingo/features/handoff/data/contactsheet_client.dart';
+import 'package:cullimingo/features/metadata/data/metadata_repository.dart';
+import 'package:cullimingo/shared/models/cull_marks.dart';
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:path/path.dart' as p;
+// Test-only transitive deps (via path_provider) for mocking the platform.
+// ignore: depend_on_referenced_packages
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+// Test-only transitive dep (via path_provider) for the mock mixin.
+// ignore: depend_on_referenced_packages
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+
+class _FakePathProvider extends PathProviderPlatform
+    with MockPlatformInterfaceMixin {
+  _FakePathProvider(this.dir);
+  final String dir;
+  @override
+  Future<String?> getApplicationSupportPath() async => dir;
+}
+
+class _NullExtractor implements PreviewExtractor {
+  @override
+  Future<Uint8List?> thumbnail(
+    String path, {
+    int longEdge = 512,
+    CancelToken? cancel,
+    JobPriority priority = JobPriority.visible,
+  }) async => null;
+}
+
+class _NoopMetadata extends MetadataRepository {
+  _NoopMetadata(super.db);
+
+  @override
+  Future<void> writeSidecarForPhoto(int photoId) async {}
+
+  @override
+  Future<void> writeSidecarsForPhotos(List<int> photoIds) async {}
+
+  @override
+  Future<void> applySidecarsForImport(int importId) async {}
+}
+
+final _toolsProvider = Provider<List<McpTool>>(cullimingoTools);
+
+void main() {
+  late AppDatabase db;
+  late ProviderContainer container;
+  late Directory tempDir;
+  late List<int> ids; // 0 EV, +3, −3, single
+  final created = <Map<String, dynamic>>[];
+
+  setUp(() {
+    tempDir = Directory.systemTemp.createTempSync('cm_mcp_tools');
+    PathProviderPlatform.instance = _FakePathProvider(tempDir.path);
+    AppSettings.resetWriteQueueForTests();
+    created.clear();
+  });
+  tearDown(() => tempDir.deleteSync(recursive: true));
+
+  Future<void> pumpPage(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1600, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    // The grid's drag-out plugin has no engine in tests: never answer.
+    const dragChannel = MethodChannel('dev.irondash.engine_context');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      dragChannel,
+      (_) => Completer<Object?>().future,
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        dragChannel,
+        null,
+      ),
+    );
+
+    final tree = [
+      {
+        'id': 'c1',
+        'name': 'Acme',
+        'share_token': 'tok-c1',
+        'children': [
+          {'id': 'y1', 'name': '2026', 'share_token': 'tok-y1'},
+          {'id': 'y2', 'name': '2026 ', 'share_token': 'tok-y2'},
+        ],
+      },
+      {
+        'id': 'c2',
+        'name': 'Other',
+        'share_token': 'tok-c2',
+        'children': [
+          {'id': 'm1', 'name': 'Müllerstrasse 12', 'share_token': 'tok-m1'},
+        ],
+      },
+    ];
+
+    db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(db),
+        previewCacheProvider.overrideWithValue(
+          PreviewCache(extractor: _NullExtractor()),
+        ),
+        metadataRepositoryProvider.overrideWithValue(_NoopMetadata(db)),
+        secretStoreProvider.overrideWithValue(
+          InMemorySecretStore({contactSheetTokenKey: 'cs_pat_x'}),
+        ),
+        contactSheetHttpClientProvider.overrideWithValue(
+          () => MockClient((req) async {
+            if (req.method == 'GET') {
+              return http.Response(jsonEncode(tree), 200);
+            }
+            created.add(jsonDecode(req.body) as Map<String, dynamic>);
+            return http.Response('{}', 500);
+          }),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    File(
+      p.join(tempDir.path, 'settings.json'),
+    ).writeAsStringSync(jsonEncode({'csBaseUrl': 'https://cs.example.com'}));
+
+    final importId = await db.createImport(sourcePath: '/shoot');
+    DateTime at(int s) =>
+        DateTime(2026, 5, 29, 12, 44).add(Duration(seconds: s));
+    PhotosCompanion photo(String name, int s, double? ev) =>
+        PhotosCompanion.insert(
+          importId: Value(importId),
+          path: '/shoot/$name',
+          mtime: at(s),
+          capturedAt: Value(at(s)),
+          camera: const Value('Fujifilm X-H2S'),
+          exposureBias: Value(ev),
+          isRaw: const Value(true),
+        );
+    await db.insertPhotos([
+      photo('DSCF0001.RAF', 0, 0),
+      photo('DSCF0002.RAF', 1, 3),
+      photo('DSCF0003.RAF', 2, -3),
+      // A drone shot an hour later: no bracket.
+      PhotosCompanion.insert(
+        importId: Value(importId),
+        path: '/shoot/DJI_0001.DNG',
+        mtime: at(3600),
+        capturedAt: Value(at(3600)),
+        camera: const Value('DJI Mavic'),
+        isRaw: const Value(true),
+      ),
+    ]);
+    container
+        .read(workspaceProvider.notifier)
+        .openImport(importId: importId, sourcePath: '/shoot', label: 'shoot');
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: CullPage()),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    final rows = await tester.runAsync(
+      () => db.watchPhotosForImport(importId).first,
+    );
+    final byName = {for (final r in rows!) p.basename(r.path): r.id};
+    ids = [
+      byName['DSCF0001.RAF']!,
+      byName['DSCF0002.RAF']!,
+      byName['DSCF0003.RAF']!,
+      byName['DJI_0001.DNG']!,
+    ];
+  }
+
+  Future<Map<Object?, Object?>> call(
+    WidgetTester tester,
+    String name, [
+    Map<String, Object?> args = const {},
+  ]) async {
+    final tool = container
+        .read(_toolsProvider)
+        .firstWhere((t) => t.name == name);
+    // Run the tool in the fake-async zone, but let real I/O (drift, files)
+    // and fake timers both make progress until it settles.
+    Object? result;
+    Object? error;
+    var done = false;
+    unawaited(
+      Future(() => tool.handler(args))
+          .then(
+            (v) => result = v,
+            onError: (Object e) => error = e,
+          )
+          .whenComplete(() => done = true),
+    );
+    for (var i = 0; i < 500 && !done; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    if (!done) fail('$name did not finish');
+    if (error != null) throw error! as Exception;
+    return result is Map ? result! as Map : const {};
+  }
+
+  testWidgets('workspace, listing and bracket references', (tester) async {
+    await pumpPage(tester);
+
+    final ws = await call(tester, 'get_workspace');
+    expect(ws['active_folder'], '/shoot');
+    expect(ws['photos'], 4);
+    expect(ws['brackets'], 1);
+
+    final all = await call(tester, 'list_photos');
+    expect(all['total'], 4);
+    final first =
+        (all['photos']! as List).firstWhere(
+              (e) => (e as Map)['id'] == ids[0],
+            )
+            as Map;
+    expect(first['file'], 'DSCF0001.RAF');
+    expect((first['bracket'] as Map)['reference'], isTrue);
+    expect((first['bracket'] as Map)['size'], 3);
+
+    final refs = await call(tester, 'list_photos', {
+      'bracket_references_only': true,
+    });
+    expect(
+      {for (final e in refs['photos']! as List) (e as Map)['id']},
+      {ids[0], ids[3]},
+    );
+  });
+
+  testWidgets('select references, then whole brackets', (tester) async {
+    await pumpPage(tester);
+
+    await call(tester, 'select_photos', {'bracket_references': true});
+    expect(
+      container.read(cullControllerProvider).selectedIds,
+      {ids[0], ids[3]},
+    );
+
+    await call(tester, 'select_photos', {
+      'photo_ids': [ids[0]],
+      'expand_brackets': true,
+    });
+    expect(
+      container.read(cullControllerProvider).selectedIds,
+      {ids[0], ids[1], ids[2]},
+    );
+
+    await expectLater(
+      call(tester, 'select_photos', {
+        'photo_ids': [999999],
+      }),
+      throwsA(isA<McpToolError>()),
+    );
+  });
+
+  testWidgets('set_marks on the whole bracket', (tester) async {
+    await pumpPage(tester);
+
+    final out = await call(tester, 'set_marks', {
+      'photo_ids': [ids[0]],
+      'color': 'green',
+      'flag': 'pick',
+      'whole_bracket': true,
+    });
+    expect(out['updated'], 3);
+    final rows = await tester.runAsync(
+      () => db.photosByIds(ids),
+    );
+    final green = {
+      for (final r in rows!)
+        if (r.colorLabel == ColorLabel.green && r.flag == PickFlag.pick) r.id,
+    };
+    expect(green, {ids[0], ids[1], ids[2]});
+
+    await expectLater(
+      call(tester, 'set_marks', {
+        'photo_ids': [ids[3]],
+      }),
+      throwsA(isA<McpToolError>()),
+    );
+  });
+
+  testWidgets('send asks in the app; a decline creates nothing', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    ApprovalRequest? asked;
+    container.read(automationBridgeProvider).approve = (request) async {
+      asked = request;
+      return false;
+    };
+
+    await expectLater(
+      call(tester, 'contactsheet_send', {
+        'photo_ids': [ids[0], ids[3]],
+        'gallery_path': ['acme', 'Proofs'],
+      }),
+      throwsA(
+        isA<McpToolError>().having(
+          (e) => e.message,
+          'message',
+          contains('declined'),
+        ),
+      ),
+    );
+    expect(asked!.lines, contains('To: Acme / Proofs'));
+    expect(asked!.lines, contains('New: Proofs (Review)'));
+    expect(asked!.confirmLabel, 'Upload 2');
+    expect(created, isEmpty);
+  });
+
+  testWidgets('send refuses ambiguous paths and an empty selection', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    container.read(automationBridgeProvider).approve = (_) async => true;
+
+    await expectLater(
+      call(tester, 'contactsheet_send', {
+        'photo_ids': [ids[0]],
+        'gallery_path': ['Acme', '2026', 'X'],
+      }),
+      throwsA(
+        isA<McpToolError>().having(
+          (e) => e.message,
+          'message',
+          contains('y1, y2'),
+        ),
+      ),
+    );
+    await expectLater(
+      call(tester, 'contactsheet_send', {
+        'gallery_path': ['Other'],
+      }),
+      throwsA(
+        isA<McpToolError>().having(
+          (e) => e.message,
+          'message',
+          contains('Nothing selected'),
+        ),
+      ),
+    );
+    expect(created, isEmpty);
+  });
+
+  testWidgets('pull without a linked gallery asks for one', (tester) async {
+    await pumpPage(tester);
+    await expectLater(
+      call(tester, 'contactsheet_pull'),
+      throwsA(
+        isA<McpToolError>().having(
+          (e) => e.message,
+          'message',
+          contains('not uploaded anywhere'),
+        ),
+      ),
+    );
+  });
+
+  testWidgets('galleries are listed with their paths', (tester) async {
+    await pumpPage(tester);
+    final out = await call(tester, 'contactsheet_list_galleries', {
+      'query': 'acme',
+    });
+    expect(
+      [for (final g in out['galleries']! as List) (g as Map)['path']],
+      [
+        ['Acme'],
+        ['Acme', '2026'],
+        ['Acme', '2026 '],
+      ],
+    );
+  });
+
+  testWidgets('tabs report their linked gallery; search is loose', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    File(p.join(tempDir.path, 'settings.json')).writeAsStringSync(
+      jsonEncode({
+        'csBaseUrl': 'https://cs.example.com',
+        'contactSheetLinks': {
+          '/shoot': {
+            'galleryId': 'c2',
+            'baseUrl': 'https://cs.example.com',
+            'updatedAt': '2026-12-21T10:00:00.000',
+          },
+        },
+      }),
+    );
+    final ws = await call(tester, 'get_workspace');
+    expect(
+      ((ws['tabs']! as List).single as Map)['contactsheet_gallery_id'],
+      'c2',
+    );
+
+    // Underscores, case and umlaut spellings don't matter…
+    final acme = await call(tester, 'contactsheet_list_galleries', {
+      'query': 'ACME_2026',
+    });
+    expect(acme['total'], 2);
+    final street = await call(tester, 'contactsheet_list_galleries', {
+      'query': 'Muellerstrasse 12',
+    });
+    expect(
+      [for (final g in street['galleries']! as List) (g as Map)['id']],
+      ['m1'],
+    );
+    // …but every word must match, numbers too (the model leaves out dates).
+    final dated = await call(tester, 'contactsheet_list_galleries', {
+      'query': '2026-12-21_ACME',
+    });
+    expect(dated['total'], 0);
+  });
+
+  testWidgets('out-of-range numbers are refused, not rounded', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    await expectLater(
+      call(tester, 'set_marks', {
+        'photo_ids': [ids[0]],
+        'rating': 42,
+      }),
+      throwsA(isA<McpToolError>()),
+    );
+    await expectLater(
+      call(tester, 'set_marks', {
+        'photo_ids': [ids[0] + 0.8],
+        'rating': 3,
+      }),
+      throwsA(isA<McpToolError>()),
+    );
+    final rows = await tester.runAsync(() => db.photosByIds(ids));
+    expect([for (final r in rows!) r.rating], everyElement(0));
+  });
+
+  testWidgets('without photo_ids only the visible selection is marked', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    container.read(cullControllerProvider.notifier).setSelection({
+      ids[0],
+      ids[3],
+    });
+    // A name filter in the app hides the drone shot.
+    container
+        .read(photoFilterControllerProvider.notifier)
+        .restore(const PhotoFilter(query: 'DSCF'));
+    await tester.pump();
+    final out = await call(tester, 'set_marks', {'rating': 2});
+    expect(out['updated'], 1);
+    final rows = await tester.runAsync(() => db.photosByIds(ids));
+    final rated = {
+      for (final r in rows!)
+        if (r.rating == 2) r.id,
+    };
+    expect(rated, {ids[0]});
+  });
+
+  testWidgets('bad list_photos arguments are refused', (tester) async {
+    await pumpPage(tester);
+    await expectLater(
+      call(tester, 'list_photos', {'file_type': 'dng'}),
+      throwsA(isA<McpToolError>()),
+    );
+    await expectLater(
+      call(tester, 'list_photos', {'offset': -1}),
+      throwsA(isA<McpToolError>()),
+    );
+  });
+
+  testWidgets('tools read fresh rows, not a lagging grid stream', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    final importId = container.read(workspaceProvider).active!.importId;
+    // Rows written after the grid's last emit (a scan finishing, EXIF
+    // arriving) are seen by the very next call.
+    await tester.runAsync(
+      () => db.insertPhotos([
+        PhotosCompanion.insert(
+          importId: Value(importId),
+          path: '/shoot/LATE.RAF',
+          mtime: DateTime(2026, 5, 29, 15),
+          isRaw: const Value(true),
+        ),
+      ]),
+    );
+    final ws = await call(tester, 'get_workspace');
+    expect(ws['photos'], 5);
+    expect(ws['filter_active'], isFalse);
+  });
+}

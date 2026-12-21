@@ -52,7 +52,16 @@ class ContactSheetPullRequest {
     required this.importCollections,
     this.galleryId,
     this.filter = PullFilter.all,
+    this.importId,
+    this.expandBrackets,
   });
+
+  /// The folder (import) to pull into; null = the open tab when the pull
+  /// starts.
+  final int? importId;
+
+  /// Grow the selection to whole brackets; null = the auto-expand setting.
+  final bool? expandBrackets;
 
   /// The gallery's id — looks up which local photos were uploaded into it,
   /// so a mark lands on that photo and not on a same-named one elsewhere.

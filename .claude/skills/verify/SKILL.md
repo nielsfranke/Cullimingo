@@ -57,6 +57,14 @@ events through the engine.
 
 ## From the Mac: Docker + Xvfb (verified 2026-10-10)
 
+**Trap (2026-12-21):** mounting the repo itself makes the container's
+`flutter pub get` rewrite `.dart_tool/package_config.json` with `/root/...`
+paths. Until you run `flutter pub get` on the Mac again, `dart format`
+silently uses the wrong language version and restyles hundreds of files.
+Run Docker on a copy instead:
+`rsync -a --delete --exclude build --exclude .dart_tool --exclude .git ./ ~/.cache/cullimingo/e2e-copy/`
+and mount that.
+
 No Linux desktop needed: run the same `integration_test` drive in the
 `cullimingo-build` image (Flutter SDK in the `cullimingo-sdk` volume) under
 Xvfb. `integration_test/trash_fallback_e2e_test.dart` is the template; it

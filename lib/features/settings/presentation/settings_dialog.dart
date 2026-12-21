@@ -13,6 +13,7 @@ import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/core/settings/filmstrip_position.dart';
 import 'package:cullimingo/core/settings/performance_preset.dart';
 import 'package:cullimingo/core/version/app_version.g.dart';
+import 'package:cullimingo/features/automation/presentation/mcp_settings_section.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/delivery/domain/delivery_server.dart';
 import 'package:cullimingo/features/delivery/presentation/delivery_server_dialog.dart';
@@ -547,6 +548,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
     _SettingsTab.general => _generalSection(),
     _SettingsTab.metadata => _metadataSection(),
     _SettingsTab.delivery => _deliverySection(),
+    _SettingsTab.ai => const [McpSettingsSection()],
     _SettingsTab.about => _aboutSection(),
   };
 
@@ -953,6 +955,7 @@ enum _SettingsTab {
   general('General', Icons.tune),
   metadata('Metadata', Icons.sell_outlined),
   delivery('Delivery', Icons.cloud_upload_outlined),
+  ai('AI access', Icons.smart_toy_outlined),
   about('About', Icons.info_outline);
 
   const _SettingsTab(this.label, this.icon);
@@ -993,12 +996,16 @@ class _NavItem extends StatelessWidget {
               children: [
                 Icon(tab.icon, size: 16, color: color),
                 const SizedBox(width: AppSpacing.sm),
-                Text(
-                  tab.label,
-                  style: TextStyle(
-                    color: color,
-                    fontSize: 13,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                Flexible(
+                  child: Text(
+                    tab.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: color,
+                      fontSize: 13,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    ),
                   ),
                 ),
               ],

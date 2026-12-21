@@ -429,7 +429,32 @@ mixin _CullWorkspace on _CullGrid {
     if (wasActive) _restoreActiveLiveState();
   }
 
-  Future<void> _importFolder(String dir, {bool recursive = true}) async {
+  /// Automation's "open folder": switches to [dir]'s tab when it is already
+  /// open (no re-scan, `refresh_folder` does that), else opens it and waits
+  /// until it is scanned and its sidecars are read.
+  Future<void> _openFolderForAutomation(String dir) async {
+    final wanted = p.normalize(dir);
+    final tabs = ref.read(workspaceProvider).tabs;
+    for (var i = 0; i < tabs.length; i++) {
+      if (p.normalize(tabs[i].sourcePath) == wanted) {
+        _switchTab(i);
+        return;
+      }
+    }
+    await _importFolder(
+      wanted,
+      recursive: _includeSubfolders,
+      waitForSync: true,
+    );
+  }
+
+  /// Opens [dir] as a tab. With [waitForSync] (automation), a reopened folder
+  /// completes only after its background re-scan and sidecar sync.
+  Future<void> _importFolder(
+    String dir, {
+    bool recursive = true,
+    bool waitForSync = false,
+  }) async {
     final repo = ref.read(libraryRepositoryProvider);
     // Remember it for the "Open recent" menu (dedup + capped in the provider).
     ref.read(recentFoldersProvider.notifier).add(dir);
@@ -457,7 +482,12 @@ mixin _CullWorkspace on _CullGrid {
       // changed. Rescanning here also heals an import left empty (e.g. first
       // opened with subfolders off), so opening a folder always shows its
       // current contents.
-      unawaited(_backgroundResync(importId, dir));
+      final resync = _backgroundResync(importId, dir);
+      if (waitForSync) {
+        await resync;
+      } else {
+        unawaited(resync);
+      }
     }
   }
 
@@ -519,32 +549,31 @@ mixin _CullWorkspace on _CullGrid {
 
   /// Re-scans the active folder for files added or deleted on disk
   /// (⌘/Ctrl+R). New files appear with their marks read; local edits on
-  /// existing photos are preserved. No-op when no folder is open.
-  Future<void> _refreshFolder() async {
+  /// existing photos are preserved. No-op when no folder is open. Returns the
+  /// summary it shows (automation reports it back).
+  Future<String> _refreshFolder() async {
     final importId = ref.read(currentImportProvider);
     final root = _openSourcePath;
-    if (importId == null || root == null) return;
+    if (importId == null || root == null) return 'No folder is open';
     final result = await ref
         .read(libraryRepositoryProvider)
         .refreshImport(importId, root, recursive: _includeSubfolders);
     _evictChangedPreviews(result.changedPaths);
-    if (!mounted) return;
+    if (!mounted) return 'Cancelled';
     if (result.unavailable) {
-      _notify(
-        "Can't refresh: the folder is missing or empty — is the card or "
-        'drive connected? Nothing was removed.',
-        kind: NoticeKind.warning,
-      );
-      return;
+      const message =
+          "Can't refresh: the folder is missing or empty — is the card or "
+          'drive connected? Nothing was removed.';
+      _notify(message, kind: NoticeKind.warning);
+      return message;
     }
     if (result.unreadable > 0) {
-      _notify(
-        'Refreshed: +${result.added} photo(s), but ${result.unreadable} '
-        "item(s) in the folder couldn't be read — nothing was removed. "
-        'Check the card or drive and its permissions.',
-        kind: NoticeKind.warning,
-      );
-      return;
+      final message =
+          'Refreshed: +${result.added} photo(s), but ${result.unreadable} '
+          "item(s) in the folder couldn't be read — nothing was removed. "
+          'Check the card or drive and its permissions.';
+      _notify(message, kind: NoticeKind.warning);
+      return message;
     }
     // Also re-read the sidecars: marks edited in darktable, Lightroom or
     // Capture One since the last sync (GitHub #35 — a refresh used to pick up
@@ -552,7 +581,7 @@ mixin _CullWorkspace on _CullGrid {
     final marks = await ref
         .read(metadataRepositoryProvider)
         .syncSidecarsFromDisk(importId);
-    if (!mounted) return;
+    if (!mounted) return 'Cancelled';
     final upToDate =
         result.added == 0 &&
         result.removed == 0 &&
@@ -566,14 +595,18 @@ mixin _CullWorkspace on _CullGrid {
       if (marks.updated > 0) '${marks.updated} mark(s) from disk',
       if (marks.conflicts > 0) '${marks.conflicts} conflict(s)',
     ];
+    final message = upToDate
+        ? 'Folder up to date'
+        : 'Refreshed: ${parts.join(' · ')}';
     _notify(
-      upToDate ? 'Folder up to date' : 'Refreshed: ${parts.join(' · ')}',
+      message,
       kind: upToDate
           ? NoticeKind.info
           : marks.conflicts > 0
           ? NoticeKind.warning
           : NoticeKind.success,
     );
+    return message;
   }
 
   /// Drops the RAM previews of externally changed files so the grid/loupe

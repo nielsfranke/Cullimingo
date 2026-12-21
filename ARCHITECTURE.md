@@ -167,13 +167,50 @@ packages/
   Only the upload target (sub-gallery, or the shoot itself when there is none)
   gets `mode: collaboration` (Review), and only when asked; other levels send
   no mode, so the server inherits parent/preset. After an upload the shoot
-folder is linked to the gallery in `AppSettings.contactSheetLinks`
+  folder is linked to the gallery in `AppSettings.contactSheetLinks`
   (`domain/cs_links.dart`: gallery id, server, uploaded local paths, plus the
-  uploads into earlier galleries from that folder; capped, oldest pruned). The dialog preselects the folder's (or nearest ancestor's)
-  link; a pull uses the uploaded paths to narrow a filename shared across
-  sub-folders, and pins the import + photo list before the network call so a
-  tab switch can't redirect its marks. The job logic is UI-free so a later
-  automation front end (MCP) can reuse it.
+  uploads into earlier galleries from that folder; capped, oldest pruned).
+  The dialog preselects the folder's (or nearest ancestor's) link. A pull
+  trusts the uploaded paths: a name they record only matches in the folder it
+  was uploaded from, even with a single candidate — a same-named photo in
+  another folder is skipped and counted ("n skipped") instead of marked; only
+  what reached the gallery is recorded (a cancelled upload doesn't record the
+  rest). The pull pins the import and reads its rows from the database before
+  the network call, so a tab switch can't redirect its marks, and only one
+  ContactSheet job runs at a time, whether the app or automation started it.
+- **AI access / MCP** (`features/automation/`, off by default): the running
+  app serves MCP over HTTP (`POST /mcp`, plain JSON replies, no SSE or
+  sessions) on 127.0.0.1 only. `mcpRefusal` rejects a foreign `Host` (DNS
+  rebinding), any `Origin` (browsers) and a missing/wrong Bearer key (constant
+  time); the key lives in the SecretStore (`mcp.token`). Tool calls that
+  change state run one at a time through an `McpLock`; status, cancel and
+  the gallery list bypass it so they answer while a pull or an approval
+  waits. Unknown argument names and out-of-range numbers are refused (a typo
+  must not fall back to "the whole selection", a rating of 42 is not a 5);
+  only JSON-RPC 2.0 with a real id, and an unknown `MCP-Protocol-Version`
+  header is a 400. `McpController` (keepAlive) keeps what Settings asked for
+  apart from what runs, restarts one at a time, and bumps a generation on
+  every on/off/port/key change: a server or a queued call of an old
+  generation does nothing. It starts at launch from
+  `AppSettings.mcpEnabled/mcpPort` and from Settings → AI access. Without
+  `photo_ids`, tools use the selection as the app's actions do (photos the
+  filter hides are left out) and refuse when the user switched tabs since
+  the call read the folder; a pull finds its tab by folder path, never as
+  "the active tab", and reports its own outcome. The tools (`cullimingo_tools.dart`) read the active tab's rows
+  straight from the database and compute brackets with `groupingsOf` — the
+  grid's photo stream can lag right after a scan or tab switch — and a pull
+  passes its pinned import id to the runner. The few page-owned steps (open
+  or switch to a folder, refresh, reveal, the approval dialog) go through
+  `AutomationBridge`, which the cull page fills while mounted; an already
+  open folder is switched to without a re-scan. Uploads always need an
+  in-app yes (`approval_dialog.dart`, declined after 50 s, under typical
+  60 s client timeouts; a yes after the deadline never counts) and refuse
+  while another ContactSheet job runs;
+  `CullJobRunner.lastContactSheetResult` reports how a send/pull ended (a
+  cancelled job's late finish can't overwrite the next one's). Marks go
+  through `CullController` batch paths, so ⌘Z undoes them. Deviation from the
+  Gemini review: open folder/refresh stay in the page mixin behind the bridge
+  instead of moving into providers.
 
 ## Deviations from BUILD_PLAN.md (keep this list honest)
 - **Missing/tiny-preview RAW fallback:** embedded JPEGs remain the normal fast

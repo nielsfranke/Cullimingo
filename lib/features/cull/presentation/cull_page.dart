@@ -17,6 +17,9 @@ import 'package:cullimingo/core/update/install_target.dart';
 import 'package:cullimingo/core/update/update_checker.dart';
 import 'package:cullimingo/core/update/update_installer.dart';
 import 'package:cullimingo/core/update/update_providers.dart';
+import 'package:cullimingo/features/automation/presentation/approval_dialog.dart';
+import 'package:cullimingo/features/automation/presentation/automation_bridge.dart';
+import 'package:cullimingo/features/automation/presentation/mcp_controller.dart';
 import 'package:cullimingo/features/cull/data/reject_deleter.dart';
 import 'package:cullimingo/features/cull/domain/compare_focus.dart';
 import 'package:cullimingo/features/cull/domain/cull_key_mappings.dart';
@@ -42,6 +45,7 @@ import 'package:cullimingo/features/cull/presentation/widgets/loupe_view.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/notice_bar.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/status_bar.dart';
 import 'package:cullimingo/features/export/domain/export_plan.dart';
+import 'package:cullimingo/features/export/domain/export_sources.dart';
 import 'package:cullimingo/features/export/presentation/export_dialog.dart';
 import 'package:cullimingo/features/filter/data/selection_source.dart';
 import 'package:cullimingo/features/filter/domain/photo_filter.dart';
@@ -59,7 +63,6 @@ import 'package:cullimingo/features/ingest/data/volume_detector.dart';
 import 'package:cullimingo/features/ingest/presentation/ingest_dialog.dart';
 import 'package:cullimingo/features/inspector/presentation/inspector_panel.dart';
 import 'package:cullimingo/features/inspector/presentation/inspector_providers.dart';
-import 'package:cullimingo/features/metadata/domain/xmp_data.dart';
 import 'package:cullimingo/features/metadata/presentation/apply_template.dart';
 import 'package:cullimingo/features/metadata/presentation/darktable_index.dart';
 import 'package:cullimingo/features/metadata/presentation/geocode_selection.dart';
@@ -117,6 +120,7 @@ class _CullPageState extends ConsumerState<CullPage>
   void initState() {
     super.initState();
     _scroll.addListener(_schedulePrefetch);
+    _registerAutomation();
     // Dev/automation hook: auto-open a folder at launch. No effect in normal
     // use (the env var is unset). Handy for UI screenshots and smoke tests.
     final autoDir = Platform.environment['CULLIMINGO_OPEN_DIR'];
@@ -145,8 +149,34 @@ class _CullPageState extends ConsumerState<CullPage>
     );
   }
 
+  /// Hands automation (the MCP tools) the page-owned operations, and starts
+  /// the MCP server when AI access is enabled.
+  void _registerAutomation() {
+    _bridge = ref.read(automationBridgeProvider)
+      ..openFolder = _openFolderForAutomation
+      ..refresh = _refreshFolder
+      ..reveal = _revealFirstSelected
+      ..approve = (request) async {
+        if (!mounted) return false;
+        final ok = await showApprovalDialog(context, request);
+        if (mounted) _gridFocus.requestFocus();
+        return ok;
+      };
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) =>
+          unawaited(ref.read(mcpControllerProvider.notifier).startIfEnabled()),
+    );
+  }
+
+  late final AutomationBridge _bridge;
+
   @override
   void dispose() {
+    _bridge
+      ..openFolder = null
+      ..refresh = null
+      ..reveal = null
+      ..approve = null;
     // Running background jobs deliberately survive this dispose — they live
     // in the keepAlive CullJobRunner and are stopped with the container.
     _prefetchTimer?.cancel();

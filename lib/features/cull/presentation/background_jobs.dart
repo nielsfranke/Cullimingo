@@ -87,7 +87,7 @@ class BackgroundJobsState {
 /// Every `tick`/`update` is a no-op when its slot is null, so a late progress
 /// event that arrives after the job was cancelled (its slot cleared) can never
 /// resurrect the card.
-@riverpod
+@Riverpod(keepAlive: true)
 class BackgroundJobs extends _$BackgroundJobs {
   @override
   BackgroundJobsState build() => const BackgroundJobsState();

@@ -3366,7 +3366,7 @@ final class CullControllerProvider
   }
 }
 
-String _$cullControllerHash() => r'40e98207e5d06674cfcc98415002c810972fa103';
+String _$cullControllerHash() => r'32fdca33ba5cc3fc77f1790016337437bd928b7d';
 
 /// Owns grid focus/selection and writes cull marks straight to the read model
 /// (the reactive `photos` stream reflects them immediately).

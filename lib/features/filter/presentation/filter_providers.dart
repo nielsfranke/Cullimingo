@@ -197,9 +197,7 @@ final burstGroupsProvider = Provider<BurstGroups>(
 /// The slice of the photo stream the RAW+JPEG pairing depends on.
 final _pairInputProvider = Provider<_Projection<PairablePhoto>>((ref) {
   final photos = ref.watch(photosProvider).value ?? const <Photo>[];
-  return _Projection([
-    for (final p in photos) (id: p.id, path: p.path, isRaw: p.isRaw),
-  ]);
+  return _Projection(_pairInput(photos));
 }, name: 'pairInput');
 
 /// RAW+JPEG pairing over the current import's photos (§8). Classic provider —
@@ -216,23 +214,44 @@ typedef _BracketInput = ({
   String path,
 });
 
+List<_BracketInput> _bracketInput(List<Photo> photos) => [
+  for (final p in photos)
+    (
+      photo: (
+        id: p.id,
+        capturedAt: p.capturedAt,
+        camera: p.camera,
+        exposureBias: p.exposureBias,
+        exposureTime: p.exposureTime,
+      ),
+      stackId: p.stackId,
+      path: p.path,
+    ),
+];
+
+List<PairablePhoto> _pairInput(List<Photo> photos) => [
+  for (final p in photos) (id: p.id, path: p.path, isRaw: p.isRaw),
+];
+
+/// A folder's exposure brackets and RAW+JPEG pairs.
+typedef PhotoGroupings = ({BracketGroups brackets, RawJpegPairs pairs});
+
+/// The bracket and RAW+JPEG groupings of [photos], computed directly rather
+/// than through the providers — for work pinned to one folder's rows (e.g.
+/// automation, which must not follow a tab switch midway). Same result as
+/// [bracketGroupsProvider] / [rawJpegPairsProvider] for the same rows.
+PhotoGroupings groupingsOf(List<Photo> photos) {
+  final pairs = RawJpegPairs(_pairInput(photos));
+  return (
+    brackets: _bracketGroupsOf(_bracketInput(photos), pairs.hiddenJpegIds),
+    pairs: pairs,
+  );
+}
+
 /// The slice of the photo stream the bracket grouping depends on.
 final _bracketInputProvider = Provider<_Projection<_BracketInput>>((ref) {
   final photos = ref.watch(photosProvider).value ?? const <Photo>[];
-  return _Projection([
-    for (final p in photos)
-      (
-        photo: (
-          id: p.id,
-          capturedAt: p.capturedAt,
-          camera: p.camera,
-          exposureBias: p.exposureBias,
-          exposureTime: p.exposureTime,
-        ),
-        stackId: p.stackId,
-        path: p.path,
-      ),
-  ]);
+  return _Projection(_bracketInput(photos));
 }, name: 'bracketInput');
 
 /// Exposure-bracket grouping over the current import's photos (§8). Classic
@@ -246,10 +265,18 @@ final _bracketInputProvider = Provider<_Projection<_BracketInput>>((ref) {
 /// of the detection input (a duplicated exposure would trip the repeat-boundary
 /// rule) and folded back in afterwards so expanding a selection grabs both
 /// files.
-final bracketGroupsProvider = Provider<BracketGroups>((ref) {
-  final photos = ref.watch(_bracketInputProvider).items;
-  final hiddenJpeg = ref.watch(rawJpegPairsProvider).hiddenJpegIds;
+final bracketGroupsProvider = Provider<BracketGroups>(
+  (ref) => _bracketGroupsOf(
+    ref.watch(_bracketInputProvider).items,
+    ref.watch(rawJpegPairsProvider).hiddenJpegIds,
+  ),
+  name: 'bracketGroups',
+);
 
+BracketGroups _bracketGroupsOf(
+  List<_BracketInput> photos,
+  Set<int> hiddenJpeg,
+) {
   final byId = <int, BracketablePhoto>{
     for (final p in photos) p.photo.id: p.photo,
   };
@@ -294,7 +321,7 @@ final bracketGroupsProvider = Provider<BracketGroups>((ref) {
 
   final stacks = [...manualById.values, ...autoStacks];
   return BracketGroups.fromStacks(stacks, byId, exclude: hiddenJpeg);
-}, name: 'bracketGroups');
+}
 
 /// On-demand perceptual-hash similarity groups (§8), **per import** so running
 /// "Find similar" in one folder doesn't switch every other tab to similarity

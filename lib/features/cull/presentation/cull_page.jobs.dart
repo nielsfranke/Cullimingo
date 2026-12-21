@@ -337,43 +337,11 @@ mixin _CullJobs on _CullSelections {
   List<ExportSource> _exportSources() {
     final filtered = ref.read(filteredPhotosProvider);
     final selected = ref.read(cullControllerProvider).selectedIds;
-    final photos = selected.isEmpty
-        ? filtered
-        : filtered.where((p) => selected.contains(p.id)).toList();
-    return [
-      for (final photo in photos)
-        ExportSource(
-          path: photo.path,
-          capturedAt: photo.capturedAt ?? photo.mtime,
-          originalName: p.basename(photo.path),
-          camera: photo.camera,
-          meta: _exportMeta(photo),
-          userRotation: photo.userRotation,
-        ),
-    ];
-  }
-
-  /// The marks + IPTC embedded into a photo's exported JPEG, or null when the
-  /// photo carries no metadata worth writing (so a plain unrated export stays
-  /// byte-clean).
-  XmpData? _exportMeta(Photo photo) {
-    final data = XmpData(
-      rating: photo.rating,
-      color: photo.colorLabel,
-      flag: photo.flag,
-      keywords: photo.keywords,
-      iptc: photo.iptc,
-      // Derived, so it does NOT count towards hasMarks below — a plain
-      // unrated export stays byte-clean.
-      dateCreated: photo.capturedAt,
+    return exportSourcesFor(
+      selected.isEmpty
+          ? filtered
+          : filtered.where((p) => selected.contains(p.id)),
     );
-    final hasMarks =
-        data.rating > 0 ||
-        data.color != ColorLabel.none ||
-        data.flag != PickFlag.none ||
-        data.keywords.isNotEmpty;
-    if (!hasMarks && data.iptc.isEmpty) return null;
-    return data;
   }
 
   /// Opens the ContactSheet dialog (§7b) — send (upload) or pull (marks). Both
@@ -396,8 +364,8 @@ mixin _CullJobs on _CullSelections {
       case ContactSheetSend(:final request):
         await _jobRunner.runContactSheetSend(request);
       case ContactSheetPull(:final request):
-        final selected = await _jobRunner.runContactSheetPull(request);
-        if (mounted) _revealFirstSelected(selected);
+        final outcome = await _jobRunner.runContactSheetPull(request);
+        if (mounted) _revealFirstSelected(outcome.selected);
       case null:
         break;
     }

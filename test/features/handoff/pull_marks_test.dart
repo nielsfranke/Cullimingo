@@ -138,14 +138,42 @@ void main() {
         uploadedPaths: {'/shoot/a/DSC_0001.CR3'},
       );
       expect([for (final m in out) m.photoId], [1, 2]);
-      // A record that matches none of them falls back to all.
+      // A record that points elsewhere is a contradiction: skipped, and said.
+      final skipped = <String>[];
       expect(
         resolvePulledMarks(
           marks,
           nested,
           uploadedPaths: {'/elsewhere/DSC_0001.CR3'},
+          skipped: skipped,
         ),
-        hasLength(3),
+        isEmpty,
+      );
+      expect(skipped, ['DSC_0001.jpg']);
+    });
+
+    test('a single same-named photo in another folder is not marked', () {
+      // Only /shoot/a was uploaded; the b tab has its own DSC_0001.
+      const onlyB = [(id: 3, path: '/shoot/b/DSC_0001.CR3')];
+      final skipped = <String>[];
+      expect(
+        resolvePulledMarks(
+          [_mark('DSC_0001.jpg', rating: 4)],
+          onlyB,
+          uploadedPaths: {'/shoot/a/DSC_0001.CR3'},
+          skipped: skipped,
+        ),
+        isEmpty,
+      );
+      expect(skipped, hasLength(1));
+      // A name the record doesn't know still matches by name.
+      expect(
+        resolvePulledMarks(
+          [_mark('DSC_0002.jpg', rating: 4)],
+          [(id: 4, path: '/shoot/b/DSC_0002.CR3')],
+          uploadedPaths: {'/shoot/a/DSC_0001.CR3'},
+        ),
+        hasLength(1),
       );
     });
   });

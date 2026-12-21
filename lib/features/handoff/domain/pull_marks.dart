@@ -89,10 +89,12 @@ bool _passes(PullFilter filter, int? rating, ColorLabel? color, bool liked) =>
 ///
 /// A name can match photos in several folders (sub-folders of one shoot often
 /// restart at `DSC_0001`). When [uploadedPaths] — the local photos that were
-/// uploaded into this gallery — is known, such a name only matches in the
-/// folder(s) its upload came from (RAW+JPEG twins there still both match).
-/// Without a record, or when no candidate is in an uploaded folder, every
-/// match is kept, as before.
+/// uploaded into this gallery — records the name, it only matches in the
+/// folder(s) its upload came from (RAW+JPEG twins there still both match),
+/// even when there is a single candidate: a same-named photo in another
+/// folder is not the one the client saw. Such marks are left out and their
+/// file names added to [skipped]. A name the record doesn't know (an older
+/// upload) matches by name, as before.
 ///
 /// [filter] narrows the result to one kind of client signal.
 List<PulledMark> resolvePulledMarks(
@@ -100,6 +102,7 @@ List<PulledMark> resolvePulledMarks(
   List<({int id, String path})> photos, {
   Set<String>? uploadedPaths,
   PullFilter filter = PullFilter.all,
+  List<String>? skipped,
 }) {
   final byName = <String, List<({int id, String path})>>{};
   for (final photo in photos) {
@@ -123,12 +126,13 @@ List<PulledMark> resolvePulledMarks(
     final name = normalizeName(mark.filename);
     var candidates = byName[name] ?? const <({int id, String path})>[];
     final dirs = uploadedDirs[name];
-    if (dirs != null && candidates.length > 1) {
+    if (dirs != null && candidates.isNotEmpty) {
       final narrowed = [
         for (final c in candidates)
           if (dirs.contains(p.dirname(c.path))) c,
       ];
-      if (narrowed.isNotEmpty) candidates = narrowed;
+      if (narrowed.isEmpty) skipped?.add(mark.filename);
+      candidates = narrowed;
     }
     for (final photo in candidates) {
       resolved.add(PulledMark(photoId: photo.id, rating: rating, color: color));

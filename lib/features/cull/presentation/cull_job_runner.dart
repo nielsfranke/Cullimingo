@@ -4,6 +4,7 @@ import 'dart:isolate';
 
 import 'package:cullimingo/core/db/database.dart';
 import 'package:cullimingo/core/files/destination_check.dart';
+import 'package:cullimingo/core/files/filename_match.dart';
 import 'package:cullimingo/core/files/open_external.dart';
 import 'package:cullimingo/core/files/verified_copy.dart';
 import 'package:cullimingo/core/raw/preview_extractor.dart';
@@ -34,6 +35,7 @@ import 'package:cullimingo/features/handoff/domain/pull_marks.dart';
 import 'package:cullimingo/features/handoff/presentation/contactsheet_dialog.dart';
 import 'package:cullimingo/features/handoff/presentation/transfer_dialog.dart';
 import 'package:cullimingo/shared/grouping/duplicate_groups.dart';
+import 'package:cullimingo/shared/grouping/exposure_brackets.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
@@ -86,6 +88,19 @@ class CullJobRunner {
   // Cancel token for the in-flight ContactSheet send/pull, polled between
   // ticks/batches.
   _JobCancel? _csCancel;
+
+  /// How the last ContactSheet send or pull ended (null before the first),
+  /// for automation clients that started it and poll for the outcome.
+  ({DateTime at, bool ok, String message})? lastContactSheetResult;
+
+  /// Records how the job behind [cancel] ended — unless it was cancelled
+  /// (that already recorded "Cancelled") or a newer job has started since.
+  void _csResult(_JobCancel? cancel, String message, {required bool ok}) {
+    if (cancel != null && (cancel.cancelled || !identical(_csCancel, cancel))) {
+      return;
+    }
+    lastContactSheetResult = (at: DateTime.now(), ok: ok, message: message);
+  }
 
   // Cancel token for the in-flight delivered export (render + upload).
   _JobCancel? _deliveryCancel;
@@ -498,12 +513,15 @@ class CullJobRunner {
   /// then uploads them into the chosen (or freshly created) ContactSheet
   /// gallery in batches. Non-modal (floating progress card).
   Future<void> runContactSheetSend(ContactSheetRequest request) async {
+    if (_contactSheetBusy()) return;
     final tempDir = Directory.systemTemp.createTempSync('cm_cs_send');
     final client = ContactSheetClient(
       baseUrl: request.baseUrl,
       token: request.token,
+      client: _ref.read(contactSheetHttpClientProvider)(),
     );
     final cancel = _csCancel = _JobCancel();
+    lastContactSheetResult = null;
     _jobs.startContactSheet('Preparing', request.sources.length);
     try {
       // 1. Resolve the gallery first — before minutes of rendering — so a
@@ -561,6 +579,7 @@ class CullJobRunner {
       _jobs.updateContactSheet(verb: 'Uploading', total: files.length, done: 0);
       const batchSize = 10;
       var uploaded = 0;
+      final uploadedNames = <String>{};
       for (var i = 0; i < files.length && !cancel.cancelled; i += batchSize) {
         final end = (i + batchSize).clamp(0, files.length);
         await client.uploadImages(
@@ -568,6 +587,9 @@ class CullJobRunner {
           files: files.sublist(i, end),
         );
         uploaded = end;
+        uploadedNames.addAll([
+          for (final f in files.sublist(i, end)) normalizeName(f.path),
+        ]);
         _jobs.updateContactSheet(done: end);
       }
 
@@ -576,7 +598,12 @@ class CullJobRunner {
           folder: request.folder!,
           baseUrl: client.baseUrl,
           galleryId: galleryId,
-          uploaded: [for (final s in request.sources) s.path],
+          // Only what reached the gallery: a cancel midway must not record
+          // the rest as uploaded (a pull trusts this list).
+          uploaded: [
+            for (final s in request.sources)
+              if (uploadedNames.contains(normalizeName(s.path))) s.path,
+          ],
         );
       }
       if (!cancel.cancelled) {
@@ -584,13 +611,19 @@ class CullJobRunner {
         final link = (shareToken == null || shareToken.isEmpty)
             ? null
             : client.shareUrl(shareToken);
+        final message =
+            'Sent $uploaded photo(s) to ContactSheet'
+            '${target != null ? ' · “${target.name}”' : ''}';
+        _csResult(
+          cancel,
+          link == null ? message : '$message · $link',
+          ok: true,
+        );
         _notices.show(
           Notice(
             kind: NoticeKind.success,
             icon: NoticeKind.success.icon,
-            message:
-                'Sent $uploaded photo(s) to ContactSheet'
-                '${target != null ? ' · “${target.name}”' : ''}',
+            message: message,
             actions: [
               if (link != null)
                 (
@@ -605,13 +638,15 @@ class CullJobRunner {
         );
       }
     } on ContactSheetException catch (e) {
+      _csResult(cancel, e.message, ok: false);
       _notify(e.message, kind: NoticeKind.warning);
     } on Object catch (e) {
+      _csResult(cancel, 'Send failed: $e', ok: false);
       _notify('Send failed: $e', kind: NoticeKind.warning);
     } finally {
       client.close();
       _deleteTemp(tempDir);
-      _jobs.clearContactSheet();
+      if (identical(_csCancel, cancel)) _jobs.clearContactSheet();
     }
   }
 
@@ -645,10 +680,22 @@ class CullJobRunner {
     await settings.setContactSheetLinks(csLinksToJson(links));
   }
 
+  static const String _busyMessage =
+      'A ContactSheet upload or pull is already running';
+
+  /// Whether a ContactSheet job runs already (one at a time, whether the app
+  /// or automation started it); tells the user when so.
+  bool _contactSheetBusy() {
+    if (_ref.read(backgroundJobsProvider).contactSheet == null) return false;
+    _notify(_busyMessage, kind: NoticeKind.warning);
+    return true;
+  }
+
   /// Cancels the in-flight ContactSheet send/pull.
   void cancelContactSheet() {
     _csCancel?.cancelled = true;
     _jobs.clearContactSheet();
+    _csResult(null, 'Cancelled', ok: false);
     _notify('Send cancelled');
   }
 
@@ -657,24 +704,53 @@ class CullJobRunner {
   /// client's collections as named saved selections. Non-modal (floating
   /// progress card).
   ///
-  /// Returns the ids it selected (empty when none / the folder changed), so
-  /// the page can scroll the first one into view.
-  Future<Set<int>> runContactSheetPull(ContactSheetPullRequest request) async {
+  /// Returns how it ended and the ids it selected (empty when none, when
+  /// cancelled or when the folder changed), so the page can scroll the first
+  /// one into view and automation gets this job's outcome, not a later one's.
+  Future<ContactSheetPullOutcome> runContactSheetPull(
+    ContactSheetPullRequest request,
+  ) async {
+    if (_contactSheetBusy()) {
+      return (
+        selected: const <int>{},
+        ok: false,
+        message: _busyMessage,
+      );
+    }
     final client = ContactSheetClient(
       baseUrl: request.baseUrl,
       token: request.token,
+      client: _ref.read(contactSheetHttpClientProvider)(),
     );
     final cancel = _csCancel = _JobCancel();
+    lastContactSheetResult = null;
     // Pin the folder now: the network round trip can take a while, and a tab
     // switch meanwhile must not land the marks (or collections) elsewhere.
-    final importId = _ref.read(currentImportProvider);
-    final photos = _ref.read(photosProvider).value ?? const <Photo>[];
-    final photoRefs = [
-      for (final photo in photos) (id: photo.id, path: photo.path),
-    ];
+    final importId = request.importId ?? _ref.read(currentImportProvider);
     var selected = <int>{};
+    var outcome = (ok: false, message: 'Cancelled');
+    void finish(String message, {required bool ok}) {
+      outcome = (ok: ok, message: message);
+      _csResult(cancel, message, ok: ok);
+    }
+
     _jobs.startContactSheet('Pulling', 0);
     try {
+      if (importId == null) {
+        throw const ContactSheetException('No folder is open');
+      }
+      // Fresh rows from the database, not the grid's stream: right after a
+      // tab switch that stream may still be loading (or show the old tab).
+      final photos = await _ref
+          .read(appDatabaseProvider)
+          .photosForImport(
+            importId,
+            recursive: _ref.read(includeSubfoldersProvider),
+          );
+      final groupings = groupingsOf(photos);
+      final photoRefs = [
+        for (final photo in photos) (id: photo.id, path: photo.path),
+      ];
       final galleryId = request.galleryId;
       final uploaded = galleryId == null
           ? null
@@ -684,12 +760,19 @@ class CullJobRunner {
               client.baseUrl,
             );
       final marks = await client.pullGalleryMarks(request.shareToken);
+      final skipped = <String>[];
       final resolved = resolvePulledMarks(
         marks,
         photoRefs,
         uploadedPaths: uploaded,
         filter: request.filter,
+        skipped: skipped,
       );
+      // Marks whose file was uploaded from another folder than the matching
+      // local photo: left alone, but said so.
+      final skippedNote = skipped.isEmpty
+          ? ''
+          : ' · ${skipped.length} skipped (uploaded from another folder)';
 
       if (resolved.isNotEmpty) {
         _jobs.updateContactSheet(verb: 'Applying', total: resolved.length);
@@ -718,28 +801,40 @@ class CullJobRunner {
 
         for (final entry in byRating.entries) {
           if (cancel.cancelled) break;
-          await controller.setRatingForIds(entry.value, entry.key, grow: true);
+          await controller.setRatingForIds(
+            entry.value,
+            entry.key,
+            grow: true,
+            within: groupings,
+          );
           tickApplied(entry.value.length);
         }
         for (final entry in byColor.entries) {
           if (cancel.cancelled) break;
-          await controller.setColorForIds(entry.value, entry.key, grow: true);
+          await controller.setColorForIds(
+            entry.value,
+            entry.key,
+            grow: true,
+            within: groupings,
+          );
         }
         if (!cancel.cancelled) tickApplied(resolved.length);
         // The client only ever saw the normal exposures, so their picks
         // re-attach the ±EV bracket siblings when auto-expand is on. Only
         // while the pulled folder is still the open one.
-        if (_ref.read(currentImportProvider) == importId) {
-          selected = _selectMaybeExpanding({
-            for (final m in resolved) m.photoId,
-          });
+        if (!cancel.cancelled && _ref.read(currentImportProvider) == importId) {
+          selected = _selectMaybeExpanding(
+            {for (final m in resolved) m.photoId},
+            groupings.brackets,
+            expand: request.expandBrackets,
+          );
         }
       }
 
       // Collections → saved selections (best-effort; a gallery with
       // collections disabled 403s, which we treat as "none").
       var savedCollections = 0;
-      if (request.importCollections && importId != null && !cancel.cancelled) {
+      if (request.importCollections && !cancel.cancelled) {
         try {
           final collections = await client.pullCollections(request.shareToken);
           final selections = resolveCollectionSelections(
@@ -764,6 +859,11 @@ class CullJobRunner {
       if (!cancel.cancelled) {
         final what = request.filter.adjective;
         if (resolved.isEmpty && savedCollections == 0) {
+          finish(
+            'No matching ${what}client marks in '
+            '“${request.galleryName}”$skippedNote',
+            ok: true,
+          );
           _notify(
             'No matching ${what}client marks in “${request.galleryName}”',
           );
@@ -775,6 +875,11 @@ class CullJobRunner {
             if (resolved.isNotEmpty) '$marked ${what}photo(s)$frames',
             if (savedCollections > 0) '$savedCollections collection(s)',
           ];
+          finish(
+            'Pulled ${parts.join(' + ')} from '
+            '“${request.galleryName}”$skippedNote',
+            ok: true,
+          );
           _notify(
             'Pulled ${parts.join(' + ')} from “${request.galleryName}”',
             kind: NoticeKind.success,
@@ -782,24 +887,33 @@ class CullJobRunner {
         }
       }
     } on ContactSheetException catch (e) {
+      finish(e.message, ok: false);
       _notify(e.message, kind: NoticeKind.warning);
     } on Object catch (e) {
+      finish('Pull failed: $e', ok: false);
       _notify('Pull failed: $e', kind: NoticeKind.warning);
     } finally {
       client.close();
-      _jobs.clearContactSheet();
+      if (identical(_csCancel, cancel)) _jobs.clearContactSheet();
     }
-    return selected;
+    if (cancel.cancelled) {
+      return (selected: const <int>{}, ok: false, message: 'Cancelled');
+    }
+    return (selected: selected, ok: outcome.ok, message: outcome.message);
   }
 
   /// Replaces the selection with [ids], first growing it to each photo's
   /// exposure bracket when the auto-expand-on-select setting is on (the
   /// client only ever saw the normal exposures, so their picks re-attach the
-  /// siblings automatically).
-  Set<int> _selectMaybeExpanding(Set<int> ids) {
+  /// siblings automatically). [expand] overrides that setting.
+  Set<int> _selectMaybeExpanding(
+    Set<int> ids,
+    BracketGroups groups, {
+    bool? expand,
+  }) {
     var selected = ids;
-    if (ids.isNotEmpty && _ref.read(autoExpandBracketsOnSelectProvider)) {
-      final groups = _ref.read(bracketGroupsProvider);
+    if (ids.isNotEmpty &&
+        (expand ?? _ref.read(autoExpandBracketsOnSelectProvider))) {
       // The pulled ids first: setSelection focuses the first id, and with
       // brackets stacked a sibling (often the −EV frame) is hidden — focus
       // there made the next arrow key jump to the top of the folder.
@@ -891,6 +1005,13 @@ class CullJobRunner {
     _hashCancel?.cancelled = true;
   }
 }
+
+/// How one ContactSheet pull ended: the ids it selected, and its summary.
+typedef ContactSheetPullOutcome = ({
+  Set<int> selected,
+  bool ok,
+  String message,
+});
 
 /// Lists the files under [dir] on an isolate. A top-level function on
 /// purpose: a closure built inside a runner method shares that method's

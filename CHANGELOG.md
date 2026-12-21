@@ -6,6 +6,12 @@ All notable user-facing changes to Cullimingo. The format loosely follows
 ## Unreleased
 
 ### Added
+- **AI access (MCP)**, off by default (Settings → AI access): AI assistants
+  on this computer such as Claude Code or Codex can open folders, list,
+  select and mark photos (e.g. the 0 EV frame of every bracket, or whole
+  brackets), and send to or pull from ContactSheet, also for several tabs in
+  one go. Only reachable from this computer with a key; uploads always ask in
+  the app first. Settings copies the setup command.
 - **New shoot** in the ContactSheet dialog: choose a parent gallery (or the
   top level), check the year (from the capture dates) and the shoot name
   (from the folder name), and Cullimingo creates `parent / year / shoot` with
@@ -38,7 +44,10 @@ All notable user-facing changes to Cullimingo. The format loosely follows
 ### Fixed
 - A pull no longer marks same-named photos in other sub-folders when
   Cullimingo knows which photo was uploaded, also after the same folder was
-  later sent to another gallery.
+  later sent to another gallery, or when that is the only same-named photo
+  in the tab. Such marks are skipped and counted in the summary.
+- A cancelled upload no longer records the photos it never sent as
+  uploaded.
 - Switching tabs while a pull runs no longer lands its marks and collections
   in the other folder.
 - After a pull with brackets stacked, focus stays on a visible photo (it

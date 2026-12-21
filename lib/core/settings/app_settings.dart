@@ -8,6 +8,9 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+/// The default 127.0.0.1 port of the MCP server (AI access).
+const int defaultMcpPort = 47390;
+
 /// Tiny JSON-file settings store (no extra dependency) for values that persist
 /// across launches (last destination, window bounds, preferences, …).
 ///
@@ -160,6 +163,18 @@ class AppSettings {
   /// Stores the folder → gallery links (see [contactSheetLinks]).
   Future<void> setContactSheetLinks(Map<String, Object?> links) =>
       _setAll({'contactSheetLinks': links});
+
+  /// Whether the local MCP server (AI access) runs. Off by default.
+  bool get mcpEnabled => _data['mcpEnabled'] as bool? ?? false;
+
+  /// The 127.0.0.1 port the MCP server listens on.
+  int get mcpPort => (_data['mcpPort'] as num?)?.toInt() ?? defaultMcpPort;
+
+  /// Turns the MCP server on or off and/or moves it to [port].
+  Future<void> setMcp({bool? enabled, int? port}) => _setAll({
+    'mcpEnabled': ?enabled,
+    'mcpPort': ?port,
+  });
 
   /// The configured "Send to" editors as raw persisted maps (`{label, path}`);
   /// empty when none set. The handoff layer parses these into `ExternalEditor`s

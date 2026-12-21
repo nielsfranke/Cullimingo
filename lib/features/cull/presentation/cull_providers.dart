@@ -1121,15 +1121,21 @@ class CullController extends _$CullController {
   /// [ids] grown to their brackets and RAW+JPEG pairs, per the two settings.
   /// The bracket groups already carry each frame's hidden JPEG twin, so pairs
   /// are folded in last to also catch a JPEG that is itself a bracket member.
-  Set<int> _grown(Set<int> ids) {
+  /// [within] pins the groupings to one folder's rows (see [groupingsOf]);
+  /// by default the open tab's.
+  Set<int> _grown(Set<int> ids, {PhotoGroupings? within}) {
     if (ids.isEmpty) return ids;
     var out = ids;
     if (ref.read(propagateMarksToStackProvider)) {
-      final brackets = ref.read(bracketGroupsProvider);
+      final brackets = within == null
+          ? ref.read(bracketGroupsProvider)
+          : within.brackets;
       out = {for (final id in out) ...brackets.groupOf(id)};
     }
     if (ref.read(propagateMarksToPairProvider)) {
-      final pairs = ref.read(rawJpegPairsProvider);
+      final pairs = within == null
+          ? ref.read(rawJpegPairsProvider)
+          : within.pairs;
       out = {for (final id in out) ...pairs.groupOf(id)};
     }
     return out;
@@ -1166,16 +1172,31 @@ class CullController extends _$CullController {
   /// one sidecar batch (applying pulled marks one by one ran the whole
   /// grid-rebuild pipeline once per photo). With [grow], [ids] are first grown
   /// to their brackets / RAW+JPEG twins per the propagate settings, like a
-  /// batch mark — a client only ever saw the normal exposure.
-  Future<void> setRatingForIds(Set<int> ids, int rating, {bool grow = false}) =>
-      _setRatingAll(grow ? _grown(ids) : ids, rating);
+  /// batch mark — a client only ever saw the normal exposure. [within] pins
+  /// that growth to one folder's groupings (a tab switch mid-pull must not
+  /// change which frames count as a bracket).
+  Future<void> setRatingForIds(
+    Set<int> ids,
+    int rating, {
+    bool grow = false,
+    PhotoGroupings? within,
+  }) => _setRatingAll(grow ? _grown(ids, within: within) : ids, rating);
+
+  /// Sets [flag] on exactly [ids] (see [setRatingForIds]).
+  Future<void> setFlagForIds(
+    Set<int> ids,
+    PickFlag flag, {
+    bool grow = false,
+    PhotoGroupings? within,
+  }) => _setFlagAll(grow ? _grown(ids, within: within) : ids, flag);
 
   /// Sets [label] on exactly [ids] (see [setRatingForIds]).
   Future<void> setColorForIds(
     Set<int> ids,
     ColorLabel label, {
     bool grow = false,
-  }) => _setColorAll(grow ? _grown(ids) : ids, label);
+    PhotoGroupings? within,
+  }) => _setColorAll(grow ? _grown(ids, within: within) : ids, label);
 
   /// Rotates every effective mark target by [quarterTurnsCW] clockwise
   /// quarter-turns (negative = counter-clockwise). Batch rotate.
