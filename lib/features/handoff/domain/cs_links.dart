@@ -88,8 +88,10 @@ Map<String, CsFolderLink> parseCsLinks(Object? raw) {
   for (final e in raw.entries) {
     final key = e.key;
     if (key is! String) continue;
-    final link = CsFolderLink.fromJson(key, e.value);
-    if (link != null) out[linkKey(key)] = link;
+    // Keyed and named by the normalised path, so pruning by link.folder
+    // finds the entry however an older build spelled it.
+    final link = CsFolderLink.fromJson(linkKey(key), e.value);
+    if (link != null) out[link.folder] = link;
   }
   return out;
 }

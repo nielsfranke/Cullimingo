@@ -19,7 +19,7 @@ void main() {
   test('round-trips through JSON', () {
     final links = withCsLink({}, _link('/shoots/A/', 'g1', uploaded: ['/x']));
     final parsed = parseCsLinks(csLinksToJson(links));
-    final link = parsed['/shoots/A']!;
+    final link = parsed[linkKey('/shoots/A')]!;
     expect(link.galleryId, 'g1');
     expect(link.uploadedPaths, ['/x']);
   });
