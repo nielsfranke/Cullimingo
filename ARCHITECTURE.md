@@ -82,6 +82,18 @@ packages/
   `CullController._grown`, using `RawJpegPairs.groupOf` (same folder only).
   Rename always takes a target's same-folder, same-stem twins
   (`withStemPartners`) so a `{seq}` rename never splits a pair.
+- **darktable edit status**. Opening the darkroom can populate
+  `darktable:history_end` with automatic steps alone. [darktable](https://github.com/darktable-org/darktable/blob/release-5.8.0/src/common/history.c#L2051-L2078)
+  compares `history_current_hash` with `history_basic_hash` and
+  `history_auto_hash`. A match means basic or automatic processing.
+  Missing history metadata makes the edit status uncertain.
+- **darktable versions** ([sidecar format](https://docs.darktable.org/usermanual/5.8/en/overview/sidecar-files/sidecar/)).
+  `DSC1_01.ARW.xmp` can describe a second edit of `DSC1.ARW`. Check
+  `xmpMM:DerivedFrom` when present, since `DSC1_01.ARW` could itself be a
+  photo. The scanner, rename planner and `SidecarResolver.owned` currently
+  skip numbered versions of the original, so ingest backups miss them too.
+  Deleting a version's XMP leaves its entry in darktable's library. The
+  reject deleter trashes the shared RAW and cannot remove a single version.
 - **Embedded XMP in JPEGs** (opt-in, GitHub #32): Lightroom Classic reads
   sidecars only for RAW files, so Settings → JPEG metadata also writes the
   marks into the JPEG's own XMP APP1 segment
