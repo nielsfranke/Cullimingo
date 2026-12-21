@@ -133,6 +133,28 @@ void main() {
         ),
         contactSheetHttpClientProvider.overrideWithValue(
           () => MockClient((req) async {
+            if (req.method == 'GET' &&
+                req.url.path.startsWith('/api/public/g/')) {
+              return http.Response(
+                jsonEncode([
+                  {
+                    'id': 'i1',
+                    'original_filename': 'DSCF0001.jpg',
+                    'rating': 4,
+                    'color_flag': 'green',
+                    'likes': 0,
+                  },
+                  {
+                    'id': 'i2',
+                    'original_filename': 'ELSEWHERE.jpg',
+                    'rating': 0,
+                    'color_flag': 'red',
+                    'likes': 0,
+                  },
+                ]),
+                200,
+              );
+            }
             if (req.method == 'GET') {
               return http.Response(jsonEncode(tree), 200);
             }
@@ -487,6 +509,32 @@ void main() {
         if (r.rating == 2) r.id,
     };
     expect(rated, {ids[0]});
+  });
+
+  testWidgets('a pull preview lists what it would mark, changes nothing', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    container.read(cullControllerProvider.notifier).setSelection({ids[3]});
+    final before = await tester.runAsync(() => db.photosByIds(ids));
+    final out = await call(tester, 'contactsheet_pull', {
+      'folder': '/shoot',
+      'gallery_id': 'c1',
+      'preview': true,
+    });
+    expect(out['changed'], 'nothing');
+    final would = (out['would_mark']! as List).cast<Map<Object?, Object?>>();
+    expect(would.single['id'], ids[0]);
+    expect(would.single['rating'], 4);
+    expect(would.single['color'], 'green');
+    expect(out['no_local_photo'], ['ELSEWHERE.jpg']);
+    // Nothing written, selection untouched.
+    final after = await tester.runAsync(() => db.photosByIds(ids));
+    expect(
+      [for (final r in after!) (r.rating, r.colorLabel, r.flag)],
+      [for (final r in before!) (r.rating, r.colorLabel, r.flag)],
+    );
+    expect(container.read(cullControllerProvider).selectedIds, {ids[3]});
   });
 
   testWidgets('bad list_photos arguments are refused', (tester) async {

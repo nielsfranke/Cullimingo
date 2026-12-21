@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:cullimingo/core/db/database.dart';
+import 'package:cullimingo/core/files/filename_match.dart';
 import 'package:cullimingo/core/secrets/secret_store.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/features/automation/domain/mcp_protocol.dart';
@@ -49,6 +50,9 @@ there with Cmd/Ctrl+Z.
   folder name (leave out dates: every word must match) and, if the user
   named a client, look under that client. Ask the user when more than one
   gallery fits.
+- contactsheet_pull with preview set reads the client's marks and lists what
+  it would set, without changing anything. Use it when the user wants to see
+  first, or when unsure which gallery fits.
 - Gallery paths are lists of names from the top level, e.g.
   ["Client", "2026", "Main Street 12", "Proofs"]. Check the spelling of
   existing galleries with contactsheet_list_galleries first.''';
@@ -257,6 +261,13 @@ List<McpTool> cullimingoTools(Ref ref) {
               "app's auto-expand setting).",
         },
         'import_collections': {'type': 'boolean'},
+        'preview': {
+          'type': 'boolean',
+          'description':
+              'Only report which local photos would get which marks; '
+              'changes nothing (no marks, no selection, no tab switch). The '
+              'folder must already be open as a tab.',
+        },
       },
       handler: t.pull,
     ),
@@ -762,9 +773,25 @@ class _Tools {
     // Pin the tab by its folder: a tab switch in the app while the folder
     // opens or the gallery list loads must not send the marks elsewhere.
     final wanted = _string(args, 'folder');
+    final preview = args['preview'];
+    if (preview != null && preview is! bool) {
+      throw const McpToolError('preview must be true or false');
+    }
     final int importId;
     final String folder;
-    if (wanted != null) {
+    if (wanted != null && preview == true) {
+      // A preview never opens or switches tabs.
+      final tab = ref
+          .read(workspaceProvider)
+          .tabs
+          .where((t) => p.normalize(t.sourcePath) == p.normalize(wanted))
+          .firstOrNull;
+      if (tab == null) {
+        throw McpToolError('$wanted is not open as a tab');
+      }
+      importId = tab.importId;
+      folder = tab.sourcePath;
+    } else if (wanted != null) {
       (:importId, :folder) = await _openTab(wanted);
     } else {
       folder = _activeFolder();
@@ -813,6 +840,17 @@ class _Tools {
         gallery = target.gallery!;
       }
       galleryPath = galleryPathNames(tree, gallery.id);
+      if (preview == true) {
+        return await _previewPull(
+          client,
+          creds,
+          gallery: gallery,
+          galleryPath: galleryPath,
+          importId: importId,
+          folder: folder,
+          filter: filter,
+        );
+      }
     } on ContactSheetException catch (e) {
       throw McpToolError(e.message);
     } finally {
@@ -850,6 +888,71 @@ class _Tools {
         'note':
             'The tab was switched during the pull: the marks are set, '
             'but not selected',
+    };
+  }
+
+  /// What a pull of [gallery] into [importId] would do, read-only: the
+  /// client's marks (GET only) matched to the folder's rows, nothing written.
+  Future<Object?> _previewPull(
+    ContactSheetClient client,
+    CsCredentials creds, {
+    required CsGallery gallery,
+    required List<String>? galleryPath,
+    required int importId,
+    required String folder,
+    required PullFilter filter,
+  }) async {
+    final photos = await ref
+        .read(appDatabaseProvider)
+        .photosForImport(
+          importId,
+          recursive: ref.read(includeSubfoldersProvider),
+        );
+    final uploaded = uploadedPathsFor(
+      parseCsLinks((await AppSettings.load()).contactSheetLinks),
+      gallery.id,
+      creds.baseUrl,
+    );
+    final marks = await client.pullGalleryMarks(gallery.shareToken);
+    final skipped = <String>[];
+    final resolved = resolvePulledMarks(
+      marks,
+      [for (final photo in photos) (id: photo.id, path: photo.path)],
+      uploadedPaths: uploaded,
+      filter: filter,
+      skipped: skipped,
+    );
+    final byId = {for (final photo in photos) photo.id: photo};
+    final localNames = {for (final photo in photos) normalizeName(photo.path)};
+    final unmatched = [
+      for (final mark in marks)
+        if ((mark.rating > 0 ||
+                mark.likes > 0 ||
+                csColorToLabel(mark.colorFlag) != null) &&
+            !localNames.contains(normalizeName(mark.filename)))
+          mark.filename,
+    ];
+    return {
+      'preview': true,
+      'changed': 'nothing',
+      'folder': folder,
+      'gallery_id': gallery.id,
+      'gallery_path': ?galleryPath,
+      'client_marks': marks.length,
+      'would_mark': [
+        for (final m in resolved.take(500))
+          {
+            'id': m.photoId,
+            'file': p.relative(byId[m.photoId]!.path, from: folder),
+            'current_rating': byId[m.photoId]!.rating,
+            'current_color': byId[m.photoId]!.colorLabel.name,
+            if (m.rating != null) 'rating': m.rating,
+            if (m.color != null) 'color': m.color!.name,
+          },
+      ],
+      'would_mark_total': resolved.length,
+      if (skipped.isNotEmpty) 'skipped_other_folder': skipped,
+      if (unmatched.isNotEmpty) 'no_local_photo': unmatched.take(100).toList(),
     };
   }
 
