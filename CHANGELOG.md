@@ -3,7 +3,7 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
-## Unreleased
+## 1.19.0 — 2026-12-21
 
 ### Added
 - Open Folder starts in the parent of the last folder chosen in that dialog
