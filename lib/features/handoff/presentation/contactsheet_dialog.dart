@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/core/secrets/secret_store.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
+import 'package:cullimingo/core/text/latin_text.dart';
 import 'package:cullimingo/features/export/domain/export_plan.dart';
 import 'package:cullimingo/features/export/domain/export_preset.dart';
 import 'package:cullimingo/features/handoff/data/contactsheet_client.dart';
@@ -346,7 +347,9 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
         for (final s in widget.sources) s.capturedAt,
       ], DateTime.now());
       _jobYear.text = '$year';
-      _jobName.text = folder == null ? '' : suggestJobName(p.basename(folder));
+      _jobName.text = folder == null
+          ? ''
+          : suggestJobName(composeLatin(p.basename(folder)));
     });
     if (_canConnect) await _loadGalleries();
   }

@@ -46,6 +46,9 @@ All notable user-facing changes to Cullimingo. The format loosely follows
   are stacked, the same as dragging the photos out.
 
 ### Fixed
+- Moving photos into their own folder spelled differently (other letter
+  case, or reached through a symlink) no longer deletes them: the files are
+  recognised as the same and left alone.
 - Folder and file names with umlauts or accents (as macOS stores them) now
   match the same names from ContactSheet: a pull finds photos like
   `Küche_01`, a typed gallery path finds the existing gallery instead of

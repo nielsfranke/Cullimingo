@@ -13,7 +13,14 @@ class McpTool {
     this.required = const [],
     this.readOnly = false,
     this.exclusive = true,
+    this.destructive = false,
   });
+
+  /// May replace or remove files (an MCP annotation hint, so clients ask
+  /// more carefully). Marks are undoable and uploads only add, so most tools
+  /// are not.
+
+  final bool destructive;
 
   /// Runs one at a time with the other exclusive tools, in arrival order, so
   /// two calls can't interleave their changes. False for calls that must get
@@ -48,9 +55,10 @@ class McpTool {
       if (required.isNotEmpty) 'required': required,
       'additionalProperties': false,
     },
-    // Nothing here deletes or overwrites beyond undo: marks are undoable,
-    // uploads only add.
-    'annotations': {'readOnlyHint': readOnly, 'destructiveHint': false},
+    'annotations': {
+      'readOnlyHint': readOnly,
+      'destructiveHint': destructive,
+    },
   };
 }
 

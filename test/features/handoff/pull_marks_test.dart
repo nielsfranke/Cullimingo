@@ -177,4 +177,26 @@ void main() {
       );
     });
   });
+
+  test('a tab spelled composed matches uploads from the decomposed path', () {
+    const decomposed = '/Shoots/Mu\u0308ller';
+    const composed = '/Shoots/M\u00fcller';
+    final skipped = <String>[];
+    final resolved = resolvePulledMarks(
+      const [
+        CsImageMark(
+          id: 'i1',
+          filename: 'DSC_0001.jpg',
+          rating: 4,
+          colorFlag: 'none',
+          likes: 0,
+        ),
+      ],
+      [(id: 1, path: '$composed/DSC_0001.NEF')],
+      uploadedPaths: {'$decomposed/DSC_0001.NEF'},
+      skipped: skipped,
+    );
+    expect(skipped, isEmpty);
+    expect(resolved, hasLength(1));
+  });
 }

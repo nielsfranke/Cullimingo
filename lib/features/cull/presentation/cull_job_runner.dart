@@ -102,6 +102,17 @@ class CullJobRunner {
     lastContactSheetResult = (at: DateTime.now(), ok: ok, message: message);
   }
 
+  /// How the last local export ended (null before the first or while one
+  /// runs), for automation clients that started it.
+  ({DateTime at, bool ok, String message})? lastExportResult;
+
+  /// How the last copy/move ended (null before the first or while one runs).
+  ({DateTime at, bool ok, String message})? lastTransferResult;
+
+  /// True from the start of [runTransferJob] until its run is registered, so
+  /// a second request in that gap (after the awaits) is refused, not raced.
+  bool _transferStarting = false;
+
   // Cancel token for the in-flight delivered export (render + upload).
   _JobCancel? _deliveryCancel;
 
@@ -142,6 +153,7 @@ class CullJobRunner {
       return;
     }
     unawaited(_exportSub?.cancel());
+    lastExportResult = null;
     final results = <ExportResult>[];
     _jobs.startExport(request.plan.length);
     // Kept in _exportSub and cancelled in cancelExport/_shutdown.
@@ -161,10 +173,16 @@ class CullJobRunner {
             final summary = ExportSummary(results);
             _jobs.clearExport();
             final failed = summary.failed;
+            final message = failed > 0
+                ? 'Exported ${summary.written} photo(s) · $failed failed'
+                : 'Exported ${summary.written} photo(s)';
+            lastExportResult = (
+              at: DateTime.now(),
+              ok: failed == 0,
+              message: message,
+            );
             _notify(
-              failed > 0
-                  ? 'Exported ${summary.written} photo(s) · $failed failed'
-                  : 'Exported ${summary.written} photo(s)',
+              message,
               kind: failed > 0 ? NoticeKind.warning : NoticeKind.success,
             );
             if (request.openWhenDone && summary.written > 0) {
@@ -191,6 +209,7 @@ class CullJobRunner {
     _exportSub = null;
     _deliveryCancel?.cancelled = true;
     _jobs.clearExport();
+    lastExportResult = (at: DateTime.now(), ok: false, message: 'Cancelled');
     _notify('Export cancelled');
   }
 
@@ -386,6 +405,23 @@ class CullJobRunner {
   /// UI, so the grid stays interactive. Summarises via the notice bar and
   /// optionally opens the destination folder.
   Future<void> runTransferJob(TransferRequest request) async {
+    if (_transferStarting) {
+      _notify('A copy or move is already starting', kind: NoticeKind.warning);
+      return;
+    }
+    _transferStarting = true;
+    try {
+      await _runTransferJob(request);
+    } finally {
+      _transferStarting = false;
+    }
+  }
+
+  void _transferResult(String message, {required bool ok}) =>
+      lastTransferResult = (at: DateTime.now(), ok: ok, message: message);
+
+  Future<void> _runTransferJob(TransferRequest request) async {
+    lastTransferResult = null;
     unawaited(_transferSub?.cancel());
     _flushForgetMoved();
     final isMove = request.mode == TransferMode.move;
@@ -394,7 +430,10 @@ class CullJobRunner {
       request.sources,
       includeSidecars: request.includeSidecars,
     );
-    if (plan.isEmpty) return;
+    if (plan.isEmpty) {
+      _transferResult('Nothing to transfer', ok: false);
+      return;
+    }
     // The destination must still be on the drive it was picked on (the
     // optional subfolder may not exist yet — it's created, the drive isn't),
     // with room for the files.
@@ -419,10 +458,11 @@ class CullJobRunner {
       mustExist: false,
     );
     if (!check.ok) {
-      _notify(
-        "${isMove ? 'Move' : 'Copy'} not started: ${check.problems.join(' ')}",
-        kind: NoticeKind.warning,
-      );
+      final message =
+          "${isMove ? 'Move' : 'Copy'} not started: "
+          "${check.problems.join(' ')}";
+      _transferResult(message, ok: false);
+      _notify(message, kind: NoticeKind.warning);
       return;
     }
     final results = <CopyResult>[];
@@ -455,14 +495,14 @@ class CullJobRunner {
                 '${summary.stillBeingWritten} still being written (retry)',
               if (summary.failed > 0) '${summary.failed} failed',
             ];
+            final clean =
+                summary.failed == 0 &&
+                summary.conflicts == 0 &&
+                summary.stillBeingWritten == 0;
+            _transferResult(parts.join(' · '), ok: clean);
             _notify(
               parts.join(' · '),
-              kind:
-                  summary.failed > 0 ||
-                      summary.conflicts > 0 ||
-                      summary.stillBeingWritten > 0
-                  ? NoticeKind.warning
-                  : NoticeKind.success,
+              kind: clean ? NoticeKind.success : NoticeKind.warning,
             );
             if (request.openWhenDone && summary.transferred > 0) {
               unawaited(openExternally(request.destinationRoot));
@@ -477,6 +517,7 @@ class CullJobRunner {
     _transferSub = null;
     _flushForgetMoved();
     _jobs.clearTransfer();
+    _transferResult('Cancelled', ok: false);
     _notify('Transfer cancelled');
   }
 

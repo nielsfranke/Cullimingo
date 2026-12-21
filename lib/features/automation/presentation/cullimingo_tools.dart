@@ -8,6 +8,7 @@ import 'package:cullimingo/core/files/supported_files.dart';
 import 'package:cullimingo/core/secrets/secret_store.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/core/text/latin_text.dart';
+import 'package:cullimingo/core/vips/vips_encoder.dart';
 import 'package:cullimingo/features/automation/domain/mcp_protocol.dart';
 import 'package:cullimingo/features/automation/presentation/automation_bridge.dart';
 import 'package:cullimingo/features/cull/presentation/background_jobs.dart';
@@ -205,8 +206,10 @@ List<McpTool> cullimingoTools(Ref ref) {
       name: 'set_marks',
       description:
           'Sets rating, pick flag and/or colour label on photos (default: '
-          'the current selection). Undoable in the app: each of rating, flag '
-          'and colour is its own undo step.',
+          'the current selection). Like marking in the app, the marks also '
+          "go to each photo's bracket and RAW/JPEG twin when the app's "
+          'settings say so. Undoable in the app: each of rating, flag and '
+          'colour is its own undo step.',
       properties: {
         'photo_ids': {
           'type': 'array',
@@ -223,11 +226,15 @@ List<McpTool> cullimingoTools(Ref ref) {
         },
         'whole_bracket': {
           'type': 'boolean',
-          'description': 'Also mark the other frames of each bracket.',
+          'description':
+              'Also mark the other frames of each bracket, whatever the '
+              "app's setting.",
         },
         'whole_pair': {
           'type': 'boolean',
-          'description': 'Also mark the RAW/JPEG twin of each photo.',
+          'description':
+              'Also mark the RAW/JPEG twin of each photo, whatever the '
+              "app's setting.",
         },
       },
       handler: t.setMarks,
@@ -288,8 +295,11 @@ List<McpTool> cullimingoTools(Ref ref) {
       name: 'export_photos',
       description:
           'Renders photos (default: the current selection) as JPEG, WebP or '
-          'AVIF into a folder. Original files are not changed. The user '
-          'must approve in the app first. Runs in the background.',
+          'AVIF into a folder, keeping file names; size, quality and format '
+          "come from the arguments, not the app's saved export settings. "
+          'Originals are never overwritten; earlier exports of the same '
+          'name only with replace_existing. The user must approve in the '
+          'app first. Runs in the background (job_status).',
       properties: {
         'destination': {
           'type': 'string',
@@ -305,24 +315,36 @@ List<McpTool> cullimingoTools(Ref ref) {
           'type': 'integer',
           'minimum': 0,
           'maximum': 20000,
-          'description': 'Pixels on the long edge; 0 = original size.',
+          'description':
+              'Pixels on the long edge (16 or more); 0 = original size. '
+              'Default 2048.',
         },
         'quality': {'type': 'integer', 'minimum': 50, 'maximum': 100},
         'format': {
           'type': 'string',
           'enum': [for (final f in ExportFormat.values) f.name],
+          'description': 'Default jpeg; webp and avif need libvips.',
+        },
+        'replace_existing': {
+          'type': 'boolean',
+          'description':
+              'Replace files of the same name already in destination '
+              '(default false: refused, with their names).',
         },
       },
       required: ['destination'],
+      destructive: true,
       handler: t.exportPhotos,
     ),
     McpTool(
       name: 'transfer_photos',
       description:
           'Copies or moves the original files (default: the current '
-          'selection), with their XMP sidecars, into a folder. Existing '
-          'files are never overwritten. The user must approve in the app '
-          'first. Runs in the background.',
+          'selection, plus the hidden frames of brackets the grid shows '
+          'stacked), with their XMP sidecars, into a folder. A RAW+JPEG '
+          'twin only comes along with whole_pair. Existing files are never '
+          'overwritten. The user must approve in the app first. Runs in '
+          'the background (job_status).',
       properties: {
         'destination': {
           'type': 'string',
@@ -340,8 +362,13 @@ List<McpTool> cullimingoTools(Ref ref) {
           'type': 'boolean',
           'description': 'Carry .xmp sidecars along (default true).',
         },
+        'whole_pair': {
+          'type': 'boolean',
+          'description': 'Also take the RAW/JPEG twin of each photo.',
+        },
       },
       required: ['destination', 'mode'],
+      destructive: true,
       handler: t.transferPhotos,
     ),
     McpTool(
@@ -448,19 +475,27 @@ List<McpTool> cullimingoTools(Ref ref) {
       handler: t.pull,
     ),
     McpTool(
-      name: 'contactsheet_status',
+      name: 'job_status',
       description:
-          'Progress of a running ContactSheet upload or pull, and how the '
-          'last one ended.',
+          'Progress of running background jobs (ContactSheet upload or '
+          'pull, export, copy/move) and how the last of each ended. Poll it '
+          'after contactsheet_send, export_photos or transfer_photos.',
       readOnly: true,
       exclusive: false,
       handler: (_) => t.status(),
     ),
     McpTool(
-      name: 'contactsheet_cancel',
-      description: 'Cancels the running ContactSheet upload or pull.',
+      name: 'cancel_job',
+      description: 'Cancels a running background job.',
       exclusive: false,
-      handler: (_) => t.cancel(),
+      properties: {
+        'job': {
+          'type': 'string',
+          'enum': ['contactsheet', 'export', 'transfer'],
+        },
+      },
+      required: ['job'],
+      handler: t.cancel,
     ),
   ];
 }
@@ -549,8 +584,9 @@ class _Tools {
     if (open == null) throw const McpToolError('The app is not ready yet');
     // An open tab for the same folder spelled differently (decomposed
     // umlauts) is reused under its own spelling, never opened twice.
-    final wanted =
-        _findTab(path)?.sourcePath ?? p.normalize(composeLatin(path));
+    // Otherwise it opens as given: upload records hold the spelling the
+    // folder was opened with.
+    final wanted = _findTab(path)?.sourcePath ?? p.normalize(path);
     await open(wanted);
     final tab = _findTab(wanted);
     if (tab == null) throw McpToolError('Could not open $path');
@@ -600,6 +636,8 @@ class _Tools {
       if (snap != null) ...{
         'photos': snap.photos.length,
         'selected': ref.read(cullControllerProvider).selectedIds.length,
+        // What tools act on without photo_ids (the filter hides the rest).
+        'selected_visible': _visibleSelection(snap).length,
         'brackets': snap.groupings.brackets.bracketCount,
         // The grid may hide photos (filter in the app); the tools still see
         // all of them.
@@ -652,7 +690,10 @@ class _Tools {
     }
     final selectedOnly = _bool(args, 'selected_only') ?? false;
     final refsOnly = _bool(args, 'bracket_references_only') ?? false;
-    final nameContains = _string(args, 'name_contains')?.toLowerCase();
+    final nameArg = _string(args, 'name_contains');
+    final nameContains = nameArg == null
+        ? null
+        : composeLatin(nameArg).toLowerCase();
     final maxRating = _int(args, 'max_rating', min: 0, max: 5);
     final camera = _string(args, 'camera')?.toLowerCase();
     final after = _date(args, 'captured_after');
@@ -681,7 +722,9 @@ class _Tools {
                 groups.isReference(photo.id) ||
                 !groups.memberIds.contains(photo.id)) &&
             (nameContains == null ||
-                p.basename(photo.path).toLowerCase().contains(nameContains)))
+                composeLatin(
+                  p.basename(photo.path),
+                ).toLowerCase().contains(nameContains)))
           photo,
     ];
     final offset = _int(args, 'offset', min: 0) ?? 0;
@@ -844,11 +887,23 @@ class _Tools {
       throw const McpToolError('Pass rating, flag and/or color');
     }
     final controller = ref.read(cullControllerProvider.notifier);
+    // grow: the app's propagate-to-bracket / to-pair settings, as keyboard
+    // marking does; pinned to this folder's groupings.
+    final within = snap.groupings;
     if (rating != null) {
-      await controller.setRatingForIds(ids, rating);
+      await controller.setRatingForIds(
+        ids,
+        rating,
+        grow: true,
+        within: within,
+      );
     }
-    if (flag != null) await controller.setFlagForIds(ids, flag);
-    if (color != null) await controller.setColorForIds(ids, color);
+    if (flag != null) {
+      await controller.setFlagForIds(ids, flag, grow: true, within: within);
+    }
+    if (color != null) {
+      await controller.setColorForIds(ids, color, grow: true, within: within);
+    }
     return {'updated': ids.length};
   }
 
@@ -957,17 +1012,27 @@ class _Tools {
     final chosen = _jobPhotos(snap, args);
     final dest = _destination(args);
     final longEdge = _int(args, 'long_edge', min: 0, max: 20000) ?? 2048;
+    if (longEdge > 0 && longEdge < 16) {
+      throw const McpToolError('long_edge must be 0 or at least 16');
+    }
+    final replace = _bool(args, 'replace_existing') ?? false;
     final quality = _int(args, 'quality', min: 50, max: 100) ?? 85;
     final formatName = _string(args, 'format') ?? 'jpeg';
     final format = ExportFormat.values.firstWhere(
       (f) => f.name == formatName,
       orElse: () => throw McpToolError('Unknown format $formatName'),
     );
+    if (format != ExportFormat.jpeg && !VipsEncoder.available) {
+      throw McpToolError(
+        '${format.name} needs libvips, which is not available — use jpeg',
+      );
+    }
     if (ref.read(backgroundJobsProvider).export != null) {
       throw const McpToolError('An export is already running');
     }
-    // Exporting into the source folder would mix renders with originals.
-    if (chosen.any((ph) => p.equals(p.dirname(ph.path), dest))) {
+    // Exporting into the source folder would mix renders with originals
+    // (also when spelled differently: case, umlauts, a symlink).
+    if (chosen.any((ph) => _sameDir(p.dirname(ph.path), dest))) {
       throw const McpToolError(
         "destination is the photos' own folder — pick another one",
       );
@@ -979,12 +1044,36 @@ class _Tools {
     );
     final plan = buildExportPlan(exportSourcesFor(chosen), preset);
     final outputs = [for (final item in plan) joinRelPath(dest, item.relPath)];
-    final sources = {for (final ph in snap.photos) p.normalize(ph.path)};
-    if (outputs.any((o) => sources.contains(p.normalize(o)))) {
-      throw const McpToolError('The export would overwrite an original');
+    final existing = [
+      for (final o in outputs)
+        if (File(o).existsSync()) o,
+    ];
+    // Never an original of this folder, however the name is spelled
+    // (IMG_1.jpg onto the camera's IMG_1.JPG on a case-insensitive disk).
+    final byName = <String, List<String>>{};
+    for (final ph in snap.photos) {
+      byName.putIfAbsent(normalizeName(ph.path), () => []).add(ph.path);
     }
-    // An export replaces earlier renders of the same name, as in the app.
-    final replaced = outputs.where((o) => File(o).existsSync()).length;
+    for (final o in existing) {
+      final twins = byName[normalizeName(o)] ?? const <String>[];
+      if (twins.any((src) => _sameFile(o, src))) {
+        throw McpToolError(
+          'The export would overwrite the original ${p.basename(o)}',
+        );
+      }
+    }
+    if (existing.isNotEmpty && !replace) {
+      throw McpToolError(
+        '${existing.length} file(s) of the same name are already in '
+        '$dest (${existing.take(5).map(p.basename).join(', ')}'
+        '${existing.length > 5 ? ', …' : ''}). Pass replace_existing to '
+        'replace them, or pick another folder.',
+      );
+    }
+    final replaced = existing.length;
+    final replacedNames =
+        '${existing.take(3).map(p.basename).join(', ')}'
+        '${replaced > 3 ? ', …' : ''}';
     final size = longEdge == 0 ? 'original size' : '$longEdge px long edge';
     final ok = await _approve(
       ApprovalRequest(
@@ -993,7 +1082,7 @@ class _Tools {
           'From: ${p.basename(snap.root)}, ${chosen.length} photo(s)',
           'As: ${format.name.toUpperCase()}, $size, quality $quality',
           'To: $dest',
-          if (replaced > 0) 'Replaces $replaced existing file(s) there.',
+          if (replaced > 0) 'Replaces $replaced file(s) there: $replacedNames',
         ],
         confirmLabel: 'Export ${chosen.length}',
       ),
@@ -1017,7 +1106,29 @@ class _Tools {
 
   Future<Object?> transferPhotos(Map<String, Object?> args) async {
     final snap = await _snapshot();
-    final chosen = _jobPhotos(snap, args);
+    var chosen = _jobPhotos(snap, args);
+    // Like the app's dialog: a bracket the grid shows stacked moves whole.
+    var grow = <int>{};
+    if (_ids(args) == null &&
+        ref.read(photoFilterControllerProvider).collapseBrackets) {
+      final brackets = snap.groupings.brackets;
+      grow = {for (final ph in chosen) ...brackets.groupOf(ph.id)};
+    }
+    if (_bool(args, 'whole_pair') ?? false) {
+      final pairs = snap.groupings.pairs;
+      grow = {
+        ...grow,
+        for (final ph in chosen) ...pairs.groupOf(ph.id),
+        for (final id in grow) ...pairs.groupOf(id),
+      };
+    }
+    if (grow.isNotEmpty) {
+      final ids = {for (final ph in chosen) ph.id, ...grow};
+      chosen = [
+        for (final ph in snap.photos)
+          if (ids.contains(ph.id)) ph,
+      ];
+    }
     final dest = _destination(args);
     final mode = switch (_string(args, 'mode')) {
       'copy' => TransferMode.copy,
@@ -1030,7 +1141,9 @@ class _Tools {
     if (ref.read(backgroundJobsProvider).transfer != null) {
       throw const McpToolError('A copy or move is already running');
     }
-    if (chosen.any((ph) => p.equals(p.dirname(ph.path), dest))) {
+    // Also when spelled differently (case, umlauts, a symlink): a move onto
+    // itself would delete the only copy.
+    if (chosen.any((ph) => _sameDir(p.dirname(ph.path), dest))) {
       throw const McpToolError('The photos are already in that folder');
     }
     final verb = mode == TransferMode.move ? 'Move' : 'Copy';
@@ -1202,7 +1315,7 @@ class _Tools {
   void _ensureIdle() {
     if (ref.read(backgroundJobsProvider).contactSheet != null) {
       throw const McpToolError(
-        'A ContactSheet job is already running — check contactsheet_status',
+        'A ContactSheet job is already running — check job_status',
       );
     }
   }
@@ -1296,7 +1409,7 @@ class _Tools {
         'photos': chosen.length,
         'gallery': fullPath,
         'gallery_id': gallery.id,
-        'next': 'Poll contactsheet_status until it finishes',
+        'next': 'Poll job_status until it finishes',
       };
     } on ContactSheetException catch (e) {
       throw McpToolError(e.message);
@@ -1496,27 +1609,52 @@ class _Tools {
   }
 
   Future<Map<String, Object?>> status() async {
-    final job = ref.read(backgroundJobsProvider).contactSheet;
-    final last = ref.read(cullJobRunnerProvider).lastContactSheetResult;
+    final jobs = ref.read(backgroundJobsProvider);
+    final runner = ref.read(cullJobRunnerProvider);
+    Map<String, Object?>? progress(JobProgress? job) => job == null
+        ? null
+        : {'step': job.verb, 'done': job.done, 'total': job.total};
+    Map<String, Object?>? result(
+      ({DateTime at, bool ok, String message})? last,
+    ) => last == null
+        ? null
+        : {
+            'ok': last.ok,
+            'message': last.message,
+            'at': last.at.toIso8601String(),
+          };
     return {
-      'contactsheet_job': job == null
-          ? null
-          : {'step': job.verb, 'done': job.done, 'total': job.total},
-      'last_contactsheet_result': last == null
-          ? null
-          : {
-              'ok': last.ok,
-              'message': last.message,
-              'at': last.at.toIso8601String(),
-            },
+      'jobs': {
+        'contactsheet': {
+          'running': progress(jobs.contactSheet),
+          'last': result(runner.lastContactSheetResult),
+        },
+        'export': {
+          'running': progress(jobs.export),
+          'last': result(runner.lastExportResult),
+        },
+        'transfer': {
+          'running': progress(jobs.transfer),
+          'last': result(runner.lastTransferResult),
+        },
+      },
     };
   }
 
-  Future<Object?> cancel() async {
-    if (ref.read(backgroundJobsProvider).contactSheet == null) {
+  Future<Object?> cancel(Map<String, Object?> args) async {
+    final jobs = ref.read(backgroundJobsProvider);
+    final runner = ref.read(cullJobRunnerProvider);
+    final job = _string(args, 'job');
+    final (running, stop) = switch (job) {
+      'contactsheet' => (jobs.contactSheet, runner.cancelContactSheet),
+      'export' => (jobs.export, runner.cancelExport),
+      'transfer' => (jobs.transfer, runner.cancelTransfer),
+      _ => throw McpToolError('Unknown job $job'),
+    };
+    if (running == null) {
       return {'cancelled': false, 'reason': 'Nothing is running'};
     }
-    ref.read(cullJobRunnerProvider).cancelContactSheet();
+    stop();
     return {'cancelled': true};
   }
 }
@@ -1544,7 +1682,10 @@ int _similarity(List<String> words, List<String> pathWords) {
     final hit = pathWords.any((g) {
       if (g == w) return true;
       if (w.length < 3 || g.length < 3) return false;
-      if (g.contains(w) || w.contains(g)) return true;
+      if (g.contains(w)) return true;
+      // The other way round only for real words: "2026" or "and" inside a
+      // longer query word must not make every gallery similar.
+      if (g.length >= 4 && !_digits.hasMatch(g) && w.contains(g)) return true;
       if (w.length < 4) return false;
       return _editDistance(w, g, w.length >= 7 ? 2 : 1);
     });
@@ -1552,6 +1693,8 @@ int _similarity(List<String> words, List<String> pathWords) {
   }
   return score;
 }
+
+final RegExp _digits = RegExp(r'^\d+$');
 
 /// Whether [a] and [b] are within [max] edits (insert, delete, substitute,
 /// swap of neighbours).
@@ -1581,6 +1724,31 @@ bool _editDistance(String a, String b, int max) {
     prev = cur;
   }
   return prev[b.length] <= max;
+}
+
+/// Same folder on disk, also when the text differs (case on a
+/// case-insensitive volume, composed vs decomposed umlauts, a symlink).
+bool _sameDir(String a, String b) {
+  if (p.equals(a, b)) return true;
+  try {
+    return Directory(a).existsSync() &&
+        Directory(b).existsSync() &&
+        FileSystemEntity.identicalSync(a, b);
+  } on FileSystemException {
+    return false;
+  }
+}
+
+/// Same file on disk (see [_sameDir]).
+bool _sameFile(String a, String b) {
+  if (p.equals(a, b)) return true;
+  try {
+    return File(a).existsSync() &&
+        File(b).existsSync() &&
+        FileSystemEntity.identicalSync(a, b);
+  } on FileSystemException {
+    return false;
+  }
 }
 
 Map<String, Object?> _filterJson(PhotoFilter f) => {

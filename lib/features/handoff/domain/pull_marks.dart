@@ -1,4 +1,5 @@
 import 'package:cullimingo/core/files/filename_match.dart';
+import 'package:cullimingo/core/text/latin_text.dart';
 import 'package:cullimingo/features/handoff/domain/cs_models.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:path/path.dart' as p;
@@ -120,9 +121,7 @@ List<PulledMark> resolvePulledMarks(
   // name → folders it was uploaded from.
   final uploadedDirs = <String, Set<String>>{};
   for (final path in uploadedPaths ?? const <String>{}) {
-    uploadedDirs
-        .putIfAbsent(normalizeName(path), () => {})
-        .add(p.dirname(path));
+    uploadedDirs.putIfAbsent(normalizeName(path), () => {}).add(_dirKey(path));
   }
 
   final resolved = <PulledMark>[];
@@ -138,7 +137,7 @@ List<PulledMark> resolvePulledMarks(
     if (dirs != null && candidates.isNotEmpty) {
       final narrowed = [
         for (final c in candidates)
-          if (dirs.contains(p.dirname(c.path))) c,
+          if (dirs.contains(_dirKey(c.path))) c,
       ];
       if (narrowed.isEmpty) skipped?.add(mark.filename);
       candidates = narrowed;
@@ -149,3 +148,7 @@ List<PulledMark> resolvePulledMarks(
   }
   return resolved;
 }
+
+/// A photo's folder for comparing upload records with the open tab: the
+/// same folder may be spelled with composed or decomposed umlauts.
+String _dirKey(String path) => p.normalize(composeLatin(p.dirname(path)));

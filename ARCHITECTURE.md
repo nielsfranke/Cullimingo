@@ -216,6 +216,15 @@ packages/
   grid's view filter (`set_view_filter` → `PhotoFilter`), and local export /
   copy / move through the same `CullJobRunner` paths the dialogs use (export
   refuses to overwrite an original and names earlier renders it replaces).
+  Export and transfer compare folders and files by disk identity
+  (`identicalSync`), not text: a destination that is the source folder in
+  other case, other Unicode composition or through a symlink is refused,
+  an export never replaces an original and replaces earlier renders only
+  with `replace_existing`, and `runTransfer` itself skips (never deletes) a
+  file whose destination is the source. `job_status` / `cancel_job` cover
+  ContactSheet, export and transfer (`CullJobRunner.last*Result`);
+  `set_marks` honours the propagate-to-bracket/pair settings like keyboard
+  marking; export/transfer carry `destructiveHint`.
   Uploads, exports and copies/moves always need an
   in-app yes (`approval_dialog.dart`, declined after 50 s, under typical
   60 s client timeouts; a yes after the deadline never counts) and refuse

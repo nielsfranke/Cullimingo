@@ -208,7 +208,7 @@ Stream<TransferProgress> runTransfer({
           outcome: CopyOutcome.conflict,
           message: 'A darktable version would attach to $clash.',
         );
-      } else if (p.equals(dest, item.source)) {
+      } else if (p.equals(dest, item.source) || _sameFile(dest, item.source)) {
         result = CopyResult(source: item.source, outcome: CopyOutcome.skipped);
       } else {
         result = await copyOne(
@@ -293,5 +293,17 @@ void _deleteQuietly(String path) {
     File(path).deleteSync();
   } on Object {
     // Best effort — a left-behind source after a verified copy is harmless.
+  }
+}
+
+/// Whether [a] and [b] name the same file on disk although their text
+/// differs: case on a case-insensitive volume, composed vs decomposed
+/// umlauts on macOS, a symlinked folder. Copying a file onto itself and then
+/// deleting the source would lose the only copy.
+bool _sameFile(String a, String b) {
+  try {
+    return File(a).existsSync() && FileSystemEntity.identicalSync(a, b);
+  } on FileSystemException {
+    return false;
   }
 }

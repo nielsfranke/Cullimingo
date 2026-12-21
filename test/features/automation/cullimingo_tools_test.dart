@@ -768,4 +768,98 @@ void main() {
     expect(container.read(backgroundJobsProvider).export, isNull);
     expect(container.read(backgroundJobsProvider).transfer, isNull);
   });
+
+  testWidgets('export never overwrites an original and asks before '
+      'replacing earlier exports', (tester) async {
+    await pumpPage(tester);
+    // A real folder with a camera JPEG beside the tab's photos.
+    final shoot = Directory(p.join(tempDir.path, 'Shoot'))..createSync();
+    final jpg = File(p.join(shoot.path, 'IMG_1.JPG'))..writeAsStringSync('x');
+    final importId = await tester.runAsync(
+      () => db.createImport(sourcePath: shoot.path),
+    );
+    await tester.runAsync(
+      () => db.insertPhotos([
+        PhotosCompanion.insert(
+          importId: Value(importId),
+          path: jpg.path,
+          mtime: DateTime(2026),
+        ),
+      ]),
+    );
+    container
+        .read(workspaceProvider.notifier)
+        .openImport(importId: importId!, sourcePath: shoot.path, label: 's');
+    await tester.pump();
+    final id = (await tester.runAsync(
+      () => db.watchPhotosForImport(importId).first,
+    ))!.single.id;
+    var asked = 0;
+    container.read(automationBridgeProvider).approve = (_) async {
+      asked++;
+      return false;
+    };
+    // The same folder, spelled in other case where the disk ignores case.
+    final upper = p.join(tempDir.path, 'SHOOT');
+    if (Directory(upper).existsSync()) {
+      await expectLater(
+        call(tester, 'export_photos', {
+          'destination': upper,
+          'photo_ids': [id],
+        }),
+        throwsA(isA<McpToolError>()),
+      );
+    }
+    // A folder with an earlier export of the same name: refused unless
+    // replace_existing, and then named in the approval.
+    final out = Directory(p.join(tempDir.path, 'out'))..createSync();
+    File(p.join(out.path, 'IMG_1.jpg')).writeAsStringSync('old');
+    await expectLater(
+      call(tester, 'export_photos', {
+        'destination': out.path,
+        'photo_ids': [id],
+      }),
+      throwsA(
+        isA<McpToolError>().having(
+          (e) => e.message,
+          'message',
+          contains('IMG_1.jpg'),
+        ),
+      ),
+    );
+    expect(asked, 0);
+    await expectLater(
+      call(tester, 'export_photos', {
+        'destination': out.path,
+        'photo_ids': [id],
+        'replace_existing': true,
+      }),
+      throwsA(isA<McpToolError>()), // declined
+    );
+    expect(asked, 1);
+    expect(File(p.join(out.path, 'IMG_1.jpg')).readAsStringSync(), 'old');
+    expect(jpg.readAsStringSync(), 'x');
+  });
+
+  testWidgets('job_status reports every kind of job', (tester) async {
+    await pumpPage(tester);
+    final out = await call(tester, 'job_status');
+    expect((out['jobs']! as Map).keys, ['contactsheet', 'export', 'transfer']);
+    final cancel = await call(tester, 'cancel_job', {'job': 'export'});
+    expect(cancel['cancelled'], isFalse);
+  });
+
+  testWidgets('export and transfer are marked destructive', (tester) async {
+    await pumpPage(tester);
+    final tools = container.read(_toolsProvider);
+    bool destructive(String name) {
+      final json = tools.firstWhere((t) => t.name == name).toJson();
+      final hints = json['annotations']! as Map;
+      return hints['destructiveHint']! as bool;
+    }
+
+    expect(destructive('export_photos'), isTrue);
+    expect(destructive('transfer_photos'), isTrue);
+    expect(destructive('set_marks'), isFalse);
+  });
 }
