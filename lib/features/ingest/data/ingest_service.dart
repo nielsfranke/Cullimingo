@@ -486,13 +486,12 @@ Stream<IngestProgress> runIngest({
       final dests = [
         for (final root in destinationRoots) joinRelPath(root, item.relPath),
       ];
-      final clash = item.companions.isEmpty
-          ? null
-          : await conflictingVersion(
-              item.source,
-              item.companions,
-              destinationRoots,
-            );
+      final clash = await conflictingVersion(
+        item.source,
+        item.relPath,
+        item.companions,
+        destinationRoots,
+      );
       var result = clash == null
           ? await copy(item.source, dests)
           : CopyResult(

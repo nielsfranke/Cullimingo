@@ -208,6 +208,31 @@ List<RenameItem> planRenames(
   }
 
   final batchSources = {for (final s in sources) p.canonicalize(s.path)};
+  // Stage exactly the sidecars that will move, including later groups.
+  // Their old names are reusable in a swap just like the photos' names.
+  final files = <RenameSource, List<String>>{};
+  for (final group in groups.values) {
+    final sharedOwner = group.indexWhere((s) => isRawPath(s.path));
+    final shared = stemSidecarPath(group.first.path);
+    for (final (i, source) in group.indexed) {
+      final perFile = fileSidecarPath(source.path);
+      files[source] = [
+        if (includeSidecars) ...[
+          if (i == (sharedOwner < 0 ? 0 : sharedOwner) && exists(shared))
+            shared,
+          if (exists(perFile)) perFile,
+          ...?extra[source.path.toLowerCase()],
+        ],
+      ];
+    }
+  }
+  final batchSidecars = {
+    for (final paths in files.values)
+      for (final path in paths) p.canonicalize(path),
+  };
+  bool occupiedSidecar(String path) =>
+      !batchSidecars.contains(p.canonicalize(path)) && exists(path);
+
   // Assigned new stems, as `canonicalDir\u0000lowercasedStem`.
   final usedStems = <String>{};
   final items = <RenameItem>[];
@@ -226,29 +251,15 @@ List<RenameItem> planRenames(
         shoot: shoot,
       ),
     );
-    final sharedOwner = group.indexWhere((s) => isRawPath(s.path));
-    final shared = stemSidecarPath(rep.path);
-    final files = <RenameSource, List<String>>{
-      for (final (i, s) in group.indexed)
-        s: [
-          if (includeSidecars) ...[
-            if (i == (sharedOwner < 0 ? 0 : sharedOwner) && exists(shared))
-              shared,
-            if (exists(fileSidecarPath(s.path))) fileSidecarPath(s.path),
-            ...?extra[s.path.toLowerCase()],
-          ],
-        ],
-    };
     // Reserve every virtual filename as well. Otherwise a later photo
     // could claim one of this group's darktable sidecars as its own.
     final suffixes = <String>{
       '',
-      for (final path in files.values.expand((paths) => paths))
-        if (darktableVersion(path) case final v?
-            when group.any(
-              (s) => s.path.toLowerCase() == v.photo.toLowerCase(),
-            ))
-          '_${v.number}',
+      for (final s in group)
+        for (final path in files[s]!)
+          if (darktableVersion(path) case final v?
+              when s.path.toLowerCase() == v.photo.toLowerCase())
+            '_${v.number}',
     };
     String key(String stem) =>
         '${p.canonicalize(dir)}\u0000${stem.toLowerCase()}';
@@ -261,15 +272,22 @@ List<RenameItem> planRenames(
       }
       for (final s in group) {
         final target = targetFor(s, stem);
-        if (!batchSources.contains(p.canonicalize(target)) && exists(target)) {
-          return true;
+        if (!batchSources.contains(p.canonicalize(target))) {
+          if (exists(target)) return true;
+          if (isVersionName(target) &&
+              (occupiedSidecar(fileSidecarPath(target)) ||
+                  occupiedSidecar('$target.dtdata'))) {
+            return true;
+          }
         }
         for (final sc in files[s]!) {
           final next = followSidecarPath(sc, s.path, target);
-          if (p.equals(next, sc)) continue;
-          if (exists(next)) return true;
+          if (occupiedSidecar(next)) return true;
           if (darktableVersion(sc)?.photo.toLowerCase() ==
                   s.path.toLowerCase() &&
+              !batchSources.contains(
+                p.canonicalize(p.withoutExtension(next)),
+              ) &&
               exists(p.withoutExtension(next))) {
             return true;
           }

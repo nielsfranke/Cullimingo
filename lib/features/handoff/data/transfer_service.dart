@@ -196,11 +196,12 @@ Stream<TransferProgress> runTransfer({
       // Guard: transferring a file onto itself would, on a move, delete the one
       // and only copy. Treat it as a clean skip.
       CopyResult result;
-      final clash = item.sidecars.isEmpty
-          ? null
-          : await conflictingVersion(item.source, item.sidecars, [
-              destinationRoot,
-            ]);
+      final clash = await conflictingVersion(
+        item.source,
+        item.relPath,
+        item.sidecars,
+        [destinationRoot],
+      );
       if (clash != null) {
         result = CopyResult(
           source: item.source,

@@ -94,7 +94,13 @@ packages/
   `DSC1_01.ARW.xmp` can describe another edit of `DSC1.ARW` (#38). A real
   `DSC1_01.ARW` takes priority. `darktableCompanions` pairs numbered XMP
   and DTDATA masks for ingest, backup, transfer and rename. Reserve virtual
-  names too. On rename failure, return completed targets to staging before
+  names in both directions. Even a photo arriving without sidecars can claim
+  an existing duplicate's XMP or mask, including at the backup destination.
+  A numbered camera filename alone is ambiguous. Only treat an existing
+  XMP or mask as a duplicate on import if the base photo is present.
+  When planning renames, collect all moving sidecars before allocating
+  targets. The batch frees their names along with the photos' names.
+  On rename failure, return completed targets to staging before
   restoring the batch so name swaps remain reversible.
   Duplicate marks bypass the photo row and its undo, filter and trash paths.
   Check `xmpMM:DerivedFrom` against the original or its base packet (a

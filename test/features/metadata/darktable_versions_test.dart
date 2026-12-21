@@ -146,6 +146,15 @@ void main() {
     },
   );
 
+  test('a leftover temp file neither blocks a save nor gets reused', () async {
+    final old = File('${copy.path}.culltmp')..writeAsStringSync('leftover');
+    await scan();
+    await index.save(photo, info()!.variants.single, const XmpData(rating: 4));
+    expect(decodeXmp(copy.readAsStringSync()).rating, 4);
+    expect(old.readAsStringSync(), 'leftover');
+    expect(dir.listSync(), hasLength(4));
+  });
+
   test('never overwrites a damaged, foreign, changed or missing XMP', () async {
     await scan();
     final v = info()!.variants.single;
@@ -209,6 +218,7 @@ void main() {
     await tester.tap(find.text('Review'));
     await tester.pumpAndSettle();
     expect(find.textContaining('2 duplicates'), findsOneWidget);
+    expect(find.textContaining('stay in the folder'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
   });

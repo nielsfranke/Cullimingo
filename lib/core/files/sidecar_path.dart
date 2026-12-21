@@ -119,13 +119,41 @@ String reservePhotoPath(
   }
 }
 
-/// A duplicate must never become a real destination photo's per-file XMP.
-/// Batch reservations cover incoming images, this checks existing images.
+/// A numbered photo can claim an existing duplicate's XMP or mask even
+/// when it arrives with no sidecars of its own.
+bool isVersionName(String photo) =>
+    darktableVersion(fileSidecarPath(photo)) != null;
+
+/// Check both directions. A new image must not claim a duplicate on disk,
+/// and a new duplicate must not land on a real image. Existing real images
+/// still go through the normal copy verification (including resume).
 Future<String?> conflictingVersion(
   String source,
+  String relPath,
   List<({String source, String relPath})> sidecars,
   List<String> roots,
 ) async {
+  Future<bool> exists(String path) async {
+    // Network destinations must not block the foreground isolate.
+    // ignore: avoid_slow_async_io
+    final type = await FileSystemEntity.type(path, followLinks: false);
+    return type != FileSystemEntityType.notFound;
+  }
+
+  // Camera names like IMG_0001.CR2 also match the pattern. An orphan
+  // IMG_0001.CR2.xmp is only a duplicate if IMG.CR2 owns it.
+  final candidate = darktableVersion(fileSidecarPath(relPath));
+  if (candidate != null) {
+    for (final root in roots) {
+      final target = joinRelPath(root, relPath);
+      if ((await exists(fileSidecarPath(target)) ||
+              await exists('$target.dtdata')) &&
+          !await exists(target) &&
+          await exists(joinRelPath(root, candidate.photo))) {
+        return target;
+      }
+    }
+  }
   for (final sc in sidecars) {
     final version = darktableVersion(sc.source);
     if (version == null ||
@@ -134,10 +162,7 @@ Future<String?> conflictingVersion(
     }
     for (final root in roots) {
       final photo = p.withoutExtension(joinRelPath(root, sc.relPath));
-      // Network destinations must not block the foreground isolate.
-      // ignore: avoid_slow_async_io
-      final type = await FileSystemEntity.type(photo, followLinks: false);
-      if (type != FileSystemEntityType.notFound) return photo;
+      if (await exists(photo)) return photo;
     }
   }
   return null;

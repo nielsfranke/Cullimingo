@@ -85,6 +85,25 @@ void main() {
       expect(u(plan[1].target), '/s/b_2.ARW');
     });
 
+    for (final suffix in ['.xmp', '.ARW.xmp']) {
+      test('inserting a frame reuses numbered $suffix paths in order', () {
+        final stems = ['new', 'Shoot_001', 'Shoot_002'];
+        final disk = {
+          for (final stem in stems) ...['/s/$stem.ARW', '/s/$stem$suffix'],
+        };
+        final plan = planRenames(
+          [for (final stem in stems) src('/s/$stem.ARW')],
+          template: const RenameTemplate('Shoot_{seq:3}'),
+          exists: (path) => disk.contains(u(path)),
+        );
+        for (final (i, item) in plan.indexed) {
+          final base = '/s/Shoot_00${i + 1}';
+          expect(u(item.target), '$base.ARW');
+          expect(u(item.sidecars.single.target), '$base$suffix');
+        }
+      });
+    }
+
     test('groups a RAW+JPEG pair into one base with a shared number', () {
       final plan = planRenames(
         [
@@ -180,6 +199,47 @@ void main() {
     String path(String name) => p.join(dir.path, name);
     void write(String name, String content) =>
         File(path(name)).writeAsStringSync(content);
+
+    test('swaps photos with their XMPs, duplicates and masks', () async {
+      const suffixes = [
+        '.ARW',
+        '.xmp',
+        '.ARW.xmp',
+        '_01.ARW.xmp',
+        '_01.ARW.dtdata',
+      ];
+      for (final stem in ['01', '02']) {
+        for (final suffix in suffixes) {
+          write('$stem$suffix', '$stem$suffix');
+        }
+      }
+      final plan = await buildRenamePlan(
+        [src(path('02.ARW'), id: 1), src(path('01.ARW'), id: 2)],
+        template: const RenameTemplate('{seq:2}'),
+      );
+      expect(plan.map((i) => p.basename(i.target)), ['01.ARW', '02.ARW']);
+      expect(applyRenamePlan(plan).every((r) => r.ok), isTrue);
+      for (final suffix in suffixes) {
+        expect(File(path('01$suffix')).readAsStringSync(), '02$suffix');
+        expect(File(path('02$suffix')).readAsStringSync(), '01$suffix');
+      }
+    });
+
+    test('a duplicate can take a real name freed in the same batch', () async {
+      write('frame.ARW', 'A');
+      write('frame_01.ARW.xmp', 'A edit');
+      write('01_01.ARW', 'B');
+      write('01_01.ARW.xmp', 'B edit');
+      final plan = await buildRenamePlan(
+        [src(path('frame.ARW'), id: 1), src(path('01_01.ARW'), id: 2)],
+        template: const RenameTemplate('{seq:2}'),
+      );
+      expect(plan.map((i) => p.basename(i.target)), ['01.ARW', '02.ARW']);
+      expect(applyRenamePlan(plan).every((r) => r.ok), isTrue);
+      expect(File(path('01_01.ARW')).existsSync(), isFalse);
+      expect(File(path('01_01.ARW.xmp')).readAsStringSync(), 'A edit');
+      expect(File(path('02.ARW.xmp')).readAsStringSync(), 'B edit');
+    });
 
     test('renames a file and its sidecar', () {
       write('a.jpg', 'A');

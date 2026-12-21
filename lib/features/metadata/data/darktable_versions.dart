@@ -200,7 +200,9 @@ Future<DarktableVariant> saveDarktableVariant(
   }
   final next = mergeDarktableVariant(existing, marks);
   final saved = _variant(path, expected.number, next, owner, baseOwner);
-  final temp = File('$path.culltmp')..createSync(exclusive: true);
+  // Never reuse or remove a temp file left by another writer or a crash.
+  final stamp = DateTime.now().microsecondsSinceEpoch;
+  final temp = File('$path.$pid.$stamp.culltmp')..createSync(exclusive: true);
   try {
     temp.writeAsStringSync(next, flush: true);
     if (!safe() || file.readAsStringSync() != existing) {

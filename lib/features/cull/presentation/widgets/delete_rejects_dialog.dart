@@ -43,6 +43,7 @@ Future<bool?> _showTrashConfirmDialog(
       ? ''
       : '\n\nRemoving the original affects all its darktable versions '
             '($duplicates ${duplicates == 1 ? 'duplicate' : 'duplicates'}). '
+            'The numbered XMP files stay in the folder. '
             'To remove a single duplicate, use darktable.';
   return showDialog<bool>(
     context: context,

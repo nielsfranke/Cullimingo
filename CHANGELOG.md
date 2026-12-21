@@ -15,6 +15,10 @@ All notable user-facing changes to Cullimingo. The format loosely follows
   darktable duplicates and mask files. The trash confirmation warns when
   duplicates depend on a selected original (#38).
 
+### Changed
+- If any photo or sidecar fails to rename, Cullimingo tries to undo the
+  entire batch so that photos and their edits stay together.
+
 ## 1.18.0 — 2026-12-19
 
 ### Added

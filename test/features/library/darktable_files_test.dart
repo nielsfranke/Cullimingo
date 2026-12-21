@@ -171,6 +171,84 @@ void main() {
     expect(file('c.ARW').existsSync(), isFalse);
   });
 
+  test('a sidecar-free move cannot claim a destination duplicate', () async {
+    final src = Directory(file('incoming').path)..createSync();
+    final real = File(p.join(src.path, 'a.b_01.ARW'))..writeAsStringSync('B');
+    final ticks = await runTransfer(
+      plan: await buildTransferPlan([real.path]),
+      destinationRoot: dir.path,
+      mode: TransferMode.move,
+      copier: verifiedCopy,
+    ).toList();
+    expect(ticks.single.last.outcome, CopyOutcome.conflict);
+    expect(real.readAsStringSync(), 'B');
+    expect(file('a.b_01.ARW').existsSync(), isFalse);
+    expect(file('a.b_01.ARW.xmp').readAsStringSync(), '_01.ARW.xmp');
+  });
+
+  test('an orphan XMP does not block a numbered camera file', () async {
+    final src = file('incoming.CR2')..writeAsStringSync('photo');
+    final orphan = file('IMG_0001.CR2.xmp')..writeAsStringSync('marks');
+    final result = await runIngest(
+      plan: IngestPlan([
+        IngestItem(source: src.path, relPath: 'IMG_0001.CR2'),
+      ]),
+      destinationRoots: [dir.path],
+      copier: verifiedCopy,
+    ).single;
+    expect(result.last.outcome, CopyOutcome.copied);
+    expect(file('IMG_0001.CR2').readAsStringSync(), 'photo');
+    expect(orphan.readAsStringSync(), 'marks');
+  });
+
+  test('an ingest checks the backup for occupied virtual names too', () async {
+    final src = file('incoming.ARW')..writeAsStringSync('B');
+    final primary = file('library').path;
+    final ticks = await runIngest(
+      plan: IngestPlan([
+        IngestItem(source: src.path, relPath: 'a.b_03.ARW'),
+      ]),
+      destinationRoots: [primary, dir.path],
+      copier: verifiedCopy,
+    ).toList();
+    expect(ticks.single.last.outcome, CopyOutcome.conflict);
+    expect(file('a.b_03.ARW').existsSync(), isFalse);
+    expect(File(p.join(primary, 'a.b_03.ARW')).existsSync(), isFalse);
+  });
+
+  test('rename leaves a virtual destination name with its original', () async {
+    final src = file('incoming.ARW')..writeAsStringSync('B');
+    final rename = await buildRenamePlan(
+      [RenameSource(id: 2, path: src.path, capturedAt: DateTime(2026))],
+      template: const RenameTemplate('a.b_01'),
+    );
+    expect(rename.single.target, file('a.b_01_2.ARW').path);
+  });
+
+  test(
+    'a mask reserves a virtual name but an existing photo can resume',
+    () async {
+      file('a.b_03.ARW.xmp').deleteSync();
+      final original = file('incoming.ARW')..writeAsStringSync('B');
+      final ingest = IngestPlan([
+        IngestItem(source: original.path, relPath: 'a.b_03.ARW'),
+      ]);
+      Future<CopyOutcome> attempt() async {
+        final result = await runIngest(
+          plan: ingest,
+          destinationRoots: [dir.path],
+          copier: verifiedCopy,
+        ).single;
+        return result.last.outcome;
+      }
+
+      expect(await attempt(), CopyOutcome.conflict);
+      file('a.b_03.ARW').writeAsStringSync('B');
+      expect(await attempt(), CopyOutcome.skipped);
+      expect(file('a.b_03.ARW.dtdata').readAsStringSync(), '_03.ARW.dtdata');
+    },
+  );
+
   test('version suffixes follow relative filenames too', () {
     expect(
       followSidecarPath('frame_02.ARW.xmp', 'frame.ARW', 'new.ARW'),
