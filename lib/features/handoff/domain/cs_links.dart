@@ -1,3 +1,4 @@
+import 'package:cullimingo/core/text/latin_text.dart';
 import 'package:path/path.dart' as p;
 
 /// Which ContactSheet gallery a shoot folder was last uploaded to, plus the
@@ -73,7 +74,9 @@ class CsFolderLink {
 }
 
 /// Normalises a folder path for use as a link key (no trailing separator).
-String linkKey(String folder) => p.normalize(folder);
+/// Decomposed umlauts (macOS paths) are composed, so the same folder has
+/// one key however its name was spelled.
+String linkKey(String folder) => p.normalize(composeLatin(folder));
 
 /// Most links kept; the oldest beyond this are dropped on write.
 const int maxCsFolderLinks = 300;
@@ -86,7 +89,7 @@ Map<String, CsFolderLink> parseCsLinks(Object? raw) {
     final key = e.key;
     if (key is! String) continue;
     final link = CsFolderLink.fromJson(key, e.value);
-    if (link != null) out[key] = link;
+    if (link != null) out[linkKey(key)] = link;
   }
   return out;
 }

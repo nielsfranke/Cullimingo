@@ -3,8 +3,10 @@ import 'dart:io';
 
 import 'package:cullimingo/core/db/database.dart';
 import 'package:cullimingo/core/files/filename_match.dart';
+import 'package:cullimingo/core/files/supported_files.dart';
 import 'package:cullimingo/core/secrets/secret_store.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
+import 'package:cullimingo/core/text/latin_text.dart';
 import 'package:cullimingo/features/automation/domain/mcp_protocol.dart';
 import 'package:cullimingo/features/automation/presentation/automation_bridge.dart';
 import 'package:cullimingo/features/cull/presentation/background_jobs.dart';
@@ -40,22 +42,11 @@ there with Cmd/Ctrl+Z.
   selection to whole brackets.
 - Do not judge photos by their content: the user decides what to keep. Only
   set marks the user asked for.
-- contactsheet_send renders JPEGs and uploads them. The user must approve it
-  in the Cullimingo window within 50 seconds — tell them to look there before
-  you call it. It then runs in the background (poll contactsheet_status).
-- To pull client marks for several open tabs: get_workspace lists each
-  tab with the contactsheet_gallery_id it was uploaded to. Call
-  contactsheet_pull with folder set to each tab's folder. For a tab without a
-  linked gallery, search contactsheet_list_galleries with words from the
-  folder name (leave out dates: every word must match) and, if the user
-  named a client, look under that client. Ask the user when more than one
-  gallery fits.
-- contactsheet_pull with preview set reads the client's marks and lists what
-  it would set, without changing anything. Use it when the user wants to see
-  first, or when unsure which gallery fits.
-- Gallery paths are lists of names from the top level, e.g.
-  ["Client", "2026", "Main Street 12", "Proofs"]. Check the spelling of
-  existing galleries with contactsheet_list_galleries first.''';
+- The contactsheet_* tools are optional: they work only when the user has
+  set up a ContactSheet server in the app. contactsheet_send needs the user's
+  approval in the Cullimingo window within 50 seconds; tell them before you
+  call it. Before applying client marks you are unsure about, call
+  contactsheet_pull with preview set: it changes nothing.''';
 
 /// Builds Cullimingo's MCP tools on top of the app's providers.
 List<McpTool> cullimingoTools(Ref ref) {
@@ -186,7 +177,13 @@ List<McpTool> cullimingoTools(Ref ref) {
       name: 'contactsheet_list_galleries',
       description:
           'Lists the galleries on the configured ContactSheet server with '
-          'their full paths and photo counts.',
+          'their full paths and photo counts. To find the gallery for a '
+          "folder: get_workspace shows a tab's linked gallery; otherwise "
+          'search with distinctive words from the folder name. Every word '
+          'must match, so leave out words the gallery may not contain (a '
+          'date, a job number). With no match it returns similar galleries; '
+          'parent galleries often hold no photos themselves. Ask the user '
+          'when more than one gallery fits.',
       readOnly: true,
       exclusive: false,
       properties: {
@@ -194,7 +191,7 @@ List<McpTool> cullimingoTools(Ref ref) {
           'type': 'string',
           'description':
               'Only galleries whose path contains every word of this text '
-              '(case, umlauts, _ and - ignored). Leave out dates.',
+              '(case, accents, _ and - ignored).',
         },
       },
       handler: t.listGalleries,
@@ -210,7 +207,10 @@ List<McpTool> cullimingoTools(Ref ref) {
         'gallery_path': {
           'type': 'array',
           'items': {'type': 'string'},
-          'description': 'Gallery names from the top level down.',
+          'description':
+              'Gallery names from the top level down, e.g. '
+              '["Client", "Shoot", "Proofs"]. Check existing spellings with '
+              'contactsheet_list_galleries first.',
         },
         'photo_ids': {
           'type': 'array',
@@ -236,7 +236,8 @@ List<McpTool> cullimingoTools(Ref ref) {
       description:
           "Pulls the client's marks from a ContactSheet gallery onto the "
           'matching photos of the folder and selects them. Default gallery: '
-          'the one the folder was uploaded to.',
+          'the one the folder was uploaded to. With several folders open, '
+          'call it once per folder.',
       properties: {
         'folder': {
           'type': 'string',
@@ -248,6 +249,10 @@ List<McpTool> cullimingoTools(Ref ref) {
         'gallery_path': {
           'type': 'array',
           'items': {'type': 'string'},
+          'description':
+              'Gallery names from the top level down, e.g. '
+              '["Client", "Shoot", "Proofs"]. Pass gallery_id or '
+              'gallery_path, not both.',
         },
         'filter': {
           'type': 'string',
@@ -371,14 +376,30 @@ class _Tools {
     }
     final open = _bridge.openFolder;
     if (open == null) throw const McpToolError('The app is not ready yet');
-    final wanted = p.normalize(path);
+    // An open tab for the same folder spelled differently (decomposed
+    // umlauts) is reused under its own spelling, never opened twice.
+    final wanted =
+        _findTab(path)?.sourcePath ?? p.normalize(composeLatin(path));
     await open(wanted);
-    for (final tab in ref.read(workspaceProvider).tabs) {
-      if (p.normalize(tab.sourcePath) == wanted) {
-        return (importId: tab.importId, folder: tab.sourcePath);
-      }
+    final tab = _findTab(wanted);
+    if (tab == null) throw McpToolError('Could not open $path');
+    return (importId: tab.importId, folder: tab.sourcePath);
+  }
+
+  /// The open tab for [folder]: an exact match first, else one whose path
+  /// differs only in Unicode composition (macOS stores "u" + U+0308, a
+  /// model types "ü"). Accents still count: "Muller" is not "Müller".
+  CullTab? _findTab(String folder) {
+    final tabs = ref.read(workspaceProvider).tabs;
+    final exact = p.normalize(folder);
+    for (final t in tabs) {
+      if (p.normalize(t.sourcePath) == exact) return t;
     }
-    throw McpToolError('Could not open $path');
+    final composed = p.normalize(composeLatin(folder));
+    for (final t in tabs) {
+      if (p.normalize(composeLatin(t.sourcePath)) == composed) return t;
+    }
+    return null;
   }
 
   Future<Object?> workspace() async {
@@ -397,9 +418,11 @@ class _Tools {
             'index': i,
             'folder': ws.tabs[i].sourcePath,
             'active': i == ws.activeIndex,
-            if (linkForFolder(links, ws.tabs[i].sourcePath, baseUrl)
-                case final link?)
-              'contactsheet_gallery_id': link.galleryId,
+            'contactsheet_gallery_id': linkForFolder(
+              links,
+              ws.tabs[i].sourcePath,
+              baseUrl,
+            )?.galleryId,
           },
       ],
       'active_folder': active?.sourcePath,
@@ -444,15 +467,16 @@ class _Tools {
     if (fileType != null && fileType != 'raw' && fileType != 'jpeg') {
       throw McpToolError('file_type must be raw or jpeg, not $fileType');
     }
-    final selectedOnly = args['selected_only'] == true;
-    final refsOnly = args['bracket_references_only'] == true;
+    final selectedOnly = _bool(args, 'selected_only') ?? false;
+    final refsOnly = _bool(args, 'bracket_references_only') ?? false;
     final nameContains = _string(args, 'name_contains')?.toLowerCase();
     final matching = [
       for (final photo in photos)
         if ((flag == null || photo.flag == flag) &&
             (color == null || photo.colorLabel == color) &&
             (minRating == null || photo.rating >= minRating) &&
-            (fileType == null || (fileType == 'raw') == photo.isRaw) &&
+            (fileType == null ||
+                (fileType == 'raw' ? photo.isRaw : isJpegPath(photo.path))) &&
             (!selectedOnly || selected.contains(photo.id)) &&
             (!refsOnly ||
                 groups.isReference(photo.id) ||
@@ -506,9 +530,9 @@ class _Tools {
     final groups = snap.groupings.brackets;
     final given = _ids(args);
     var ids = given ?? <int>{};
-    if (args['bracket_references'] == true) {
+    if (_bool(args, 'bracket_references') ?? false) {
       final pool = given ?? known;
-      final singles = args['include_singles'] != false;
+      final singles = _bool(args, 'include_singles') ?? true;
       ids = {
         for (final id in pool)
           if (groups.isReference(id) ||
@@ -524,7 +548,7 @@ class _Tools {
         'Not in the active folder: ${unknown.take(10).join(', ')}',
       );
     }
-    if (args['expand_brackets'] == true) {
+    if (_bool(args, 'expand_brackets') ?? false) {
       ids = {...ids, for (final id in ids) ...groups.groupOf(id)};
     }
     _ensureStillActive(snap);
@@ -553,7 +577,7 @@ class _Tools {
         'Not in the active folder: ${unknown.take(10).join(', ')}',
       );
     }
-    if (args['whole_bracket'] == true) {
+    if (_bool(args, 'whole_bracket') ?? false) {
       final groups = snap.groupings.brackets;
       ids = {...ids, for (final id in ids) ...groups.groupOf(id)};
     }
@@ -605,6 +629,36 @@ class _Tools {
           'photos': row.gallery.imageCount,
         });
       }
+      if (rows.isEmpty && words.isNotEmpty) {
+        // A typo on either side (folder "Reigeoldswil", gallery
+        // "Reigoldswil") finds nothing: offer the closest galleries so the
+        // model can ask the user.
+        final scored = <({int score, int photos, Map<String, Object?> row})>[];
+        for (final row in flattenGalleryTree(tree)) {
+          final path = galleryPathNames(tree, row.gallery.id)!;
+          final score = _similarity(words, _searchWords(path.join(' ')));
+          if (score == 0) continue;
+          scored.add((
+            score: score,
+            photos: row.gallery.imageCount,
+            row: {
+              'id': row.gallery.id,
+              'path': path,
+              'photos': row.gallery.imageCount,
+            },
+          ));
+        }
+        scored.sort((a, b) {
+          final byScore = b.score.compareTo(a.score);
+          return byScore != 0 ? byScore : b.photos.compareTo(a.photos);
+        });
+        return {
+          'galleries': const <Object?>[],
+          'total': 0,
+          if (scored.isNotEmpty)
+            'similar': [for (final s in scored.take(20)) s.row],
+        };
+      }
       return {'galleries': rows.take(500).toList(), 'total': rows.length};
     } on ContactSheetException catch (e) {
       throw McpToolError(e.message);
@@ -620,6 +674,11 @@ class _Tools {
     Map<String, Object?> args,
   ) {
     final id = _string(args, 'gallery_id');
+    if (id != null && args['gallery_path'] != null) {
+      throw const McpToolError(
+        'Pass either gallery_id or gallery_path, not both',
+      );
+    }
     if (id != null) {
       final gallery = findGallery(tree, id);
       if (gallery == null) throw McpToolError('No gallery with id $id');
@@ -693,7 +752,7 @@ class _Tools {
       throw const McpToolError('long_edge must be 1024, 2048 or 3072');
     }
     final quality = _int(args, 'quality', min: 50, max: 100) ?? 85;
-    final review = args['review_mode'] != false;
+    final review = _bool(args, 'review_mode') ?? true;
 
     final creds = await _credentials();
     final client = _client(creds);
@@ -773,19 +832,12 @@ class _Tools {
     // Pin the tab by its folder: a tab switch in the app while the folder
     // opens or the gallery list loads must not send the marks elsewhere.
     final wanted = _string(args, 'folder');
-    final preview = args['preview'];
-    if (preview != null && preview is! bool) {
-      throw const McpToolError('preview must be true or false');
-    }
+    final preview = _bool(args, 'preview') ?? false;
     final int importId;
     final String folder;
-    if (wanted != null && preview == true) {
+    if (wanted != null && preview) {
       // A preview never opens or switches tabs.
-      final tab = ref
-          .read(workspaceProvider)
-          .tabs
-          .where((t) => p.normalize(t.sourcePath) == p.normalize(wanted))
-          .firstOrNull;
+      final tab = _findTab(wanted);
       if (tab == null) {
         throw McpToolError('$wanted is not open as a tab');
       }
@@ -797,11 +849,9 @@ class _Tools {
       folder = _activeFolder();
       importId = ref.read(workspaceProvider).active!.importId;
     }
-    _ensureIdle();
-    final expand = args['expand_brackets'];
-    if (expand != null && expand is! bool) {
-      throw const McpToolError('expand_brackets must be true or false');
-    }
+    // A preview only reads, so a running upload doesn't block it.
+    if (!preview) _ensureIdle();
+    final expand = _bool(args, 'expand_brackets');
     final filter = args['filter'] == null
         ? PullFilter.all
         : PullFilter.values.firstWhere(
@@ -825,7 +875,7 @@ class _Tools {
         final linked = link == null ? null : findGallery(tree, link.galleryId);
         if (linked == null) {
           throw const McpToolError(
-            'This folder was not uploaded anywhere yet — pass gallery_id or '
+            'No gallery is linked to this folder — pass gallery_id or '
             'gallery_path',
           );
         }
@@ -840,7 +890,7 @@ class _Tools {
         gallery = target.gallery!;
       }
       galleryPath = galleryPathNames(tree, gallery.id);
-      if (preview == true) {
+      if (preview) {
         return await _previewPull(
           client,
           creds,
@@ -865,11 +915,11 @@ class _Tools {
         token: creds.token,
         shareToken: gallery.shareToken,
         galleryName: gallery.name,
-        importCollections: args['import_collections'] == true,
+        importCollections: _bool(args, 'import_collections') ?? false,
         galleryId: gallery.id,
         filter: filter,
         importId: importId,
-        expandBrackets: expand as bool?,
+        expandBrackets: expand,
       ),
     );
     // This job's own outcome — not lastContactSheetResult, which a job
@@ -924,11 +974,14 @@ class _Tools {
     );
     final byId = {for (final photo in photos) photo.id: photo};
     final localNames = {for (final photo in photos) normalizeName(photo.path)};
+    final marked = marks.where((m) => markPasses(m, PullFilter.all)).length;
+    final liked = {
+      for (final m in marks)
+        if (m.likes > 0) normalizeName(m.filename),
+    };
     final unmatched = [
       for (final mark in marks)
-        if ((mark.rating > 0 ||
-                mark.likes > 0 ||
-                csColorToLabel(mark.colorFlag) != null) &&
+        if (markPasses(mark, filter) &&
             !localNames.contains(normalizeName(mark.filename)))
           mark.filename,
     ];
@@ -938,7 +991,13 @@ class _Tools {
       'folder': folder,
       'gallery_id': gallery.id,
       'gallery_path': ?galleryPath,
-      'client_marks': marks.length,
+      'gallery_photos': marks.length,
+      'client_marked': marked,
+      if (marks.isEmpty && gallery.children.isNotEmpty)
+        'hint':
+            'This gallery holds no photos itself; its sub-galleries may: '
+            '${gallery.children.map((c) => '“${c.name}” (${c.id}, '
+                '${c.imageCount} photos)').join(', ')}',
       'would_mark': [
         for (final m in resolved.take(500))
           {
@@ -948,6 +1007,8 @@ class _Tools {
             'current_color': byId[m.photoId]!.colorLabel.name,
             if (m.rating != null) 'rating': m.rating,
             if (m.color != null) 'color': m.color!.name,
+            if (liked.contains(normalizeName(byId[m.photoId]!.path)))
+              'liked': true,
           },
       ],
       'would_mark_total': resolved.length,
@@ -982,28 +1043,73 @@ class _Tools {
   }
 }
 
-/// Lower-cased words for loose matching: separators dropped, umlauts and
-/// their ae/oe/ue spellings folded ("2026-12-21 Müller_Str" and "Mueller"
-/// both give "muller"). Both sides fold the same way, so "ue" in other words
-/// does no harm.
+/// Lower-cased words for loose matching: separators dropped, accents
+/// removed (composed or decomposed alike) and the ae/oe/ue spellings folded
+/// ("2026-12-21 Müller_Str" and "Mueller" both give "muller"). Both sides
+/// fold the same way, so "ue" in other words does no harm.
 List<String> _searchWords(String text) {
-  const fold = {
-    'ä': 'a',
-    'ö': 'o',
-    'ü': 'u',
-    'ae': 'a',
-    'oe': 'o',
-    'ue': 'u',
-    'ß': 'ss',
-    'é': 'e',
-    'è': 'e',
-  };
-  var t = text.toLowerCase();
+  const fold = {'ae': 'a', 'oe': 'o', 'ue': 'u', 'ß': 'ss'};
+  var t = stripLatinAccents(text.toLowerCase());
   fold.forEach((k, v) => t = t.replaceAll(k, v));
   return [
-    for (final w in t.split(RegExp(r'[\s_\-./,]+')))
+    for (final w in t.split(RegExp(r'[\s_\-./,()]+')))
       if (w.isNotEmpty) w,
   ];
+}
+
+/// How many query [words] nearly match a word of a gallery path: exact or
+/// contained, or (for words of 4+ letters) within a small edit distance.
+/// Short words and numbers ("12", "am") only count as whole words.
+int _similarity(List<String> words, List<String> pathWords) {
+  var score = 0;
+  for (final w in words) {
+    final hit = pathWords.any((g) {
+      if (g == w) return true;
+      if (w.length < 3 || g.length < 3) return false;
+      if (g.contains(w) || w.contains(g)) return true;
+      if (w.length < 4) return false;
+      return _editDistance(w, g, w.length >= 7 ? 2 : 1);
+    });
+    if (hit) score++;
+  }
+  return score;
+}
+
+/// Whether [a] and [b] are within [max] edits (insert, delete, substitute,
+/// swap of neighbours).
+bool _editDistance(String a, String b, int max) {
+  if ((a.length - b.length).abs() > max) return false;
+  var prev2 = <int>[];
+  var prev = [for (var j = 0; j <= b.length; j++) j];
+  for (var i = 1; i <= a.length; i++) {
+    final cur = [i, ...List.filled(b.length, 0)];
+    for (var j = 1; j <= b.length; j++) {
+      final cost = a[i - 1] == b[j - 1] ? 0 : 1;
+      var v = [
+        prev[j] + 1,
+        cur[j - 1] + 1,
+        prev[j - 1] + cost,
+      ].reduce((x, y) => x < y ? x : y);
+      if (i > 1 &&
+          j > 1 &&
+          a[i - 1] == b[j - 2] &&
+          a[i - 2] == b[j - 1] &&
+          prev2[j - 2] + 1 < v) {
+        v = prev2[j - 2] + 1;
+      }
+      cur[j] = v;
+    }
+    prev2 = prev;
+    prev = cur;
+  }
+  return prev[b.length] <= max;
+}
+
+bool? _bool(Map<String, Object?> args, String key) {
+  final v = args[key];
+  if (v == null) return null;
+  if (v is! bool) throw McpToolError('$key must be true or false');
+  return v;
 }
 
 String? _string(Map<String, Object?> args, String key) {

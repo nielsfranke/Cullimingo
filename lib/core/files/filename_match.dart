@@ -1,13 +1,15 @@
 import 'package:cullimingo/core/db/database.dart';
 import 'package:cullimingo/core/files/supported_files.dart';
+import 'package:cullimingo/core/text/latin_text.dart';
 import 'package:path/path.dart' as p;
 
 /// Normalises a filename/path for matching: basename without extension,
 /// lower-cased. So `/cards/DSC_0001.ARW`, `DSC_0001.JPG` and `dsc_0001.jpeg`
 /// all collapse to `dsc_0001` — letting a JPEG-named list select RAW files
 /// (`BUILD_PLAN.md` §5).
+/// Decomposed umlauts (macOS names) are composed first.
 String normalizeName(String pathOrName) =>
-    p.basenameWithoutExtension(pathOrName.trim()).toLowerCase();
+    p.basenameWithoutExtension(composeLatin(pathOrName.trim())).toLowerCase();
 
 final RegExp _tokenSeparators = RegExp('[\\s,;|"\']+');
 final RegExp _alphanumeric = RegExp('[a-z0-9]', caseSensitive: false);

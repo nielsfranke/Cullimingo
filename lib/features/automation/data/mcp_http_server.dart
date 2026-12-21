@@ -53,12 +53,13 @@ class McpHttpServer {
   Future<void> _serve(HttpRequest req) async {
     final res = req.response;
     try {
-      // A repeated Host/Origin/Authorization header is refused outright
+      // A repeated Host/Origin/Authorization/protocol header is refused
       // (headers.value would throw on it).
       for (final name in const [
         HttpHeaders.hostHeader,
         'origin',
         HttpHeaders.authorizationHeader,
+        'mcp-protocol-version',
       ]) {
         if ((req.headers[name]?.length ?? 0) > 1) {
           await _plain(res, HttpStatus.badRequest, 'Repeated $name header');

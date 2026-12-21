@@ -1,3 +1,4 @@
+import 'package:cullimingo/core/text/latin_text.dart';
 import 'package:cullimingo/features/handoff/domain/cs_models.dart';
 
 /// How one level of a wanted gallery path resolves against the server tree.
@@ -36,8 +37,9 @@ class AmbiguousStep extends GalleryPathStep {
 /// Normalises a gallery name for comparison: trimmed, inner whitespace
 /// collapsed, case-folded — so "PerfectHome " and "perfecthome" are the same
 /// client and no duplicate folder gets created.
+/// A name taken from a macOS folder (decomposed umlauts) matches too.
 String normalizeGalleryName(String name) =>
-    name.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+    composeLatin(name).trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
 
 /// Resolves [segments] (root → leaf, each one gallery name — a name may itself
 /// contain "/") against [roots]: the top-level galleries when [parentId] is

@@ -70,6 +70,15 @@ enum PullFilter {
   );
 }
 
+/// Whether [mark] carries a client mark that [filter] lets through.
+bool markPasses(CsImageMark mark, PullFilter filter) {
+  final rating = mark.rating > 0 ? mark.rating.clamp(1, 5) : null;
+  final color = csColorToLabel(mark.colorFlag);
+  final liked = mark.likes > 0;
+  if (rating == null && color == null && !liked) return false;
+  return _passes(filter, rating, color, liked);
+}
+
 bool _passes(PullFilter filter, int? rating, ColorLabel? color, bool liked) =>
     switch (filter) {
       PullFilter.all => true,

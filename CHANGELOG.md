@@ -42,6 +42,10 @@ All notable user-facing changes to Cullimingo. The format loosely follows
   are stacked, the same as dragging the photos out.
 
 ### Fixed
+- Folder and file names with umlauts or accents (as macOS stores them) now
+  match the same names from ContactSheet: a pull finds photos like
+  `Küche_01`, a typed gallery path finds the existing gallery instead of
+  creating a second one, and a folder's gallery link is found again.
 - A pull no longer marks same-named photos in other sub-folders when
   Cullimingo knows which photo was uploaded, also after the same folder was
   later sent to another gallery, or when that is the only same-named photo

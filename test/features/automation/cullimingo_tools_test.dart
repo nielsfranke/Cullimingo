@@ -404,7 +404,7 @@ void main() {
         isA<McpToolError>().having(
           (e) => e.message,
           'message',
-          contains('not uploaded anywhere'),
+          contains('No gallery is linked'),
         ),
       ),
     );
@@ -464,6 +464,79 @@ void main() {
       'query': '2026-12-21_ACME',
     });
     expect(dated['total'], 0);
+    // Decomposed umlauts (as in macOS paths) match composed ones.
+    final decomposed = await call(tester, 'contactsheet_list_galleries', {
+      'query': 'Mu\u0308llerstrasse',
+    });
+    expect(decomposed['total'], 1);
+    // A typo finds nothing but offers similar galleries.
+    final typo = await call(tester, 'contactsheet_list_galleries', {
+      'query': 'Acmee',
+    });
+    expect(typo['total'], 0);
+    expect(
+      [for (final g in typo['similar']! as List) (g as Map)['id']].first,
+      'c1',
+    );
+    // Short words and numbers alone don't make a gallery similar.
+    final noise = await call(tester, 'contactsheet_list_galleries', {
+      'query': 'zz 12',
+    });
+    expect(
+      [for (final g in noise['similar']! as List) (g as Map)['id']],
+      ['m1'],
+    );
+  });
+
+  testWidgets('wrongly typed arguments are refused, not guessed', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    await expectLater(
+      call(tester, 'list_photos', {'selected_only': 'true'}),
+      throwsA(isA<McpToolError>()),
+    );
+    await expectLater(
+      call(tester, 'contactsheet_pull', {
+        'gallery_id': 'c1',
+        'gallery_path': ['Acme'],
+        'preview': true,
+      }),
+      throwsA(isA<McpToolError>()),
+    );
+  });
+
+  testWidgets('a preview finds the tab by a decomposed or composed path', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    // The tab is "/shoot"; an accented look-alike is a different folder.
+    await expectLater(
+      call(tester, 'contactsheet_pull', {
+        'folder': '/shöot',
+        'gallery_id': 'c1',
+        'preview': true,
+      }),
+      throwsA(isA<McpToolError>()),
+    );
+    final out = await call(tester, 'contactsheet_pull', {
+      'folder': '/shoot/',
+      'gallery_id': 'c1',
+      'preview': true,
+    });
+    expect(out['folder'], '/shoot');
+    expect(out['gallery_photos'], 2);
+    expect(out['client_marked'], 2);
+    // Parent galleries hint at their sub-galleries only when empty.
+    expect(out.containsKey('hint'), isFalse);
+    // The red mark is filtered out, so it isn't listed as missing either.
+    final green = await call(tester, 'contactsheet_pull', {
+      'folder': '/shoot',
+      'gallery_id': 'c1',
+      'filter': 'green',
+      'preview': true,
+    });
+    expect(green.containsKey('no_local_photo'), isFalse);
   });
 
   testWidgets('out-of-range numbers are refused, not rounded', (
@@ -523,6 +596,10 @@ void main() {
       'preview': true,
     });
     expect(out['changed'], 'nothing');
+    expect(
+      out['client_marked'],
+      lessThanOrEqualTo(out['gallery_photos']! as int),
+    );
     final would = (out['would_mark']! as List).cast<Map<Object?, Object?>>();
     expect(would.single['id'], ids[0]);
     expect(would.single['rating'], 4);
