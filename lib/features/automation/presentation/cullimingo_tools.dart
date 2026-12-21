@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:cullimingo/core/db/database.dart';
 import 'package:cullimingo/core/files/filename_match.dart';
+import 'package:cullimingo/core/files/rel_path.dart';
 import 'package:cullimingo/core/files/supported_files.dart';
 import 'package:cullimingo/core/secrets/secret_store.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
@@ -12,18 +13,22 @@ import 'package:cullimingo/features/automation/presentation/automation_bridge.da
 import 'package:cullimingo/features/cull/presentation/background_jobs.dart';
 import 'package:cullimingo/features/cull/presentation/cull_job_runner.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
+import 'package:cullimingo/features/export/domain/export_plan.dart';
 import 'package:cullimingo/features/export/domain/export_preset.dart';
 import 'package:cullimingo/features/export/domain/export_sources.dart';
+import 'package:cullimingo/features/export/presentation/export_dialog.dart';
+import 'package:cullimingo/features/filter/domain/photo_filter.dart';
 import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:cullimingo/features/handoff/data/contactsheet_client.dart';
 import 'package:cullimingo/features/handoff/data/cs_credentials.dart';
+import 'package:cullimingo/features/handoff/data/transfer_service.dart';
 import 'package:cullimingo/features/handoff/domain/cs_links.dart';
 import 'package:cullimingo/features/handoff/domain/cs_models.dart';
 import 'package:cullimingo/features/handoff/domain/gallery_path.dart';
 import 'package:cullimingo/features/handoff/domain/gallery_tree.dart';
 import 'package:cullimingo/features/handoff/domain/pull_marks.dart';
 import 'package:cullimingo/features/handoff/presentation/contactsheet_dialog.dart';
-import 'package:cullimingo/shared/grouping/exposure_brackets.dart';
+import 'package:cullimingo/features/handoff/presentation/transfer_dialog.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -36,7 +41,11 @@ there with Cmd/Ctrl+Z.
 
 - Start with get_workspace. Tools act on the active folder tab; open_folder
   opens or switches to a folder.
-- Photos are addressed by the numeric ids from list_photos.
+- Photos are addressed by the numeric ids from list_photos. To act on a
+  list of file names (from a client's mail, say), pass them to
+  select_photos as filenames.
+- The grid in the app may show a filter (get_workspace); the tools still
+  see every photo. set_view_filter changes what the user sees.
 - Exposure brackets: each bracket has one reference frame (the normal, 0 EV
   exposure). select_photos can pick the reference of every bracket, or grow a
   selection to whole brackets.
@@ -45,7 +54,8 @@ there with Cmd/Ctrl+Z.
 - The contactsheet_* tools are optional: they work only when the user has
   set up a ContactSheet server in the app. contactsheet_send needs the user's
   approval in the Cullimingo window within 50 seconds; tell them before you
-  call it. Before applying client marks you are unsure about, call
+  call it. export_photos and transfer_photos ask the same way. Before
+  applying client marks you are unsure about, call
   contactsheet_pull with preview set: it changes nothing.''';
 
 /// Builds Cullimingo's MCP tools on top of the app's providers.
@@ -93,6 +103,12 @@ List<McpTool> cullimingoTools(Ref ref) {
           'enum': ['pick', 'reject', 'none'],
         },
         'min_rating': {'type': 'integer', 'minimum': 0, 'maximum': 5},
+        'max_rating': {
+          'type': 'integer',
+          'minimum': 0,
+          'maximum': 5,
+          'description': '0 = only unrated photos.',
+        },
         'color': {
           'type': 'string',
           'enum': ['red', 'yellow', 'green', 'blue', 'purple', 'none'],
@@ -100,6 +116,22 @@ List<McpTool> cullimingoTools(Ref ref) {
         'file_type': {
           'type': 'string',
           'enum': ['raw', 'jpeg'],
+        },
+        'camera': {
+          'type': 'string',
+          'description': 'Camera model contains this text (case ignored).',
+        },
+        'captured_after': {
+          'type': 'string',
+          'description': 'ISO 8601 date or date-time, inclusive.',
+        },
+        'captured_before': {
+          'type': 'string',
+          'description': 'ISO 8601 date or date-time, exclusive.',
+        },
+        'keyword': {
+          'type': 'string',
+          'description': 'Has a keyword equal to this (case ignored).',
         },
         'selected_only': {'type': 'boolean'},
         'bracket_references_only': {
@@ -117,13 +149,32 @@ List<McpTool> cullimingoTools(Ref ref) {
     McpTool(
       name: 'select_photos',
       description:
-          'Changes the selection in the app. Either pass photo_ids, or set '
-          'bracket_references to select the 0 EV frame of every bracket. '
-          'expand_brackets grows the result to whole brackets.',
+          'Changes the selection in the app. Pass photo_ids, filenames, '
+          'saved_selection, or set bracket_references to select the 0 EV '
+          'frame of every bracket. expand_brackets / expand_pairs grow the '
+          'result to whole brackets / RAW+JPEG pairs.',
       properties: {
         'photo_ids': {
           'type': 'array',
           'items': {'type': 'integer'},
+        },
+        'filenames': {
+          'type': 'array',
+          'items': {'type': 'string'},
+          'description':
+              'File names to select, with or without extension or path '
+              "(case ignored), e.g. from a client's list. A name matches "
+              'both RAW and JPEG unless raw_only is set. Names not found are '
+              'reported.',
+        },
+        'raw_only': {
+          'type': 'boolean',
+          'description':
+              'With filenames: keep only the RAW of a RAW+JPEG pair.',
+        },
+        'saved_selection': {
+          'type': 'string',
+          'description': 'Name of a selection saved in this folder.',
         },
         'mode': {
           'type': 'string',
@@ -143,6 +194,10 @@ List<McpTool> cullimingoTools(Ref ref) {
               'bracket (default true).',
         },
         'expand_brackets': {'type': 'boolean'},
+        'expand_pairs': {
+          'type': 'boolean',
+          'description': 'Also select the RAW/JPEG twin of each photo.',
+        },
       },
       handler: t.select,
     ),
@@ -170,8 +225,124 @@ List<McpTool> cullimingoTools(Ref ref) {
           'type': 'boolean',
           'description': 'Also mark the other frames of each bracket.',
         },
+        'whole_pair': {
+          'type': 'boolean',
+          'description': 'Also mark the RAW/JPEG twin of each photo.',
+        },
       },
       handler: t.setMarks,
+    ),
+    McpTool(
+      name: 'set_view_filter',
+      description:
+          'Sets the filter of the grid the user sees (replacing the current '
+          'one; pass nothing to clear it). Does not change any photo. '
+          'Returns how many photos are shown.',
+      properties: {
+        'min_rating': {'type': 'integer', 'minimum': 0, 'maximum': 5},
+        'unrated_only': {'type': 'boolean'},
+        'flag': {
+          'type': 'string',
+          'enum': ['pick', 'reject', 'none'],
+        },
+        'color': {
+          'type': 'string',
+          'enum': ['red', 'yellow', 'green', 'blue', 'purple', 'none'],
+        },
+        'file_type': {
+          'type': 'string',
+          'enum': ['raw', 'jpeg'],
+        },
+        'name_contains': {'type': 'string'},
+        'selected_only': {'type': 'boolean'},
+        'has_keyword': {'type': 'boolean'},
+        'needs_caption': {'type': 'boolean'},
+        'hide_jpeg_pairs': {
+          'type': 'boolean',
+          'description': 'Show a RAW+JPEG pair as one tile.',
+        },
+        'collapse_brackets': {
+          'type': 'boolean',
+          'description': 'Show each bracket as its 0 EV frame.',
+        },
+      },
+      handler: t.setViewFilter,
+    ),
+    McpTool(
+      name: 'save_selection',
+      description:
+          'Saves photos under a name in this folder (default: the current '
+          'selection), replacing a saved selection of the same name. '
+          'Restore it with select_photos saved_selection.',
+      properties: {
+        'name': {'type': 'string'},
+        'photo_ids': {
+          'type': 'array',
+          'items': {'type': 'integer'},
+        },
+      },
+      required: ['name'],
+      handler: t.saveSelection,
+    ),
+    McpTool(
+      name: 'export_photos',
+      description:
+          'Renders photos (default: the current selection) as JPEG, WebP or '
+          'AVIF into a folder. Original files are not changed. The user '
+          'must approve in the app first. Runs in the background.',
+      properties: {
+        'destination': {
+          'type': 'string',
+          'description':
+              'Absolute folder to write into (created if missing; its '
+              'parent must exist).',
+        },
+        'photo_ids': {
+          'type': 'array',
+          'items': {'type': 'integer'},
+        },
+        'long_edge': {
+          'type': 'integer',
+          'minimum': 0,
+          'maximum': 20000,
+          'description': 'Pixels on the long edge; 0 = original size.',
+        },
+        'quality': {'type': 'integer', 'minimum': 50, 'maximum': 100},
+        'format': {
+          'type': 'string',
+          'enum': [for (final f in ExportFormat.values) f.name],
+        },
+      },
+      required: ['destination'],
+      handler: t.exportPhotos,
+    ),
+    McpTool(
+      name: 'transfer_photos',
+      description:
+          'Copies or moves the original files (default: the current '
+          'selection), with their XMP sidecars, into a folder. Existing '
+          'files are never overwritten. The user must approve in the app '
+          'first. Runs in the background.',
+      properties: {
+        'destination': {
+          'type': 'string',
+          'description': 'Absolute folder (created if missing).',
+        },
+        'mode': {
+          'type': 'string',
+          'enum': ['copy', 'move'],
+        },
+        'photo_ids': {
+          'type': 'array',
+          'items': {'type': 'integer'},
+        },
+        'include_sidecars': {
+          'type': 'boolean',
+          'description': 'Carry .xmp sidecars along (default true).',
+        },
+      },
+      required: ['destination', 'mode'],
+      handler: t.transferPhotos,
     ),
     McpTool(
       name: 'contactsheet_list_galleries',
@@ -433,9 +604,21 @@ class _Tools {
         // The grid may hide photos (filter in the app); the tools still see
         // all of them.
         'filter_active': filter.isActive,
-        if (filter.isActive)
+        if (filter.isActive) ...{
+          'view_filter': _filterJson(filter),
           'shown_in_grid': ref.read(filteredPhotosProvider).length,
+        },
+        'saved_selections': [
+          for (final s
+              in await ref
+                  .read(appDatabaseProvider)
+                  .watchSavedSelections(snap.importId)
+                  .first)
+            {'name': s.name, 'photos': s.photoIds.length},
+        ],
       },
+      'contactsheet_configured':
+          (settings.contactSheetBaseUrl ?? '').isNotEmpty,
       ...await status(),
     };
   }
@@ -470,11 +653,27 @@ class _Tools {
     final selectedOnly = _bool(args, 'selected_only') ?? false;
     final refsOnly = _bool(args, 'bracket_references_only') ?? false;
     final nameContains = _string(args, 'name_contains')?.toLowerCase();
+    final maxRating = _int(args, 'max_rating', min: 0, max: 5);
+    final camera = _string(args, 'camera')?.toLowerCase();
+    final after = _date(args, 'captured_after');
+    final before = _date(args, 'captured_before');
+    final keyword = _string(args, 'keyword')?.toLowerCase();
     final matching = [
       for (final photo in photos)
         if ((flag == null || photo.flag == flag) &&
             (color == null || photo.colorLabel == color) &&
             (minRating == null || photo.rating >= minRating) &&
+            (maxRating == null || photo.rating <= maxRating) &&
+            (camera == null ||
+                (photo.camera ?? '').toLowerCase().contains(camera)) &&
+            (after == null ||
+                (photo.capturedAt != null &&
+                    !photo.capturedAt!.isBefore(after))) &&
+            (before == null ||
+                (photo.capturedAt != null &&
+                    photo.capturedAt!.isBefore(before))) &&
+            (keyword == null ||
+                photo.keywords.any((k) => k.toLowerCase() == keyword)) &&
             (fileType == null ||
                 (fileType == 'raw' ? photo.isRaw : isJpegPath(photo.path))) &&
             (!selectedOnly || selected.contains(photo.id)) &&
@@ -492,7 +691,8 @@ class _Tools {
       'total': matching.length,
       'offset': offset,
       'photos': [
-        for (final photo in page) _photoJson(photo, root, groups, selected),
+        for (final photo in page)
+          _photoJson(photo, root, snap.groupings, selected),
       ],
     };
   }
@@ -500,10 +700,13 @@ class _Tools {
   Map<String, Object?> _photoJson(
     Photo photo,
     String root,
-    BracketGroups groups,
+    PhotoGroupings groupings,
     Set<int> selected,
   ) {
+    final groups = groupings.brackets;
     final group = groups.groupOf(photo.id);
+    final pair = groupings.pairs.groupOf(photo.id);
+    final caption = photo.iptc.caption.trim();
     return {
       'id': photo.id,
       'file': p.relative(photo.path, from: root),
@@ -514,6 +717,14 @@ class _Tools {
       if (photo.capturedAt != null)
         'captured': photo.capturedAt!.toIso8601String(),
       if (photo.exposureBias != null) 'ev': photo.exposureBias,
+      if (photo.camera != null) 'camera': photo.camera,
+      if (photo.keywords.isNotEmpty) 'keywords': photo.keywords,
+      if (caption.isNotEmpty) 'caption': caption,
+      if (pair.length > 1)
+        'pair_ids': [
+          for (final id in pair)
+            if (id != photo.id) id,
+        ],
       if (selected.contains(photo.id)) 'selected': true,
       if (group.length > 1)
         'bracket': {
@@ -528,7 +739,39 @@ class _Tools {
     final snap = await _snapshot();
     final known = {for (final photo in snap.photos) photo.id};
     final groups = snap.groupings.brackets;
-    final given = _ids(args);
+    var given = _ids(args);
+    final notFound = <String>[];
+    final names = _stringList(args, 'filenames');
+    if (names != null) {
+      if (given != null) {
+        throw const McpToolError('Pass photo_ids or filenames, not both');
+      }
+      final rawOnly = _bool(args, 'raw_only') ?? false;
+      given = matchPhotoIds(names, snap.photos, rawOnly: rawOnly);
+      final local = {for (final ph in snap.photos) normalizeName(ph.path)};
+      notFound.addAll(names.where((n) => !local.contains(normalizeName(n))));
+    }
+    final saved = _string(args, 'saved_selection');
+    if (saved != null) {
+      if (given != null) {
+        throw const McpToolError(
+          'Pass only one of photo_ids, filenames, saved_selection',
+        );
+      }
+      final all = await ref
+          .read(appDatabaseProvider)
+          .watchSavedSelections(snap.importId)
+          .first;
+      final hit = all.where((s) => s.name == saved).firstOrNull;
+      if (hit == null) {
+        throw McpToolError(
+          'No saved selection “$saved” here '
+          '(have: ${all.map((s) => s.name).join(', ')})',
+        );
+      }
+      // Photos since removed from the folder are dropped.
+      given = hit.photoIds.toSet().intersection(known);
+    }
     var ids = given ?? <int>{};
     if (_bool(args, 'bracket_references') ?? false) {
       final pool = given ?? known;
@@ -540,7 +783,9 @@ class _Tools {
             id,
       };
     } else if (given == null) {
-      throw const McpToolError('Pass photo_ids or bracket_references');
+      throw const McpToolError(
+        'Pass photo_ids, filenames, saved_selection or bracket_references',
+      );
     }
     final unknown = ids.difference(known);
     if (unknown.isNotEmpty) {
@@ -550,6 +795,10 @@ class _Tools {
     }
     if (_bool(args, 'expand_brackets') ?? false) {
       ids = {...ids, for (final id in ids) ...groups.groupOf(id)};
+    }
+    if (_bool(args, 'expand_pairs') ?? false) {
+      final pairs = snap.groupings.pairs;
+      ids = {...ids, for (final id in ids) ...pairs.groupOf(id)};
     }
     _ensureStillActive(snap);
     final current = ref.read(cullControllerProvider).selectedIds;
@@ -561,7 +810,10 @@ class _Tools {
     };
     ref.read(cullControllerProvider.notifier).setSelection(next);
     _bridge.reveal?.call(next);
-    return {'selected': next.length};
+    return {
+      'selected': next.length,
+      if (notFound.isNotEmpty) 'not_found': notFound.take(200).toList(),
+    };
   }
 
   Future<Object?> setMarks(Map<String, Object?> args) async {
@@ -581,6 +833,10 @@ class _Tools {
       final groups = snap.groupings.brackets;
       ids = {...ids, for (final id in ids) ...groups.groupOf(id)};
     }
+    if (_bool(args, 'whole_pair') ?? false) {
+      final pairs = snap.groupings.pairs;
+      ids = {...ids, for (final id in ids) ...pairs.groupOf(id)};
+    }
     final rating = _int(args, 'rating', min: 0, max: 5);
     final flag = _flag(args['flag']);
     final color = _color(args['color']);
@@ -594,6 +850,228 @@ class _Tools {
     if (flag != null) await controller.setFlagForIds(ids, flag);
     if (color != null) await controller.setColorForIds(ids, color);
     return {'updated': ids.length};
+  }
+
+  Future<Object?> setViewFilter(Map<String, Object?> args) async {
+    _activeFolder();
+    final type = _string(args, 'file_type');
+    final filter = PhotoFilter(
+      minRating: _int(args, 'min_rating', min: 0, max: 5) ?? 0,
+      unratedOnly: _bool(args, 'unrated_only') ?? false,
+      flag: _flag(args['flag']),
+      color: _color(args['color']),
+      fileType: switch (type) {
+        null => FileTypeFilter.all,
+        'raw' => FileTypeFilter.raw,
+        'jpeg' => FileTypeFilter.jpeg,
+        _ => throw McpToolError('file_type must be raw or jpeg, not $type'),
+      },
+      query: _string(args, 'name_contains') ?? '',
+      selectedOnly: _bool(args, 'selected_only') ?? false,
+      hasKeyword: _bool(args, 'has_keyword') ?? false,
+      needsCaption: _bool(args, 'needs_caption') ?? false,
+      hideJpegPairs: _bool(args, 'hide_jpeg_pairs') ?? false,
+      collapseBrackets: _bool(args, 'collapse_brackets') ?? false,
+    );
+    if (filter.minRating > 0 && filter.unratedOnly) {
+      throw const McpToolError(
+        'min_rating and unrated_only exclude each other',
+      );
+    }
+    ref.read(photoFilterControllerProvider.notifier).restore(filter);
+    return {
+      'filter_active': filter.isActive,
+      'shown_in_grid': ref.read(filteredPhotosProvider).length,
+    };
+  }
+
+  Future<Object?> saveSelection(Map<String, Object?> args) async {
+    final snap = await _snapshot();
+    final name = _string(args, 'name')?.trim() ?? '';
+    if (name.isEmpty) throw const McpToolError('name is required');
+    final known = {for (final photo in snap.photos) photo.id};
+    final ids = _ids(args) ?? _visibleSelection(snap);
+    if (ids.isEmpty) throw const McpToolError('Nothing selected');
+    final unknown = ids.difference(known);
+    if (unknown.isNotEmpty) {
+      throw McpToolError(
+        'Not in the active folder: ${unknown.take(10).join(', ')}',
+      );
+    }
+    await ref
+        .read(appDatabaseProvider)
+        .saveSelection(
+          importId: snap.importId,
+          name: name,
+          photoIds: [
+            for (final photo in snap.photos)
+              if (ids.contains(photo.id)) photo.id,
+          ],
+        );
+    return {'saved': name, 'photos': ids.length};
+  }
+
+  /// The photos a job acts on: photo_ids, else the visible selection, in
+  /// grid order; refuses ids from other folders.
+  List<Photo> _jobPhotos(_Snapshot snap, Map<String, Object?> args) {
+    final ids = _ids(args) ?? _visibleSelection(snap);
+    if (ids.isEmpty) {
+      throw const McpToolError(
+        'Nothing selected — select photos first or pass photo_ids',
+      );
+    }
+    final chosen = [
+      for (final photo in snap.photos)
+        if (ids.contains(photo.id)) photo,
+    ];
+    if (chosen.length != ids.length) {
+      throw const McpToolError('Some photo_ids are not in the active folder');
+    }
+    return chosen;
+  }
+
+  /// An absolute destination folder whose parent exists.
+  String _destination(Map<String, Object?> args) {
+    final dest = _string(args, 'destination');
+    if (dest == null || !p.isAbsolute(dest)) {
+      throw const McpToolError('destination must be an absolute folder');
+    }
+    final normalized = p.normalize(dest);
+    if (!Directory(p.dirname(normalized)).existsSync()) {
+      throw McpToolError('The parent of $normalized does not exist');
+    }
+    if (FileSystemEntity.typeSync(normalized) == FileSystemEntityType.file) {
+      throw McpToolError('$normalized is a file');
+    }
+    return normalized;
+  }
+
+  Future<bool> _approve(ApprovalRequest request) async {
+    final approve = _bridge.approve;
+    if (approve == null) throw const McpToolError('The app is not ready yet');
+    return approve(request);
+  }
+
+  Future<Object?> exportPhotos(Map<String, Object?> args) async {
+    final snap = await _snapshot();
+    final chosen = _jobPhotos(snap, args);
+    final dest = _destination(args);
+    final longEdge = _int(args, 'long_edge', min: 0, max: 20000) ?? 2048;
+    final quality = _int(args, 'quality', min: 50, max: 100) ?? 85;
+    final formatName = _string(args, 'format') ?? 'jpeg';
+    final format = ExportFormat.values.firstWhere(
+      (f) => f.name == formatName,
+      orElse: () => throw McpToolError('Unknown format $formatName'),
+    );
+    if (ref.read(backgroundJobsProvider).export != null) {
+      throw const McpToolError('An export is already running');
+    }
+    // Exporting into the source folder would mix renders with originals.
+    if (chosen.any((ph) => p.equals(p.dirname(ph.path), dest))) {
+      throw const McpToolError(
+        "destination is the photos' own folder — pick another one",
+      );
+    }
+    final preset = ExportPreset(
+      longEdge: longEdge == 0 ? 1000000 : longEdge,
+      quality: quality,
+      format: format,
+    );
+    final plan = buildExportPlan(exportSourcesFor(chosen), preset);
+    final outputs = [for (final item in plan) joinRelPath(dest, item.relPath)];
+    final sources = {for (final ph in snap.photos) p.normalize(ph.path)};
+    if (outputs.any((o) => sources.contains(p.normalize(o)))) {
+      throw const McpToolError('The export would overwrite an original');
+    }
+    // An export replaces earlier renders of the same name, as in the app.
+    final replaced = outputs.where((o) => File(o).existsSync()).length;
+    final size = longEdge == 0 ? 'original size' : '$longEdge px long edge';
+    final ok = await _approve(
+      ApprovalRequest(
+        title: 'Export photos?',
+        lines: [
+          'From: ${p.basename(snap.root)}, ${chosen.length} photo(s)',
+          'As: ${format.name.toUpperCase()}, $size, quality $quality',
+          'To: $dest',
+          if (replaced > 0) 'Replaces $replaced existing file(s) there.',
+        ],
+        confirmLabel: 'Export ${chosen.length}',
+      ),
+    );
+    if (!ok) throw const McpToolError('The user declined the export');
+    if (ref.read(backgroundJobsProvider).export != null) {
+      throw const McpToolError('An export is already running');
+    }
+    ref
+        .read(cullJobRunnerProvider)
+        .runExportJob(
+          ExportRequest(
+            plan: plan,
+            destinationRoot: dest,
+            preset: preset,
+            openWhenDone: false,
+          ),
+        );
+    return {'started': true, 'photos': chosen.length, 'destination': dest};
+  }
+
+  Future<Object?> transferPhotos(Map<String, Object?> args) async {
+    final snap = await _snapshot();
+    final chosen = _jobPhotos(snap, args);
+    final dest = _destination(args);
+    final mode = switch (_string(args, 'mode')) {
+      'copy' => TransferMode.copy,
+      'move' => TransferMode.move,
+      final other => throw McpToolError(
+        'mode must be copy or move, not $other',
+      ),
+    };
+    final sidecars = _bool(args, 'include_sidecars') ?? true;
+    if (ref.read(backgroundJobsProvider).transfer != null) {
+      throw const McpToolError('A copy or move is already running');
+    }
+    if (chosen.any((ph) => p.equals(p.dirname(ph.path), dest))) {
+      throw const McpToolError('The photos are already in that folder');
+    }
+    final verb = mode == TransferMode.move ? 'Move' : 'Copy';
+    final extra = sidecars ? ' with sidecars' : '';
+    final ok = await _approve(
+      ApprovalRequest(
+        title: '$verb photos?',
+        lines: [
+          'From: ${p.basename(snap.root)}, ${chosen.length} photo(s)$extra',
+          'To: $dest',
+          if (mode == TransferMode.move)
+            'The originals leave ${p.basename(snap.root)}.',
+        ],
+        confirmLabel: '$verb ${chosen.length}',
+      ),
+    );
+    if (!ok) throw McpToolError('The user declined the ${verb.toLowerCase()}');
+    // A move drops rows of the active tab: it must still be this folder.
+    _ensureStillActive(snap);
+    if (ref.read(backgroundJobsProvider).transfer != null) {
+      throw const McpToolError('A copy or move is already running');
+    }
+    unawaited(
+      ref
+          .read(cullJobRunnerProvider)
+          .runTransferJob(
+            TransferRequest(
+              sources: [for (final ph in chosen) ph.path],
+              destinationRoot: dest,
+              mode: mode,
+              includeSidecars: sidecars,
+              openWhenDone: false,
+            ),
+          ),
+    );
+    return {
+      'started': true,
+      'mode': mode.name,
+      'photos': chosen.length,
+      'destination': dest,
+    };
   }
 
   Future<CsCredentials> _credentials() async {
@@ -1103,6 +1581,44 @@ bool _editDistance(String a, String b, int max) {
     prev = cur;
   }
   return prev[b.length] <= max;
+}
+
+Map<String, Object?> _filterJson(PhotoFilter f) => {
+  if (f.minRating > 0) 'min_rating': f.minRating,
+  if (f.unratedOnly) 'unrated_only': true,
+  if (f.flag != null) 'flag': f.flag!.name,
+  if (f.color != null) 'color': f.color!.name,
+  if (f.fileType != FileTypeFilter.all) 'file_type': f.fileType.name,
+  if (f.query.trim().isNotEmpty) 'name_contains': f.query.trim(),
+  if (f.selectedOnly) 'selected_only': true,
+  if (f.hasKeyword) 'has_keyword': true,
+  if (f.needsCaption) 'needs_caption': true,
+  if (f.burstsOnly) 'bursts_only': true,
+  if (f.hideJpegPairs) 'hide_jpeg_pairs': true,
+  if (f.collapseBrackets) 'collapse_brackets': true,
+};
+
+/// An ISO 8601 date or date-time; a bare date is local midnight.
+DateTime? _date(Map<String, Object?> args, String key) {
+  final v = _string(args, key);
+  if (v == null) return null;
+  final d = DateTime.tryParse(v.trim());
+  if (d == null) throw McpToolError('$key must be an ISO 8601 date');
+  return d;
+}
+
+List<String>? _stringList(Map<String, Object?> args, String key) {
+  final v = args[key];
+  if (v == null) return null;
+  if (v is! List || v.any((e) => e is! String)) {
+    throw McpToolError('$key must be a list of strings');
+  }
+  final out = [
+    for (final e in v.cast<String>())
+      if (e.trim().isNotEmpty) e.trim(),
+  ];
+  if (out.isEmpty) throw McpToolError('$key is empty');
+  return out;
 }
 
 bool? _bool(Map<String, Object?> args, String key) {

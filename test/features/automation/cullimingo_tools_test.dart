@@ -10,6 +10,7 @@ import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/features/automation/domain/mcp_protocol.dart';
 import 'package:cullimingo/features/automation/presentation/automation_bridge.dart';
 import 'package:cullimingo/features/automation/presentation/cullimingo_tools.dart';
+import 'package:cullimingo/features/cull/presentation/background_jobs.dart';
 import 'package:cullimingo/features/cull/presentation/cull_page.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/filter/domain/photo_filter.dart';
@@ -646,5 +647,125 @@ void main() {
     final ws = await call(tester, 'get_workspace');
     expect(ws['photos'], 5);
     expect(ws['filter_active'], isFalse);
+  });
+
+  testWidgets('photos are selected by a list of file names', (tester) async {
+    await pumpPage(tester);
+    final out = await call(tester, 'select_photos', {
+      'filenames': ['dscf0001.jpg', 'DJI_0001', 'MISSING_9.jpg'],
+    });
+    expect(out['selected'], 2);
+    expect(out['not_found'], ['MISSING_9.jpg']);
+    expect(container.read(cullControllerProvider).selectedIds, {
+      ids[0],
+      ids[3],
+    });
+  });
+
+  testWidgets('list_photos filters by rating range, camera and time', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    await call(tester, 'set_marks', {
+      'photo_ids': [ids[0]],
+      'rating': 3,
+    });
+    final unrated = await call(tester, 'list_photos', {'max_rating': 0});
+    expect(unrated['total'], 3);
+    final drone = await call(tester, 'list_photos', {'camera': 'dji'});
+    expect(drone['total'], 1);
+    expect(
+      ((drone['photos']! as List).single as Map)['camera'],
+      'DJI Mavic',
+    );
+    final late = await call(tester, 'list_photos', {
+      'captured_after': '2026-05-29T13:00:00',
+    });
+    expect(late['total'], 1);
+    await expectLater(
+      call(tester, 'list_photos', {'captured_before': 'yesterday'}),
+      throwsA(isA<McpToolError>()),
+    );
+  });
+
+  testWidgets('a saved selection can be restored by name', (tester) async {
+    await pumpPage(tester);
+    await call(tester, 'save_selection', {
+      'name': 'Client picks',
+      'photo_ids': [ids[1], ids[2]],
+    });
+    final ws = await call(tester, 'get_workspace');
+    expect(ws['saved_selections'], [
+      {'name': 'Client picks', 'photos': 2},
+    ]);
+    container.read(cullControllerProvider.notifier).setSelection({});
+    await call(tester, 'select_photos', {'saved_selection': 'Client picks'});
+    expect(container.read(cullControllerProvider).selectedIds, {
+      ids[1],
+      ids[2],
+    });
+  });
+
+  testWidgets('the view filter changes what the grid shows', (tester) async {
+    await pumpPage(tester);
+    final out = await call(tester, 'set_view_filter', {
+      'name_contains': 'DJI',
+    });
+    expect(out['filter_active'], isTrue);
+    expect(out['shown_in_grid'], 1);
+    final ws = await call(tester, 'get_workspace');
+    expect(ws['view_filter'], {'name_contains': 'DJI'});
+    final cleared = await call(tester, 'set_view_filter');
+    expect(cleared['filter_active'], isFalse);
+  });
+
+  testWidgets('export and transfer ask first and check the destination', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    final asked = <ApprovalRequest>[];
+    container.read(automationBridgeProvider).approve = (request) async {
+      asked.add(request);
+      return false;
+    };
+    final out = p.join(tempDir.path, 'out');
+    await expectLater(
+      call(tester, 'export_photos', {
+        'destination': out,
+        'photo_ids': [ids[0]],
+      }),
+      throwsA(
+        isA<McpToolError>().having(
+          (e) => e.message,
+          'message',
+          contains('declined'),
+        ),
+      ),
+    );
+    expect(asked.single.lines.last, 'To: $out');
+    await expectLater(
+      call(tester, 'transfer_photos', {
+        'destination': out,
+        'mode': 'move',
+        'photo_ids': [ids[0]],
+      }),
+      throwsA(isA<McpToolError>()),
+    );
+    expect(asked, hasLength(2));
+    expect(asked.last.title, 'Move photos?');
+    // Refused before asking: relative path, the photos' own folder.
+    for (final dest in ['out', '/shoot']) {
+      await expectLater(
+        call(tester, 'transfer_photos', {
+          'destination': dest,
+          'mode': 'copy',
+          'photo_ids': [ids[0]],
+        }),
+        throwsA(isA<McpToolError>()),
+      );
+    }
+    expect(asked, hasLength(2));
+    expect(container.read(backgroundJobsProvider).export, isNull);
+    expect(container.read(backgroundJobsProvider).transfer, isNull);
   });
 }

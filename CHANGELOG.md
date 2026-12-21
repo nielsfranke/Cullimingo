@@ -11,7 +11,11 @@ All notable user-facing changes to Cullimingo. The format loosely follows
   select and mark photos (e.g. the 0 EV frame of every bracket, or whole
   brackets), and send to or pull from ContactSheet, also for several tabs in
   one go. Only reachable from this computer with a key; uploads always ask in
-  the app first. Settings copies the setup command.
+  the app first. Settings copies the setup command. Also without
+  ContactSheet: select photos from a list of file names, restore saved
+  selections, list by rating range, camera, capture time or keyword, mark
+  RAW+JPEG twins together, set the grid's filter, and export or copy/move
+  photos (each export, copy or move is approved in the app first).
 - **New shoot** in the ContactSheet dialog: choose a parent gallery (or the
   top level), check the year (from the capture dates) and the shoot name
   (from the folder name), and Cullimingo creates `parent / year / shoot` with

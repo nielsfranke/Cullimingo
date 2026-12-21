@@ -209,7 +209,14 @@ packages/
   passes its pinned import id to the runner. The few page-owned steps (open
   or switch to a folder, refresh, reveal, the approval dialog) go through
   `AutomationBridge`, which the cull page fills while mounted; an already
-  open folder is switched to without a re-scan. Uploads always need an
+  open folder is switched to without a re-scan. Besides ContactSheet the
+  tools cover the general culling loop: select by a file-name list
+  (`matchPhotoIds`), saved selections, list filters (rating range, camera,
+  capture time, keyword), RAW+JPEG twins (`expand_pairs`/`whole_pair`), the
+  grid's view filter (`set_view_filter` → `PhotoFilter`), and local export /
+  copy / move through the same `CullJobRunner` paths the dialogs use (export
+  refuses to overwrite an original and names earlier renders it replaces).
+  Uploads, exports and copies/moves always need an
   in-app yes (`approval_dialog.dart`, declined after 50 s, under typical
   60 s client timeouts; a yes after the deadline never counts) and refuse
   while another ContactSheet job runs;
