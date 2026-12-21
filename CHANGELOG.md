@@ -3,7 +3,7 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
-## Unreleased
+## 1.20.0 — 2026-12-21
 
 ### Added
 - **AI access (MCP)**, off by default (Settings → AI access): AI assistants
