@@ -3,6 +3,21 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Added
+- **More → Find orphaned XMP files…** lists per-file and numbered XMPs
+  without a matching photo in the same folder. You can show them in your
+  file manager or copy their paths. The check never deletes files (#38).
+- See and copy the full photo path in the inspector and the darktable
+  duplicates dialog. Hover over a filename in the grid, loupe or compare
+  view to see its path. The grid and loupe also offer **Copy file path**
+  on right-click (#38).
+
+### Fixed
+- A missing source folder now counts as an incomplete scan, so a
+  disconnected drive can no longer look like a successful empty scan.
+
 ## 1.20.1 — 2026-12-22
 
 ### Fixed

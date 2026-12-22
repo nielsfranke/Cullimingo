@@ -6,10 +6,10 @@ import 'package:cullimingo/core/files/supported_files.dart';
 import 'package:cullimingo/features/cull/domain/thumbnail_decode.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:cullimingo/shared/widgets/color_dot.dart';
+import 'package:cullimingo/shared/widgets/file_path.dart';
 import 'package:cullimingo/shared/widgets/flag_badge.dart';
 import 'package:cullimingo/shared/widgets/rating_stars.dart';
 import 'package:flutter/material.dart';
-import 'package:path/path.dart' as p;
 
 /// A single grid cell: image with rating/flag/colour overlays, filename, and a
 /// focus/selection border — the Aftershoot cell anatomy in `BUILD_PLAN.md` §7.
@@ -127,10 +127,8 @@ class _PhotoCellState extends State<PhotoCell> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      p.basename(widget.photo.path),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    child: FileNameLabel(
+                      widget.photo.path,
                       style: const TextStyle(
                         fontSize: 11,
                         color: AppColors.textSecondary,

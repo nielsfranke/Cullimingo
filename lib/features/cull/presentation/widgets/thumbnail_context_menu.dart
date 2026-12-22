@@ -7,6 +7,7 @@ import 'package:cullimingo/features/handoff/domain/external_editor.dart';
 import 'package:cullimingo/features/handoff/presentation/send_to_providers.dart';
 import 'package:cullimingo/features/metadata/presentation/keyword_dialog.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
+import 'package:cullimingo/shared/widgets/file_path.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -157,6 +158,10 @@ Future<void> showThumbnailContextMenu({
       _action(
         () => openExternally(photo.path),
         const Text('Open in default app'),
+      ),
+      _action(
+        () => copyFilePath(photo.path),
+        const Text('Copy file path'),
       ),
       _action(
         () => revealInFileManager(photo.path),

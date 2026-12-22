@@ -27,12 +27,12 @@ import 'package:cullimingo/features/metadata/presentation/darktable_badge.dart';
 import 'package:cullimingo/features/metadata/presentation/iptc_editor_dialog.dart';
 import 'package:cullimingo/features/metadata/presentation/keyword_dialog.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
+import 'package:cullimingo/shared/widgets/file_path.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' as p;
 
 /// Fullscreen loupe preview (`BUILD_PLAN.md` §7): a single photo at screen
 /// resolution ([PreviewTier.loupe], scaled to the display's pixel long edge)
@@ -1298,10 +1298,8 @@ class _LoupeToolbar extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Flexible(
-                      child: Text(
-                        p.basename(photo.path),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      child: FileNameLabel(
+                        photo.path,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           color: AppColors.textPrimary,

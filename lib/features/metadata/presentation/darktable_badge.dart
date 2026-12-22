@@ -6,6 +6,7 @@ import 'package:cullimingo/features/metadata/data/darktable_versions.dart';
 import 'package:cullimingo/features/metadata/domain/xmp_data.dart';
 import 'package:cullimingo/features/metadata/presentation/darktable_index.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
+import 'package:cullimingo/shared/widgets/file_path.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -153,6 +154,21 @@ class _VersionDialogState extends ConsumerState<_VersionDialog> {
     }
   }
 
+  Widget _original(DarktableEdit edit) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      CopyableFilePath(widget.path),
+      const SizedBox(height: AppSpacing.sm),
+      Text('Original · ${_status(edit)}'),
+      const SizedBox(height: AppSpacing.sm),
+      const Text(
+        'All versions share one preview. Edit the original in the grid. '
+        'Open darktable to view edits or delete a duplicate.',
+        style: TextStyle(fontSize: 13),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final info = ref.watch(
@@ -167,26 +183,17 @@ class _VersionDialogState extends ConsumerState<_VersionDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              p.basename(widget.path),
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text('Original · ${_status(info?.edit ?? DarktableEdit.unknown)}'),
-            const SizedBox(height: AppSpacing.sm),
-            const Text(
-              'All versions share one preview. Edit the original in the grid. '
-              'Open darktable to view edits or delete a duplicate.',
-              style: TextStyle(fontSize: 13),
-            ),
-            const SizedBox(height: AppSpacing.md),
             Flexible(
               child: ListView.separated(
                 shrinkWrap: true,
-                itemCount: versions.length,
+                itemCount: versions.length + 1,
                 separatorBuilder: (_, _) => const Divider(),
                 itemBuilder: (context, i) {
-                  final v = versions[i];
+                  // Keep long paths scrollable with the duplicate controls.
+                  if (i == 0) {
+                    return _original(info?.edit ?? DarktableEdit.unknown);
+                  }
+                  final v = versions[i - 1];
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -197,8 +204,8 @@ class _VersionDialogState extends ConsumerState<_VersionDialog> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      Text(
-                        p.basename(v.path),
+                      FileNameLabel(
+                        v.path,
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppColors.textSecondary,

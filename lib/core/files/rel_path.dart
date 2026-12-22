@@ -7,3 +7,8 @@ import 'package:path/path.dart' as p;
 /// `C:\Photos\import-out/2019/2019-11-29/…`.
 String joinRelPath(String root, String relPath) =>
     p.joinAll([root, ...relPath.split('/').where((s) => s.isNotEmpty)]);
+
+/// Path for display, clipboard and file manager. Unify mixed separators on
+/// Windows. On POSIX even a backslash can be part of the file name.
+String nativePath(String path, {p.Style? style}) =>
+    (style ?? p.style) == p.Style.windows ? p.windows.normalize(path) : path;

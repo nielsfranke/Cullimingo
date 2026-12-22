@@ -10,6 +10,8 @@ void main() {
     VoidCallback? onEditMetadata,
     VoidCallback? onApplyTemplate,
     VoidCallback? onGeocode,
+    int count = 2,
+    Future<void> Function()? onFindOrphanedXmps,
   }) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1.0;
@@ -21,7 +23,8 @@ void main() {
         child: MaterialApp(
           home: Scaffold(
             body: CullTopBar(
-              count: 2,
+              count: count,
+              onFindOrphanedXmps: onFindOrphanedXmps,
               onOpenFolder: () async {},
               onIngest: () async {},
               includeSubfolders: false,
@@ -44,6 +47,28 @@ void main() {
     await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('XMP search stays available in a folder with no photos', (
+    tester,
+  ) async {
+    var invoked = false;
+    await pumpBar(
+      tester,
+      count: 0,
+      onFindOrphanedXmps: () async {
+        invoked = true;
+      },
+    );
+    await openMoreMenu(tester);
+    await tester.tap(find.text('Find orphaned XMP files…'));
+    await tester.pumpAndSettle();
+    expect(invoked, isTrue);
+  });
+
+  testWidgets('no folder means no XMP search or More menu', (tester) async {
+    await pumpBar(tester, count: 0);
+    expect(find.byIcon(Icons.more_vert), findsNothing);
+  });
 
   testWidgets('More menu lists keyword, metadata and template entries with '
       'their shortcut hints', (tester) async {

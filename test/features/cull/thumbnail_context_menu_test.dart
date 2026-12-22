@@ -15,6 +15,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+
+import '../../support/clipboard.dart';
 
 class _NullExtractor implements PreviewExtractor {
   @override
@@ -99,6 +102,7 @@ void main() {
     await tester.tap(find.byType(PhotoCell).first, buttons: kSecondaryButton);
     await tester.pumpAndSettle();
     expect(find.text(revealInFileManagerLabel), findsOneWidget);
+    expect(find.text('Copy file path'), findsOneWidget);
     // The metadata editor + rotate actions are reachable from the menu.
     expect(find.text('Edit metadata…'), findsOneWidget);
     expect(find.text('Rotate left'), findsOneWidget);
@@ -209,9 +213,16 @@ void main() {
       // selection-count header.)
       expect(find.text('2 photos'), findsNWidgets(2));
 
-      // Close it — see the cleanup note in the previous test.
-      await tester.tapAt(const Offset(20, 20));
+      // A path, like Reveal, belongs to the clicked photo even if another
+      // selected photo is focused. Keep the selection for the next action.
+      final copied = captureClipboard(tester);
+      final copy = find.text('Copy file path');
+      await tester.ensureVisible(copy);
       await tester.pumpAndSettle();
+      await tester.tap(copy);
+      await tester.pumpAndSettle();
+      expect(copied(), p.join(p.separator, 'shoot', 'DSC_0001.jpg'));
+      expect(container.read(cullControllerProvider).selectedIds, ids.toSet());
     },
   );
 

@@ -14,6 +14,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:xml/xml.dart';
 
+import '../../support/clipboard.dart';
+
 String _packet({
   String history = 'dt:history_current_hash="abcd"',
   String owner = 'frame.ARW',
@@ -239,6 +241,12 @@ void main() {
     );
     await tester.tap(find.text('dt ✓ +1'));
     await tester.pumpAndSettle();
+    expect(find.text(photo), findsOneWidget);
+    final copied = captureClipboard(tester);
+    await tester.tap(find.byTooltip('Copy file path'));
+    await tester.pump();
+    expect(copied(), photo);
+    expect(find.byTooltip(copy.path), findsOneWidget);
     expect(find.text('Duplicate 3 · Edited in darktable'), findsOneWidget);
     expect(find.byTooltip('Rate 5'), findsOneWidget);
     expect(find.byTooltip('Pick'), findsOneWidget);

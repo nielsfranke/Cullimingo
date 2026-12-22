@@ -6,6 +6,9 @@ import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+
+import '../../support/clipboard.dart';
 
 void main() {
   Widget host(Widget child) => MaterialApp(
@@ -48,7 +51,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     const data = InspectorData(
-      filename: '_AIV1234.ARW',
+      path: '/shoot/day 2/_AIV1234.ARW',
       isRaw: true,
       rating: 4,
       color: ColorLabel.green,
@@ -74,6 +77,7 @@ void main() {
     );
 
     expect(find.text('_AIV1234.ARW'), findsOneWidget);
+    expect(find.text(p.normalize(data.path)), findsOneWidget);
     expect(find.text('RAW'), findsOneWidget);
     // Marks: colour + flag labels.
     expect(find.text('Green'), findsOneWidget);
@@ -91,6 +95,42 @@ void main() {
     expect(find.text('32.7 MP'), findsOneWidget);
   });
 
+  testWidgets('long paths wrap and copy in full without tooltips', (
+    tester,
+  ) async {
+    final path = p.joinAll([
+      p.separator,
+      'shoot',
+      ...List.filled(14, 'Long name with spaces'),
+      'DSC_0031.ARW',
+    ]);
+    final data = InspectorData(
+      path: path,
+      isRaw: true,
+      rating: 0,
+      color: ColorLabel.none,
+      flag: PickFlag.none,
+      keywords: const [],
+    );
+    final copied = captureClipboard(tester);
+
+    await tester.pumpWidget(
+      host(
+        TooltipVisibility(
+          visible: false,
+          child: InspectorPanelBody(data: data, onClose: () {}),
+        ),
+      ),
+    );
+    expect(find.text(path), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.copy_outlined));
+    await tester.pump();
+    expect(copied(), path);
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byIcon(Icons.copy_outlined), findsOneWidget);
+  });
+
   testWidgets('shows the structured IPTC tables read-only', (tester) async {
     tester.view.physicalSize = const Size(400, 1600);
     tester.view.devicePixelRatio = 1.0;
@@ -98,7 +138,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     const data = InspectorData(
-      filename: 'x.jpg',
+      path: '/shoot/x.jpg',
       isRaw: false,
       rating: 0,
       color: ColorLabel.none,
@@ -122,7 +162,7 @@ void main() {
 
   testWidgets('absent EXIF fields show an em dash', (tester) async {
     const data = InspectorData(
-      filename: 'plain.jpg',
+      path: '/shoot/plain.jpg',
       isRaw: false,
       rating: 0,
       color: ColorLabel.none,
@@ -145,7 +185,7 @@ void main() {
   ) async {
     var edited = false;
     const data = InspectorData(
-      filename: 'wire.jpg',
+      path: '/shoot/wire.jpg',
       isRaw: false,
       rating: 0,
       color: ColorLabel.none,
@@ -176,7 +216,7 @@ void main() {
     tester,
   ) async {
     const data = InspectorData(
-      filename: 'plain.jpg',
+      path: '/shoot/plain.jpg',
       isRaw: false,
       rating: 0,
       color: ColorLabel.none,
@@ -204,7 +244,7 @@ void main() {
 
   group('inline IPTC editing', () {
     const data = InspectorData(
-      filename: 'w.jpg',
+      path: '/shoot/w.jpg',
       isRaw: false,
       rating: 0,
       color: ColorLabel.none,

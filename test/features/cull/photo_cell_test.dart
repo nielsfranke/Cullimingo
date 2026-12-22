@@ -8,6 +8,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:path/path.dart' as p;
 
 Photo _photo({
   String caption = '',
@@ -18,7 +19,7 @@ Photo _photo({
   return Photo(
     id: 1,
     importId: 1,
-    path: '/x/DSC_0001.jpg',
+    path: p.join(p.separator, 'x', 'DSC_0001.jpg'),
     mtime: DateTime(2026),
     orientation: 1,
     userRotation: userRotation,
@@ -48,6 +49,15 @@ Future<void> _pumpCell(WidgetTester tester, Photo photo) => tester.pumpWidget(
 );
 
 void main() {
+  testWidgets('the filename shows the full photo path on hover', (
+    tester,
+  ) async {
+    final photo = _photo();
+    await _pumpCell(tester, photo);
+    expect(find.text('DSC_0001.jpg'), findsOneWidget);
+    expect(find.byTooltip(photo.path), findsOneWidget);
+  });
+
   testWidgets('a captioned photo shows the caption badge with a preview '
       'tooltip', (tester) async {
     await _pumpCell(tester, _photo(caption: 'Winner crosses the line'));

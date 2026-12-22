@@ -19,6 +19,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+
+import '../../support/clipboard.dart';
 
 /// Yields no bytes, so the loupe shows its placeholder — keeps the decode
 /// isolate out of the widget test (the loupe behaviour is what we're testing).
@@ -120,6 +123,57 @@ void main() {
     await tester.pump();
     expect(find.byType(LoupeView), findsNothing);
   });
+
+  testWidgets('loupe and inspector paths follow the current photo', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyI);
+    await tester.pump();
+    Finder inLoupe(Finder child) => find.descendant(
+      of: find.byType(LoupeView),
+      matching: child,
+    );
+    final first = p.join(p.separator, 'shoot', 'DSC_0001.jpg');
+    final next = p.join(p.separator, 'shoot', 'DSC_0002.jpg');
+    expect(inLoupe(find.text(first)), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.bracketRight);
+    await tester.pump();
+    expect(find.text(first), findsNothing);
+    expect(inLoupe(find.text(next)), findsOneWidget);
+    expect(inLoupe(find.byTooltip(next)), findsOneWidget);
+  });
+
+  for (final loupe in [false, true]) {
+    testWidgets('rating works after copying the path in the '
+        '${loupe ? 'loupe' : 'grid'} inspector', (tester) async {
+      await pumpPage(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      if (loupe) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyI);
+      await tester.pump();
+      final copied = captureClipboard(tester);
+      final copy = find.byTooltip('Copy file path').hitTestable();
+      await tester.tap(copy, kind: PointerDeviceKind.mouse);
+      await tester.pump();
+      expect(copied(), p.join(p.separator, 'shoot', 'DSC_0001.jpg'));
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit4);
+      await tester.pump();
+      final rows = await tester.runAsync(
+        () => db.watchPhotosForImport(importId).first,
+      );
+      expect(rows!.first.rating, 4);
+      await tester.pump(const Duration(seconds: 2));
+    });
+  }
 
   testWidgets('cull keys still work inside the loupe', (tester) async {
     await pumpPage(tester);

@@ -229,6 +229,19 @@ mixin _CullWorkspace on _CullGrid {
     }
   }
 
+  Future<void> _findOrphanedXmps() async {
+    final root = ref.read(workspaceProvider).active?.sourcePath;
+    if (root == null) return;
+    final recursive = _includeSubfolders;
+    final scan = scanOrphanedXmps(root, recursive: recursive);
+    await showDialog<void>(
+      context: context,
+      builder: (_) =>
+          OrphanXmpDialog(root: root, recursive: recursive, scan: scan),
+    );
+    if (mounted && _gridFocus.context != null) _gridFocus.requestFocus();
+  }
+
   /// Re-reads XMP sidecars from disk for the open folder and reconciles them
   /// with the read model (picks up ratings/labels/keywords edited in C1/LR).
   /// Surfaces how many photos changed and how many clashed (§4).

@@ -86,6 +86,9 @@ All builds are self-contained — no Homebrew, apt or other libraries needed. Se
   Multi-select + batch marking, a right-click menu and tabs for multiple
   folders. Delete moves originals and their main XMP files to the Trash.
   **Open Folder** starts one level above the last folder you chose.
+  Hover over a filename in the grid, loupe or compare view to see the full
+  path. Press `I` to see and copy it in the inspector, or right-click the
+  photo in the grid or loupe and choose **Copy file path**.
 - **Loupe & compare** — full-screen loupe (zoom/pan, neighbour prefetch) and a
   2-up / n-up compare view, both keyboard-cullable.
 - **Exposure brackets** — auto-detected from EXIF and collapsed to one cell per
@@ -118,6 +121,12 @@ All builds are self-contained — no Homebrew, apt or other libraries needed. Se
   Picks are private to Cullimingo. To load changed marks in an existing
   darktable library, enable [checking for updated XMP files on startup](https://docs.darktable.org/usermanual/5.8/en/overview/sidecar-files/sidecar/)
   and accept the updates. Remove individual duplicates in darktable.
+  If you delete an original, **More → Find orphaned XMP files…** checks the
+  open folder for leftover files like `IMG.CR2.xmp` and `IMG_01.CR2.xmp`.
+  It follows the subfolder setting and works even when no photos remain.
+  You can copy each path or reveal the XMP in your file manager. The photo
+  may still be in the Trash or in `_Rejected`. The check leaves all files
+  untouched and skips ambiguous names like `IMG.xmp`.
 - **Captioning for journalists** — a full IPTC Core editor (single photo or
   batch), saved metadata templates with named snapshots and apply-on-ingest,
   `=code=` replacements and multi-field "hot codes",

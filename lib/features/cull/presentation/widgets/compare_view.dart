@@ -10,11 +10,11 @@ import 'package:cullimingo/features/cull/presentation/widgets/cull_toolbar.dart'
 import 'package:cullimingo/features/metadata/presentation/keyword_dialog.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:cullimingo/shared/widgets/color_dot.dart';
+import 'package:cullimingo/shared/widgets/file_path.dart';
 import 'package:cullimingo/shared/widgets/flag_badge.dart';
 import 'package:cullimingo/shared/widgets/rating_stars.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path/path.dart' as p;
 
 /// Fullscreen **compare view** (`BUILD_PLAN.md` §8): the selected photos shown
 /// large, tiled side-by-side (2-up / n-up), so you can pick the keeper from a
@@ -536,10 +536,8 @@ class _CompareCellState extends ConsumerState<_CompareCell> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    p.basename(photo.path),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  FileNameLabel(
+                    photo.path,
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 12,

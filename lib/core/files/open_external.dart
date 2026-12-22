@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cullimingo/core/files/host_command.dart';
+import 'package:cullimingo/core/files/rel_path.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
@@ -50,7 +51,7 @@ Future<void> revealInFileManager(String path) async {
   if (Platform.isMacOS) {
     await Process.run('open', ['-R', path]);
   } else if (Platform.isWindows) {
-    await Process.run('explorer', ['/select,', path]);
+    await Process.run('explorer', ['/select,', nativePath(path)]);
   } else if (Platform.isLinux) {
     final shown = await _linuxShowItem(path);
     if (!shown) await Process.run('xdg-open', [p.dirname(path)]);

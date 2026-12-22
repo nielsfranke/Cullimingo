@@ -42,6 +42,7 @@ class CullTopBar extends StatelessWidget {
     this.onApplyTemplate,
     this.onGeocode,
     this.onResync,
+    this.onFindOrphanedXmps,
     this.onEmbedMarksInJpegs,
     this.onRefresh,
     this.onDeleteRejects,
@@ -128,6 +129,9 @@ class CullTopBar extends StatelessWidget {
 
   /// Re-reads sidecars from disk (null = disabled, no folder open).
   final Future<void> Function()? onResync;
+
+  /// Checks the open folder for leftover XMP files, even with no photos.
+  final Future<void> Function()? onFindOrphanedXmps;
 
   /// Writes the folder's JPEG marks into the files themselves, for Lightroom
   /// Classic (GitHub #32; null = disabled, no folder open).
@@ -313,9 +317,8 @@ class CullTopBar extends StatelessWidget {
                     tooltip: 'Settings',
                     icon: const Icon(Icons.settings_outlined, size: 18),
                   ),
-                  // The More menu only holds folder-specific actions — hide it
-                  // with no folder open so it's never an empty/near-empty menu.
-                  if (count > 0) ...[
+                  // Keep the check in folders with only sidecars.
+                  if (count > 0 || onFindOrphanedXmps != null) ...[
                     const SizedBox(width: AppSpacing.xs),
                     // A MenuAnchor (not PopupMenuButton) so the ⋮ button stays
                     // visible while the menu is open — clicking it again
@@ -397,6 +400,11 @@ class CullTopBar extends StatelessWidget {
           ),
         if (onResync != null)
           item('Re-sync sidecars from disk', () => unawaited(onResync!())),
+        if (onFindOrphanedXmps != null)
+          item(
+            'Find orphaned XMP files…',
+            () => unawaited(onFindOrphanedXmps!()),
+          ),
         if (onEmbedMarksInJpegs != null)
           item(
             'Write marks into JPEG files…',

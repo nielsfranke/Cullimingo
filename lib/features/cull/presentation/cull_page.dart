@@ -43,6 +43,7 @@ import 'package:cullimingo/features/cull/presentation/widgets/grid_cell.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/keyboard_shortcuts_dialog.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/loupe_view.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/notice_bar.dart';
+import 'package:cullimingo/features/cull/presentation/widgets/orphan_xmp_dialog.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/status_bar.dart';
 import 'package:cullimingo/features/export/domain/export_plan.dart';
 import 'package:cullimingo/features/export/domain/export_sources.dart';
@@ -63,6 +64,7 @@ import 'package:cullimingo/features/ingest/data/volume_detector.dart';
 import 'package:cullimingo/features/ingest/presentation/ingest_dialog.dart';
 import 'package:cullimingo/features/inspector/presentation/inspector_panel.dart';
 import 'package:cullimingo/features/inspector/presentation/inspector_providers.dart';
+import 'package:cullimingo/features/library/data/folder_scanner.dart';
 import 'package:cullimingo/features/metadata/presentation/apply_template.dart';
 import 'package:cullimingo/features/metadata/presentation/darktable_index.dart';
 import 'package:cullimingo/features/metadata/presentation/geocode_selection.dart';
@@ -293,6 +295,9 @@ class _CullPageState extends ConsumerState<CullPage>
                         ? () => unawaited(_geocodeSelection())
                         : null,
                     onResync: total > 0 ? _resyncSidecars : null,
+                    onFindOrphanedXmps: workspace.active == null
+                        ? null
+                        : _findOrphanedXmps,
                     onEmbedMarksInJpegs: total > 0 ? _embedMarksInJpegs : null,
                     onRefresh: total > 0 ? _refreshFolder : null,
                     onDeleteRejects: total > 0

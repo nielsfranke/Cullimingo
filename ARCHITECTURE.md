@@ -108,6 +108,16 @@ packages/
   marks, reject changed marks and damaged XMP, then replace atomically.
   Deleting a version's XMP leaves its entry in darktable's library. Remove
   individual versions in darktable. Deleting the RAW affects all versions.
+- **Orphaned XMPs** (#38). `scanOrphanedXmps` in
+  `features/library/data/folder_scanner.dart` uses the same directory listing
+  as import. Run it on demand even for tabs with zero photos. An empty
+  mount point or incomplete listing is inconclusive. Only report XMPs
+  with a recognized photo extension. Bare `a.xmp` files can be presets.
+  Check both the exact photo and the possible original of a numbered
+  version in the same directory. Links and unsupported files count too.
+  For example, `a.raw.xmp` can belong to `a.raw.exr`. Use `composeLatin`
+  and lowercase for name comparisons only. Recheck each folder with hits
+  once before reporting. This check never edits or removes files.
 - **Open Folder** (#39) stores `openFolderParent` only on a manual choice.
   The recent folders list also includes drops and ingest destinations.
 - **Embedded XMP in JPEGs** (opt-in, GitHub #32): Lightroom Classic reads

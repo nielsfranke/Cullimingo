@@ -15,6 +15,7 @@ import 'package:cullimingo/features/metadata/presentation/iptc_editor_dialog.dar
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:cullimingo/shared/widgets/color_dot.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
+import 'package:cullimingo/shared/widgets/file_path.dart';
 import 'package:cullimingo/shared/widgets/flag_badge.dart';
 import 'package:cullimingo/shared/widgets/rating_stars.dart';
 import 'package:flutter/material.dart';
@@ -31,7 +32,7 @@ const double kInspectorWidth = 300;
 class InspectorData {
   /// Creates inspector view data.
   const InspectorData({
-    required this.filename,
+    required this.path,
     required this.isRaw,
     required this.rating,
     required this.color,
@@ -49,7 +50,7 @@ class InspectorData {
 
   /// Builds view data from a drift [photo] and its (optional) [exif].
   factory InspectorData.from(Photo photo, ExifDetail? exif) => InspectorData(
-    filename: p.basename(photo.path),
+    path: photo.path,
     isRaw: photo.isRaw,
     rating: photo.rating,
     color: photo.colorLabel,
@@ -74,8 +75,8 @@ class InspectorData {
     exif: exif,
   );
 
-  /// File name (basename).
-  final String filename;
+  /// Full path of the focused photo.
+  final String path;
 
   /// True for RAW files.
   final bool isRaw;
@@ -273,7 +274,7 @@ class InspectorPanelBody extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              d.filename,
+              p.basename(d.path),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -307,6 +308,7 @@ class InspectorPanelBody extends StatelessWidget {
             ),
         ],
       ),
+      CopyableFilePath(d.path),
       ?status,
       const SizedBox(height: AppSpacing.lg),
 

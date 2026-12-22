@@ -11,6 +11,7 @@ import 'package:cullimingo/core/logging/app_logger.dart';
 import 'package:cullimingo/core/raw/libraw_metadata.dart';
 import 'package:cullimingo/core/raw/libraw_preview_extractor.dart';
 import 'package:cullimingo/core/raw/preview_extractor.dart';
+import 'package:cullimingo/core/text/latin_text.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_libraw/flutter_libraw.dart';
 import 'package:path/path.dart' as p;
@@ -176,18 +177,14 @@ Future<FolderScan> scanFolder(
   );
 }
 
-/// The walk behind [scanFolder], on the calling isolate. [lister] stands in
-/// for `Directory.list` so tests can inject unreadable entries (tests run as
-/// root in Docker, where a `chmod 000` folder is still readable).
-@visibleForTesting
-Future<FolderScan> walkFolder(
+/// The orphan check needs the same listing rules as import, but no photo
+/// stats, metadata reads, or dependency on which photos made it into the grid.
+Future<(List<FileSystemEntity>, List<ScanProblem>)> _listFolder(
   String root, {
   required bool recursive,
-  required bool includeVideos,
   Stream<FileSystemEntity> Function(Directory dir)? lister,
 }) async {
   final dir = Directory(root);
-  if (!dir.existsSync()) return const FolderScan([]);
   final unreadable = <ScanProblem>[];
 
   // Listed asynchronously (not `listSync`) so a stalled step (a failing SD
@@ -225,7 +222,9 @@ Future<FolderScan> walkFolder(
         .handleError(
           (Object e) {
             final fse = e as FileSystemException;
-            if (fse.path != null && hidden(fse.path!)) return;
+            // A failure on the root itself is never a hidden child.
+            final path = fse.path;
+            if (path != null && !p.equals(path, root) && hidden(path)) return;
             appTalker.warning('Scan: skipping unreadable entry: $e');
             unreadable.add(
               ScanProblem(
@@ -248,6 +247,110 @@ Future<FolderScan> walkFolder(
       ScanProblem(root, 'listing stalled (device unresponsive)'),
     );
   }
+
+  return (entities, unreadable);
+}
+
+/// A read-only check for per-file XMP sidecars with no matching photo.
+typedef OrphanXmpScan = ({List<String> paths, List<ScanProblem> unreadable});
+
+/// Check the current directory contents on demand, including folders with
+/// zero photos. An incomplete listing cannot establish that an owner is gone.
+Future<OrphanXmpScan> scanOrphanedXmps(
+  String root, {
+  required bool recursive,
+}) => Isolate.run(() => walkOrphanedXmps(root, recursive: recursive));
+
+/// The walk behind [scanOrphanedXmps]. Tests can inject a partial or stale
+/// first listing. Confirmation always uses the current directory contents.
+@visibleForTesting
+Future<OrphanXmpScan> walkOrphanedXmps(
+  String root, {
+  required bool recursive,
+  Stream<FileSystemEntity> Function(Directory dir)? lister,
+}) async {
+  final (entries, unreadable) = await _listFolder(
+    root,
+    recursive: recursive,
+    lister: lister,
+  );
+  if (unreadable.isNotEmpty) return (paths: <String>[], unreadable: unreadable);
+
+  // Keep distinct directories separate even on case-sensitive volumes.
+  final folders = <String, List<FileSystemEntity>>{};
+  for (final entry in entries) {
+    if (entry is Directory) continue;
+    (folders[p.dirname(entry.path)] ??= []).add(entry);
+  }
+  if (folders.isEmpty) {
+    // An empty mount point can mean a removable drive was disconnected.
+    unreadable.add(
+      ScanProblem(root, 'No files to check. Make sure the drive is connected.'),
+    );
+  }
+
+  final paths = <String>[];
+  for (final folder in folders.entries) {
+    final candidates = _orphansInFolder(folder.value);
+    if (candidates.isEmpty) continue;
+    // A copy may have completed during the walk. Recheck only folders with
+    // hits, once each, including case variants and newly arrived siblings.
+    final (current, problems) = await _listFolder(folder.key, recursive: false);
+    if (problems.isNotEmpty) return (paths: <String>[], unreadable: problems);
+    paths.addAll(_orphansInFolder(current).where(candidates.contains));
+  }
+  return (paths: paths..sort(), unreadable: unreadable);
+}
+
+Set<String> _orphansInFolder(List<FileSystemEntity> entries) {
+  // Fold only comparison keys. Keep the real spelling for display and copy.
+  String key(String path) => composeLatin(p.basename(path)).toLowerCase();
+  final owners = <String>{};
+  final sharedStems = <String>{};
+  final candidates = <String>{};
+  for (final entry in entries) {
+    if (entry is Directory) continue;
+    final path = entry.path;
+    final ext = p.extension(path).toLowerCase();
+    if (ext == '.xmp') {
+      // Plain name.xmp and name.v2.xmp can be presets or stem sidecars.
+      if (entry is File && isSupportedPhoto(p.withoutExtension(path))) {
+        candidates.add(path);
+      }
+      continue;
+    }
+    // Even links and formats outside the importer can own sidecars.
+    owners.add(key(path));
+    // a.raw.xmp could be for a.raw.exr. A mask or another companion
+    // (a.raw.dtdata, a.raw.dop, ...) doesn't establish a photo is present.
+    if (ext != '.dtdata' && !isSidecarPath(path)) {
+      sharedStems.add(key(p.withoutExtension(path)));
+    }
+  }
+  candidates.removeWhere((xmp) {
+    final direct = key(p.withoutExtension(xmp));
+    if (owners.contains(direct) || sharedStems.contains(direct)) return true;
+    final version = darktableVersion(xmp);
+    return version != null && owners.contains(key(version.photo));
+  });
+  return candidates;
+}
+
+/// The walk behind [scanFolder], on the calling isolate. [lister] stands in
+/// for `Directory.list` so tests can inject unreadable entries (tests run as
+/// root in Docker, where a `chmod 000` folder is still readable).
+@visibleForTesting
+Future<FolderScan> walkFolder(
+  String root, {
+  required bool recursive,
+  required bool includeVideos,
+  Stream<FileSystemEntity> Function(Directory dir)? lister,
+}) async {
+  final (entities, unreadable) = await _listFolder(
+    root,
+    recursive: recursive,
+    lister: lister,
+  );
 
   // Index sidecar files by their stem (dir + basename-no-ext) so each media
   // file can claim its companions with a single map lookup — no extra stat.
