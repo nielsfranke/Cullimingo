@@ -25,6 +25,15 @@ Native deps for RAW/thumbnail decode: LibRaw and libvips (`brew install libraw v
 
 Release bundling: `flutter build macos --release` + `tool/bundle_macos.sh` + `tool/build_dmg.sh` (macOS), `tool/build_appimage.sh` (Linux AppImage), `tool/build_flatpak.sh` + `tool/publish_flatpak_repo.sh` (Flatpak, self-hosted signed repo on GitHub Pages — not Flathub), `tool/bundle_windows.ps1` (Windows: unsigned NSIS setup + MSI + portable zip, packaged like rawtonic — no code signing on Windows). See `DISTRIBUTION.md`.
 
+Local macOS builds with Xcode 27.3 and Flutter 3.44.4 can fail even when
+`lipo -info` lists both architectures. Point `XCODE_XCCONFIG_FILE` at a
+temporary file with `MACOSX_DEPLOYMENT_TARGET = 12.0` and one `ARCHS` value
+per build (`arm64` or `x86_64`). If Cargo reports a misaligned LINKEDIT
+string pool in `serde_derive`, set `CARGO_TARGET_AARCH64_APPLE_DARWIN_LINKER`
+and `CARGO_TARGET_X86_64_APPLE_DARWIN_LINKER` in that file to an executable
+shell script running `exec /usr/bin/clang -fuse-ld=/opt/homebrew/opt/lld@22/bin/ld64.lld "$@"`.
+Keep these overrides local. Each build replaces the previous app.
+
 ## Codegen
 
 Riverpod (`@riverpod`), freezed, json_serializable and drift all use build_runner. After editing any annotated file, generated `*.g.dart` / `*.freezed.dart` files must be regenerated (`dart run build_runner build --delete-conflicting-outputs` if watch isn't running). Generated files are committed but excluded from analysis.
