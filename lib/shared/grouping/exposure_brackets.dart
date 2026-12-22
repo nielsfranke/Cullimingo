@@ -246,8 +246,9 @@ class BracketGroups {
 }
 
 /// The reference frame of [group]: the member whose exposure signature is
-/// nearest the middle of the bracket (median signature), ties broken by earlier
-/// capture then lower id — for a symmetric 0/+N/−N set this is the 0 EV frame,
+/// nearest the middle of the bracket (median signature; of the two middle EVs
+/// in an even bracket, the one nearer 0), ties broken by earlier capture then
+/// lower id — for a symmetric 0/+N/−N set this is the 0 EV frame,
 /// and for a shutter-only bracket it is the middle shutter (the normal shot).
 ///
 /// Robust to manual stacks: [exclude]d members (hidden JPEG siblings) and
@@ -283,7 +284,15 @@ int _referenceOf(
   }
 
   final sigs = [for (final id in withSig) _signature(byId[id]!)!]..sort();
-  final median = sigs[sigs.length ~/ 2];
+  var median = sigs[sigs.length ~/ 2];
+  // An even bracket (e.g. an aborted 0/+3) has two middle frames. With known
+  // EV the normal exposure is the one nearer 0; an odd bracket keeps its
+  // middle, so exposure compensation dialled in doesn't shift the reference.
+  if (sigs.length.isEven &&
+      withSig.every((id) => byId[id]!.exposureBias != null)) {
+    final lower = sigs[sigs.length ~/ 2 - 1];
+    if (lower.abs() < median.abs()) median = lower;
+  }
   int? best;
   var bestDist = double.infinity;
   DateTime? bestAt;
