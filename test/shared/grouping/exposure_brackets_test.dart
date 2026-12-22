@@ -151,6 +151,25 @@ void main() {
       expect(b.referenceIds, {1});
     });
 
+    test('an even EV bracket picks the middle frame nearer 0 EV', () {
+      Set<int> refs(List<double> evs) => BracketGroups([
+        for (final (i, ev) in evs.indexed) _p(i + 1, i, bias: ev),
+      ]).referenceIds;
+      expect(refs([0, 3]), {1}); // aborted 0/+3/−3
+      expect(refs([3, 0]), {2});
+      expect(refs([0, -3]), {1});
+      expect(refs([-2, 0, 2, 4]), {2});
+    });
+
+    test('exposure compensation does not shift an odd bracket', () {
+      final b = BracketGroups([
+        _p(1, 0, bias: 0.7),
+        _p(2, 1, bias: -0.3),
+        _p(3, 2, bias: 1.7),
+      ]);
+      expect(b.referenceIds, {1});
+    });
+
     test('folds RAW+JPEG siblings into the bracket without inflating size', () {
       // ids 1..3 are the RAWs; 11..13 their hidden JPEG siblings.
       final b = BracketGroups(
