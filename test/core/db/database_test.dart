@@ -278,6 +278,34 @@ void main() {
     expect(await db.watchSavedSelections(id).first, isEmpty);
   });
 
+  test('v11 re-reads only raws without an exposure bias', () async {
+    final importId = await db.createImport(sourcePath: '/s');
+    PhotosCompanion row(String name, {required bool raw, double? bias}) =>
+        PhotosCompanion.insert(
+          importId: Value(importId),
+          path: '/s/$name',
+          mtime: DateTime(2026),
+          isRaw: Value(raw),
+          rating: const Value(4),
+          exposureBias: Value(bias),
+          exposureTime: const Value(0.01),
+        );
+    await db.insertPhotos([
+      row('drone.dng', raw: true),
+      row('zero.raf', raw: true, bias: 0),
+      row('plain.jpg', raw: false),
+    ]);
+
+    await db.migration.onUpgrade(Migrator(db), 10, db.schemaVersion);
+
+    final rows = await db.photosForImport(importId);
+    expect(
+      {for (final r in rows) r.path: r.exposureTime},
+      {'/s/drone.dng': null, '/s/zero.raf': 0.01, '/s/plain.jpg': 0.01},
+    );
+    expect(rows.every((r) => r.rating == 4), isTrue);
+  });
+
   test(
     'folder membership: Windows paths, odd names, roots, direct only',
     () async {

@@ -164,6 +164,51 @@ void main() {
     expect(row.exposureTime, closeTo(1 / 60, 0.000001));
   });
 
+  test('a re-read fills a missing GPS position, never replaces one', () async {
+    File gpsJpeg(String name) {
+      final image = img.Image(width: 8, height: 8);
+      image.exif.imageIfd['Make'] = 'DJI';
+      image.exif.gpsIfd['GPSLatitudeRef'] = img.IfdValueAscii('N');
+      image.exif.gpsIfd['GPSLatitude'] = img.IfdValueRational.list([
+        Rational(47, 1),
+        Rational(30, 1),
+        Rational(0, 1),
+      ]);
+      image.exif.gpsIfd['GPSLongitudeRef'] = img.IfdValueAscii('E');
+      image.exif.gpsIfd['GPSLongitude'] = img.IfdValueRational.list([
+        Rational(7, 1),
+        Rational(36, 1),
+        Rational(0, 1),
+      ]);
+      return File(p.join(tmp.path, name))
+        ..writeAsBytesSync(img.encodeJpg(image));
+    }
+
+    gpsJpeg('lost.jpg');
+    gpsJpeg('kept.jpg');
+    final importId = await repo.importFolder(tmp.path);
+    Future<void> reset(String name, double? lat, double? lon) =>
+        (db.update(
+          db.photos,
+        )..where((t) => t.path.equals(p.join(tmp.path, name)))).write(
+          PhotosCompanion(
+            exposureTime: const Value(null),
+            latitude: Value(lat),
+            longitude: Value(lon),
+          ),
+        );
+    await reset('lost.jpg', null, null);
+    await reset('kept.jpg', 1, 2);
+
+    await repo.refreshImport(importId, tmp.path);
+    final rows = await db.photosForImport(importId);
+    final lost = rows.singleWhere((r) => r.path.endsWith('lost.jpg'));
+    expect(lost.latitude, closeTo(47.5, 1e-6));
+    expect(lost.longitude, closeTo(7.6, 1e-6));
+    final kept = rows.singleWhere((r) => r.path.endsWith('kept.jpg'));
+    expect((kept.latitude, kept.longitude), (1, 2));
+  });
+
   test('orders by EXIF capture time, not filename', () async {
     // Filename order (a, b) is the reverse of capture order.
     writeJpegAt('a_later.jpg', '2026:06:01 18:00:00');

@@ -186,6 +186,165 @@ void main() {
       expect(exif.capturedAt, DateTime(2025, 12, 24, 18));
     });
 
+    /// A little-endian TIFF laid out like a DNG: IFD0 up front, the EXIF and
+    /// GPS IFDs at [ifdsAt], their values from [valuesAt] on, padded to
+    /// [length] bytes.
+    File writeTiff({
+      required int ifdsAt,
+      required int valuesAt,
+      required int length,
+      String original = '2026:06:01 10:30:45',
+      int gpsDenominator = 1,
+    }) {
+      final bytes = ByteData(length)
+        ..setUint8(0, 0x49)
+        ..setUint8(1, 0x49)
+        ..setUint16(2, 42, Endian.little)
+        ..setUint32(4, 8, Endian.little);
+      var free = valuesAt;
+      int ascii(String text) {
+        final at = free;
+        for (var i = 0; i < text.length; i++) {
+          bytes.setUint8(at + i, text.codeUnitAt(i));
+        }
+        free += text.length + 1; // NUL
+        return at;
+      }
+
+      int ratios(List<(int, int)> values) {
+        final at = free;
+        for (final (n, d) in values) {
+          bytes
+            ..setInt32(free, n, Endian.little)
+            ..setInt32(free + 4, d, Endian.little);
+          free += 8;
+        }
+        return at;
+      }
+
+      void ifd(int at, List<(int tag, int type, int count, int value)> tags) {
+        bytes.setUint16(at, tags.length, Endian.little);
+        for (final (i, (tag, type, count, value)) in tags.indexed) {
+          final entry = at + 2 + 12 * i;
+          bytes
+            ..setUint16(entry, tag, Endian.little)
+            ..setUint16(entry + 2, type, Endian.little)
+            ..setUint32(entry + 4, count, Endian.little)
+            ..setUint32(entry + 8, value, Endian.little);
+        }
+      }
+
+      final gpsAt = ifdsAt + 128;
+      final d = gpsDenominator;
+      ifd(8, [
+        (0x0132, 2, 20, ascii('2026:06:02 08:00:00')), // DateTime
+        (0x8769, 4, 1, ifdsAt),
+        (0x8825, 4, 1, gpsAt),
+      ]);
+      ifd(ifdsAt, [
+        (0x829A, 5, 1, ratios([(1, 4000)])), // ExposureTime
+        (0x9003, 2, 20, ascii(original.padRight(19, '\u0000'))),
+        (0x9204, 10, 1, ratios([(0, 10)])), // ExposureBiasValue
+      ]);
+      ifd(gpsAt, [
+        (1, 2, 2, 0x4E), // N
+        (2, 5, 3, ratios([(47 * (d == 0 ? 0 : 1), d), (30, d), (0, d)])),
+        (3, 2, 2, 0x45), // E
+        (4, 5, 3, ratios([(7 * (d == 0 ? 0 : 1), d), (36, d), (0, d)])),
+      ]);
+      return File(p.join(tmp.path, 'drone.dng'))
+        ..writeAsBytesSync(bytes.buffer.asUint8List());
+    }
+
+    void expectAll(PhotoExif exif) {
+      expect(exif.capturedAt, DateTime(2026, 6, 1, 10, 30, 45));
+      expect(exif.exposureBias, 0);
+      expect(exif.exposureTime, closeTo(1 / 4000, 1e-9));
+      expect(exif.latitude, closeTo(47.5, 1e-9));
+      expect(exif.longitude, closeTo(7.6, 1e-9));
+    }
+
+    const mb = 1024 * 1024;
+
+    test('values past the first prefix are read (DJI DNG)', () async {
+      final file = writeTiff(ifdsAt: 512, valuesAt: 83000, length: 3 * mb);
+      expectAll(await readPhotoExif(file));
+    });
+
+    test('EXIF and GPS IFDs past the first prefix are read', () async {
+      final file = writeTiff(ifdsAt: 70000, valuesAt: 71000, length: 3 * mb);
+      expectAll(await readPhotoExif(file));
+    });
+
+    test('values past the largest prefix are read', () async {
+      final file = writeTiff(ifdsAt: 512, valuesAt: mb + 9, length: 3 * mb);
+      expectAll(await readPhotoExif(file));
+    });
+
+    test('EXIF and GPS IFDs past the largest prefix are read', () async {
+      final file = writeTiff(
+        ifdsAt: mb + 9,
+        valuesAt: mb + 1000,
+        length: 3 * mb,
+      );
+      expectAll(await readPhotoExif(file));
+    });
+
+    test('no value is halved wherever it straddles a prefix end', () async {
+      for (final end in kExifHeadSizes) {
+        for (var back = 1; back < 130; back += 3) {
+          final values = writeTiff(
+            ifdsAt: 512,
+            valuesAt: end - back,
+            length: 3 * mb,
+          );
+          expectAll(await readPhotoExif(values));
+          final ifds = writeTiff(
+            ifdsAt: end - back,
+            valuesAt: end + 1000,
+            length: 3 * mb,
+          );
+          expectAll(await readPhotoExif(ifds));
+        }
+      }
+    });
+
+    test('a genuine 0/0 GPS (no fix) is no position, date kept', () async {
+      final file = writeTiff(
+        ifdsAt: 512,
+        valuesAt: 1024,
+        length: 3 * mb,
+        gpsDenominator: 0,
+      );
+      final exif = await readPhotoExif(file);
+      expect(exif.capturedAt, DateTime(2026, 6, 1, 10, 30, 45));
+      expect(exif.latitude, isNull);
+      expect(exif.longitude, isNull);
+    });
+
+    test('an empty DateTimeOriginal falls back to DateTime', () async {
+      final file = writeTiff(
+        ifdsAt: 512,
+        valuesAt: 1024,
+        length: 3 * mb,
+        original: '',
+      );
+      expect(
+        (await readPhotoExif(file)).capturedAt,
+        DateTime(2026, 6, 2, 8),
+      );
+    });
+
+    test('ExifHeadBytes notes only reads past the head', () {
+      final bytes = ExifHeadBytes(Uint8List.fromList([1, 2, 3, 4]), 10);
+      expect(bytes.length, 10);
+      expect(bytes.sublist(1, 4), [2, 3, 4]);
+      expect(bytes[3], 4);
+      expect(bytes.cut, isFalse);
+      expect(bytes.sublist(2, 6), [3, 4]);
+      expect(bytes.cut, isTrue);
+    });
+
     // Opt-in, local only (see test/core/raw/raw_samples_test.dart): every real
     // camera file in CULLIMINGO_SAMPLES must read exactly as the exif
     // package's full file reader reads it, for every tag PhotoExif uses.
