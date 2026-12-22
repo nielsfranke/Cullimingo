@@ -34,6 +34,11 @@ and `CARGO_TARGET_X86_64_APPLE_DARWIN_LINKER` in that file to an executable
 shell script running `exec /usr/bin/clang -fuse-ld=/opt/homebrew/opt/lld@22/bin/ld64.lld "$@"`.
 Keep these overrides local. Each build replaces the previous app.
 
+If hosted Macs are unavailable, see “Release when GitHub has no free Macs”
+in `DISTRIBUTION.md` **before tagging**. `tool/local_macos.sh` builds and
+notarizes both DMGs locally. Its `stage` command pushes the annotated tag
+with their checksums and creates the draft for GitHub to finish.
+
 ## Codegen
 
 Riverpod (`@riverpod`), freezed, json_serializable and drift all use build_runner. After editing any annotated file, generated `*.g.dart` / `*.freezed.dart` files must be regenerated (`dart run build_runner build --delete-conflicting-outputs` if watch isn't running). Generated files are committed but excluded from analysis.

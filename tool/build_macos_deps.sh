@@ -29,7 +29,7 @@ SRC="$ROOT/src" # downloads, shared by both archs
 WORK="$ROOT/$ARCH/work"
 PREFIX="$ROOT/$ARCH/prefix"
 STAMPS="$PREFIX/.stamps"
-JOBS="$(sysctl -n hw.ncpu)"
+JOBS="${CARGO_BUILD_JOBS:-$(sysctl -n hw.ncpu)}"
 SDK="$(xcrun --sdk macosx --show-sdk-path)"
 
 case "$ARCH" in
@@ -144,7 +144,8 @@ mark() {
 meson_build() {
   meson setup _build --cross-file "$CROSS" --prefix "$PREFIX" --libdir lib \
     --buildtype release -Ddefault_library=shared "$@"
-  meson install -C _build
+  meson compile -C _build -j "$JOBS"
+  meson install -C _build --no-rebuild
 }
 
 cmake_build() {
@@ -304,7 +305,7 @@ while IFS= read -r f; do
     echo "error: $f is '$archs', expected $ARCH" >&2
     bad=1
   fi
-  if otool -L "$f" | grep -qE '/opt/homebrew|/usr/local'; then
+  if grep -qE '/opt/homebrew|/usr/local' <<<"$(otool -L "$f")"; then
     echo "error: $f links Homebrew:" >&2
     otool -L "$f" | grep -E '/opt/homebrew|/usr/local' >&2
     bad=1

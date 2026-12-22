@@ -32,6 +32,8 @@ jobs:
         run: dart format --output=none --set-exit-if-changed .
       - name: Static analysis
         run: flutter analyze
+      - name: Test macOS release handoff
+        run: tool/test_local_macos.sh
 
   test-linux:
     runs-on: ubuntu-24.04

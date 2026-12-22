@@ -94,6 +94,43 @@ tool/sign_macos_release.sh --out /tmp/dmg/signed /tmp/dmg/Cullimingo-*.dmg
 gh release upload vX.Y.Z /tmp/dmg/signed/Cullimingo-*.dmg --clobber
 ```
 
+### Release when GitHub has no free Macs
+
+Use this path **before pushing the version tag**. The normal tag path
+still uses GitHub's Macs. If the macOS jobs never got a runner, run the
+full Flutter tests locally, including the real camera samples below.
+Investigate any actual failure before releasing. Check that analysis and
+the Linux and Windows jobs passed for the commit on `main`.
+
+On the maintainer's Apple Silicon Mac, use a clean checkout of that
+commit, the Flutter version in `release.yml`, the signing configuration
+above and the native build tools for both architectures. Run these from
+the repository root. Each build signs the app, creates a DMG, submits it
+to Apple and verifies the stapled ticket and Gatekeeper results.
+
+```sh
+tool/local_macos.sh build arm64
+tool/local_macos.sh build x86_64
+# Only after approval to publish the release
+tool/local_macos.sh stage
+```
+
+The builds use an archive of HEAD, a separate staging directory under
+`build/local-macos/<commit>` and the reusable Intel dependency prefix in
+`build/macos-deps`. The stage command checks version, build number, CPU
+and both digests again, creates and pushes the single annotated version
+tag, then uploads both DMGs to a draft for that tag. Do not push a second
+tag. If the upload is interrupted, complete the draft from that exact
+directory. Rebuilding and signing again changes the digests.
+
+The tag's `Local-macOS:` line pins the two SHA-256 digests in arm64,
+x86_64 order. GitHub skips its Mac runners only for that annotation.
+Linux and Windows still build on GitHub. The release job checks the
+DMGs before signing the update manifest and checks all draft assets
+before publishing. Missing or different files stop publication.
+Retry failed jobs after correcting an interrupted upload. The Flatpak
+site deploys only after publication succeeds.
+
 ### Opening an unsigned build
 
 A build that isn't notarized (your own, or a CI run artifact) is quarantined
@@ -414,5 +451,5 @@ published Release is what the in-app update check reads.
    Release notes are extracted from `## <version>`.
 3. Bump `version:` in `pubspec.yaml`, run `dart run tool/gen_version.dart`,
    commit `chore(release): X.Y.Z`, push `main`, then push the single `vX.Y.Z`
-   tag (never several tags in one push: GitHub drops the events and no
-   release runs).
+   tag. For [locally built Mac packages](#release-when-github-has-no-free-macs),
+   use the stage command above in place of the tag push.

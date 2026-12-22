@@ -14,6 +14,8 @@
 #   tool/sign_macos_release.sh --finish Cullimingo-arm64.dmg
 #       Sign, notarize and staple one DMG in place, then check it the way
 #       Gatekeeper sees a download (CI: after tool/build_dmg.sh).
+#   tool/sign_macos_release.sh --verify Cullimingo-arm64.dmg [...]
+#       Check existing DMGs against this checkout before staging them.
 #
 # Apps are signed inside-out (bundled dylibs, frameworks, then the app with
 # Release.entitlements), all with the hardened runtime and a secure timestamp.
@@ -42,6 +44,7 @@ while [[ $# -gt 0 ]]; do
     --out) out="$2"; shift 2 ;;
     --app) mode=app; shift ;;
     --finish) mode=finish; shift ;;
+    --verify) mode=verify; shift ;;
     -h|--help) sed -n '2,29p' "$0"; exit 0 ;;
     *) targets+=("$1"); shift ;;
   esac
@@ -51,6 +54,7 @@ done
 work="$(mktemp -d)"
 keychain=""
 cleanup() {
+  hdiutil detach -quiet "$work/mnt-verify" 2>/dev/null || true
   hdiutil detach -quiet "$work/mnt" 2>/dev/null || true
   if [[ -n "$keychain" ]]; then
     security delete-keychain "$keychain" 2>/dev/null || true
@@ -107,7 +111,7 @@ sign() {
   fi
 }
 
-is_macho() { file -b "$1" | grep -q '^Mach-O'; }
+is_macho() { [[ "$(file -b "$1")" == Mach-O* ]]; }
 
 # Paths deepest first, so nested code is signed before what contains it.
 deepest_first() { awk '{ print length, $0 }' | sort -rn | cut -d' ' -f2-; }
@@ -152,7 +156,7 @@ notarize() {
 
 # Gatekeeper as a browser download sees it: quarantined DMG and app.
 verify() {
-  local dmg="$1" probe mnt rc=0
+  local dmg="$1" probe mnt app info arch version rc=0
   probe="$work/probe-$(basename "$dmg")"
   cp "$dmg" "$probe"
   xattr -w com.apple.quarantine "0081;$(printf %x "$(date +%s)");Safari;" "$probe"
@@ -162,6 +166,17 @@ verify() {
   mnt="$work/mnt-verify"
   mkdir -p "$mnt"
   hdiutil attach -readonly -nobrowse -mountpoint "$mnt" "$probe" >/dev/null
+  app="$mnt/$NAME.app"
+  info="$app/Contents/Info.plist"
+  arch=$(lipo -archs "$app/Contents/MacOS/$NAME")
+  version=$(sed -n 's/^version: //p' pubspec.yaml)
+  [[ "$arch" == arm64 || "$arch" == x86_64 ]]
+  [[ "$(basename "$dmg")" == "$NAME-$arch.dmg" ]]
+  [[ "$(plutil -extract CFBundleIdentifier raw "$info")" == cc.nielsbox.cullimingo ]]
+  [[ "$(plutil -extract CFBundleShortVersionString raw "$info")" == "${version%+*}" ]]
+  [[ "$(plutil -extract CFBundleVersion raw "$info")" == "${version##*+}" ]]
+  codesign --verify --deep --strict "$app"
+  echo "    verified $NAME $version ($arch)"
   spctl -a -t exec -vv "$mnt/$NAME.app" 2>&1 | sed 's/^/    /'
   spctl -a -t exec "$mnt/$NAME.app" 2>/dev/null || rc=1
   hdiutil detach -quiet "$mnt"
@@ -179,6 +194,9 @@ finish_dmg() {
 }
 
 case "$mode" in
+  verify)
+    for dmg in "${targets[@]}"; do verify "$dmg"; done
+    ;;
   app)
     for app in "${targets[@]}"; do sign_app "$app"; done
     ;;

@@ -29,6 +29,29 @@ env:
   FLUTTER_VERSION: 3.44.4
 
 jobs:
+  # Only an explicit opt-in on the pushed tag can select the local DMGs.
+  # Resolve it on Linux before scheduling any scarce macOS runners.
+  mac-source:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      source: ${{ steps.select.outputs.source }}
+      arm64: ${{ steps.select.outputs.arm64 }}
+      x86_64: ${{ steps.select.outputs.x86_64 }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: select
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            # A shallow checkout can point the tag ref at its peeled commit.
+            git fetch --depth=1 --no-tags origin "$GITHUB_REF:refs/cullimingo/release"
+            tool/local_macos.sh source refs/cullimingo/release >> "$GITHUB_OUTPUT"
+          else
+            echo source=hosted >> "$GITHUB_OUTPUT"
+          fi
+
   build-linux:
     runs-on: ubuntu-24.04 # oldest glibc we support; AppImage is forward-compatible only
     steps:
@@ -79,6 +102,8 @@ jobs:
   # `v*` tags and main. A tag run without them fails rather than publish
   # ad-hoc DMGs under notes that say they're signed.
   build-macos:
+    needs: mac-source
+    if: needs.mac-source.outputs.source == 'hosted'
     strategy:
       matrix:
         arch: [arm64, x86_64]
@@ -169,7 +194,7 @@ jobs:
         run: |
           set -euo pipefail
           export GNUPGHOME="$RUNNER_TEMP/gnupg"
-          mkdir -p -m 700 "$GNUPGHOME"
+          install -d -m 700 "$GNUPGHOME"
           printf '%s\n' "$FLATPAK_GPG_PRIVATE_KEY" | gpg --batch --import
           key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')
           echo "FLATPAK_GPG_HOMEDIR=$GNUPGHOME" >> "$GITHUB_ENV"
@@ -200,8 +225,15 @@ jobs:
     uses: ./.github/workflows/windows.yml
 
   release:
-    needs: [build-linux, build-macos, build-flatpak, build-windows]
-    if: startsWith(github.ref, 'refs/tags/') # only tag pushes publish a Release
+    needs: [mac-source, build-linux, build-macos, build-flatpak, build-windows]
+    # A local release deliberately skips build-macos. Never forgive a
+    # failed or cancelled build, including any of the Windows checks.
+    if: >-
+      !cancelled() && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') &&
+      needs.mac-source.result == 'success' && needs.build-linux.result == 'success' &&
+      needs.build-flatpak.result == 'success' && needs.build-windows.result == 'success' &&
+      ((needs.mac-source.outputs.source == 'local' && needs.build-macos.result == 'skipped') ||
+       (needs.mac-source.outputs.source == 'hosted' && needs.build-macos.result == 'success'))
     runs-on: ubuntu-latest
     permissions:
       contents: write # gh release create/upload needs to write Releases
@@ -209,6 +241,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       TAG: ${{ github.ref_name }}
+      MAC_SOURCE: ${{ needs.mac-source.outputs.source }}
     steps:
       - uses: actions/checkout@v7 # for CHANGELOG.md
 
@@ -219,6 +252,16 @@ jobs:
           pattern: '{appimage,dmg-*,flatpak-bundle-*,cullimingo-windows-downloads}'
           path: dist
           merge-multiple: true
+
+      - name: Fetch the two notarized DMGs and check both against the tag
+        if: env.MAC_SOURCE == 'local'
+        env:
+          ARM64: ${{ needs.mac-source.outputs.arm64 }}
+          X86_64: ${{ needs.mac-source.outputs.x86_64 }}
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --dir dist -p Cullimingo-arm64.dmg -p Cullimingo-x86_64.dmg
+          tool/local_macos.sh check dist "$ARM64" "$X86_64"
 
       # The in-app updater's manifest: every self-updatable package signed
       # with the update key, then re-checked against the public key the app
@@ -320,7 +363,22 @@ jobs:
 
           # Idempotent: create the Release if absent, else refresh its artifacts
           # and notes (so a re-run after editing the changelog updates them).
-          if gh release view "$TAG" >/dev/null 2>&1; then
+          if [[ "$MAC_SOURCE" == local ]]; then
+            # Publish the staged draft only after verifying the update
+            # manifest. Do not replace either DMG after the hash check.
+            [[ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" == true ]] || {
+              echo "::error::expected an unpublished draft for $TAG"
+              exit 1
+            }
+            files=()
+            for file in dist/*; do
+              if [[ "$file" != *.dmg ]]; then files+=("$file"); fi
+            done
+            gh release upload "$TAG" "${files[@]}" --clobber
+            tool/local_macos.sh assets "$TAG" dist
+            gh release edit "$TAG" --verify-tag --draft=false \
+              --title "Cullimingo $VERSION" --notes-file notes.md $prerelease_flag
+          elif gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber
             gh release edit "$TAG" --notes-file notes.md
           else
@@ -337,7 +395,9 @@ jobs:
   # Skipped for pre-releases, so installed Flatpaks only see stable versions.
   publish-flatpak:
     needs: [build-flatpak, release]
-    if: startsWith(github.ref, 'refs/tags/') && !contains(github.ref_name, '-')
+    if: >-
+      !cancelled() && needs.release.result == 'success' && needs.build-flatpak.result == 'success' &&
+      startsWith(github.ref, 'refs/tags/') && !contains(github.ref_name, '-')
     runs-on: ubuntu-24.04
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
@@ -364,7 +424,7 @@ jobs:
         run: |
           set -euo pipefail
           export GNUPGHOME="$RUNNER_TEMP/gnupg"
-          mkdir -p -m 700 "$GNUPGHOME"
+          install -d -m 700 "$GNUPGHOME"
           printf '%s\n' "$FLATPAK_GPG_PRIVATE_KEY" | gpg --batch --import
           key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')
           echo "FLATPAK_GPG_HOMEDIR=$GNUPGHOME" >> "$GITHUB_ENV"
