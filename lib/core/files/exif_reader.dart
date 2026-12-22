@@ -1,4 +1,6 @@
+import 'dart:collection';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:cullimingo/core/files/exif_values.dart';
 import 'package:cullimingo/core/files/image_dimensions.dart';
@@ -78,8 +80,8 @@ const List<int> kExifHeadSizes = [64 * 1024, 1024 * 1024];
 /// Nikon NEF took ~190 000 read calls and ~180 ms, warm cache — and by
 /// default also decodes maker notes and thumbnails nobody here uses. So the
 /// header is read in one go and parsed from memory without those
-/// ([kExifHeadSizes]); only a file whose tags lie further in (or a format the
-/// prefix can't parse) falls back to the file reader.
+/// ([kExifHeadSizes]); what lies further in is fetched where the parser looks
+/// for it. Only HEIF/AVIF go through the package's file reader.
 Future<PhotoExif> readPhotoExif(File file) async {
   final tags = await _readTags(file);
   var width = _int(tags['EXIF ExifImageWidth'] ?? tags['Image ImageWidth']);
@@ -123,21 +125,27 @@ Future<Map<String, IfdTag>> _readTags(File file) async {
       // in a Sony HIF); the reader's box walk already finds it in a few
       // large reads, so don't buffer a prefix for nothing.
       if (!whole && _isIsoBmff(head)) break;
+      final bytes = ExifHeadBytes(head, length);
       try {
-        final tags = await readExifFromBytes(head, details: false);
-        // A date found means the IFDs it lives in were inside the prefix. At
-        // the largest prefix, tags without a date are a dateless file (an
-        // export), not a cut-off one — re-reading it all wouldn't help.
-        if (whole ||
-            tags.containsKey('EXIF DateTimeOriginal') ||
-            tags.containsKey('Image DateTime') ||
-            (size == kExifHeadSizes.last && tags.isNotEmpty)) {
-          return tags;
-        }
+        final tags = await readExifFromBytes(bytes, details: false);
+        // Never looked past the prefix: this is exactly what reading the
+        // whole file would give. Otherwise values may be missing or halved
+        // (the package doesn't fail on them), so read more.
+        if (!bytes.cut) return tags;
       } on Object {
         // Offsets past the prefix (or a truncated structure): read more —
-        // unless this already was the whole file.
-        if (whole) return const {};
+        // unless the parser failed on bytes it did have.
+        if (!bytes.cut) return const {};
+      }
+      if (size == kExifHeadSizes.last) {
+        try {
+          return await readExifFromBytes(
+            ExifHeadBytes(head, length, file: raf),
+            details: false,
+          );
+        } on Object {
+          return const {};
+        }
       }
     }
   } on FileSystemException {
@@ -149,6 +157,70 @@ Future<Map<String, IfdTag>> _readTags(File file) async {
     return await readExifFromFile(file, details: false);
   } on Object {
     return const {};
+  }
+}
+
+/// The first bytes of a file of [length] bytes, posing as the whole file for
+/// the `exif` package. The package reads nothing past the end without saying
+/// so; this list notes in [cut] when the parser wanted bytes that weren't read,
+/// or fetches them from `file` when given one.
+@visibleForTesting
+class ExifHeadBytes extends ListBase<int> {
+  /// Wraps [_head], the start of a file of [length] bytes.
+  ExifHeadBytes(this._head, this._length, {this._file});
+
+  /// Bytes fetched at once past the head: the parser reads a few at a time.
+  static const int _windowSize = 64 * 1024;
+
+  final Uint8List _head;
+  final int _length;
+  final RandomAccessFile? _file;
+  Uint8List _window = Uint8List(0);
+  int _windowAt = 0;
+
+  /// Whether the parser asked for bytes beyond the head that weren't fetched.
+  bool cut = false;
+
+  @override
+  int get length => _length;
+
+  @override
+  set length(int _) => throw UnsupportedError('read-only');
+
+  @override
+  int operator [](int index) {
+    if (index < _head.length) return _head[index];
+    final far = _far(index, index + 1);
+    if (far.isEmpty) throw RangeError.index(index, this);
+    return far.first;
+  }
+
+  @override
+  void operator []=(int index, int value) =>
+      throw UnsupportedError('read-only');
+
+  @override
+  List<int> sublist(int start, [int? end]) {
+    final to = end ?? _length;
+    if (to <= _head.length) return _head.sublist(start, to);
+    return _far(start, to);
+  }
+
+  /// Bytes [start]..[end], reaching past the head: from the file, or else only
+  /// the part the head has, with [cut] set.
+  Uint8List _far(int start, int end) {
+    final file = _file;
+    if (file == null) {
+      cut = true;
+      return _head.sublist(min(start, _head.length));
+    }
+    if (start < _windowAt || end > _windowAt + _window.length) {
+      file.setPositionSync(start);
+      _window = file.readSync(max(_windowSize, end - start));
+      _windowAt = start;
+    }
+    final from = start - _windowAt;
+    return _window.sublist(from, min(end - _windowAt, _window.length));
   }
 }
 
@@ -179,8 +251,8 @@ Future<PhotoExif> readPhotoExifBytes(Uint8List bytes) async {
 PhotoExif _fromTags(Map<String, IfdTag> tags, {int? width, int? height}) {
   return PhotoExif(
     capturedAt: _parseExifDate(
-      tags['EXIF DateTimeOriginal']?.printable ??
-          tags['Image DateTime']?.printable,
+      exifText(tags, 'EXIF DateTimeOriginal') ??
+          exifText(tags, 'Image DateTime'),
     ),
     camera: _camera(tags),
     width: width,

@@ -15,7 +15,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -88,6 +88,15 @@ class AppDatabase extends _$AppDatabase {
         await customStatement(
           'CREATE INDEX IF NOT EXISTS photos_import_captured '
           'ON photos (import_id, captured_at, path)',
+        );
+      }
+      if (from < 11) {
+        // Data only: up to 1.20.0 the EXIF reader lost the exposure bias and
+        // GPS position of raws whose tags sit past the first 64 KB (DJI DNG).
+        // A NULL shutter makes refreshImport re-read them once.
+        await customStatement(
+          'UPDATE photos SET exposure_time = NULL '
+          'WHERE is_raw = 1 AND exposure_bias IS NULL',
         );
       }
     },

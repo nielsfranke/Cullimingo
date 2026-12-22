@@ -260,26 +260,36 @@ class LibraryRepository {
     });
   }
 
-  /// One-time backfill of the exposure columns for photos imported before the
-  /// v8 schema (their [Photo.exposureTime] is still NULL). Touches *only* the
-  /// two exposure columns so it never clobbers capture time / camera / GPS that
-  /// a later manual edit or sidecar sync may have refined. Runs at most once
-  /// per row thanks to the 0.0 sentinel written below.
+  /// One-time backfill for photos whose [Photo.exposureTime] is NULL: imported
+  /// before the v8 schema, or reset by the v11 migration. Writes the two
+  /// exposure columns, plus the GPS position where the row has none, so it
+  /// never clobbers capture time / camera / GPS that a later manual edit or
+  /// sidecar sync may have refined. Runs at most once per row thanks to the
+  /// 0.0 sentinel written below.
   Future<void> _backfillExposure(List<Photo> existing) async {
-    final stale = existing
-        .where((row) => row.exposureTime == null && !isVideoPath(row.path))
-        .map((row) => row.path)
-        .toList();
+    final stale = {
+      for (final row in existing)
+        if (row.exposureTime == null && !isVideoPath(row.path)) row.path: row,
+    };
     if (stale.isEmpty) return;
-    final exif = await scanExif(stale);
+    final exif = await scanExif(stale.keys.toList());
     if (exif.isEmpty) return;
     await _db.batch((b) {
       for (final e in exif) {
+        final row = stale[e.path];
+        final fillGps =
+            row != null &&
+            row.latitude == null &&
+            row.longitude == null &&
+            e.latitude != null &&
+            e.longitude != null;
         b.update(
           _db.photos,
           PhotosCompanion(
             exposureBias: Value(e.exposureBias),
             exposureTime: Value(e.exposureTime ?? 0),
+            latitude: fillGps ? Value(e.latitude) : const Value.absent(),
+            longitude: fillGps ? Value(e.longitude) : const Value.absent(),
           ),
           where: (t) => t.path.equals(e.path),
         );
