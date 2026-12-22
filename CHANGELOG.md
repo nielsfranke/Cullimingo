@@ -3,6 +3,18 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## 1.20.1 — 2026-12-22
+
+### Fixed
+- **DJI drone photos were stacked as exposure brackets that aren't any**:
+  single shots up to 15 seconds apart ended up in one bracket, so sending,
+  selecting or pulling "whole brackets" took along photos nobody chose.
+  Exposure compensation and GPS position of these DNGs were not read either.
+  Folders you already opened are corrected the next time you open or refresh
+  them.
+- A bracket with an even number of frames (e.g. a series stopped after 0 and
+  +3 EV) shows its normal exposure as the reference, not the overexposed one.
+
 ## 1.20.0 — 2026-12-21
 
 ### Added
