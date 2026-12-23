@@ -2,6 +2,7 @@ import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:cullimingo/features/metadata/domain/keyword_text.dart';
+import 'package:cullimingo/shared/widgets/escape.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -76,42 +77,45 @@ class _KeywordDialogState extends State<_KeywordDialog> {
     final subtitle = widget.count > 1
         ? 'Applies to ${widget.count} photos (replaces their keywords)'
         : 'Comma-separated';
-    return AlertDialog(
-      backgroundColor: AppColors.surfaceElevated,
-      title: const Text('Keywords'),
-      content: SizedBox(
-        width: 360,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TextField(
-              controller: _text,
-              autofocus: true,
-              onSubmitted: (_) => _save(),
-              decoration: const InputDecoration(
-                hintText: 'sunset, beach, portrait',
-                border: OutlineInputBorder(),
+    return EscapeCancelsForm(
+      snapshot: () => _text.text,
+      child: AlertDialog(
+        backgroundColor: AppColors.surfaceElevated,
+        title: const Text('Keywords'),
+        content: SizedBox(
+          width: 360,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: _text,
+                autofocus: true,
+                onSubmitted: (_) => _save(),
+                decoration: const InputDecoration(
+                  hintText: 'sunset, beach, portrait',
+                  border: OutlineInputBorder(),
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              subtitle,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 12,
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(onPressed: _save, child: const Text('Save')),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(onPressed: _save, child: const Text('Save')),
-      ],
     );
   }
 }

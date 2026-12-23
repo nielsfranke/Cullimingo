@@ -158,7 +158,7 @@ is culled by its poster frame; playback hands off to your **system player**
 
 | Keys | Action |
 | --- | --- |
-| arrows | navigate the grid |
+| arrows | navigate the grid · `Home` / `End` first / last photo |
 | `1`–`5` | rate · `0` / `Delete` clears |
 | `P` / `X` | pick / reject |
 | `6 7 8 9` | colour: red / yellow / green / blue · `Backspace` purple |

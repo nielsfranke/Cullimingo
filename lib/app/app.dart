@@ -1,6 +1,8 @@
 import 'dart:ui' show AppExitResponse;
 
 import 'package:cullimingo/app/theme/app_theme.dart';
+import 'package:cullimingo/core/logging/app_logger.dart';
+import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/features/cull/presentation/cull_page.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:flutter/material.dart';
@@ -33,9 +35,52 @@ class _CullimingoAppState extends ConsumerState<CullimingoApp> {
     super.dispose();
   }
 
-  Future<AppExitResponse> _onExitRequested() async {
-    await ref.read(sidecarSyncProvider.notifier).drain();
+  // One shutdown, however often the close button is pressed meanwhile.
+  Future<AppExitResponse>? _exit;
+
+  Future<AppExitResponse> _onExitRequested() => _exit ??= _shutDown();
+
+  Future<AppExitResponse> _shutDown() async {
+    await _finishMarks();
+    await AppSettings.flushWrites().timeout(
+      const Duration(seconds: 2),
+      onTimeout: () {},
+    );
+    // Then close the database. Left open, the engine tears its background
+    // isolate down with prepared statements still alive, and their finalizers
+    // crashed in sqlite3_finalize while the app was quitting (GitHub #41).
+    try {
+      await ref
+          .read(appDatabaseProvider)
+          .close()
+          .timeout(const Duration(seconds: 3));
+    } on Object catch (e) {
+      appTalker.warning('Closing the database on exit failed: $e');
+    }
+    await flushFileLogging();
     return AppExitResponse.exit;
+  }
+
+  /// Waits until marks made just before quitting are in their sidecars.
+  ///
+  /// The in-flight count only rises once a mark has gone through the database
+  /// (write, then read back), so right after a keypress it still says 0. An
+  /// empty query queues behind those steps; a few rounds let the mark reach the
+  /// point where it is counted.
+  Future<void> _finishMarks() async {
+    final db = ref.read(appDatabaseProvider);
+    final sync = ref.read(sidecarSyncProvider.notifier);
+    try {
+      for (var round = 0; round < 5; round++) {
+        await db
+            .customSelect('SELECT 1')
+            .get()
+            .timeout(const Duration(seconds: 5));
+        await sync.drain();
+      }
+    } on Object catch (e) {
+      appTalker.warning('Waiting for pending marks on exit failed: $e');
+    }
   }
 
   @override

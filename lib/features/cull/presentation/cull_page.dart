@@ -122,6 +122,7 @@ class _CullPageState extends ConsumerState<CullPage>
   void initState() {
     super.initState();
     _scroll.addListener(_schedulePrefetch);
+    FocusManager.instance.addListener(_reclaimFocus);
     _registerAutomation();
     // Dev/automation hook: auto-open a folder at launch. No effect in normal
     // use (the env var is unset). Handy for UI screenshots and smoke tests.
@@ -184,6 +185,7 @@ class _CullPageState extends ConsumerState<CullPage>
     _prefetchTimer?.cancel();
     _prefetchToken?.cancel();
     _cardPollTimer?.cancel();
+    FocusManager.instance.removeListener(_reclaimFocus);
     _gridFocus.dispose();
     _scroll.dispose();
     super.dispose();
@@ -542,39 +544,44 @@ class _CullPageState extends ConsumerState<CullPage>
             ref.read(cullControllerProvider.notifier).clearSelection();
             _gridFocus.requestFocus();
           },
-          child: GridView.builder(
-            controller: _scroll,
-            padding: const EdgeInsets.all(AppSpacing.md),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: _columns,
-              mainAxisSpacing: _cellSpacing,
-              crossAxisSpacing: _cellSpacing,
-              mainAxisExtent: _cellExtent,
-            ),
-            itemCount: photos.length,
-            itemBuilder: (context, i) => GridCell(
-              photo: photos[i],
-              cellWidth: decodeWidth,
-              onOpenLoupe: _openLoupe,
-              onTransfer: _transfer,
-              onSendTo: (editor) => unawaited(_sendTo(editor)),
-              onEditMetadata: () => unawaited(
-                showIptcEditor(
-                  context,
-                  ref,
-                ).then((_) => _gridFocus.requestFocus()),
+          // Any press in the grid takes the keyboard back from the search box
+          // or a toolbar control (GitHub #41).
+          child: Listener(
+            onPointerDown: (_) => _gridFocus.requestFocus(),
+            child: GridView.builder(
+              controller: _scroll,
+              padding: const EdgeInsets.all(AppSpacing.md),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: _columns,
+                mainAxisSpacing: _cellSpacing,
+                crossAxisSpacing: _cellSpacing,
+                mainAxisExtent: _cellExtent,
               ),
-              onRename: () => unawaited(_rename()),
-              onApplyTemplate: () => unawaited(_applyTemplate()),
-              onGeocode: () => unawaited(_geocodeSelection()),
-              onExport: _export,
-              onExpandBrackets: _expandSelectionToBrackets,
-              onApplyMarksToBracket: () => unawaited(_applyMarksToBracket()),
-              onStack: () => unawaited(_stackSelection()),
-              onUnstack: () => unawaited(_unstackSelection()),
-              onContactSheet: (pull) =>
-                  unawaited(_openContactSheet(pullMode: pull)),
-              onDelete: () => unawaited(_deleteSelected()),
+              itemCount: photos.length,
+              itemBuilder: (context, i) => GridCell(
+                photo: photos[i],
+                cellWidth: decodeWidth,
+                onOpenLoupe: _openLoupe,
+                onTransfer: _transfer,
+                onSendTo: (editor) => unawaited(_sendTo(editor)),
+                onEditMetadata: () => unawaited(
+                  showIptcEditor(
+                    context,
+                    ref,
+                  ).then((_) => _gridFocus.requestFocus()),
+                ),
+                onRename: () => unawaited(_rename()),
+                onApplyTemplate: () => unawaited(_applyTemplate()),
+                onGeocode: () => unawaited(_geocodeSelection()),
+                onExport: _export,
+                onExpandBrackets: _expandSelectionToBrackets,
+                onApplyMarksToBracket: () => unawaited(_applyMarksToBracket()),
+                onStack: () => unawaited(_stackSelection()),
+                onUnstack: () => unawaited(_unstackSelection()),
+                onContactSheet: (pull) =>
+                    unawaited(_openContactSheet(pullMode: pull)),
+                onDelete: () => unawaited(_deleteSelected()),
+              ),
             ),
           ),
         );

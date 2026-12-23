@@ -7,6 +7,7 @@ import 'package:cullimingo/features/filter/domain/photo_filter.dart';
 import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:cullimingo/shared/widgets/edge_fade_scroll.dart';
+import 'package:cullimingo/shared/widgets/escape.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -277,6 +278,13 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
     super.dispose();
   }
 
+  /// Escape or ×: drop the search and leave the box. The page hands the
+  /// keyboard back to the grid (Enter leaves too, but keeps the search).
+  void _cancelSearch() {
+    ref.read(photoFilterControllerProvider.notifier).setQuery('');
+    _focus.unfocus();
+  }
+
   @override
   Widget build(BuildContext context) {
     final query = ref.watch(
@@ -295,53 +303,54 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 3),
       child: SizedBox(
         width: 190,
-        child: TextField(
-          controller: _controller,
-          focusNode: _focus,
-          style: const TextStyle(fontSize: 12, color: AppColors.textPrimary),
-          cursorColor: AppColors.accent,
-          textAlignVertical: TextAlignVertical.center,
-          onChanged: (v) =>
-              ref.read(photoFilterControllerProvider.notifier).setQuery(v),
-          onSubmitted: (_) => _focus.unfocus(),
-          decoration: InputDecoration(
-            isDense: true,
-            filled: true,
-            fillColor: AppColors.surfaceElevated,
-            hintText: 'Search filename…',
-            hintStyle: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
-            prefixIcon: const Icon(
-              Icons.search,
-              size: 16,
-              color: AppColors.textSecondary,
-            ),
-            prefixIconConstraints: const BoxConstraints(
-              minWidth: 30,
-              minHeight: 30,
-            ),
-            suffixIcon: query.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: 'Clear',
-                    iconSize: 14,
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.close),
-                    color: AppColors.textSecondary,
-                    onPressed: () => ref
-                        .read(photoFilterControllerProvider.notifier)
-                        .setQuery(''),
-                  ),
-            suffixIconConstraints: const BoxConstraints(
-              minWidth: 30,
-              minHeight: 30,
-            ),
-            contentPadding: const EdgeInsets.symmetric(vertical: 8),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              borderSide: BorderSide.none,
+        child: EscapeHandler(
+          onEscape: _cancelSearch,
+          child: TextField(
+            controller: _controller,
+            focusNode: _focus,
+            style: const TextStyle(fontSize: 12, color: AppColors.textPrimary),
+            cursorColor: AppColors.accent,
+            textAlignVertical: TextAlignVertical.center,
+            onChanged: (v) =>
+                ref.read(photoFilterControllerProvider.notifier).setQuery(v),
+            onSubmitted: (_) => _focus.unfocus(),
+            decoration: InputDecoration(
+              isDense: true,
+              filled: true,
+              fillColor: AppColors.surfaceElevated,
+              hintText: 'Search filename…',
+              hintStyle: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
+              prefixIcon: const Icon(
+                Icons.search,
+                size: 16,
+                color: AppColors.textSecondary,
+              ),
+              prefixIconConstraints: const BoxConstraints(
+                minWidth: 30,
+                minHeight: 30,
+              ),
+              suffixIcon: query.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'Clear',
+                      iconSize: 14,
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(Icons.close),
+                      color: AppColors.textSecondary,
+                      onPressed: _cancelSearch,
+                    ),
+              suffixIconConstraints: const BoxConstraints(
+                minWidth: 30,
+                minHeight: 30,
+              ),
+              contentPadding: const EdgeInsets.symmetric(vertical: 8),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                borderSide: BorderSide.none,
+              ),
             ),
           ),
         ),

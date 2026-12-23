@@ -99,8 +99,8 @@ class _ShortcutEditorState extends ConsumerState<_ShortcutEditorDialog> {
                 Text(
                   _armed != null
                       ? 'Press a key for “${_armed!.label}” (Esc to cancel)'
-                      : 'Click a key to rebind it. Arrows, Esc, Enter and the '
-                            '$modKeyName combos stay fixed.',
+                      : 'Click a key to rebind it. Arrows, Home, End, Esc, '
+                            'Enter and the $modKeyName combos stay fixed.',
                   style: TextStyle(
                     color: _armed != null
                         ? AppColors.accent

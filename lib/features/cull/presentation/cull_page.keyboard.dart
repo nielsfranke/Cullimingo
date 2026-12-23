@@ -153,6 +153,15 @@ mixin _CullKeyboard on _CullJobs {
       return KeyEventResult.ignored;
     }
 
+    // Home/End jump to the first/last photo, in the grid and the loupe. Before
+    // the focus checks below, so End works as the very first key too.
+    final edge = edgeIndexFor(event.logicalKey, photos.length);
+    if (edge != null && !_compareOpen) {
+      controller.focus(photos[edge].id);
+      _ensureRowVisible(edge, jump: true);
+      return KeyEventResult.handled;
+    }
+
     final focusedId = ref.read(cullControllerProvider).focusedId;
     if (focusedId == null) {
       controller.focus(photos.first.id);
@@ -473,6 +482,12 @@ mixin _CullKeyboard on _CullJobs {
         direction: direction,
       );
       setState(() => _compareFocusedId = next);
+      return;
+    }
+
+    final edge = edgeIndexFor(key, _compareIds.length);
+    if (edge != null) {
+      setState(() => _compareFocusedId = _compareIds[edge]);
       return;
     }
 

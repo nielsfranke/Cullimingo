@@ -70,6 +70,8 @@ void main() {
 
   test('reserved navigation/overlay keys are not assignable', () {
     expect(CullShortcuts.isAssignable(LogicalKeyboardKey.arrowLeft), isFalse);
+    expect(CullShortcuts.isAssignable(LogicalKeyboardKey.home), isFalse);
+    expect(CullShortcuts.isAssignable(LogicalKeyboardKey.end), isFalse);
     expect(CullShortcuts.isAssignable(LogicalKeyboardKey.escape), isFalse);
     expect(CullShortcuts.isAssignable(LogicalKeyboardKey.enter), isFalse);
     expect(CullShortcuts.isAssignable(LogicalKeyboardKey.bracketLeft), isFalse);
@@ -83,5 +85,13 @@ void main() {
     });
     expect(s.keyFor(CullAction.pick), LogicalKeyboardKey.keyG);
     expect(s.keyFor(CullAction.reject), CullAction.reject.defaultKey);
+  });
+
+  test('fromOverrides drops bindings to keys that are reserved now', () {
+    final s = CullShortcuts.fromOverrides({
+      'pick': LogicalKeyboardKey.home.keyId,
+    });
+    expect(s.keyFor(CullAction.pick), CullAction.pick.defaultKey);
+    expect(s.actionFor(LogicalKeyboardKey.home), isNull);
   });
 }

@@ -126,4 +126,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Keywords'), findsOneWidget);
   });
+
+  testWidgets('Esc closes the editor, but asks after typing (GitHub #41)', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    Future<void> press(LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+    }
+
+    await press(LogicalKeyboardKey.arrowRight);
+    await press(LogicalKeyboardKey.keyK);
+    expect(find.text('Keywords'), findsOneWidget);
+    await press(LogicalKeyboardKey.escape);
+    expect(find.text('Keywords'), findsNothing);
+
+    // The grid has the keyboard again, so K reopens it.
+    await press(LogicalKeyboardKey.keyK);
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ),
+      'sunset',
+    );
+    await press(LogicalKeyboardKey.escape);
+    expect(find.text('Discard changes?'), findsOneWidget);
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Keywords'), findsNothing);
+  });
 }

@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui' show AppExitType;
 
 import 'package:cullimingo/app/app.dart';
 import 'package:cullimingo/app/theme/tokens.dart';
@@ -18,6 +20,7 @@ import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/filter/domain/filter_preset.dart';
 import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -87,6 +90,10 @@ Future<void> main() async {
     await windowManager.focus();
   });
   windowManager.addListener(_WindowBoundsPersister(settings));
+  if (Platform.isLinux) {
+    windowManager.addListener(_LinuxCloseHandler());
+    await windowManager.setPreventClose(true);
+  }
   unawaited(cleanUpUpdateDownloads());
 
   runApp(
@@ -160,6 +167,19 @@ Future<void> main() async {
       ],
       child: const CullimingoApp(),
     ),
+  );
+}
+
+/// Quits through Flutter when the window is closed on Linux.
+///
+/// window_manager disconnects Flutter's own close handler there, so closing
+/// destroyed the window at once with isolates and database still running: the
+/// exit guard in `CullimingoApp` never ran (pending sidecar writes could be
+/// lost) and the teardown sometimes crashed (GitHub #41).
+class _LinuxCloseHandler extends WindowListener {
+  @override
+  void onWindowClose() => unawaited(
+    ServicesBinding.instance.exitApplication(AppExitType.cancelable),
   );
 }
 

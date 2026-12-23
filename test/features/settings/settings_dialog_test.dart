@@ -10,6 +10,7 @@ import 'package:cullimingo/core/version/app_version.g.dart';
 import 'package:cullimingo/features/handoff/presentation/send_to_providers.dart';
 import 'package:cullimingo/features/settings/presentation/settings_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -191,6 +192,34 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(result(), isNull);
+  });
+
+  testWidgets('Esc closes it, but asks after a change (GitHub #41)', (
+    tester,
+  ) async {
+    Future<void> escape() async {
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+    }
+
+    await pumpDialog(tester);
+    await openTab(tester, 'Metadata'); // looking around is no change
+    await escape();
+    expect(find.text('Settings'), findsNothing);
+
+    await pumpDialog(tester);
+    final box = find.text('Show button tooltips');
+    await tester.tap(box);
+    await tester.pumpAndSettle();
+    await escape();
+    expect(find.text('Discard changes?'), findsOneWidget);
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+    await tester.tap(box); // back to how it was
+    await tester.pumpAndSettle();
+    await escape();
+    expect(find.text('Settings'), findsNothing);
   });
 
   testWidgets('Apply returns the newly chosen preset', (tester) async {

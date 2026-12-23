@@ -19,6 +19,15 @@ int? loupeStepFor(LogicalKeyboardKey key) => switch (key) {
   _ => null,
 };
 
+/// The index Home (first) or End (last) jumps to in a list of [count] photos,
+/// or null for any other [key] or an empty list.
+int? edgeIndexFor(LogicalKeyboardKey key, int count) => switch (key) {
+  _ when count <= 0 => null,
+  LogicalKeyboardKey.home => 0,
+  LogicalKeyboardKey.end => count - 1,
+  _ => null,
+};
+
 /// The grid navigation direction for an arrow [key], or null.
 GridDirection? gridDirectionFor(LogicalKeyboardKey key) => switch (key) {
   LogicalKeyboardKey.arrowLeft => GridDirection.left,

@@ -3,6 +3,26 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Added
+- **Home** and **End** jump to the first and last photo in the grid, the
+  loupe and the compare view. Both keys are fixed now: a shortcut you had
+  put on one of them goes back to its default (#41).
+- **Esc** clears the filename search and returns to the grid. It also closes
+  Settings, Keywords, Hot codes, Code replacements and the metadata template,
+  and asks first if you changed something (#41).
+
+### Fixed
+- After a filename search the arrow keys changed the thumbnail size instead of
+  moving between photos, even after clicking a photo. The grid now takes the
+  keyboard back when you press Enter, click a photo or close a menu (#41).
+- On Linux, closing the window could crash Cullimingo, and it didn't wait for
+  XMP files that were still being written. It now finishes those and closes its
+  database first (#41).
+- Ratings, flags and labels set right before quitting now reach their XMP
+  file. Before, they could end up in Cullimingo's own database only.
+
 ## 1.21.0 — 2026-12-22
 
 ### Added

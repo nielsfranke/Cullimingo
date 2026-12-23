@@ -215,7 +215,21 @@ mixin _CullGrid on _CullNotices {
     });
   }
 
-  void _ensureRowVisible(int index) {
+  /// Hands the keyboard back to the grid when nothing on the page holds it any
+  /// more: the search box was left, a focused button disappeared, a dialog
+  /// closed. The focus then rests on the page's bare scope, where the arrow
+  /// keys would wander off into the toolbar and land on the size slider
+  /// (GitHub #41). A control reached with Tab keeps its focus.
+  void _reclaimFocus() {
+    if (!mounted || _gridFocus.context == null) return;
+    final scope = _gridFocus.enclosingScope;
+    if (scope != null && scope.hasPrimaryFocus) _gridFocus.requestFocus();
+  }
+
+  /// Scrolls so the photo at [index] is fully on screen. [jump] skips the
+  /// animation: Home/End can cross thousands of rows, and gliding over them
+  /// would queue a decode for every one.
+  void _ensureRowVisible(int index, {bool jump = false}) {
     if (!_scroll.hasClients || _columns < 1) return;
     final row = index ~/ _columns;
     final rowTop = row * (_cellExtent + _cellSpacing);
@@ -226,23 +240,25 @@ mixin _CullGrid on _CullNotices {
     // to it leaves the same md gap above the row as the grid's own top.)
     final rowBottom = rowTop + AppSpacing.md + _cellExtent;
     final offset = _scroll.offset;
+    final double target;
     if (rowTop < offset) {
-      unawaited(
-        _scroll.animateTo(
-          rowTop,
-          duration: const Duration(milliseconds: 120),
-          curve: Curves.easeOut,
-        ),
-      );
+      target = rowTop;
     } else if (rowBottom > offset + _viewportHeight) {
-      unawaited(
-        _scroll.animateTo(
-          rowBottom - _viewportHeight,
-          duration: const Duration(milliseconds: 120),
-          curve: Curves.easeOut,
-        ),
-      );
+      target = rowBottom - _viewportHeight;
+    } else {
+      return;
     }
+    if (jump) {
+      _scroll.jumpTo(target);
+      return;
+    }
+    unawaited(
+      _scroll.animateTo(
+        target,
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+      ),
+    );
   }
 
   /// A size-slider drag began: freeze the thumbnail decode width and capture

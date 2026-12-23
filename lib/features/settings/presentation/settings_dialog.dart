@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cullimingo/app/theme/tokens.dart';
@@ -32,6 +33,7 @@ import 'package:cullimingo/features/metadata/presentation/iptc_template_dialog.d
 import 'package:cullimingo/features/settings/presentation/diagnostics.dart';
 import 'package:cullimingo/features/settings/presentation/performance_preset_selector.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
+import 'package:cullimingo/shared/widgets/escape.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -180,6 +182,34 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
     _token.dispose();
     super.dispose();
   }
+
+  /// Every value Apply would save. The AI access section and the cache
+  /// button act at once, so they don't count as unsaved.
+  String _snapshot() => jsonEncode([
+    _selectedPreset.name,
+    _baseUrl.text,
+    _token.text,
+    _reopenLastFolders,
+    _checkForUpdates,
+    _showTooltips,
+    _autoAdvanceAfterMark,
+    _propagateMarksToStack,
+    _propagateMarksToPair,
+    _embedXmpInJpeg,
+    _darktableSidecars,
+    _autoExpandBrackets,
+    _markConfirmation,
+    _filmstripPosition.name,
+    _autoOpenImportOnCard,
+    [for (final e in _editors) e.toJson()],
+    [for (final s in _servers) s.toJson()],
+    _serverPasswords,
+    _removedServerIds,
+    _snapshots.toJson(),
+    _applyTemplateOnIngest,
+    _codes.toJson(),
+    _hotCodes.toJson(),
+  ]);
 
   void _apply() {
     final preset = _selectedPreset;
@@ -495,38 +525,41 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Settings'),
-      // A fixed-size body so the nav-rail and Apply/Cancel never jump as you
-      // switch groups: a left nav-rail selects the group, the right pane
-      // scrolls its sections when a tab outgrows the height.
-      content: SizedBox(
-        width: 620,
-        height: 480,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(width: 150, child: _navRail()),
-            const VerticalDivider(width: 1, color: AppColors.border),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.only(left: AppSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: _sectionFor(_tab),
+    return EscapeCancelsForm(
+      snapshot: _snapshot,
+      child: AlertDialog(
+        title: const Text('Settings'),
+        // A fixed-size body so the nav-rail and Apply/Cancel never jump as you
+        // switch groups: a left nav-rail selects the group, the right pane
+        // scrolls its sections when a tab outgrows the height.
+        content: SizedBox(
+          width: 620,
+          height: 480,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(width: 150, child: _navRail()),
+              const VerticalDivider(width: 1, color: AppColors.border),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.only(left: AppSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: _sectionFor(_tab),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(onPressed: _apply, child: const Text('Apply')),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(onPressed: _apply, child: const Text('Apply')),
-      ],
     );
   }
 

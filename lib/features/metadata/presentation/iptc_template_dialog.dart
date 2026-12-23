@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/features/metadata/data/template_file.dart';
@@ -9,6 +10,7 @@ import 'package:cullimingo/features/metadata/domain/keyword_text.dart';
 import 'package:cullimingo/features/metadata/domain/recent_field_values.dart';
 import 'package:cullimingo/features/metadata/presentation/iptc_table_field.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
+import 'package:cullimingo/shared/widgets/escape.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
@@ -417,84 +419,87 @@ class _IptcTemplateDialogState extends State<IptcTemplateDialog> {
       400.0,
       media.height - 100 < 400 ? 400.0 : media.height - 100,
     );
-    return AlertDialog(
-      backgroundColor: AppColors.surfaceElevated,
-      title: const Text('Metadata template'),
-      content: SizedBox(
-        width: w,
-        height: h,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const _Hint(
-              'Tick the fields to stamp onto photos. Unticked fields are left '
-              'untouched. Use {year} {date} {name} {camera} variables and '
-              '=code= replacements — they expand per photo when applied.',
-            ),
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(width: 150, child: _navRail()),
-                  const VerticalDivider(width: 1, color: AppColors.border),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.only(
-                        left: AppSpacing.lg,
-                        right: AppSpacing.md,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const SizedBox(height: AppSpacing.xs),
-                          ..._sectionFor(_tab),
-                        ],
+    return EscapeCancelsForm(
+      snapshot: () => jsonEncode(_current().toJson()),
+      child: AlertDialog(
+        backgroundColor: AppColors.surfaceElevated,
+        title: const Text('Metadata template'),
+        content: SizedBox(
+          width: w,
+          height: h,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const _Hint(
+                'Tick the fields to stamp onto photos. Unticked fields are '
+                'left untouched. Use {year} {date} {name} {camera} variables '
+                'and =code= replacements — they expand per photo when applied.',
+              ),
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(width: 150, child: _navRail()),
+                    const VerticalDivider(width: 1, color: AppColors.border),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.only(
+                          left: AppSpacing.lg,
+                          right: AppSpacing.md,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const SizedBox(height: AppSpacing.xs),
+                            ..._sectionFor(_tab),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+        // The Photo Mechanic stationery-pad trio parks muted on the left (Clear
+        // the pad, Load/Save XMP template files — the PM/Bridge interchange
+        // format); Cancel/Save keep the right edge and the visual weight.
+        actionsAlignment: MainAxisAlignment.spaceBetween,
+        actions: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DialogUtilityButton(
+                label: 'Clear',
+                tooltip: 'Empty every field, keyword and table',
+                onPressed: _clear,
+              ),
+              DialogUtilityButton(
+                label: 'Load XMP…',
+                tooltip: 'Load an XMP template file (Photo Mechanic / Bridge)',
+                onPressed: () => unawaited(_loadXmp()),
+              ),
+              DialogUtilityButton(
+                label: 'Save XMP…',
+                tooltip: 'Save these values as an XMP template file',
+                onPressed: () => unawaited(_saveXmp()),
+              ),
+            ],
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Cancel'),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              FilledButton(onPressed: _save, child: const Text('Save')),
+            ],
+          ),
+        ],
       ),
-      // The Photo Mechanic stationery-pad trio parks muted on the left (Clear
-      // the pad, Load/Save XMP template files — the PM/Bridge interchange
-      // format); Cancel/Save keep the right edge and the visual weight.
-      actionsAlignment: MainAxisAlignment.spaceBetween,
-      actions: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DialogUtilityButton(
-              label: 'Clear',
-              tooltip: 'Empty every field, keyword and table',
-              onPressed: _clear,
-            ),
-            DialogUtilityButton(
-              label: 'Load XMP…',
-              tooltip: 'Load an XMP template file (Photo Mechanic / Bridge)',
-              onPressed: () => unawaited(_loadXmp()),
-            ),
-            DialogUtilityButton(
-              label: 'Save XMP…',
-              tooltip: 'Save these values as an XMP template file',
-              onPressed: () => unawaited(_saveXmp()),
-            ),
-          ],
-        ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            FilledButton(onPressed: _save, child: const Text('Save')),
-          ],
-        ),
-      ],
     );
   }
 

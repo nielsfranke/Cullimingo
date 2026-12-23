@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/features/metadata/domain/hot_codes.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
+import 'package:cullimingo/shared/widgets/escape.dart';
 import 'package:flutter/material.dart';
 
 /// Opens the hot-code table editor seeded from [initial]; returns the edited
@@ -113,49 +116,61 @@ class _HotCodesDialogState extends State<HotCodesDialog> {
     return HotCodes(codes: codes);
   }
 
+  /// Everything typed, including rows [_build] would drop as incomplete.
+  String _snapshot() => jsonEncode([
+    for (final entry in _entries)
+      [
+        entry.name.text,
+        for (final row in entry.rows) [row.field.name, row.value.text],
+      ],
+  ]);
+
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    backgroundColor: AppColors.surfaceElevated,
-    title: const Text('Hot codes'),
-    content: SizedBox(
-      width: 560,
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text(
-              'A hot code fills several metadata fields at once: type its '
-              '=code= in any Metadata-editor field and every field below is '
-              'stamped (the field you typed in keeps its other text). Values '
-              'may use =text codes= and {variables}. Uses the same delimiter '
-              'as the code replacements.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            for (var i = 0; i < _entries.length; i++) _codeCard(i),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: _addCode,
-                icon: const Icon(Icons.add, size: 16),
-                label: const Text('Add hot code'),
+  Widget build(BuildContext context) => EscapeCancelsForm(
+    snapshot: _snapshot,
+    child: AlertDialog(
+      backgroundColor: AppColors.surfaceElevated,
+      title: const Text('Hot codes'),
+      content: SizedBox(
+        width: 560,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'A hot code fills several metadata fields at once: type its '
+                '=code= in any Metadata-editor field and every field below is '
+                'stamped (the field you typed in keeps its other text). Values '
+                'may use =text codes= and {variables}. Uses the same delimiter '
+                'as the code replacements.',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
               ),
-            ),
-          ],
+              const SizedBox(height: AppSpacing.md),
+              for (var i = 0; i < _entries.length; i++) _codeCard(i),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _addCode,
+                  icon: const Icon(Icons.add, size: 16),
+                  label: const Text('Add hot code'),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_build()),
+          child: const Text('Save'),
+        ),
+      ],
     ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Cancel'),
-      ),
-      FilledButton(
-        onPressed: () => Navigator.of(context).pop(_build()),
-        child: const Text('Save'),
-      ),
-    ],
   );
 
   Widget _codeCard(int index) {

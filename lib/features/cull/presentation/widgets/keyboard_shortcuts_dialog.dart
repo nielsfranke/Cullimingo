@@ -68,10 +68,11 @@ const List<({String title, List<CullAction> actions})> kShortcutActionGroups = [
 /// the ⌘/Ctrl labels follow the platform (see [modShortcut]).
 List<({String keys, String does})> get kFixedShortcuts => [
   (keys: '← ↑ → ↓', does: 'Move focus'),
+  (keys: 'Home / End', does: 'First / last photo'),
   (keys: 'Double-click', does: 'Open loupe / play video'),
   (keys: 'Enter', does: 'Loupe (also opens it)'),
   (keys: '[  ]', does: 'Previous / next photo in loupe'),
-  (keys: 'Esc', does: 'Close loupe / compare'),
+  (keys: 'Esc', does: 'Close loupe / compare, cancel search or dialog'),
   (keys: modShortcut('O'), does: 'Open folder'),
   (keys: modShortcut('T'), does: 'New tab'),
   (keys: modShortcut('W'), does: 'Close tab'),
