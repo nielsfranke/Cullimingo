@@ -3,7 +3,7 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
-## Unreleased
+## 1.22.0 — 2026-12-23
 
 ### Added
 - **Home** and **End** jump to the first and last photo in the grid, the
