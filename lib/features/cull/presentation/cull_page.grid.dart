@@ -226,9 +226,14 @@ mixin _CullGrid on _CullNotices {
     if (scope != null && scope.hasPrimaryFocus) _gridFocus.requestFocus();
   }
 
+  /// Whole rows that fit on screen: how far Page Up/Down moves. At least one,
+  /// so the keys still work when a single row is taller than the window.
+  int get _rowsPerPage =>
+      max(1, _viewportHeight ~/ (_cellExtent + _cellSpacing));
+
   /// Scrolls so the photo at [index] is fully on screen. [jump] skips the
-  /// animation: Home/End can cross thousands of rows, and gliding over them
-  /// would queue a decode for every one.
+  /// animation: Home/End and a held Page Up/Down can cross thousands of rows,
+  /// and gliding over them would queue a decode for every one.
   void _ensureRowVisible(int index, {bool jump = false}) {
     if (!_scroll.hasClients || _columns < 1) return;
     final row = index ~/ _columns;

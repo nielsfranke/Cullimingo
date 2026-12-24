@@ -270,6 +270,18 @@ mixin _CullKeyboard on _CullJobs {
         _ensureRowVisible(next);
         return KeyEventResult.handled;
       }
+      final page = pageStepFor(key);
+      if (page != null) {
+        final next = moveFocusByRows(
+          current: index,
+          count: photos.length,
+          columns: _columns,
+          rows: page * _rowsPerPage,
+        );
+        controller.focus(photos[next].id);
+        _ensureRowVisible(next, jump: true);
+        return KeyEventResult.handled;
+      }
       // Enter or the loupe key: videos open externally, photos open the loupe.
       if (key == LogicalKeyboardKey.enter || action == CullAction.loupe) {
         if (isVideoPath(photo.path)) {

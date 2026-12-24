@@ -72,6 +72,8 @@ void main() {
     expect(CullShortcuts.isAssignable(LogicalKeyboardKey.arrowLeft), isFalse);
     expect(CullShortcuts.isAssignable(LogicalKeyboardKey.home), isFalse);
     expect(CullShortcuts.isAssignable(LogicalKeyboardKey.end), isFalse);
+    expect(CullShortcuts.isAssignable(LogicalKeyboardKey.pageUp), isFalse);
+    expect(CullShortcuts.isAssignable(LogicalKeyboardKey.pageDown), isFalse);
     expect(CullShortcuts.isAssignable(LogicalKeyboardKey.escape), isFalse);
     expect(CullShortcuts.isAssignable(LogicalKeyboardKey.enter), isFalse);
     expect(CullShortcuts.isAssignable(LogicalKeyboardKey.bracketLeft), isFalse);

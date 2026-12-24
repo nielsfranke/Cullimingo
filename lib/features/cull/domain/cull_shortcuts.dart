@@ -177,6 +177,8 @@ final Map<LogicalKeyboardKey, String> _namedKeys = {
   LogicalKeyboardKey.arrowDown: '↓',
   LogicalKeyboardKey.home: 'Home',
   LogicalKeyboardKey.end: 'End',
+  LogicalKeyboardKey.pageUp: 'Page Up',
+  LogicalKeyboardKey.pageDown: 'Page Down',
   LogicalKeyboardKey.bracketLeft: '[',
   LogicalKeyboardKey.bracketRight: ']',
 };
@@ -193,7 +195,7 @@ class CullShortcuts {
 
   /// Builds from persisted [overrides] (action name → key id), falling back to
   /// defaults for anything unset, unknown or bound to a key that has become
-  /// reserved since (Home/End, GitHub #41).
+  /// reserved since (Home/End, Page Up/Down, GitHub #41).
   factory CullShortcuts.fromOverrides(Map<String, int> overrides) {
     final map = {for (final a in CullAction.values) a: a.defaultKey};
     final byName = {for (final a in CullAction.values) a.name: a};
@@ -216,6 +218,8 @@ class CullShortcuts {
     LogicalKeyboardKey.arrowDown,
     LogicalKeyboardKey.home,
     LogicalKeyboardKey.end,
+    LogicalKeyboardKey.pageUp,
+    LogicalKeyboardKey.pageDown,
     LogicalKeyboardKey.escape,
     LogicalKeyboardKey.enter,
     LogicalKeyboardKey.tab,

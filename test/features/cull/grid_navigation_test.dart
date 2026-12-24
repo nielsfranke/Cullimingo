@@ -45,4 +45,27 @@ void main() {
       expect(move(0, GridDirection.right, count: 0), 0);
     });
   });
+
+  group('moveFocusByRows', () {
+    int move(int current, int rows) =>
+        moveFocusByRows(current: current, count: 23, columns: 5, rows: rows);
+
+    test('keeps the column', () {
+      expect(move(2, 3), 17);
+      expect(move(17, -3), 2);
+    });
+    test('stops at the first and last row', () {
+      expect(move(7, -3), 2);
+      expect(move(2, -3), 2);
+      expect(move(12, 3), 22);
+      expect(move(22, 3), 22);
+    });
+    test('a short last row gives the last photo', () {
+      expect(move(14, 3), 22);
+    });
+    test('survives an empty grid and no columns', () {
+      expect(moveFocusByRows(current: 0, count: 0, columns: 5, rows: 1), 0);
+      expect(moveFocusByRows(current: 0, count: 3, columns: 0, rows: 1), 1);
+    });
+  });
 }

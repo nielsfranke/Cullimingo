@@ -7,15 +7,18 @@ import 'package:flutter/services.dart';
 /// the widget so they can be unit-tested and reused by both the grid and the
 /// compare view (`BUILD_PLAN.md` §7).
 
-/// Loupe blit step for [key]: prev (-1) / next (+1). `[`/`]` plus all four
-/// arrows, so either hand can page through without a row/column to worry about.
+/// Loupe blit step for [key]: prev (-1) / next (+1). `[`/`]`, all four arrows
+/// and Page Up/Down, so either hand can page through without a row/column to
+/// worry about.
 int? loupeStepFor(LogicalKeyboardKey key) => switch (key) {
   LogicalKeyboardKey.bracketLeft ||
   LogicalKeyboardKey.arrowLeft ||
-  LogicalKeyboardKey.arrowUp => -1,
+  LogicalKeyboardKey.arrowUp ||
+  LogicalKeyboardKey.pageUp => -1,
   LogicalKeyboardKey.bracketRight ||
   LogicalKeyboardKey.arrowRight ||
-  LogicalKeyboardKey.arrowDown => 1,
+  LogicalKeyboardKey.arrowDown ||
+  LogicalKeyboardKey.pageDown => 1,
   _ => null,
 };
 
@@ -25,6 +28,13 @@ int? edgeIndexFor(LogicalKeyboardKey key, int count) => switch (key) {
   _ when count <= 0 => null,
   LogicalKeyboardKey.home => 0,
   LogicalKeyboardKey.end => count - 1,
+  _ => null,
+};
+
+/// Screens to move in the grid: Page Up (-1), Page Down (+1), or null.
+int? pageStepFor(LogicalKeyboardKey key) => switch (key) {
+  LogicalKeyboardKey.pageUp => -1,
+  LogicalKeyboardKey.pageDown => 1,
   _ => null,
 };
 

@@ -11,11 +11,13 @@ void main() {
       expect(loupeStepFor(LogicalKeyboardKey.arrowLeft), -1);
       expect(loupeStepFor(LogicalKeyboardKey.arrowUp), -1);
       expect(loupeStepFor(LogicalKeyboardKey.bracketLeft), -1);
+      expect(loupeStepFor(LogicalKeyboardKey.pageUp), -1);
     });
     test('right/down and ] page forwards', () {
       expect(loupeStepFor(LogicalKeyboardKey.arrowRight), 1);
       expect(loupeStepFor(LogicalKeyboardKey.arrowDown), 1);
       expect(loupeStepFor(LogicalKeyboardKey.bracketRight), 1);
+      expect(loupeStepFor(LogicalKeyboardKey.pageDown), 1);
     });
     test('other keys are null', () {
       expect(loupeStepFor(LogicalKeyboardKey.space), isNull);

@@ -3,6 +3,15 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Added
+- **Page Up** and **Page Down** move by one screen in the grid and by one
+  photo in the loupe. Both keys are fixed now: a shortcut you had put on one
+  of them goes back to its default (#41).
+- **Tab** in the filename search keeps the search and returns to the grid,
+  like Enter (#41).
+
 ## 1.22.0 — 2026-12-23
 
 ### Added

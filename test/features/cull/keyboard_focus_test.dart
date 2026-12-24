@@ -137,6 +137,27 @@ void main() {
     await expectArrowsMovePhotos(tester);
   });
 
+  testWidgets('Tab in the search box keeps the search, returns to the grid', (
+    tester,
+  ) async {
+    await pumpGrid(tester);
+    await search(tester, 'nsnews-');
+    await press(tester, LogicalKeyboardKey.tab);
+    expect(query(), 'nsnews-');
+    await expectArrowsMovePhotos(tester);
+  });
+
+  testWidgets('Shift+Tab in the search box still steps back', (tester) async {
+    await pumpGrid(tester);
+    await search(tester, 'nsnews-');
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await press(tester, LogicalKeyboardKey.tab);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    final label = FocusManager.instance.primaryFocus?.debugLabel;
+    expect(label, isNot('filter-search'));
+    expect(label, isNot('cull-grid'));
+  });
+
   testWidgets('clicking a photo leaves the search box for the grid', (
     tester,
   ) async {
@@ -266,6 +287,43 @@ void main() {
     await press(tester, LogicalKeyboardKey.home);
     expect(focusedId(), photoAt(0));
     expect(find.text('nsnews-001.jpg').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('Page Up and Page Down move by one screen', (tester) async {
+    await pumpGrid(tester);
+    int index() => container
+        .read(filteredPhotosProvider)
+        .indexWhere((p) => p.id == focusedId());
+    await press(tester, LogicalKeyboardKey.home);
+    await press(tester, LogicalKeyboardKey.arrowDown);
+    final columns = index();
+    await press(tester, LogicalKeyboardKey.home);
+    await press(tester, LogicalKeyboardKey.arrowRight);
+
+    await press(tester, LogicalKeyboardKey.pageDown);
+    final down = index();
+    expect(down, greaterThan(columns + 1)); // more than a single row
+    expect(down % columns, 1); // same column
+    final name = 'nsnews-${'${down + 1}'.padLeft(3, '0')}.jpg';
+    expect(find.text(name).hitTestable(), findsOneWidget);
+
+    await press(tester, LogicalKeyboardKey.pageUp);
+    expect(index(), 1);
+    expect(find.text('nsnews-002.jpg').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('Page Up and Page Down step one photo in the loupe', (
+    tester,
+  ) async {
+    await pumpGrid(tester);
+    await press(tester, LogicalKeyboardKey.home);
+    await press(tester, LogicalKeyboardKey.enter);
+    await press(tester, LogicalKeyboardKey.pageDown);
+    expect(focusedId(), photoAt(1));
+    await press(tester, LogicalKeyboardKey.pageUp);
+    expect(focusedId(), photoAt(0));
+    expect(find.byType(LoupeView), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
   });
 
   testWidgets('Home and End work in the loupe', (tester) async {

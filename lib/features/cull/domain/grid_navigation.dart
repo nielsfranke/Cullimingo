@@ -40,3 +40,20 @@ int moveFocus({
       return down >= count ? clamped : down;
   }
 }
+
+/// Moves the focus by whole screens (Page Up / Page Down): [rows] rows down,
+/// or up when negative, staying in the same column. Stops at the first and
+/// last row; a last row too short for the column gives the last photo.
+int moveFocusByRows({
+  required int current,
+  required int count,
+  required int columns,
+  required int rows,
+}) {
+  if (count <= 0) return 0;
+  final cols = columns < 1 ? 1 : columns;
+  final clamped = current.clamp(0, count - 1);
+  final lastRow = (count - 1) ~/ cols;
+  final row = (clamped ~/ cols + rows).clamp(0, lastRow);
+  return (row * cols + clamped % cols).clamp(0, count - 1);
+}

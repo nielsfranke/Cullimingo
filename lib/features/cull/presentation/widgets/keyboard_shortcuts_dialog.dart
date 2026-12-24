@@ -69,6 +69,7 @@ const List<({String title, List<CullAction> actions})> kShortcutActionGroups = [
 List<({String keys, String does})> get kFixedShortcuts => [
   (keys: '← ↑ → ↓', does: 'Move focus'),
   (keys: 'Home / End', does: 'First / last photo'),
+  (keys: 'Page Up / Down', does: 'One screen up / down'),
   (keys: 'Double-click', does: 'Open loupe / play video'),
   (keys: 'Enter', does: 'Loupe (also opens it)'),
   (keys: '[  ]', does: 'Previous / next photo in loupe'),
