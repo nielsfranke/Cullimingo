@@ -1,4 +1,5 @@
 import 'package:cullimingo/app/theme/tokens.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// Severity of an app notification, driving its colour + default icon and
@@ -99,7 +100,7 @@ class NoticeBar extends StatelessWidget {
             TextButton(onPressed: action.onTap, child: Text(action.label)),
           IconButton(
             onPressed: onDismiss,
-            tooltip: 'Dismiss',
+            tooltip: context.l10n.commonDismiss,
             iconSize: 18,
             icon: const Icon(Icons.close, color: AppColors.textSecondary),
           ),

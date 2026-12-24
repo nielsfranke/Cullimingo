@@ -5,6 +5,8 @@ import 'package:cullimingo/core/format/shortcut_labels.dart';
 import 'package:cullimingo/features/cull/domain/cull_shortcuts.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/keyboard_shortcuts_dialog.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,11 +57,12 @@ class _ShortcutEditorState extends ConsumerState<_ShortcutEditorDialog> {
       });
       return KeyEventResult.handled;
     }
+    final l10n = context.l10n;
     if (!CullShortcuts.isAssignable(key)) {
       setState(
-        () => _error =
-            '“${keyDisplayLabel(key)}” is reserved for '
-            'navigation and can’t be assigned.',
+        () => _error = l10n.shortcutEditorReservedError(
+          localizedKeyDisplayLabel(l10n, key),
+        ),
       );
       return KeyEventResult.handled;
     }
@@ -67,9 +70,10 @@ class _ShortcutEditorState extends ConsumerState<_ShortcutEditorDialog> {
     final clash = shortcuts.conflictFor(armed, key);
     if (clash != null) {
       setState(
-        () => _error =
-            '“${keyDisplayLabel(key)}” is already used by '
-            '“${clash.label}”.',
+        () => _error = l10n.shortcutEditorConflictError(
+          localizedKeyDisplayLabel(l10n, key),
+          clash.localizedLabel(l10n),
+        ),
       );
       return KeyEventResult.handled;
     }
@@ -83,9 +87,10 @@ class _ShortcutEditorState extends ConsumerState<_ShortcutEditorDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final shortcuts = ref.watch(cullShortcutsControllerProvider);
     return AlertDialog(
-      title: const Text('Customize shortcuts'),
+      title: Text(l10n.shortcutEditorTitle),
       content: SizedBox(
         width: 460,
         child: Focus(
@@ -98,10 +103,10 @@ class _ShortcutEditorState extends ConsumerState<_ShortcutEditorDialog> {
               children: [
                 Text(
                   _armed != null
-                      ? 'Press a key for “${_armed!.label}” (Esc to cancel)'
-                      : 'Click a key to rebind it. Arrows, Home, End, Page '
-                            'Up, Page Down, Esc, Enter and the $modKeyName '
-                            'combos stay fixed.',
+                      ? l10n.shortcutEditorArmedPrompt(
+                          _armed!.localizedLabel(l10n),
+                        )
+                      : l10n.shortcutEditorIntro(modKeyName),
                   style: TextStyle(
                     color: _armed != null
                         ? AppColors.accent
@@ -119,12 +124,15 @@ class _ShortcutEditorState extends ConsumerState<_ShortcutEditorDialog> {
                     ),
                   ),
                 ],
-                for (final group in kShortcutActionGroups) ...[
+                for (final group in localizedShortcutActionGroups(l10n)) ...[
                   _Header(group.title),
                   for (final action in group.actions)
                     _BindingRow(
-                      label: action.label,
-                      keyLabel: keyDisplayLabel(shortcuts.keyFor(action)),
+                      label: action.localizedLabel(l10n),
+                      keyLabel: localizedKeyDisplayLabel(
+                        l10n,
+                        shortcuts.keyFor(action),
+                      ),
                       armed: _armed == action,
                       onTap: () => setState(() {
                         _armed = action;
@@ -146,11 +154,11 @@ class _ShortcutEditorState extends ConsumerState<_ShortcutEditorDialog> {
               _error = null;
             });
           },
-          child: const Text('Reset to defaults'),
+          child: Text(l10n.shortcutEditorResetDefaults),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Done'),
+          child: Text(l10n.commonDone),
         ),
       ],
     );
@@ -215,7 +223,9 @@ class _BindingRow extends StatelessWidget {
                 width: armed ? 2 : 1,
               ),
             ),
-            child: Text(armed ? 'Press a key…' : keyLabel),
+            child: Text(
+              armed ? context.l10n.shortcutEditorPressKey : keyLabel,
+            ),
           ),
         ],
       ),

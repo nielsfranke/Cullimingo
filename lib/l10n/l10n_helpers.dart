@@ -1,9 +1,16 @@
+import 'dart:io';
+
 import 'package:cullimingo/core/files/destination_check.dart';
 import 'package:cullimingo/core/settings/filmstrip_position.dart';
 import 'package:cullimingo/core/settings/performance_preset.dart';
 import 'package:cullimingo/core/update/update_installer.dart';
+import 'package:cullimingo/features/cull/domain/cull_shortcuts.dart';
+import 'package:cullimingo/features/cull/domain/mark_undo.dart';
+import 'package:cullimingo/features/cull/domain/similarity_sensitivity.dart';
+import 'package:cullimingo/features/filter/domain/photo_sort.dart';
 import 'package:cullimingo/l10n/app_localizations.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
+import 'package:flutter/services.dart';
 
 /// Localization helpers for [ColorLabel].
 extension ColorLabelL10n on ColorLabel {
@@ -94,3 +101,145 @@ extension DestinationProblemL10n on DestinationProblem {
       ),
   };
 }
+
+/// Platform-native localized label for revealing a file in the OS file manager.
+String revealInFileManagerLocalizedLabel(AppLocalizations l10n) {
+  if (Platform.isMacOS) return l10n.revealInFinder;
+  if (Platform.isWindows) return l10n.showInExplorer;
+  return l10n.showInFileManager;
+}
+
+/// Localization helpers for [PhotoSortKey].
+extension PhotoSortKeyL10n on PhotoSortKey {
+  /// Localized sort menu label.
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    PhotoSortKey.captureTime => l10n.sortCaptureTime,
+    PhotoSortKey.modificationTime => l10n.sortModificationTime,
+    PhotoSortKey.filename => l10n.sortFilename,
+    PhotoSortKey.rating => l10n.sortRating,
+    PhotoSortKey.colorClass => l10n.sortColorClass,
+    PhotoSortKey.camera => l10n.sortCamera,
+    PhotoSortKey.lens => l10n.sortLens,
+    PhotoSortKey.width => l10n.sortWidth,
+    PhotoSortKey.height => l10n.sortHeight,
+  };
+}
+
+/// Localization helpers for [SimilaritySensitivity].
+extension SimilaritySensitivityL10n on SimilaritySensitivity {
+  /// Localized short display name.
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    SimilaritySensitivity.strict => l10n.similarityStrictLabel,
+    SimilaritySensitivity.balanced => l10n.similarityBalancedLabel,
+    SimilaritySensitivity.loose => l10n.similarityLooseLabel,
+  };
+
+  /// Localized one-line description.
+  String localizedBlurb(AppLocalizations l10n) => switch (this) {
+    SimilaritySensitivity.strict => l10n.similarityStrictBlurb,
+    SimilaritySensitivity.balanced => l10n.similarityBalancedBlurb,
+    SimilaritySensitivity.loose => l10n.similarityLooseBlurb,
+  };
+}
+
+/// Localization helpers for [CullAction].
+extension CullActionL10n on CullAction {
+  /// Localized action label for the keyboard shortcuts sheet and editor.
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    CullAction.pick => l10n.cullToolbarPick,
+    CullAction.reject => l10n.cullToolbarReject,
+    CullAction.clearRating => l10n.shortcutActionClearRating,
+    CullAction.rate1 => l10n.cullToolbarRateN(1),
+    CullAction.rate2 => l10n.cullToolbarRateN(2),
+    CullAction.rate3 => l10n.cullToolbarRateN(3),
+    CullAction.rate4 => l10n.cullToolbarRateN(4),
+    CullAction.rate5 => l10n.cullToolbarRateN(5),
+    CullAction.colorRed => l10n.shortcutActionColorRed,
+    CullAction.colorYellow => l10n.shortcutActionColorYellow,
+    CullAction.colorGreen => l10n.shortcutActionColorGreen,
+    CullAction.colorBlue => l10n.shortcutActionColorBlue,
+    CullAction.colorPurple => l10n.shortcutActionColorPurple,
+    CullAction.select => l10n.shortcutActionSelect,
+    CullAction.loupe => l10n.shortcutActionLoupe,
+    CullAction.compare => l10n.shortcutActionCompare,
+    CullAction.compareBurst => l10n.shortcutActionCompareBurst,
+    CullAction.inspector => l10n.shortcutActionInspector,
+    CullAction.keywords => l10n.shortcutActionKeywords,
+    CullAction.metadata => l10n.photoCellEditMetadataTooltip,
+    CullAction.applyTemplate => l10n.contextMenuApplyTemplate,
+    CullAction.rename => l10n.contextMenuRename,
+    CullAction.rotateRight => l10n.cullToolbarRotateRight,
+    CullAction.rotateLeft => l10n.cullToolbarRotateLeft,
+    CullAction.expandBrackets => l10n.contextMenuExpandBrackets,
+    CullAction.zoomToggle => l10n.shortcutActionZoomToggle,
+    CullAction.toggleHistogram => l10n.shortcutActionToggleHistogram,
+    CullAction.toggleClipping => l10n.shortcutActionToggleClipping,
+    CullAction.toggleFocusPeaking => l10n.shortcutActionToggleFocusPeaking,
+    CullAction.zoomFit => l10n.shortcutActionZoomFit,
+    CullAction.zoom50 => l10n.shortcutActionZoom50,
+    CullAction.zoom100 => l10n.shortcutActionZoom100,
+    CullAction.zoom200 => l10n.shortcutActionZoom200,
+    CullAction.cycleFileType => l10n.shortcutActionCycleFileType,
+    CullAction.showRawOnly => l10n.shortcutActionShowRawOnly,
+    CullAction.showJpegOnly => l10n.shortcutActionShowJpegOnly,
+    CullAction.stackBrackets => l10n.shortcutActionStackBrackets,
+  };
+}
+
+/// Localized display label for a [LogicalKeyboardKey] in the shortcuts UI.
+String localizedKeyDisplayLabel(
+  AppLocalizations l10n,
+  LogicalKeyboardKey key,
+) {
+  if (key == LogicalKeyboardKey.space) return l10n.shortcutKeySpace;
+  if (key == LogicalKeyboardKey.backspace) return l10n.shortcutKeyBackspace;
+  if (key == LogicalKeyboardKey.delete) return l10n.shortcutKeyDelete;
+  if (key == LogicalKeyboardKey.enter) return l10n.shortcutKeyEnter;
+  if (key == LogicalKeyboardKey.tab) return l10n.shortcutKeyTab;
+  if (key == LogicalKeyboardKey.home) return l10n.shortcutKeyHome;
+  if (key == LogicalKeyboardKey.end) return l10n.shortcutKeyEnd;
+  if (key == LogicalKeyboardKey.pageUp) return l10n.shortcutKeyPageUp;
+  if (key == LogicalKeyboardKey.pageDown) return l10n.shortcutKeyPageDown;
+  return keyDisplayLabel(key);
+}
+
+/// Localization helpers for [CullUndoEntry].
+extension CullUndoEntryL10n on CullUndoEntry {
+  /// Localized notice after undoing this entry.
+  String localizedUndid(AppLocalizations l10n) => switch (this) {
+    RatingUndoEntry() => l10n.noticeUndidRating(photoCount),
+    FlagUndoEntry() => l10n.noticeUndidFlag(photoCount),
+    ColorUndoEntry() => l10n.noticeUndidColorLabel(photoCount),
+    RotationUndoEntry() => l10n.noticeUndidRotation(photoCount),
+    StackUndoEntry(:final stacking) =>
+      stacking
+          ? l10n.noticeUndidStack(photoCount)
+          : l10n.noticeUndidUnstack(photoCount),
+  };
+
+  /// Localized notice after redoing this entry.
+  String localizedRedid(AppLocalizations l10n) => switch (this) {
+    RatingUndoEntry() => l10n.noticeRedidRating(photoCount),
+    FlagUndoEntry() => l10n.noticeRedidFlag(photoCount),
+    ColorUndoEntry() => l10n.noticeRedidColorLabel(photoCount),
+    RotationUndoEntry() => l10n.noticeRedidRotation(photoCount),
+    StackUndoEntry(:final stacking) =>
+      stacking
+          ? l10n.noticeRedidStack(photoCount)
+          : l10n.noticeRedidUnstack(photoCount),
+  };
+}
+
+/// Translates the background-job verb token stored in `JobProgress.verb`.
+String localizedJobVerb(AppLocalizations l10n, String verb) => switch (verb) {
+  'Exporting' => l10n.jobVerbExporting,
+  'Uploading' => l10n.jobVerbUploading,
+  'Preparing' => l10n.jobVerbPreparing,
+  'Rendering' => l10n.jobVerbRendering,
+  'Pulling' => l10n.jobVerbPulling,
+  'Applying' => l10n.jobVerbApplying,
+  'Finding similar' => l10n.jobVerbFindingSimilar,
+  'Copying' => l10n.jobVerbCopying,
+  'Moving' => l10n.jobVerbMoving,
+  _ => verb,
+};

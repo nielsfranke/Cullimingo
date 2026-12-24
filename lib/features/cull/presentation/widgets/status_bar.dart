@@ -1,5 +1,6 @@
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/core/format/shortcut_labels.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// Slim bottom status bar (`BUILD_PLAN.md` §7): photo / selection counts on
@@ -35,27 +36,35 @@ class StatusBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     // "165 photos · 2 selected", or "12 of 165 photos · 2 selected" when a
     // filter is narrowing the grid.
     final counts = filteredCount == total
-        ? '$total photo${total == 1 ? '' : 's'}'
-        : '$filteredCount of $total photos';
+        ? l10n.statusBarTotalPhotos(total)
+        : l10n.statusBarFilteredOfTotal(filteredCount, total);
     // A batch selection is where a digit lands on many frames at once, so it
     // stands out in the selection colour, with how to drop it (GitHub #28).
     final batch = selectedCount > 1;
-    final selection = StringBuffer('$selectedCount selected');
-    if (hiddenSelectedCount > 0) {
-      selection.write(' ($hiddenSelectedCount hidden by filter)');
-    }
-    if (batch) selection.write(' · Esc clears');
+    final selection = switch ((batch, hiddenSelectedCount > 0)) {
+      (true, true) => l10n.statusBarSelectedBatchHidden(
+        selectedCount,
+        hiddenSelectedCount,
+      ),
+      (true, false) => l10n.statusBarSelectedBatch(selectedCount),
+      (false, true) => l10n.statusBarSelectedHidden(
+        selectedCount,
+        hiddenSelectedCount,
+      ),
+      (false, false) => l10n.statusBarSelected(selectedCount),
+    };
 
     // Export takes the *visible* selection (or the filtered set when nothing
     // is selected), so the button counts those — not the hidden ones.
     final visibleSelected = selectedCount - hiddenSelectedCount;
     final n = selectedCount > 0 ? visibleSelected : filteredCount;
     final label = selectedCount > 0
-        ? 'Export $n selected'
-        : 'Export $n photo${n == 1 ? '' : 's'}';
+        ? l10n.statusBarExportSelected(n)
+        : l10n.statusBarExportPhotos(n);
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -74,7 +83,7 @@ class StatusBar extends StatelessWidget {
                 children: [
                   TextSpan(text: '$counts · '),
                   TextSpan(
-                    text: selection.toString(),
+                    text: selection,
                     style: batch
                         ? const TextStyle(
                             color: AppColors.selection,
@@ -92,7 +101,7 @@ class StatusBar extends StatelessWidget {
             ),
           ),
           Tooltip(
-            message: 'Export (${modShortcut('S')})',
+            message: l10n.statusBarExportTooltip(modShortcut('S')),
             child: FilledButton.icon(
               onPressed: n == 0 ? null : onExport,
               style: FilledButton.styleFrom(

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/features/cull/domain/similarity_sensitivity.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:flutter/material.dart';
 
 /// Asks how aggressively "Find similar photos" should group (`BUILD_PLAN.md`
@@ -46,17 +48,21 @@ class _FindSimilarDialogState extends State<_FindSimilarDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
-      title: const Text('Find similar photos'),
+      title: Text(l10n.moreFindSimilar),
       content: SizedBox(
         width: 420,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'Sensitivity',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+            Text(
+              l10n.findSimilarSensitivityLabel,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 11,
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
             for (final s in SimilaritySensitivity.values)
@@ -71,9 +77,12 @@ class _FindSimilarDialogState extends State<_FindSimilarDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n.commonCancel),
         ),
-        FilledButton(onPressed: _run, child: const Text('Find similar')),
+        FilledButton(
+          onPressed: _run,
+          child: Text(l10n.findSimilarConfirmButton),
+        ),
       ],
     );
   }
@@ -122,7 +131,7 @@ class _SensitivityRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      sensitivity.label,
+                      sensitivity.localizedLabel(context.l10n),
                       style: const TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 14,
@@ -131,7 +140,7 @@ class _SensitivityRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      sensitivity.blurb,
+                      sensitivity.localizedBlurb(context.l10n),
                       style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 12,

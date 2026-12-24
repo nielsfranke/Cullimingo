@@ -6,6 +6,8 @@ import 'package:cullimingo/features/handoff/data/transfer_service.dart';
 import 'package:cullimingo/features/handoff/domain/external_editor.dart';
 import 'package:cullimingo/features/handoff/presentation/send_to_providers.dart';
 import 'package:cullimingo/features/metadata/presentation/keyword_dialog.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:cullimingo/shared/widgets/file_path.dart';
 import 'package:flutter/material.dart';
@@ -53,6 +55,7 @@ Future<void> showThumbnailContextMenu({
   final editors =
       ref.read(sendToEditorsProvider).value ?? const <ExternalEditor>[];
 
+  final l10n = context.l10n;
   final action = await showMenu<_MenuAction>(
     context: context,
     position: position,
@@ -65,7 +68,7 @@ Future<void> showThumbnailContextMenu({
           enabled: false,
           height: 32,
           child: Text(
-            '$count photos',
+            l10n.contextMenuPhotoCount(count),
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 12,
@@ -91,88 +94,94 @@ Future<void> showThumbnailContextMenu({
       const PopupMenuDivider(height: 8),
       _action(
         () => controller.applyRotation(-1),
-        const _MenuRow('Rotate left', ','),
+        _MenuRow(l10n.cullToolbarRotateLeft, ','),
       ),
       _action(
         () => controller.applyRotation(1),
-        const _MenuRow('Rotate right', '.'),
+        _MenuRow(l10n.cullToolbarRotateRight, '.'),
       ),
       const PopupMenuDivider(height: 8),
       if (onEditMetadata != null)
         _action(
           () async => onEditMetadata(),
-          const _MenuRow('Edit metadata…', 'M'),
+          _MenuRow(l10n.contextMenuEditMetadata, 'M'),
         ),
       _action(
         () => showKeywordEditor(context, ref),
-        const _MenuRow('Edit keywords…', 'K'),
+        _MenuRow(l10n.contextMenuEditKeywords, 'K'),
       ),
       if (onApplyTemplate != null)
         _action(
           () async => onApplyTemplate(),
-          const _MenuRow('Apply metadata template', 'T'),
+          _MenuRow(l10n.contextMenuApplyTemplate, 'T'),
         ),
       if (onGeocode != null)
-        _action(() async => onGeocode(), const Text('Fill location from GPS')),
+        _action(
+          () async => onGeocode(),
+          Text(l10n.moreFillLocationFromGps),
+        ),
       const PopupMenuDivider(height: 8),
       if (onExpandBrackets != null)
         _action(
           () async => onExpandBrackets(),
-          const _MenuRow('Expand selection to bracket', 'G'),
+          _MenuRow(l10n.contextMenuExpandBrackets, 'G'),
         ),
       if (onApplyMarksToBracket != null)
         _action(
           () async => onApplyMarksToBracket(),
-          const Text('Apply marks to bracket'),
+          Text(l10n.contextMenuApplyMarksToBracket),
         ),
       if (onStack != null)
-        _action(() async => onStack(), const Text('Stack as bracket')),
+        _action(() async => onStack(), Text(l10n.contextMenuStackAsBracket)),
       if (onUnstack != null)
-        _action(() async => onUnstack(), const Text('Remove from bracket')),
+        _action(
+          () async => onUnstack(),
+          Text(l10n.contextMenuRemoveFromBracket),
+        ),
       if (onRename != null)
-        _action(() async => onRename(), const _MenuRow('Rename…', 'R')),
+        _action(() async => onRename(), _MenuRow(l10n.contextMenuRename, 'R')),
       _action(
         () async => onTransfer(TransferMode.copy),
-        const Text('Copy to folder…'),
+        Text(l10n.contextMenuCopyToFolder),
       ),
       _action(
         () async => onTransfer(TransferMode.move),
-        const Text('Move to folder…'),
+        Text(l10n.contextMenuMoveToFolder),
       ),
       if (onExport != null)
-        _action(() async => onExport(), const _MenuRow('Export…', 'S')),
+        _action(() async => onExport(), _MenuRow(l10n.contextMenuExport, 'S')),
       // ContactSheet round-trip — only when the integration is configured
       // (the caller passes a non-null callback in that case, §7b).
       if (onContactSheet != null) ...[
         const PopupMenuDivider(height: 8),
         _action(
           () async => onContactSheet(false),
-          const Text('Send to ContactSheet…'),
+          Text(l10n.contextMenuSendToContactSheet),
         ),
         _action(
           () async => onContactSheet(true),
-          const Text('Pull marks from ContactSheet…'),
+          Text(l10n.contextMenuPullFromContactSheet),
         ),
       ],
       const PopupMenuDivider(height: 8),
       _action(
         () => openExternally(photo.path),
-        const Text('Open in default app'),
+        Text(l10n.contextMenuOpenInDefaultApp),
       ),
       _action(
         () => copyFilePath(photo.path),
-        const Text('Copy file path'),
+        Text(l10n.copyFilePathTooltip),
       ),
       _action(
         () => revealInFileManager(photo.path),
-        Text(revealInFileManagerLabel),
+        Text(revealInFileManagerLocalizedLabel(l10n)),
       ),
       if (editors.isNotEmpty) ...[
         const PopupMenuDivider(height: 8),
         for (final editor in editors)
           _action(
             () async => onSendTo(editor),
-            Text('Open in ${editor.label}'),
+            Text(l10n.contextMenuOpenInEditor(editor.label)),
           ),
       ],
       // Destructive, so it sits alone behind a divider (mirrors the toolbar's
@@ -181,9 +190,9 @@ Future<void> showThumbnailContextMenu({
         const PopupMenuDivider(height: 8),
         _action(
           () async => onDelete(),
-          const Text(
-            'Delete…',
-            style: TextStyle(color: AppColors.labelRed),
+          Text(
+            l10n.contextMenuDelete,
+            style: const TextStyle(color: AppColors.labelRed),
           ),
         ),
       ],
@@ -237,7 +246,7 @@ class _RatingRow extends StatelessWidget {
           IconButton(
             iconSize: 18,
             visualDensity: VisualDensity.compact,
-            tooltip: 'Rate $i',
+            tooltip: context.l10n.cullToolbarRateN(i),
             icon: Icon(
               i <= photo.rating
                   ? Icons.star_rounded
@@ -271,7 +280,7 @@ class _FlagRow extends StatelessWidget {
         IconButton(
           iconSize: 18,
           visualDensity: VisualDensity.compact,
-          tooltip: 'Pick',
+          tooltip: context.l10n.cullToolbarPick,
           icon: Icon(
             Icons.check_rounded,
             color: photo.flag == PickFlag.pick
@@ -288,7 +297,7 @@ class _FlagRow extends StatelessWidget {
         IconButton(
           iconSize: 18,
           visualDensity: VisualDensity.compact,
-          tooltip: 'Reject',
+          tooltip: context.l10n.cullToolbarReject,
           icon: Icon(
             Icons.close_rounded,
             color: photo.flag == PickFlag.reject

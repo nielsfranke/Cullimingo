@@ -1,5 +1,7 @@
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/core/db/database.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:flutter/material.dart';
 
@@ -46,6 +48,7 @@ class CullToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -67,15 +70,15 @@ class CullToolbar extends StatelessWidget {
               ? AppColors.textSecondary
               : AppColors.accent,
           tooltip: photo.keywords.isEmpty
-              ? 'Keywords (K)'
-              : 'Keywords: ${photo.keywords.join(', ')}',
+              ? l10n.cullToolbarKeywordsTooltip
+              : l10n.cullToolbarKeywordsListTooltip(photo.keywords.join(', ')),
           onTap: onKeywords,
         ),
         if (onEditMetadata != null)
           _IconButton(
             icon: Icons.edit_note_rounded,
             color: AppColors.textSecondary,
-            tooltip: 'Edit metadata (M)',
+            tooltip: l10n.moreEditMetadata,
             onTap: onEditMetadata!,
           ),
         if (onRotateLeft != null || onRotateRight != null) ...[
@@ -87,14 +90,14 @@ class CullToolbar extends StatelessWidget {
                 _IconButton(
                   icon: Icons.rotate_left_rounded,
                   color: AppColors.textSecondary,
-                  tooltip: 'Rotate left',
+                  tooltip: l10n.cullToolbarRotateLeft,
                   onTap: onRotateLeft!,
                 ),
               if (onRotateRight != null)
                 _IconButton(
                   icon: Icons.rotate_right_rounded,
                   color: AppColors.textSecondary,
-                  tooltip: 'Rotate right',
+                  tooltip: l10n.cullToolbarRotateRight,
                   onTap: onRotateRight!,
                 ),
             ],
@@ -142,69 +145,76 @@ class MarkControls extends StatelessWidget {
   final bool shortcuts;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 1; i <= 5; i++)
-            _IconButton(
-              icon: i <= rating
-                  ? Icons.star_rounded
-                  : Icons.star_outline_rounded,
-              color: i <= rating
-                  ? AppColors.ratingGold
-                  : AppColors.textSecondary,
-              tooltip: 'Rate $i',
-              onTap: () => onRating(rating == i ? 0 : i),
-            ),
-        ],
-      ),
-      const SizedBox(width: AppSpacing.md),
-      Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _IconButton(
-            icon: Icons.check_rounded,
-            color: flag == PickFlag.pick
-                ? AppColors.selection
-                : AppColors.textSecondary,
-            tooltip: shortcuts ? 'Pick (P)' : 'Pick',
-            onTap: () => onFlag(
-              flag == PickFlag.pick ? PickFlag.none : PickFlag.pick,
-            ),
-          ),
-          _IconButton(
-            icon: Icons.close_rounded,
-            color: flag == PickFlag.reject
-                ? AppColors.labelRed
-                : AppColors.textSecondary,
-            tooltip: shortcuts ? 'Reject (X)' : 'Reject',
-            onTap: () => onFlag(
-              flag == PickFlag.reject ? PickFlag.none : PickFlag.reject,
-            ),
-          ),
-        ],
-      ),
-      const SizedBox(width: AppSpacing.md),
-      Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final label in ColorLabel.values)
-            if (label != ColorLabel.none)
-              _ColorSwatch(
-                label: label,
-                shortcuts: shortcuts,
-                selected: color == label,
-                onTap: () => onColor(
-                  color == label ? ColorLabel.none : label,
-                ),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 1; i <= 5; i++)
+              _IconButton(
+                icon: i <= rating
+                    ? Icons.star_rounded
+                    : Icons.star_outline_rounded,
+                color: i <= rating
+                    ? AppColors.ratingGold
+                    : AppColors.textSecondary,
+                tooltip: l10n.cullToolbarRateN(i),
+                onTap: () => onRating(rating == i ? 0 : i),
               ),
-        ],
-      ),
-    ],
-  );
+          ],
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _IconButton(
+              icon: Icons.check_rounded,
+              color: flag == PickFlag.pick
+                  ? AppColors.selection
+                  : AppColors.textSecondary,
+              tooltip: shortcuts
+                  ? l10n.cullToolbarPickShortcut
+                  : l10n.cullToolbarPick,
+              onTap: () => onFlag(
+                flag == PickFlag.pick ? PickFlag.none : PickFlag.pick,
+              ),
+            ),
+            _IconButton(
+              icon: Icons.close_rounded,
+              color: flag == PickFlag.reject
+                  ? AppColors.labelRed
+                  : AppColors.textSecondary,
+              tooltip: shortcuts
+                  ? l10n.cullToolbarRejectShortcut
+                  : l10n.cullToolbarReject,
+              onTap: () => onFlag(
+                flag == PickFlag.reject ? PickFlag.none : PickFlag.reject,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(width: AppSpacing.md),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final label in ColorLabel.values)
+              if (label != ColorLabel.none)
+                _ColorSwatch(
+                  label: label,
+                  shortcuts: shortcuts,
+                  selected: color == label,
+                  onTap: () => onColor(
+                    color == label ? ColorLabel.none : label,
+                  ),
+                ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 /// A compact icon button for the cull toolbar.
@@ -261,10 +271,12 @@ class _ColorSwatch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final key = shortcuts ? _keys[label] : null;
+    final name = label.localizedName(l10n).toLowerCase();
     return IconButton(
       onPressed: onTap,
-      tooltip: key == null ? label.name : '${label.name} ($key)',
+      tooltip: key == null ? name : l10n.cullToolbarColorWithKey(name, key),
       visualDensity: VisualDensity.compact,
       constraints: const BoxConstraints(minWidth: 30, minHeight: 32),
       padding: EdgeInsets.zero,

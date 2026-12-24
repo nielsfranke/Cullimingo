@@ -3,7 +3,10 @@ part of 'cull_page.dart';
 /// Saved selections and paste-a-list find/import.
 mixin _CullSelections on _CullWorkspace {
   Future<void> _importSelection() async {
-    const group = XTypeGroup(label: 'Lists', extensions: ['csv', 'txt']);
+    final group = XTypeGroup(
+      label: context.l10n.filePickerLists,
+      extensions: const ['csv', 'txt'],
+    );
     final file = await openFile(acceptedTypeGroups: [group]);
     if (file == null) return;
 
@@ -24,9 +27,21 @@ mixin _CullSelections on _CullWorkspace {
     _gridFocus.requestFocus();
 
     if (!mounted) return;
+    final extra = selected.length - ids.length;
+    final l10n = context.l10n;
     _notify(
-      'Selected ${ids.length} of ${list.filenames.length} from ${file.name}'
-      '${_bracketSuffix(ids, selected)}',
+      extra > 0
+          ? l10n.noticeSelectedFromFileWithBrackets(
+              ids.length,
+              list.filenames.length,
+              file.name,
+              extra,
+            )
+          : l10n.noticeSelectedFromFile(
+              ids.length,
+              list.filenames.length,
+              file.name,
+            ),
     );
   }
 
@@ -44,9 +59,16 @@ mixin _CullSelections on _CullWorkspace {
     _revealFirstSelected(selected);
     _gridFocus.requestFocus();
     if (!mounted) return;
+    final extra = selected.length - ids.length;
+    final l10n = context.l10n;
     _notify(
-      'Selected ${ids.length} of ${names.length} name(s)'
-      '${_bracketSuffix(ids, selected)}',
+      extra > 0
+          ? l10n.noticeSelectedByNamesWithBrackets(
+              ids.length,
+              names.length,
+              extra,
+            )
+          : l10n.noticeSelectedByNames(ids.length, names.length),
       kind: ids.isEmpty ? NoticeKind.warning : NoticeKind.success,
     );
   }
@@ -67,22 +89,11 @@ mixin _CullSelections on _CullWorkspace {
     return selected;
   }
 
-  /// A note like " (+6 bracket frames)" when auto-expand added photos.
-  String _bracketSuffix(Set<int> matched, Set<int> selected) {
-    final extra = selected.length - matched.length;
-    return extra > 0 ? ' (+$extra bracket frames)' : '';
-  }
-
-  /// Grows the current selection to every frame of each selected photo's
-  /// exposure bracket — the ±EV siblings the client never saw. The pivot of the
-  /// interior-culling workflow: pull the client's picks in (⌘F paste-list or
-  /// ContactSheet), then one keystroke re-attaches the bracketed exposures
-  /// before export. Members hidden by the collapse filter still select — export
-  /// reads the selection, not the filtered grid.
   void _expandSelectionToBrackets() {
+    final l10n = context.l10n;
     final selected = ref.read(cullControllerProvider).selectedIds;
     if (selected.isEmpty) {
-      _notify('Select photos first', kind: NoticeKind.warning);
+      _notify(l10n.noticeSelectPhotosFirst, kind: NoticeKind.warning);
       return;
     }
     final groups = ref.read(bracketGroupsProvider);
@@ -93,14 +104,14 @@ mixin _CullSelections on _CullWorkspace {
       for (final id in selected) ...groups.groupOf(id),
     };
     if (expanded.length == selected.length) {
-      _notify('No bracket members to add');
+      _notify(l10n.noticeNoBracketMembersToAdd);
       _gridFocus.requestFocus();
       return;
     }
     ref.read(cullControllerProvider.notifier).setSelection(expanded);
     _gridFocus.requestFocus();
     _notify(
-      'Expanded ${selected.length} → ${expanded.length} photos',
+      l10n.noticeExpandedBrackets(selected.length, expanded.length),
       kind: NoticeKind.success,
     );
   }
@@ -115,13 +126,11 @@ mixin _CullSelections on _CullWorkspace {
         .applyMarksToBracket();
     if (!mounted) return;
     _gridFocus.requestFocus();
+    final l10n = context.l10n;
     if (n == 0) {
-      _notify('No bracket siblings to update', kind: NoticeKind.warning);
+      _notify(l10n.noticeNoBracketSiblings, kind: NoticeKind.warning);
     } else {
-      _notify(
-        'Applied marks to $n bracket frame(s)',
-        kind: NoticeKind.success,
-      );
+      _notify(l10n.noticeAppliedMarksToBracket(n), kind: NoticeKind.success);
     }
   }
 
@@ -132,10 +141,11 @@ mixin _CullSelections on _CullWorkspace {
     final n = await ref.read(cullControllerProvider.notifier).stackSelection();
     if (!mounted) return;
     _gridFocus.requestFocus();
+    final l10n = context.l10n;
     if (n == 0) {
-      _notify('Select 2+ photos to stack', kind: NoticeKind.warning);
+      _notify(l10n.noticeSelectTwoToStack, kind: NoticeKind.warning);
     } else {
-      _notify('Stacked $n photos', kind: NoticeKind.success);
+      _notify(l10n.noticeStackedPhotos(n), kind: NoticeKind.success);
     }
   }
 
@@ -147,10 +157,11 @@ mixin _CullSelections on _CullWorkspace {
         .unstackSelection();
     if (!mounted) return;
     _gridFocus.requestFocus();
+    final l10n = context.l10n;
     if (n == 0) {
-      _notify('Select photos to unstack', kind: NoticeKind.warning);
+      _notify(l10n.noticeSelectPhotosToUnstack, kind: NoticeKind.warning);
     } else {
-      _notify('Unstacked $n photos', kind: NoticeKind.success);
+      _notify(l10n.noticeUnstackedPhotos(n), kind: NoticeKind.success);
     }
   }
 
@@ -164,7 +175,8 @@ mixin _CullSelections on _CullWorkspace {
   }
 
   /// A "Only RAWs (skip JPEG twins)" checkbox row for the find/import dialogs.
-  Widget _rawOnlyCheckbox({
+  Widget _rawOnlyCheckbox(
+    BuildContext context, {
     required bool value,
     required ValueChanged<bool> onChanged,
   }) => CheckboxListTile(
@@ -173,14 +185,13 @@ mixin _CullSelections on _CullWorkspace {
     controlAffinity: ListTileControlAffinity.leading,
     contentPadding: EdgeInsets.zero,
     dense: true,
-    title: const Text(
-      'Only RAWs (skip JPEG twins)',
-      style: TextStyle(fontSize: 13),
+    title: Text(
+      context.l10n.findOnlyRawsTitle,
+      style: const TextStyle(fontSize: 13),
     ),
-    subtitle: const Text(
-      'When a name has both a RAW and a JPEG, select just the RAW. A JPEG '
-      'with no RAW twin is still selected.',
-      style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+    subtitle: Text(
+      context.l10n.findOnlyRawsSubtitle,
+      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
     ),
   );
 
@@ -192,55 +203,57 @@ mixin _CullSelections on _CullWorkspace {
     return showDialog<({String text, bool rawOnly})>(
       context: context,
       builder: (context) => StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
-          title: const Text('Find photos by filename'),
-          content: SizedBox(
-            width: 460,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Paste a list of filenames (from Capture One, Lightroom or '
-                  'ContactSheet). Any separator works, and the extension is '
-                  'optional — a JPEG list still selects your RAWs.',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
+        builder: (context, setState) {
+          final l10n = context.l10n;
+          return AlertDialog(
+            title: Text(l10n.findByListTitle),
+            content: SizedBox(
+              width: 460,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.findByListDescription,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextField(
-                  controller: controller,
-                  autofocus: true,
-                  minLines: 4,
-                  maxLines: 10,
-                  decoration: const InputDecoration(
-                    hintText: '_AIV9551 _AIV9555 _AIV9562 …',
-                    border: OutlineInputBorder(),
+                  const SizedBox(height: AppSpacing.md),
+                  TextField(
+                    controller: controller,
+                    autofocus: true,
+                    minLines: 4,
+                    maxLines: 10,
+                    decoration: InputDecoration(
+                      hintText: l10n.findByListHint,
+                      border: const OutlineInputBorder(),
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                _rawOnlyCheckbox(
-                  value: rawOnly,
-                  onChanged: (v) => setState(() => rawOnly = v),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(
-                (text: controller.text, rawOnly: rawOnly),
+                  const SizedBox(height: AppSpacing.sm),
+                  _rawOnlyCheckbox(
+                    context,
+                    value: rawOnly,
+                    onChanged: (v) => setState(() => rawOnly = v),
+                  ),
+                ],
               ),
-              child: const Text('Find'),
             ),
-          ],
-        ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(l10n.commonCancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(
+                  (text: controller.text, rawOnly: rawOnly),
+                ),
+                child: Text(l10n.commonFind),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -255,40 +268,44 @@ mixin _CullSelections on _CullWorkspace {
     return showDialog<bool>(
       context: context,
       builder: (context) => StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
-          title: const Text('Import selection list'),
-          content: SizedBox(
-            width: 420,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '$nameCount name(s) from $fileName.',
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
+        builder: (context, setState) {
+          final l10n = context.l10n;
+          return AlertDialog(
+            title: Text(l10n.importListTitle),
+            content: SizedBox(
+              width: 420,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.importListSummary(nameCount, fileName),
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
                   ),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                _rawOnlyCheckbox(
-                  value: rawOnly,
-                  onChanged: (v) => setState(() => rawOnly = v),
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.sm),
+                  _rawOnlyCheckbox(
+                    context,
+                    value: rawOnly,
+                    onChanged: (v) => setState(() => rawOnly = v),
+                  ),
+                ],
+              ),
             ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(rawOnly),
-              child: const Text('Import'),
-            ),
-          ],
-        ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(l10n.commonCancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(rawOnly),
+                child: Text(l10n.commonImport),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -296,19 +313,17 @@ mixin _CullSelections on _CullWorkspace {
   /// Saves the current grid selection under a name the user types, scoped to
   /// the open import (`BUILD_PLAN.md` §5: saved selections).
   Future<void> _saveSelection() async {
+    final l10n = context.l10n;
     final importId = ref.read(currentImportProvider);
     final ids = ref.read(cullControllerProvider).selectedIds;
     if (importId == null) return;
     if (ids.isEmpty) {
-      _notify(
-        'Select photos first to save a selection',
-        kind: NoticeKind.warning,
-      );
+      _notify(l10n.noticeSelectPhotosToSave, kind: NoticeKind.warning);
       return;
     }
     final name = await _promptText(
-      title: 'Save selection',
-      hint: 'Selection name',
+      title: l10n.saveSelectionTitle,
+      hint: l10n.saveSelectionHint,
     );
     if (name == null || name.trim().isEmpty) return;
     await ref
@@ -320,7 +335,7 @@ mixin _CullSelections on _CullWorkspace {
         );
     if (!mounted) return;
     _notify(
-      'Saved "${name.trim()}" (${ids.length} photo(s))',
+      context.l10n.noticeSavedSelection(name.trim(), ids.length),
       kind: NoticeKind.success,
     );
     _gridFocus.requestFocus();
@@ -334,14 +349,19 @@ mixin _CullSelections on _CullWorkspace {
           selection.photoIds.toSet(),
         );
     _gridFocus.requestFocus();
-    _notify('Loaded "${selection.name}" (${selection.photoIds.length})');
+    _notify(
+      context.l10n.noticeLoadedSelection(
+        selection.name,
+        selection.photoIds.length,
+      ),
+    );
   }
 
   /// Deletes a saved selection.
   Future<void> _deleteSelection(SavedSelection selection) async {
     await ref.read(appDatabaseProvider).deleteSavedSelection(selection.id);
     if (!mounted) return;
-    _notify('Deleted "${selection.name}"');
+    _notify(context.l10n.noticeDeletedSelection(selection.name));
   }
 
   /// Shows a single-line text dialog and returns the entered text (or null if
@@ -364,11 +384,11 @@ mixin _CullSelections on _CullWorkspace {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(controller.text),
-            child: const Text('Save'),
+            child: Text(context.l10n.commonSave),
           ),
         ],
       ),

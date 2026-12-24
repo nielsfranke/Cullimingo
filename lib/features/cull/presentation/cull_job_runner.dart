@@ -34,6 +34,8 @@ import 'package:cullimingo/features/handoff/domain/pull_collections.dart';
 import 'package:cullimingo/features/handoff/domain/pull_marks.dart';
 import 'package:cullimingo/features/handoff/presentation/contactsheet_dialog.dart';
 import 'package:cullimingo/features/handoff/presentation/transfer_dialog.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/grouping/duplicate_groups.dart';
 import 'package:cullimingo/shared/grouping/exposure_brackets.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
@@ -131,6 +133,9 @@ class CullJobRunner {
   NoticesController get _notices =>
       _ref.read(noticesControllerProvider.notifier);
 
+  AppLocalizations get _l10n =>
+      resolveAppLocalizations(_ref.read(appLanguageSettingProvider));
+
   void _notify(String message, {NoticeKind kind = NoticeKind.info}) =>
       _notices.notify(message, kind: kind);
 
@@ -173,16 +178,19 @@ class CullJobRunner {
             final summary = ExportSummary(results);
             _jobs.clearExport();
             final failed = summary.failed;
-            final message = failed > 0
+            final apiMessage = failed > 0
                 ? 'Exported ${summary.written} photo(s) · $failed failed'
                 : 'Exported ${summary.written} photo(s)';
+            final uiMessage = failed > 0
+                ? _l10n.noticeExportedPhotosWithFailed(summary.written, failed)
+                : _l10n.noticeExportedPhotos(summary.written);
             lastExportResult = (
               at: DateTime.now(),
               ok: failed == 0,
-              message: message,
+              message: apiMessage,
             );
             _notify(
-              message,
+              uiMessage,
               kind: failed > 0 ? NoticeKind.warning : NoticeKind.success,
             );
             if (request.openWhenDone && summary.written > 0) {
@@ -210,7 +218,7 @@ class CullJobRunner {
     _deliveryCancel?.cancelled = true;
     _jobs.clearExport();
     lastExportResult = (at: DateTime.now(), ok: false, message: 'Cancelled');
-    _notify('Export cancelled');
+    _notify(_l10n.noticeExportCancelled);
   }
 
   /// Runs a delivered export (`BUILD_PLAN.md` §11): render via the export
@@ -248,7 +256,7 @@ class CullJobRunner {
           if (r.ok) r.relPath,
       ];
       if (okPaths.isEmpty) {
-        _notify('Nothing was rendered to upload', kind: NoticeKind.warning);
+        _notify(_l10n.noticeNothingRenderedToUpload, kind: NoticeKind.warning);
         return;
       }
 
@@ -270,7 +278,7 @@ class CullJobRunner {
         unawaited(openExternally(localRoot));
       }
     } on Object catch (e) {
-      _notify('Delivery failed: $e', kind: NoticeKind.warning);
+      _notify(_l10n.noticeDeliveryFailed('$e'), kind: NoticeKind.warning);
     } finally {
       if (!keepTemp) _deleteTemp(tempDir);
       _jobs.clearExport();
@@ -301,7 +309,7 @@ class CullJobRunner {
         tempDir: pending.tempDir,
       );
     } on Object catch (e) {
-      _notify('Delivery failed: $e', kind: NoticeKind.warning);
+      _notify(_l10n.noticeDeliveryFailed('$e'), kind: NoticeKind.warning);
     } finally {
       if (!keepTemp) _deleteTemp(pending.tempDir);
       _jobs.clearExport();
@@ -342,12 +350,13 @@ class CullJobRunner {
     required int renderFailed,
     required Directory? tempDir,
   }) {
+    final l10n = _l10n;
     final failures = summary.failures;
     final parts = [
-      'Delivered ${summary.delivered} photo(s) to ${server.name}',
-      if (renderFailed > 0) '$renderFailed failed to render',
+      l10n.noticeDeliveredPhotos(summary.delivered, server.name),
+      if (renderFailed > 0) l10n.noticeFailedToRender(renderFailed),
       if (failures.isNotEmpty)
-        '${failures.length} failed to upload (${failures.first.error})',
+        l10n.noticeFailedToUpload(failures.length, failures.first.error ?? ''),
     ];
     if (failures.isEmpty) {
       _notify(
@@ -368,7 +377,7 @@ class CullJobRunner {
         icon: NoticeKind.warning.icon,
         actions: [
           (
-            label: 'Retry failed',
+            label: l10n.noticeRetryFailed,
             onTap: () => unawaited(retryFailedDelivery()),
           ),
         ],
@@ -406,7 +415,7 @@ class CullJobRunner {
   /// optionally opens the destination folder.
   Future<void> runTransferJob(TransferRequest request) async {
     if (_transferStarting) {
-      _notify('A copy or move is already starting', kind: NoticeKind.warning);
+      _notify(_l10n.noticeTransferAlreadyStarting, kind: NoticeKind.warning);
       return;
     }
     _transferStarting = true;
@@ -458,11 +467,16 @@ class CullJobRunner {
       mustExist: false,
     );
     if (!check.ok) {
-      final message =
+      final apiMessage =
           "${isMove ? 'Move' : 'Copy'} not started: "
           "${check.problems.join(' ')}";
-      _transferResult(message, ok: false);
-      _notify(message, kind: NoticeKind.warning);
+      final l10n = _l10n;
+      final problems = check.localizedProblems(l10n).join(' ');
+      final uiMessage = isMove
+          ? l10n.noticeMoveNotStarted(problems)
+          : l10n.noticeCopyNotStarted(problems);
+      _transferResult(apiMessage, ok: false);
+      _notify(uiMessage, kind: NoticeKind.warning);
       return;
     }
     final results = <CopyResult>[];
@@ -487,7 +501,7 @@ class CullJobRunner {
             _jobs.clearTransfer();
             _flushForgetMoved();
             final summary = TransferSummary(results);
-            final parts = [
+            final apiParts = [
               '${isMove ? 'Moved' : 'Copied'} ${summary.transferred} photo(s)',
               if (summary.conflicts > 0)
                 '${summary.conflicts} skipped (name in use)',
@@ -495,13 +509,25 @@ class CullJobRunner {
                 '${summary.stillBeingWritten} still being written (retry)',
               if (summary.failed > 0) '${summary.failed} failed',
             ];
+            final l10n = _l10n;
+            final uiParts = [
+              if (isMove)
+                l10n.noticeMovedPhotos(summary.transferred)
+              else
+                l10n.noticeCopiedPhotos(summary.transferred),
+              if (summary.conflicts > 0)
+                l10n.noticeTransferSkippedNameInUse(summary.conflicts),
+              if (summary.stillBeingWritten > 0)
+                l10n.noticeTransferStillBeingWritten(summary.stillBeingWritten),
+              if (summary.failed > 0) l10n.noticeFailedCount(summary.failed),
+            ];
             final clean =
                 summary.failed == 0 &&
                 summary.conflicts == 0 &&
                 summary.stillBeingWritten == 0;
-            _transferResult(parts.join(' · '), ok: clean);
+            _transferResult(apiParts.join(' · '), ok: clean);
             _notify(
-              parts.join(' · '),
+              uiParts.join(' · '),
               kind: clean ? NoticeKind.success : NoticeKind.warning,
             );
             if (request.openWhenDone && summary.transferred > 0) {
@@ -518,7 +544,7 @@ class CullJobRunner {
     _flushForgetMoved();
     _jobs.clearTransfer();
     _transferResult('Cancelled', ok: false);
-    _notify('Transfer cancelled');
+    _notify(_l10n.noticeTransferCancelled);
   }
 
   void _flushForgetMoved() {
@@ -648,30 +674,37 @@ class CullJobRunner {
         );
       }
       if (!cancel.cancelled) {
+        final l10n = _l10n;
         final shareToken = target?.shareToken ?? request.shareToken;
         final link = (shareToken == null || shareToken.isEmpty)
             ? null
             : client.shareUrl(shareToken);
-        final message =
+        final apiMessage =
             'Sent $uploaded photo(s) to ContactSheet'
             '${target != null ? ' · “${target.name}”' : ''}';
+        final uiMessage = target != null
+            ? l10n.noticeCsSentPhotosNamed(uploaded, target.name)
+            : l10n.noticeCsSentPhotos(uploaded);
         _csResult(
           cancel,
-          link == null ? message : '$message · $link',
+          link == null ? apiMessage : '$apiMessage · $link',
           ok: true,
         );
         _notices.show(
           Notice(
             kind: NoticeKind.success,
             icon: NoticeKind.success.icon,
-            message: message,
+            message: uiMessage,
             actions: [
               if (link != null)
                 (
-                  label: 'Copy link',
+                  label: l10n.noticeCsCopyLink,
                   onTap: () {
                     unawaited(Clipboard.setData(ClipboardData(text: link)));
-                    _notify('Gallery link copied', kind: NoticeKind.success);
+                    _notify(
+                      _l10n.noticeCsGalleryLinkCopied,
+                      kind: NoticeKind.success,
+                    );
                   },
                 ),
             ],
@@ -683,7 +716,7 @@ class CullJobRunner {
       _notify(e.message, kind: NoticeKind.warning);
     } on Object catch (e) {
       _csResult(cancel, 'Send failed: $e', ok: false);
-      _notify('Send failed: $e', kind: NoticeKind.warning);
+      _notify(_l10n.noticeCsSendFailed('$e'), kind: NoticeKind.warning);
     } finally {
       client.close();
       _deleteTemp(tempDir);
@@ -728,7 +761,7 @@ class CullJobRunner {
   /// or automation started it); tells the user when so.
   bool _contactSheetBusy() {
     if (_ref.read(backgroundJobsProvider).contactSheet == null) return false;
-    _notify(_busyMessage, kind: NoticeKind.warning);
+    _notify(_l10n.noticeCsBusy, kind: NoticeKind.warning);
     return true;
   }
 
@@ -737,7 +770,7 @@ class CullJobRunner {
     _csCancel?.cancelled = true;
     _jobs.clearContactSheet();
     _csResult(null, 'Cancelled', ok: false);
-    _notify('Send cancelled');
+    _notify(_l10n.noticeCsSendCancelled);
   }
 
   /// Pulls client marks (ratings/colours) from a shared ContactSheet gallery
@@ -898,6 +931,7 @@ class CullJobRunner {
       }
 
       if (!cancel.cancelled) {
+        final l10n = _l10n;
         final what = request.filter.adjective;
         if (resolved.isEmpty && savedCollections == 0) {
           finish(
@@ -906,23 +940,41 @@ class CullJobRunner {
             ok: true,
           );
           _notify(
-            'No matching ${what}client marks in “${request.galleryName}”',
+            l10n.noticeCsPullNoMatchingMarks(
+              request.filter.name,
+              request.galleryName,
+            ),
           );
         } else {
           final marked = {for (final m in resolved) m.photoId}.length;
           final extra = selected.length - marked;
           final frames = extra > 0 ? ' (+$extra bracket frames selected)' : '';
-          final parts = [
+          final apiParts = [
             if (resolved.isNotEmpty) '$marked ${what}photo(s)$frames',
             if (savedCollections > 0) '$savedCollections collection(s)',
           ];
+          final uiParts = [
+            if (resolved.isNotEmpty)
+              extra > 0
+                  ? l10n.noticeCsPulledPhotosWithBracketsPart(
+                      request.filter.name,
+                      marked,
+                      extra,
+                    )
+                  : l10n.noticeCsPulledPhotosPart(request.filter.name, marked),
+            if (savedCollections > 0)
+              l10n.noticeCsPulledCollectionsPart(savedCollections),
+          ];
           finish(
-            'Pulled ${parts.join(' + ')} from '
+            'Pulled ${apiParts.join(' + ')} from '
             '“${request.galleryName}”$skippedNote',
             ok: true,
           );
           _notify(
-            'Pulled ${parts.join(' + ')} from “${request.galleryName}”',
+            l10n.noticeCsPulledSummary(
+              uiParts.join(' + '),
+              request.galleryName,
+            ),
             kind: NoticeKind.success,
           );
         }
@@ -932,7 +984,7 @@ class CullJobRunner {
       _notify(e.message, kind: NoticeKind.warning);
     } on Object catch (e) {
       finish('Pull failed: $e', ok: false);
-      _notify('Pull failed: $e', kind: NoticeKind.warning);
+      _notify(_l10n.noticeCsPullFailed('$e'), kind: NoticeKind.warning);
     } finally {
       client.close();
       if (identical(_csCancel, cancel)) _jobs.clearContactSheet();
@@ -1026,16 +1078,20 @@ class CullJobRunner {
         clusterByHash(hashes, maxDistance: sensitivity.maxDistance),
       );
       _ref.read(similarGroupsProvider.notifier).setFor(importId, result);
+      final l10n = _l10n;
+      final sensLabel = sensitivity.localizedLabel(l10n);
       _notify(
         result.burstCount == 0
-            ? 'No similar photos found (${sensitivity.label} sensitivity)'
-            : 'Found ${result.burstCount} similar group(s), '
-                  '${result.memberIds.length} photos · '
-                  '${sensitivity.label} (Similar filter)',
+            ? l10n.noticeFindSimilarNone(sensLabel)
+            : l10n.noticeFindSimilarFound(
+                result.burstCount,
+                result.memberIds.length,
+                sensLabel,
+              ),
         kind: NoticeKind.success,
       );
     } on Object catch (e) {
-      _notify('Find similar failed: $e', kind: NoticeKind.warning);
+      _notify(_l10n.noticeFindSimilarFailed('$e'), kind: NoticeKind.warning);
     } finally {
       _jobs.clearFindSimilar();
     }

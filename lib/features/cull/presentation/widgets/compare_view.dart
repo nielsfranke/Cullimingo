@@ -8,6 +8,7 @@ import 'package:cullimingo/features/cull/domain/loupe_zoom.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/cull_toolbar.dart';
 import 'package:cullimingo/features/metadata/presentation/keyword_dialog.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:cullimingo/shared/widgets/color_dot.dart';
 import 'package:cullimingo/shared/widgets/file_path.dart';
@@ -294,59 +295,68 @@ class _TopBar extends StatelessWidget {
   final VoidCallback onReset;
 
   @override
-  Widget build(BuildContext context) => Container(
-    height: 44,
-    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-    decoration: const BoxDecoration(
-      color: AppColors.surface,
-      border: Border(bottom: BorderSide(color: AppColors.border)),
-    ),
-    child: Row(
-      children: [
-        const Icon(Icons.compare, size: 16, color: AppColors.textSecondary),
-        const SizedBox(width: AppSpacing.sm),
-        Text(
-          'Compare $count photos',
-          style: const TextStyle(
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Container(
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(bottom: BorderSide(color: AppColors.border)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.compare, size: 16, color: AppColors.textSecondary),
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            l10n.compareTitle(count),
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          IconButton(
+            onPressed: onToggleLink,
+            tooltip: linked
+                ? l10n.compareZoomLinkedTooltip
+                : l10n.compareZoomSeparateTooltip,
+            iconSize: 18,
+            icon: Icon(linked ? Icons.link_rounded : Icons.link_off_rounded),
+            color: linked ? AppColors.accent : AppColors.textSecondary,
+          ),
+          ListenableBuilder(
+            listenable: zoom,
+            builder: (context, _) => zoomed()
+                ? TextButton(
+                    onPressed: onReset,
+                    child: Text(l10n.loupeZoomFit),
+                  )
+                : const SizedBox.shrink(),
+          ),
+          const Spacer(),
+          Flexible(
+            child: Text(
+              l10n.compareHints,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          IconButton(
+            onPressed: onClose,
+            tooltip: l10n.compareCloseTooltip,
+            icon: const Icon(Icons.close_rounded, size: 18),
             color: AppColors.textPrimary,
-            fontWeight: FontWeight.w600,
           ),
-        ),
-        const SizedBox(width: AppSpacing.md),
-        IconButton(
-          onPressed: onToggleLink,
-          tooltip: linked
-              ? 'Zoom linked across tiles — click to zoom tiles separately'
-              : 'Zoom separate per tile — click to link',
-          iconSize: 18,
-          icon: Icon(linked ? Icons.link_rounded : Icons.link_off_rounded),
-          color: linked ? AppColors.accent : AppColors.textSecondary,
-        ),
-        ListenableBuilder(
-          listenable: zoom,
-          builder: (context, _) => zoomed()
-              ? TextButton(onPressed: onReset, child: const Text('Fit'))
-              : const SizedBox.shrink(),
-        ),
-        const Spacer(),
-        const Flexible(
-          child: Text(
-            'Wheel zooms · Z fit/100% · drag pans · arrows focus · Esc closes',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        IconButton(
-          onPressed: onClose,
-          tooltip: 'Close compare (Esc)',
-          icon: const Icon(Icons.close_rounded, size: 18),
-          color: AppColors.textPrimary,
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _CompareCell extends ConsumerStatefulWidget {
@@ -515,7 +525,7 @@ class _CompareCellState extends ConsumerState<_CompareCell> {
                     right: AppSpacing.xs,
                     child: IconButton(
                       onPressed: onRemove,
-                      tooltip: 'Remove from compare',
+                      tooltip: context.l10n.compareRemoveTileTooltip,
                       iconSize: 18,
                       icon: const Icon(Icons.close_rounded),
                       color: AppColors.textPrimary,

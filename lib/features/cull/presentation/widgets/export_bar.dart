@@ -1,4 +1,6 @@
 import 'package:cullimingo/app/theme/tokens.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:flutter/material.dart';
 
 /// Compact non-modal progress card for a background job (export or upload) —
@@ -27,6 +29,7 @@ class ExportProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Material(
       color: Colors.transparent,
       child: Container(
@@ -52,7 +55,11 @@ class ExportProgressCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '$verb $done of $total…',
+                    l10n.jobProgressLabel(
+                      localizedJobVerb(l10n, verb),
+                      done,
+                      total,
+                    ),
                     style: const TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 13,
@@ -68,7 +75,7 @@ class ExportProgressCard extends StatelessWidget {
                     minimumSize: Size.zero,
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: const Text('Cancel'),
+                  child: Text(l10n.commonCancel),
                 ),
               ],
             ),

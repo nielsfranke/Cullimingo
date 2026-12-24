@@ -1,6 +1,7 @@
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/core/version/app_version.g.dart';
 import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,6 +16,7 @@ class CullEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     // Autofocus so app-level shortcuts (⌘O) work on first launch, when no grid
     // exists to hold focus.
     return Focus(
@@ -30,9 +32,9 @@ class CullEmptyState extends StatelessWidget {
               filterQuality: FilterQuality.high,
             ),
             const SizedBox(height: AppSpacing.lg),
-            const Text(
-              'Cullimingo',
-              style: TextStyle(
+            Text(
+              l10n.appTitle,
+              style: const TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 30,
                 fontWeight: FontWeight.w600,
@@ -40,20 +42,20 @@ class CullEmptyState extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            const Text(
-              'Open a folder of RAWs or JPEGs to start culling',
-              style: TextStyle(color: AppColors.textSecondary),
+            Text(
+              l10n.emptyTagline,
+              style: const TextStyle(color: AppColors.textSecondary),
             ),
             const SizedBox(height: AppSpacing.lg),
             FilledButton.icon(
               onPressed: onOpenFolder,
               icon: const Icon(Icons.folder_open, size: 18),
-              label: const Text('Open folder'),
+              label: Text(l10n.topBarOpenFolder),
             ),
             const SizedBox(height: AppSpacing.lg),
-            const Text(
-              'Version $kAppVersion',
-              style: TextStyle(
+            Text(
+              l10n.emptyVersion(kAppVersion),
+              style: const TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11,
               ),
@@ -72,6 +74,7 @@ class NoMatchesState extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -82,16 +85,16 @@ class NoMatchesState extends ConsumerWidget {
             color: AppColors.textSecondary,
           ),
           const SizedBox(height: AppSpacing.md),
-          const Text(
-            'No photos match the current filter',
-            style: TextStyle(color: AppColors.textSecondary),
+          Text(
+            l10n.noMatchesMessage,
+            style: const TextStyle(color: AppColors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.lg),
           TextButton.icon(
             onPressed: () =>
                 ref.read(photoFilterControllerProvider.notifier).clear(),
             icon: const Icon(Icons.clear_all, size: 18),
-            label: const Text('Clear filters'),
+            label: Text(l10n.noMatchesClearFilters),
           ),
         ],
       ),

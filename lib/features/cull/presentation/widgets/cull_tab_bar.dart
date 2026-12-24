@@ -1,5 +1,6 @@
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 
@@ -86,6 +87,7 @@ class _OpenFolderButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     // Only offer recents that aren't already open in a tab.
     final recent = [
       for (final path in recentFolders)
@@ -94,7 +96,7 @@ class _OpenFolderButton extends StatelessWidget {
     if (recent.isEmpty) {
       return IconButton(
         onPressed: onNew,
-        tooltip: 'Open another folder',
+        tooltip: l10n.tabBarOpenAnotherTooltip,
         iconSize: 18,
         icon: const Icon(Icons.add, color: AppColors.textSecondary),
       );
@@ -103,7 +105,7 @@ class _OpenFolderButton extends StatelessWidget {
       builder: (context, controller, _) => IconButton(
         onPressed: () =>
             controller.isOpen ? controller.close() : controller.open(),
-        tooltip: 'Open folder / recent',
+        tooltip: l10n.tabBarOpenOrRecentTooltip,
         iconSize: 18,
         icon: const Icon(Icons.add, color: AppColors.textSecondary),
       ),
@@ -111,7 +113,7 @@ class _OpenFolderButton extends StatelessWidget {
         MenuItemButton(
           leadingIcon: const Icon(Icons.folder_open, size: 16),
           onPressed: () => unawaitedOpen(onNew),
-          child: const Text('Open folder…'),
+          child: Text(l10n.tabBarOpenFolderEllipsis),
         ),
         const Divider(height: 1),
         for (final path in recent)

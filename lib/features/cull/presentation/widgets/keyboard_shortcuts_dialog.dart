@@ -5,6 +5,8 @@ import 'package:cullimingo/core/format/shortcut_labels.dart';
 import 'package:cullimingo/features/cull/domain/cull_shortcuts.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/keyboard_shortcuts_editor.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -92,6 +94,53 @@ List<({String keys, String does})> get kFixedShortcuts => [
   (keys: '?', does: 'Show this list'),
 ];
 
+/// Localized action groups for display in the cheat sheet and editor.
+List<({String title, List<CullAction> actions})> localizedShortcutActionGroups(
+  AppLocalizations l10n,
+) => [
+  (
+    title: l10n.shortcutGroupRateFlagLabel,
+    actions: kShortcutActionGroups[0].actions,
+  ),
+  (
+    title: l10n.shortcutGroupViewSelect,
+    actions: kShortcutActionGroups[1].actions,
+  ),
+  (
+    title: l10n.shortcutGroupLoupeOverlays,
+    actions: kShortcutActionGroups[2].actions,
+  ),
+];
+
+/// Localized fixed (non-rebindable) shortcuts shown for reference.
+List<({String keys, String does})> localizedFixedShortcuts(
+  AppLocalizations l10n,
+) => [
+  (keys: '← ↑ → ↓', does: l10n.shortcutFixedMoveFocus),
+  (keys: l10n.shortcutKeyHomeEnd, does: l10n.shortcutFixedFirstLastPhoto),
+  (keys: l10n.shortcutKeyPageUpDown, does: l10n.shortcutFixedPageUpDown),
+  (keys: l10n.shortcutKeyDoubleClick, does: l10n.shortcutFixedDoubleClick),
+  (keys: l10n.shortcutKeyEnter, does: l10n.shortcutFixedEnterLoupe),
+  (keys: '[  ]', does: l10n.shortcutFixedPrevNextLoupe),
+  (keys: 'Esc', does: l10n.shortcutFixedEsc),
+  (keys: modShortcut('O'), does: l10n.topBarOpenFolder),
+  (keys: modShortcut('T'), does: l10n.shortcutFixedNewTab),
+  (keys: modShortcut('W'), does: l10n.shortcutFixedCloseTab),
+  (keys: modShortcut('A'), does: l10n.shortcutFixedSelectAll),
+  (keys: modShortcut('R'), does: l10n.shortcutFixedRefreshFolder),
+  (keys: modShortcut('F'), does: l10n.shortcutFixedFindByFilename),
+  (keys: modShortcut('S'), does: l10n.shortcutFixedExport),
+  (keys: modShortcut('Z'), does: l10n.shortcutFixedUndoMark),
+  (keys: modShortcut('Z', shift: true), does: l10n.shortcutFixedRedoMark),
+  (keys: modShortcut('Backspace'), does: l10n.shortcutFixedDeleteRejected),
+  (keys: modShortcut('Enter'), does: l10n.shortcutFixedMetadataSaveNext),
+  (
+    keys: modShortcut('Enter', shift: true),
+    does: l10n.shortcutFixedMetadataPrev,
+  ),
+  (keys: '?', does: l10n.shortcutFixedShowThisList),
+];
+
 /// Shows the keyboard-shortcuts cheat sheet (live bindings). Pass [firstRun]
 /// for the auto-shown welcome variant (intro line + a single "Got it" button).
 void showKeyboardShortcuts(BuildContext context, {bool firstRun = false}) {
@@ -111,9 +160,12 @@ class _KeyboardShortcutsDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final shortcuts = ref.watch(cullShortcutsControllerProvider);
     return AlertDialog(
-      title: Text(firstRun ? 'Welcome to Cullimingo' : 'Keyboard shortcuts'),
+      title: Text(
+        firstRun ? l10n.shortcutsWelcomeTitle : l10n.shortcutsDialogTitle,
+      ),
       // First run: a short essentials list so a newcomer isn't buried under the
       // full keymap on launch — the whole list is one `?` away. The `?` cheat
       // sheet stays the two-column reference (rebindable cull keys left,
@@ -122,15 +174,16 @@ class _KeyboardShortcutsDialog extends ConsumerWidget {
         width: firstRun ? 420 : 680,
         child: SingleChildScrollView(
           child: firstRun
-              ? _firstRunEssentials(shortcuts)
+              ? _firstRunEssentials(l10n, shortcuts)
               : Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Left: rebindable cull keys (short — a narrow key column).
                     Expanded(
                       child: _shortcutColumn(
+                        l10n,
                         shortcuts,
-                        groups: kShortcutActionGroups,
+                        groups: localizedShortcutActionGroups(l10n),
                         keyWidth: 108,
                       ),
                     ),
@@ -138,6 +191,7 @@ class _KeyboardShortcutsDialog extends ConsumerWidget {
                     // Right: fixed navigation/app keys (long modifier combos).
                     Expanded(
                       child: _shortcutColumn(
+                        l10n,
                         shortcuts,
                         groups: const [],
                         includeFixed: true,
@@ -152,7 +206,7 @@ class _KeyboardShortcutsDialog extends ConsumerWidget {
           ? [
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Got it'),
+                child: Text(l10n.commonGotIt),
               ),
             ]
           : [
@@ -161,11 +215,11 @@ class _KeyboardShortcutsDialog extends ConsumerWidget {
                   Navigator.of(context).pop();
                   showShortcutEditor(context);
                 },
-                child: const Text('Customize…'),
+                child: Text(l10n.shortcutsCustomizeButton),
               ),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Close'),
+                child: Text(l10n.commonClose),
               ),
             ],
     );
@@ -173,40 +227,40 @@ class _KeyboardShortcutsDialog extends ConsumerWidget {
 
   // The trimmed first-run welcome: just enough keys to start culling, using
   // the live bindings. Everything else (and rebinding) is behind `?`.
-  Widget _firstRunEssentials(CullShortcuts shortcuts) {
-    String k(CullAction a) => keyDisplayLabel(shortcuts.keyFor(a));
+  Widget _firstRunEssentials(AppLocalizations l10n, CullShortcuts shortcuts) {
+    String k(CullAction a) =>
+        localizedKeyDisplayLabel(l10n, shortcuts.keyFor(a));
     final rows = <({String keys, String does})>[
-      (keys: '← ↑ → ↓', does: 'Move between photos'),
+      (keys: '← ↑ → ↓', does: l10n.shortcutsWelcomeMove),
       (
         keys: '${k(CullAction.rate1)} – ${k(CullAction.rate5)}',
-        does: 'Rate 1–5 stars',
+        does: l10n.shortcutsWelcomeRate,
       ),
       (
         keys: '${k(CullAction.pick)}   ${k(CullAction.reject)}',
-        does: 'Pick / reject',
+        does: l10n.shortcutsWelcomePickReject,
       ),
       (
         keys: '${k(CullAction.colorRed)} – ${k(CullAction.colorBlue)}',
-        does: 'Colour labels',
+        does: l10n.shortcutsWelcomeColors,
       ),
-      (keys: k(CullAction.select), does: 'Add to selection'),
-      (keys: k(CullAction.loupe), does: 'Open the loupe'),
+      (keys: k(CullAction.select), does: l10n.shortcutsWelcomeSelect),
+      (keys: k(CullAction.loupe), does: l10n.shortcutsWelcomeLoupe),
     ];
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          'Culling here is keyboard-first. The essentials to get going:',
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+        Text(
+          l10n.shortcutsWelcomeIntro,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
         ),
         const SizedBox(height: AppSpacing.md),
         for (final r in rows) _Row(keys: r.keys, does: r.does, keyWidth: 108),
         const SizedBox(height: AppSpacing.lg),
-        const Text(
-          'Press ? any time for the full list — and rebind anything under '
-          'Settings.',
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+        Text(
+          l10n.shortcutsWelcomeFooter,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
         ),
       ],
     );
@@ -216,6 +270,7 @@ class _KeyboardShortcutsDialog extends ConsumerWidget {
   // rebindable rows), optionally followed by the fixed navigation/app section.
   // [keyWidth] sizes the key-cap column so keys and descriptions align.
   Widget _shortcutColumn(
+    AppLocalizations l10n,
     CullShortcuts shortcuts, {
     required List<({String title, List<CullAction> actions})> groups,
     required double keyWidth,
@@ -229,14 +284,14 @@ class _KeyboardShortcutsDialog extends ConsumerWidget {
           _Header(group.title),
           for (final a in group.actions)
             _Row(
-              keys: keyDisplayLabel(shortcuts.keyFor(a)),
-              does: a.label,
+              keys: localizedKeyDisplayLabel(l10n, shortcuts.keyFor(a)),
+              does: a.localizedLabel(l10n),
               keyWidth: keyWidth,
             ),
         ],
         if (includeFixed) ...[
-          const _Header('Navigation & app'),
-          for (final s in kFixedShortcuts)
+          _Header(l10n.shortcutGroupNavigationApp),
+          for (final s in localizedFixedShortcuts(l10n))
             _Row(keys: s.keys, does: s.does, keyWidth: keyWidth),
         ],
       ],

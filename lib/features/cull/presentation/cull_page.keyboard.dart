@@ -57,13 +57,21 @@ mixin _CullKeyboard on _CullJobs {
   }
 
   Future<void> _undoMarks() async {
-    final undone = await ref.read(cullControllerProvider.notifier).undo();
-    _notify(undone == null ? 'Nothing to undo' : 'Undid $undone');
+    final undone = await ref.read(cullControllerProvider.notifier).undoEntry();
+    if (!mounted) return;
+    final l10n = context.l10n;
+    _notify(
+      undone == null ? l10n.noticeNothingToUndo : undone.localizedUndid(l10n),
+    );
   }
 
   Future<void> _redoMarks() async {
-    final redone = await ref.read(cullControllerProvider.notifier).redo();
-    _notify(redone == null ? 'Nothing to redo' : 'Redid $redone');
+    final redone = await ref.read(cullControllerProvider.notifier).redoEntry();
+    if (!mounted) return;
+    final l10n = context.l10n;
+    _notify(
+      redone == null ? l10n.noticeNothingToRedo : redone.localizedRedid(l10n),
+    );
   }
 
   void _showShortcuts() => showKeyboardShortcuts(context);
@@ -110,11 +118,12 @@ mixin _CullKeyboard on _CullJobs {
       } else {
         filter.cycleFileType();
       }
+      final l10n = context.l10n;
       final type = ref.read(photoFilterControllerProvider).fileType;
       _notify(switch (type) {
-        FileTypeFilter.all => 'Showing all files',
-        FileTypeFilter.raw => 'Showing RAW only',
-        FileTypeFilter.jpeg => 'Showing JPEG only',
+        FileTypeFilter.all => l10n.noticeShowingAllFiles,
+        FileTypeFilter.raw => l10n.noticeShowingRawOnly,
+        FileTypeFilter.jpeg => l10n.noticeShowingJpegOnly,
       });
       return KeyEventResult.handled;
     }
@@ -126,16 +135,17 @@ mixin _CullKeyboard on _CullJobs {
         !HardwareKeyboard.instance.isControlPressed &&
         fileTypeAction == CullAction.stackBrackets) {
       if (event is KeyRepeatEvent) return KeyEventResult.handled;
+      final l10n = context.l10n;
       if (ref.read(bracketGroupsProvider).referenceIds.isEmpty &&
           !ref.read(photoFilterControllerProvider).collapseBrackets) {
-        _notify('No exposure brackets in this folder');
+        _notify(l10n.noticeNoExposureBrackets);
         return KeyEventResult.handled;
       }
       ref.read(photoFilterControllerProvider.notifier).toggleCollapseBrackets();
       _notify(
         ref.read(photoFilterControllerProvider).collapseBrackets
-            ? 'Brackets stacked: one photo per bracket'
-            : 'Showing every bracket frame',
+            ? l10n.noticeBracketsStacked
+            : l10n.noticeShowingEveryBracketFrame,
       );
       return KeyEventResult.handled;
     }
@@ -445,7 +455,7 @@ mixin _CullKeyboard on _CullJobs {
         if (selected.contains(p.id)) p.id,
     ];
     if (ordered.length < 2) {
-      _notify('Select 2+ photos to compare', kind: NoticeKind.warning);
+      _notify(context.l10n.noticeSelectTwoToCompare, kind: NoticeKind.warning);
       return;
     }
     final focused = ref.read(cullControllerProvider).focusedId;
@@ -463,7 +473,7 @@ mixin _CullKeyboard on _CullJobs {
     if (focusedId == null) return;
     final group = ref.read(effectiveGroupsProvider).groupOf(focusedId);
     if (group.length < 2) {
-      _notify('This photo isn’t part of a group', kind: NoticeKind.warning);
+      _notify(context.l10n.noticePhotoNotInGroup, kind: NoticeKind.warning);
       return;
     }
     setState(() {

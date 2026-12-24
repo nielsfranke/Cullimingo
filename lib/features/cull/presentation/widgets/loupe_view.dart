@@ -26,6 +26,8 @@ import 'package:cullimingo/features/metadata/domain/crop_rect.dart';
 import 'package:cullimingo/features/metadata/presentation/darktable_badge.dart';
 import 'package:cullimingo/features/metadata/presentation/iptc_editor_dialog.dart';
 import 'package:cullimingo/features/metadata/presentation/keyword_dialog.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:cullimingo/shared/widgets/file_path.dart';
 import 'package:flutter/gestures.dart';
@@ -693,19 +695,19 @@ class _LoupeViewState extends ConsumerState<LoupeView>
     return completer.future;
   }
 
-  Widget _brokenImage() => const Center(
+  Widget _brokenImage(BuildContext context) => Center(
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
+        const Icon(
           Icons.broken_image_outlined,
           color: AppColors.textSecondary,
           size: 56,
         ),
-        SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.sm),
         Text(
-          'Can’t display this file',
-          style: TextStyle(color: AppColors.textSecondary),
+          context.l10n.loupeCantDisplayFile,
+          style: const TextStyle(color: AppColors.textSecondary),
         ),
       ],
     ),
@@ -904,7 +906,7 @@ class _LoupeViewState extends ConsumerState<LoupeView>
                               iconSize: 64,
                               onPressed: () =>
                                   unawaited(openExternally(photo.path)),
-                              tooltip: 'Open in system player',
+                              tooltip: context.l10n.loupeOpenInSystemPlayer,
                               icon: const Icon(Icons.play_circle_fill_rounded),
                               color: Colors.white70,
                             ),
@@ -937,8 +939,8 @@ class _LoupeViewState extends ConsumerState<LoupeView>
                                   onPressed: () =>
                                       setState(() => _showCrop = !_showCrop),
                                   tooltip: _showCrop
-                                      ? 'Hide crop outline'
-                                      : 'Show crop outline',
+                                      ? context.l10n.loupeHideCropOutline
+                                      : context.l10n.loupeShowCropOutline,
                                   icon: Icon(
                                     _showCrop
                                         ? Icons.crop_rounded
@@ -953,7 +955,7 @@ class _LoupeViewState extends ConsumerState<LoupeView>
                                 ),
                               IconButton(
                                 onPressed: widget.onClose,
-                                tooltip: 'Close loupe (Esc)',
+                                tooltip: context.l10n.loupeCloseTooltip,
                                 icon: const Icon(Icons.close_rounded),
                                 color: AppColors.textPrimary,
                                 style: IconButton.styleFrom(
@@ -1083,7 +1085,8 @@ class _LoupeViewState extends ConsumerState<LoupeView>
                     filterQuality: _zoom.isPixelExact(_scale)
                         ? FilterQuality.none
                         : FilterQuality.medium,
-                    errorBuilder: (context, error, stack) => _brokenImage(),
+                    errorBuilder: (context, error, stack) =>
+                        _brokenImage(context),
                   ),
                   if (clippingImage != null)
                     Positioned.fill(
@@ -1335,7 +1338,9 @@ class _LoupeToolbar extends StatelessWidget {
           ),
           IconButton(
             onPressed: onToggleFilmstrip,
-            tooltip: filmstripOpen ? 'Hide filmstrip' : 'Show filmstrip',
+            tooltip: filmstripOpen
+                ? context.l10n.loupeHideFilmstrip
+                : context.l10n.loupeShowFilmstrip,
             icon: Icon(
               Icons.view_carousel_outlined,
               size: 18,
@@ -1344,7 +1349,9 @@ class _LoupeToolbar extends StatelessWidget {
           ),
           IconButton(
             onPressed: onToggleInspector,
-            tooltip: inspectorOpen ? 'Hide info (I)' : 'Show info (I)',
+            tooltip: inspectorOpen
+                ? context.l10n.topBarHideInfoTooltip
+                : context.l10n.topBarShowInfoTooltip,
             icon: Icon(
               Icons.info_outline,
               size: 18,
@@ -1393,9 +1400,10 @@ class _AnalysisMenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final anyOpen = histogramOpen || clippingOpen || peakingOpen;
     return PopupMenuButton<_AnalysisToggle>(
-      tooltip: 'Analysis overlays',
+      tooltip: l10n.loupeAnalysisOverlaysTooltip,
       popUpAnimationStyle: kMenuAnimationStyle,
       icon: Icon(
         Icons.insights_rounded,
@@ -1416,17 +1424,17 @@ class _AnalysisMenuButton extends StatelessWidget {
         CheckedPopupMenuItem(
           value: _AnalysisToggle.histogram,
           checked: histogramOpen,
-          child: const Text('Histogram'),
+          child: Text(context.l10n.loupeOverlayHistogram),
         ),
         CheckedPopupMenuItem(
           value: _AnalysisToggle.clipping,
           checked: clippingOpen,
-          child: const Text('Clipping warnings'),
+          child: Text(context.l10n.loupeOverlayClipping),
         ),
         CheckedPopupMenuItem(
           value: _AnalysisToggle.peaking,
           checked: peakingOpen,
-          child: const Text('Focus peaking'),
+          child: Text(context.l10n.loupeOverlayFocusPeaking),
         ),
       ],
     );
@@ -1474,7 +1482,11 @@ class _ZoomControls extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _PresetButton(label: 'Fit', active: atFit, onTap: onFit),
+        _PresetButton(
+          label: context.l10n.loupeZoomFit,
+          active: atFit,
+          onTap: onFit,
+        ),
         const SizedBox(width: AppSpacing.xs),
         // Narrower since the 50% / 200% presets joined (GitHub #24), so the
         // toolbar still fits a 1280-px window; the presets and keys cover the
@@ -1601,15 +1613,16 @@ class _MarkFlashContent extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 18),
-        child: _body(),
+        child: _body(context),
       ),
     );
   }
 
-  Widget _body() {
+  Widget _body(BuildContext context) {
+    final l10n = context.l10n;
     final rating = flash.rating;
     if (rating != null) {
-      if (rating == 0) return const _FlashLabel('No rating');
+      if (rating == 0) return _FlashLabel(l10n.loupeFlashNoRating);
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1625,21 +1638,23 @@ class _MarkFlashContent extends StatelessWidget {
     final flag = flash.flag;
     if (flag != null) {
       return switch (flag) {
-        PickFlag.pick => const _FlashLabel(
-          'Pick',
+        PickFlag.pick => _FlashLabel(
+          l10n.cullToolbarPick,
           icon: Icons.check_circle_rounded,
           color: AppColors.labelGreen,
         ),
-        PickFlag.reject => const _FlashLabel(
-          'Rejected',
+        PickFlag.reject => _FlashLabel(
+          l10n.loupeFlashRejected,
           icon: Icons.cancel_rounded,
           color: AppColors.labelRed,
         ),
-        PickFlag.none => const _FlashLabel('Flag cleared'),
+        PickFlag.none => _FlashLabel(l10n.loupeFlashFlagCleared),
       };
     }
     final color = flash.color!;
-    if (color == ColorLabel.none) return const _FlashLabel('Colour cleared');
+    if (color == ColorLabel.none) {
+      return _FlashLabel(l10n.loupeFlashColorCleared);
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -1649,7 +1664,7 @@ class _MarkFlashContent extends StatelessWidget {
           decoration: BoxDecoration(color: color.color, shape: BoxShape.circle),
         ),
         const SizedBox(width: AppSpacing.sm),
-        _FlashLabel(color.displayName),
+        _FlashLabel(color.localizedName(l10n)),
       ],
     );
   }

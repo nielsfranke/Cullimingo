@@ -55,7 +55,7 @@ mixin _CullJobs on _CullSelections {
         if (photo.flag == PickFlag.reject) photo,
     ];
     if (rejects.isEmpty) {
-      _notify('No rejected photos in this folder');
+      _notify(context.l10n.noticeNoRejectedPhotos);
       return;
     }
     final confirmed = await showDeleteRejectsDialog(
@@ -164,19 +164,22 @@ mixin _CullJobs on _CullSelections {
       _notify(error, kind: NoticeKind.warning);
       return;
     }
-    String count(int n) => '$n ${n == 1 ? 'photo' : 'photos'}';
+    final l10n = context.l10n;
     _notify(
       [
         if (trashed.deleted > 0 || fellBack == 0)
-          'Moved ${count(trashed.deleted)} to the Trash',
+          l10n.noticeMovedToTrash(trashed.deleted),
         if (fellBack > 0)
           switch (fallback!) {
-            TrashFallback.rejectedFolder =>
-              'Moved ${count(fellBack)} to $kRejectedFolderName',
-            TrashFallback.deletePermanently =>
-              'Deleted ${count(fellBack)} permanently',
+            TrashFallback.rejectedFolder => l10n.noticeMovedToRejectedFolder(
+              fellBack,
+              kRejectedFolderName,
+            ),
+            TrashFallback.deletePermanently => l10n.noticeDeletedPermanently(
+              fellBack,
+            ),
           },
-        if (failed.isNotEmpty) '${failed.length} failed',
+        if (failed.isNotEmpty) l10n.noticeFailedCount(failed.length),
       ].join(' · '),
       kind: failed.isEmpty ? NoticeKind.success : NoticeKind.warning,
     );
@@ -233,7 +236,7 @@ mixin _CullJobs on _CullSelections {
     } on FileSystemException {
       if (mounted) {
         _notify(
-          'Cannot check all sidecars. Check folder access before renaming.',
+          context.l10n.noticeRenameCannotCheckSidecars,
           kind: NoticeKind.warning,
         );
       }
@@ -255,11 +258,12 @@ mixin _CullJobs on _CullSelections {
       });
     }
     if (!mounted) return;
+    final l10n = context.l10n;
     final summary = RenameSummary(results);
     final parts = [
-      'Renamed ${summary.renamed} photo(s)',
-      if (summary.unchanged > 0) '${summary.unchanged} unchanged',
-      if (summary.failed > 0) '${summary.failed} failed',
+      l10n.noticeRenamedPhotos(summary.renamed),
+      if (summary.unchanged > 0) l10n.noticeUnchangedCount(summary.unchanged),
+      if (summary.failed > 0) l10n.noticeFailedCount(summary.failed),
     ];
     _notify(
       parts.join(' · '),
@@ -307,13 +311,15 @@ mixin _CullJobs on _CullSelections {
       await openInApp(editor.path, paths);
       if (mounted) {
         _notify(
-          'Opening ${paths.length} photo${paths.length == 1 ? '' : 's'} in '
-          '${editor.label}',
+          context.l10n.noticeOpeningInEditor(paths.length, editor.label),
         );
       }
     } on Object catch (e) {
       if (mounted) {
-        _notify('Couldn’t open ${editor.label}: $e', kind: NoticeKind.warning);
+        _notify(
+          context.l10n.noticeCouldNotOpenEditor(editor.label, '$e'),
+          kind: NoticeKind.warning,
+        );
       }
     }
   }
@@ -324,10 +330,7 @@ mixin _CullJobs on _CullSelections {
     final editors = await ref.read(sendToEditorsProvider.future);
     if (!mounted) return;
     if (editors.isEmpty) {
-      _notify(
-        'No editors configured yet — add one in Settings',
-        kind: NoticeKind.warning,
-      );
+      _notify(context.l10n.noticeNoEditorsConfigured, kind: NoticeKind.warning);
       return;
     }
     await _sendTo(editors.first);
@@ -386,8 +389,9 @@ mixin _CullJobs on _CullSelections {
     if (!mounted) return;
     _gridFocus.requestFocus();
     if (changed != null) {
+      final l10n = context.l10n;
       _notify(
-        'Performance set to ${changed.label} — restart Cullimingo to apply',
+        l10n.noticePerformanceChanged(changed.localizedLabel(l10n)),
         kind: NoticeKind.warning,
       );
     }
@@ -401,7 +405,10 @@ mixin _CullJobs on _CullSelections {
     final importId = ref.read(currentImportProvider);
     final photos = ref.read(photosProvider).value ?? const <Photo>[];
     if (importId == null || photos.length < 2) {
-      _notify('Open a folder with photos first', kind: NoticeKind.warning);
+      _notify(
+        context.l10n.noticeOpenFolderWithPhotosFirst,
+        kind: NoticeKind.warning,
+      );
       return;
     }
     // Ask how aggressively to group before doing the (heavier) hashing pass.
@@ -417,6 +424,6 @@ mixin _CullJobs on _CullSelections {
     final importId = ref.read(currentImportProvider);
     if (importId == null) return;
     ref.read(similarGroupsProvider.notifier).clearFor(importId);
-    _notify('Cleared similar grouping');
+    _notify(context.l10n.noticeClearedSimilar);
   }
 }

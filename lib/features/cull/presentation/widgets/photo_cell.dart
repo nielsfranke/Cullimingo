@@ -4,6 +4,7 @@ import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/core/db/database.dart';
 import 'package:cullimingo/core/files/supported_files.dart';
 import 'package:cullimingo/features/cull/domain/thumbnail_decode.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:cullimingo/shared/widgets/color_dot.dart';
 import 'package:cullimingo/shared/widgets/file_path.dart';
@@ -199,13 +200,12 @@ class _PhotoCellState extends State<PhotoCell> {
         // A sidecar edited outside Cullimingo clashed with a local change; the
         // newer side won (last-writer-wins) — flag it so the user can review.
         if (photo.xmpConflict)
-          const Positioned(
+          Positioned(
             top: AppSpacing.xs,
             right: AppSpacing.xs,
             child: Tooltip(
-              message:
-                  'Sidecar changed outside Cullimingo (resolved newest-wins)',
-              child: Icon(
+              message: context.l10n.photoCellXmpConflictTooltip,
+              child: const Icon(
                 Icons.sync_problem_rounded,
                 size: 18,
                 color: AppColors.labelYellow,
@@ -347,9 +347,9 @@ class _PhotoCellState extends State<PhotoCell> {
           Positioned(
             bottom: AppSpacing.sm - 1,
             right: _cropBadgeRight,
-            child: const Tooltip(
-              message: 'Cropped in Lightroom / Camera Raw',
-              child: Icon(
+            child: Tooltip(
+              message: context.l10n.photoCellCroppedTooltip,
+              child: const Icon(
                 Icons.crop_rounded,
                 size: 13,
                 color: Colors.white70,
@@ -376,19 +376,19 @@ class _PhotoCellState extends State<PhotoCell> {
                     if (widget.onRotateLeft != null)
                       _HoverAction(
                         icon: Icons.rotate_left_rounded,
-                        tooltip: 'Rotate left',
+                        tooltip: context.l10n.cullToolbarRotateLeft,
                         onTap: widget.onRotateLeft!,
                       ),
                     if (widget.onRotateRight != null)
                       _HoverAction(
                         icon: Icons.rotate_right_rounded,
-                        tooltip: 'Rotate right',
+                        tooltip: context.l10n.cullToolbarRotateRight,
                         onTap: widget.onRotateRight!,
                       ),
                     if (widget.onEditMetadata != null)
                       _HoverAction(
                         icon: Icons.edit_note_rounded,
-                        tooltip: 'Edit metadata',
+                        tooltip: context.l10n.photoCellEditMetadataTooltip,
                         onTap: widget.onEditMetadata!,
                       ),
                   ],

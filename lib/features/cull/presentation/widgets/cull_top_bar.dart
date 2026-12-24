@@ -9,6 +9,8 @@ import 'package:cullimingo/features/filter/domain/photo_sort.dart';
 import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:cullimingo/features/handoff/domain/external_editor.dart';
 import 'package:cullimingo/features/handoff/presentation/send_to_button.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -181,6 +183,7 @@ class CullTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       height: 52,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
@@ -190,9 +193,9 @@ class CullTopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Text(
-            'Library',
-            style: TextStyle(
+          Text(
+            l10n.topBarLibrary,
+            style: const TextStyle(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w600,
             ),
@@ -200,7 +203,7 @@ class CullTopBar extends StatelessWidget {
           const SizedBox(width: AppSpacing.md),
           if (count > 0) ...[
             Text(
-              '$count photos',
+              l10n.topBarPhotoCount(count),
               style: const TextStyle(color: AppColors.textSecondary),
             ),
             const SizedBox(width: AppSpacing.md),
@@ -243,15 +246,17 @@ class CullTopBar extends StatelessWidget {
                     if (onFind != null)
                       IconButton(
                         onPressed: onFind,
-                        tooltip: 'Find by filename (${modShortcut('F')})',
+                        tooltip: l10n.topBarFindByFilenameTooltip(
+                          modShortcut('F'),
+                        ),
                         icon: const Icon(Icons.search, size: 18),
                       ),
                     if (onToggleInspector != null)
                       IconButton(
                         onPressed: onToggleInspector,
                         tooltip: inspectorOpen
-                            ? 'Hide info (I)'
-                            : 'Show info (I)',
+                            ? l10n.topBarHideInfoTooltip
+                            : l10n.topBarShowInfoTooltip,
                         icon: Icon(
                           Icons.info_outline,
                           size: 18,
@@ -280,8 +285,8 @@ class CullTopBar extends StatelessWidget {
                   IconButton(
                     onPressed: () => onIncludeSubfolders(!includeSubfolders),
                     tooltip: includeSubfolders
-                        ? 'Open folder: including sub-folders'
-                        : 'Open folder: top level only',
+                        ? l10n.topBarSubfoldersIncludedTooltip
+                        : l10n.topBarSubfoldersTopOnlyTooltip,
                     icon: Icon(
                       Icons.account_tree_outlined,
                       size: 18,
@@ -294,27 +299,27 @@ class CullTopBar extends StatelessWidget {
                   TextButton.icon(
                     onPressed: onIngest,
                     icon: const Icon(Icons.sd_card, size: 18),
-                    label: const Text('Import'),
+                    label: Text(l10n.commonImport),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Tooltip(
-                    message: 'Open folder (${modShortcut('O')})',
+                    message: l10n.topBarOpenFolderTooltip(modShortcut('O')),
                     child: FilledButton.icon(
                       onPressed: onOpenFolder,
                       icon: const Icon(Icons.folder_open, size: 18),
-                      label: const Text('Open folder'),
+                      label: Text(l10n.topBarOpenFolder),
                     ),
                   ),
                   const _BarDivider(),
                   // App-level group (always reachable, even with no folder).
                   IconButton(
                     onPressed: onShortcuts,
-                    tooltip: 'Keyboard shortcuts (?)',
+                    tooltip: l10n.topBarShortcutsTooltip,
                     icon: const Icon(Icons.keyboard_outlined, size: 18),
                   ),
                   IconButton(
                     onPressed: () => unawaited(onSettings()),
-                    tooltip: 'Settings',
+                    tooltip: l10n.settingsTitle,
                     icon: const Icon(Icons.settings_outlined, size: 18),
                   ),
                   // Keep the check in folders with only sidecars.
@@ -326,9 +331,9 @@ class CullTopBar extends StatelessWidget {
                     // full-screen barrier over the button, which swallows
                     // that second click.
                     MenuAnchor(
-                      menuChildren: _moreMenuChildren(),
+                      menuChildren: _moreMenuChildren(l10n),
                       builder: (context, controller, child) => IconButton(
-                        tooltip: 'More',
+                        tooltip: l10n.topBarMoreTooltip,
                         icon: const Icon(Icons.more_vert, size: 18),
                         onPressed: () => controller.isOpen
                             ? controller.close()
@@ -350,14 +355,14 @@ class CullTopBar extends StatelessWidget {
   /// group, so the long action list scans instead of reading as a flat
   /// grab-bag. Each entry only appears when its callback is wired (a folder
   /// is open).
-  List<Widget> _moreMenuChildren() {
+  List<Widget> _moreMenuChildren(AppLocalizations l10n) {
     MenuItemButton item(String label, VoidCallback onPressed) =>
         MenuItemButton(onPressed: onPressed, child: Text(label));
     final groups = <List<Widget>>[
       [
-        if (onCompare != null) item('Compare selected (C)', onCompare!),
+        if (onCompare != null) item(l10n.moreCompareSelected, onCompare!),
         if (onExpandBrackets != null)
-          item('Expand selection to bracket (G)', onExpandBrackets!),
+          item(l10n.moreExpandBrackets, onExpandBrackets!),
         // A mode toggle (mirrors the Settings checkbox), kept open on click so
         // its checkmark flips in place.
         if (onTogglePropagateMarks != null)
@@ -365,49 +370,51 @@ class CullTopBar extends StatelessWidget {
             value: propagateMarksToStack,
             closeOnActivate: false,
             onChanged: (_) => onTogglePropagateMarks!(),
-            child: const Text('Apply marks to whole bracket'),
+            child: Text(l10n.moreApplyMarksToBracket),
           ),
         if (onTogglePropagateMarksToPair != null)
           CheckboxMenuButton(
             value: propagateMarksToPair,
             closeOnActivate: false,
             onChanged: (_) => onTogglePropagateMarksToPair!(),
-            child: const Text('Apply marks to RAW+JPEG pair'),
+            child: Text(l10n.moreApplyMarksToPair),
           ),
         if (onFindSimilar != null)
-          item('Find similar photos', () => unawaited(onFindSimilar!())),
+          item(l10n.moreFindSimilar, () => unawaited(onFindSimilar!())),
         if (onClearSimilar != null)
-          item('Clear similar grouping', onClearSimilar!),
+          item(l10n.moreClearSimilar, onClearSimilar!),
       ],
       [
-        if (onEditKeywords != null) item('Edit keywords (K)', onEditKeywords!),
-        if (onEditMetadata != null) item('Edit metadata (M)', onEditMetadata!),
+        if (onEditKeywords != null)
+          item(l10n.moreEditKeywords, onEditKeywords!),
+        if (onEditMetadata != null)
+          item(l10n.moreEditMetadata, onEditMetadata!),
         if (onApplyTemplate != null)
-          item('Apply metadata template (T)', onApplyTemplate!),
-        if (onGeocode != null) item('Fill location from GPS', onGeocode!),
+          item(l10n.moreApplyTemplate, onApplyTemplate!),
+        if (onGeocode != null) item(l10n.moreFillLocationFromGps, onGeocode!),
       ],
       [
         if (onImport != null)
-          item('Import selection list…', () => unawaited(onImport!())),
+          item(l10n.moreImportSelectionList, () => unawaited(onImport!())),
         if (onContactSheet != null)
-          item('ContactSheet…', () => unawaited(onContactSheet!())),
+          item(l10n.moreContactSheet, () => unawaited(onContactSheet!())),
       ],
       [
         if (onRefresh != null)
           item(
-            'Refresh folder (${modShortcut('R')})',
+            l10n.moreRefreshFolder(modShortcut('R')),
             () => unawaited(onRefresh!()),
           ),
         if (onResync != null)
-          item('Re-sync sidecars from disk', () => unawaited(onResync!())),
+          item(l10n.moreResyncSidecars, () => unawaited(onResync!())),
         if (onFindOrphanedXmps != null)
           item(
-            'Find orphaned XMP files…',
+            l10n.moreFindOrphanedXmps,
             () => unawaited(onFindOrphanedXmps!()),
           ),
         if (onEmbedMarksInJpegs != null)
           item(
-            'Write marks into JPEG files…',
+            l10n.moreWriteMarksIntoJpegs,
             () => unawaited(onEmbedMarksInJpegs!()),
           ),
       ],
@@ -415,7 +422,7 @@ class CullTopBar extends StatelessWidget {
       [
         if (onDeleteRejects != null)
           item(
-            'Delete rejected photos… (${modShortcut('Backspace')})',
+            l10n.moreDeleteRejected(modShortcut('Backspace')),
             onDeleteRejects!,
           ),
       ],
@@ -451,13 +458,14 @@ class _SortButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final sort = ref.watch(photoSortControllerProvider);
     final notifier = ref.read(photoSortControllerProvider.notifier);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         PopupMenuButton<PhotoSortKey>(
-          tooltip: 'Sort by',
+          tooltip: l10n.sortByTooltip,
           popUpAnimationStyle: kMenuAnimationStyle,
           onSelected: notifier.setKey,
           itemBuilder: (context) => [
@@ -465,7 +473,7 @@ class _SortButton extends ConsumerWidget {
               CheckedPopupMenuItem(
                 value: key,
                 checked: key == sort.key,
-                child: Text(key.label),
+                child: Text(key.localizedLabel(context.l10n)),
               ),
           ],
           child: Padding(
@@ -483,7 +491,7 @@ class _SortButton extends ConsumerWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Text(
-                  sort.key.label,
+                  sort.key.localizedLabel(l10n),
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 13,
@@ -500,7 +508,9 @@ class _SortButton extends ConsumerWidget {
         ),
         IconButton(
           onPressed: notifier.toggleDirection,
-          tooltip: sort.ascending ? 'Ascending' : 'Descending',
+          tooltip: sort.ascending
+              ? l10n.sortAscendingTooltip
+              : l10n.sortDescendingTooltip,
           icon: Icon(
             sort.ascending ? Icons.arrow_upward : Icons.arrow_downward,
             size: 16,
@@ -521,10 +531,11 @@ class _SyncIndicator extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final pending = ref.watch(sidecarSyncProvider);
     if (pending == 0) return const SizedBox.shrink();
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(left: AppSpacing.md),
       child: Tooltip(
-        message: 'Writing marks to XMP sidecars',
+        message: l10n.syncIndicatorTooltip,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -535,7 +546,7 @@ class _SyncIndicator extends ConsumerWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             Text(
-              'Syncing $pending…',
+              l10n.syncIndicatorText(pending),
               style: const TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12,
@@ -571,11 +582,12 @@ class _SavedSelectionsButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final saved =
         ref.watch(savedSelectionsProvider).value ?? const <SavedSelection>[];
     final hasSaved = saved.isNotEmpty;
     return PopupMenuButton<Object>(
-      tooltip: 'Saved selections',
+      tooltip: l10n.savedSelectionsTooltip,
       popUpAnimationStyle: kMenuAnimationStyle,
       // A small accent dot when saved selections exist — present-or-not is all
       // we need, and a dot stays legible without covering the glyph.
@@ -595,9 +607,9 @@ class _SavedSelectionsButton extends ConsumerWidget {
         }
       },
       itemBuilder: (context) => [
-        const PopupMenuItem<Object>(
+        PopupMenuItem<Object>(
           value: _saveCurrentSelection,
-          child: Text('Save current selection…'),
+          child: Text(context.l10n.savedSelectionsSaveCurrent),
         ),
         if (saved.isNotEmpty) const PopupMenuDivider(),
         for (final selection in saved)
@@ -612,7 +624,7 @@ class _SavedSelectionsButton extends ConsumerWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Delete',
+                  tooltip: context.l10n.commonDelete,
                   iconSize: 16,
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.delete_outline),

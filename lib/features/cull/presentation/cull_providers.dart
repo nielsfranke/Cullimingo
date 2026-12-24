@@ -1264,23 +1264,32 @@ class CullController extends _$CullController {
   }
 
   /// Undoes the most recent mark change (rating/flag/colour/rotation), batch
-  /// or single. Returns a short description for the notice bar ("rating
-  /// (3 photos)"), or `null` when there is nothing to undo.
-  Future<String?> undo() async {
+  /// or single. Returns the undone entry, or `null` when there is nothing to
+  /// undo.
+  Future<CullUndoEntry?> undoEntry() async {
     final entry = _history.takeUndo();
     if (entry == null) return null;
     await _revert(entry);
-    return entry.describe();
+    return entry;
   }
 
-  /// Re-applies the most recently undone mark change. Returns its description,
+  /// Re-applies the most recently undone mark change. Returns the redone entry,
   /// or `null` when there is nothing to redo.
-  Future<String?> redo() async {
+  Future<CullUndoEntry?> redoEntry() async {
     final entry = _history.takeRedo();
     if (entry == null) return null;
     await _reapply(entry);
-    return entry.describe();
+    return entry;
   }
+
+  /// Undoes the most recent mark change (rating/flag/colour/rotation), batch
+  /// or single. Returns a short description for the notice bar ("rating
+  /// (3 photos)"), or `null` when there is nothing to undo.
+  Future<String?> undo() async => (await undoEntry())?.describe();
+
+  /// Re-applies the most recently undone mark change. Returns its description,
+  /// or `null` when there is nothing to redo.
+  Future<String?> redo() async => (await redoEntry())?.describe();
 
   /// Forgets the undo/redo history (call when photos are removed from disk, so
   /// stale entries can't "restore" marks onto reused ids).

@@ -58,7 +58,7 @@ mixin _CullWorkspace on _CullGrid {
         _restoreActiveLiveState();
         if (mounted) {
           _notify(
-            'The folder is no longer available (ejected or deleted)',
+            context.l10n.noticeFolderUnavailable,
             kind: NoticeKind.warning,
           );
         }
@@ -120,21 +120,22 @@ mixin _CullWorkspace on _CullGrid {
       unawaited(_ingest(card.path));
       return;
     }
+    final l10n = context.l10n;
     _showNotice(
       Notice(
         kind: NoticeKind.info,
         icon: Icons.sd_card,
-        message: "Card '${card.name}' detected",
+        message: l10n.noticeCardDetected(card.name),
         actions: [
           (
-            label: 'Import',
+            label: l10n.commonImport,
             onTap: () {
               _dismissNotice();
               unawaited(_ingest(card.path));
             },
           ),
           (
-            label: 'Open',
+            label: l10n.commonOpen,
             onTap: () {
               _dismissNotice();
               unawaited(_importFolder(card.path));
@@ -223,7 +224,7 @@ mixin _CullWorkspace on _CullGrid {
     final stamped = await applyIngestTemplateToImport(ref, importId);
     if (stamped > 0 && mounted) {
       _notify(
-        'Stamped the metadata template onto $stamped ingested photo(s)',
+        context.l10n.noticeIngestTemplateStamped(stamped),
         kind: NoticeKind.success,
       );
     }
@@ -257,12 +258,15 @@ mixin _CullWorkspace on _CullGrid {
         .read(metadataRepositoryProvider)
         .syncSidecarsFromDisk(importId);
     if (!mounted) return;
-    final conflicts = result.conflicts > 0
-        ? ' · ${result.conflicts} conflict(s)'
-        : '';
+    final l10n = context.l10n;
     final message = result.isEmpty
-        ? 'Sidecars already up to date'
-        : 'Updated ${result.updated} photo(s) from disk$conflicts';
+        ? l10n.noticeSidecarsUpToDate
+        : result.conflicts > 0
+        ? l10n.noticeSidecarsUpdatedWithConflicts(
+            result.updated,
+            result.conflicts,
+          )
+        : l10n.noticeSidecarsUpdated(result.updated);
     _notify(
       message,
       kind: result.conflicts > 0 ? NoticeKind.warning : NoticeKind.success,
@@ -286,30 +290,23 @@ mixin _CullWorkspace on _CullGrid {
           photo.id,
     ];
     if (targets.isEmpty) {
-      _notify('No marked JPEGs in this folder');
+      _notify(context.l10n.noticeNoMarkedJpegs);
       return;
     }
     final n = targets.length;
-    final files = n == 1 ? '1 JPEG file' : '$n JPEG files';
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Write marks into JPEG files'),
-        content: Text(
-          'Write the rating, colour label, pick/reject and keywords into '
-          '$files, so Lightroom Classic can read them?\n\n'
-          'This changes the original files. Only those fields are updated: '
-          'the image data is not re-compressed and other metadata stays as '
-          'it is. The .xmp sidecars are kept.',
-        ),
+        title: Text(context.l10n.embedJpegsDialogTitle),
+        content: Text(context.l10n.embedJpegsDialogBody(n)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Write marks'),
+            child: Text(context.l10n.embedJpegsConfirmButton),
           ),
         ],
       ),
@@ -322,10 +319,11 @@ mixin _CullWorkspace on _CullGrid {
         .read(metadataRepositoryProvider)
         .embedMarksInJpegs(targets);
     if (!mounted) return;
+    final l10n = context.l10n;
     final parts = [
-      'Wrote marks into ${result.written} JPEG(s)',
-      if (result.unchanged > 0) '${result.unchanged} unchanged',
-      if (result.failed > 0) '${result.failed} failed',
+      l10n.noticeEmbeddedJpegs(result.written),
+      if (result.unchanged > 0) l10n.noticeUnchangedCount(result.unchanged),
+      if (result.failed > 0) l10n.noticeFailedCount(result.failed),
     ];
     _notify(
       parts.join(' · '),
@@ -336,17 +334,15 @@ mixin _CullWorkspace on _CullGrid {
   Future<void> _applyTemplate() async {
     final outcome = await applySavedTemplateToSelection(ref);
     if (!mounted) return;
+    final l10n = context.l10n;
     switch (outcome.result) {
       case ApplyTemplateResult.noTemplate:
-        _notify(
-          'No metadata template set up — add one in Settings',
-          kind: NoticeKind.warning,
-        );
+        _notify(l10n.noticeNoMetadataTemplate, kind: NoticeKind.warning);
       case ApplyTemplateResult.noTargets:
-        _notify('Select photos to apply the template to');
+        _notify(l10n.noticeSelectPhotosForTemplate);
       case ApplyTemplateResult.applied:
         _notify(
-          'Applied the metadata template to ${outcome.count} photo(s)',
+          l10n.noticeAppliedTemplate(outcome.count),
           kind: NoticeKind.success,
         );
     }
@@ -358,20 +354,21 @@ mixin _CullWorkspace on _CullGrid {
   Future<void> _geocodeSelection() async {
     final outcome = await geocodeSelection(ref);
     if (!mounted) return;
+    final l10n = context.l10n;
     final skipped = [
-      if (outcome.noGps > 0) '${outcome.noGps} without GPS',
-      if (outcome.noPlace > 0) '${outcome.noPlace} with no place nearby',
+      if (outcome.noGps > 0) l10n.noticeGeocodeWithoutGps(outcome.noGps),
+      if (outcome.noPlace > 0) l10n.noticeGeocodeNoPlaceNearby(outcome.noPlace),
     ].join(' · ');
     if (outcome.filled == 0) {
       _notify(
         skipped.isEmpty
-            ? 'Select photos to fill their location from GPS'
-            : 'No location filled — $skipped',
+            ? l10n.noticeGeocodeNoTargets
+            : l10n.noticeGeocodeNoneFilled(skipped),
         kind: NoticeKind.warning,
       );
     } else {
       _notify(
-        'Filled location on ${outcome.filled} photo(s)'
+        '${l10n.noticeGeocodeFilled(outcome.filled)}'
         '${skipped.isEmpty ? '' : ' · $skipped'}',
         kind: NoticeKind.success,
       );
@@ -384,7 +381,7 @@ mixin _CullWorkspace on _CullGrid {
     // Drop decoded images too, so freed disk/RAM is actually reclaimed.
     PaintingBinding.instance.imageCache.clear();
     if (!mounted) return;
-    _notify('Thumbnail cache cleared', kind: NoticeKind.success);
+    _notify(context.l10n.settingsCacheCleared, kind: NoticeKind.success);
   }
 
   // Saves the live focus/selection + filter + scroll into the active tab
@@ -539,7 +536,7 @@ mixin _CullWorkspace on _CullGrid {
     }
     if (missing > 0) {
       _notify(
-        '$missing saved folder(s) no longer available',
+        context.l10n.noticeSavedFoldersMissing(missing),
         kind: NoticeKind.warning,
       );
     }
@@ -574,19 +571,22 @@ mixin _CullWorkspace on _CullGrid {
     _evictChangedPreviews(result.changedPaths);
     if (!mounted) return 'Cancelled';
     if (result.unavailable) {
-      const message =
+      const apiMessage =
           "Can't refresh: the folder is missing or empty — is the card or "
           'drive connected? Nothing was removed.';
-      _notify(message, kind: NoticeKind.warning);
-      return message;
+      _notify(context.l10n.noticeRefreshUnavailable, kind: NoticeKind.warning);
+      return apiMessage;
     }
     if (result.unreadable > 0) {
-      final message =
+      final apiMessage =
           'Refreshed: +${result.added} photo(s), but ${result.unreadable} '
           "item(s) in the folder couldn't be read — nothing was removed. "
           'Check the card or drive and its permissions.';
-      _notify(message, kind: NoticeKind.warning);
-      return message;
+      _notify(
+        context.l10n.noticeRefreshUnreadable(result.added, result.unreadable),
+        kind: NoticeKind.warning,
+      );
+      return apiMessage;
     }
     // Also re-read the sidecars: marks edited in darktable, Lightroom or
     // Capture One since the last sync (GitHub #35 — a refresh used to pick up
@@ -595,6 +595,7 @@ mixin _CullWorkspace on _CullGrid {
         .read(metadataRepositoryProvider)
         .syncSidecarsFromDisk(importId);
     if (!mounted) return 'Cancelled';
+    final l10n = context.l10n;
     final upToDate =
         result.added == 0 &&
         result.removed == 0 &&
@@ -602,24 +603,34 @@ mixin _CullWorkspace on _CullGrid {
         marks.isEmpty;
     final parts = <String>[
       if (result.added > 0 || result.removed > 0)
-        '+${result.added} / −${result.removed} photo(s)',
+        l10n.noticeRefreshAddedRemovedPhotos(result.added, result.removed),
       if (result.changedPaths.isNotEmpty)
-        '${result.changedPaths.length} changed',
-      if (marks.updated > 0) '${marks.updated} mark(s) from disk',
-      if (marks.conflicts > 0) '${marks.conflicts} conflict(s)',
+        l10n.noticeRefreshChangedFiles(result.changedPaths.length),
+      if (marks.updated > 0) l10n.noticeRefreshMarksFromDisk(marks.updated),
+      if (marks.conflicts > 0) l10n.noticeRefreshConflicts(marks.conflicts),
     ];
-    final message = upToDate
-        ? 'Folder up to date'
-        : 'Refreshed: ${parts.join(' · ')}';
+    final uiMessage = upToDate
+        ? l10n.noticeFolderUpToDate
+        : l10n.noticeRefreshedSummary(parts.join(' · '));
     _notify(
-      message,
+      uiMessage,
       kind: upToDate
           ? NoticeKind.info
           : marks.conflicts > 0
           ? NoticeKind.warning
           : NoticeKind.success,
     );
-    return message;
+    final apiParts = <String>[
+      if (result.added > 0 || result.removed > 0)
+        '+${result.added} / −${result.removed} photo(s)',
+      if (result.changedPaths.isNotEmpty)
+        '${result.changedPaths.length} changed',
+      if (marks.updated > 0) '${marks.updated} mark(s) from disk',
+      if (marks.conflicts > 0) '${marks.conflicts} conflict(s)',
+    ];
+    return upToDate
+        ? 'Folder up to date'
+        : 'Refreshed: ${apiParts.join(' · ')}';
   }
 
   /// Drops the RAM previews of externally changed files so the grid/loupe
@@ -651,19 +662,16 @@ mixin _CullWorkspace on _CullGrid {
     // folder holds files this session can't see.
     if (!scanChanged && marks.isEmpty && scan.unreadable == 0) return;
 
+    final l10n = context.l10n;
     final parts = <String>[
-      if (scanChanged) '+${scan.added} / −${scan.removed} file(s)',
-      if (marks.updated > 0) '${marks.updated} mark(s) from disk',
+      if (scanChanged)
+        l10n.noticeSyncAddedRemovedFiles(scan.added, scan.removed),
+      if (marks.updated > 0) l10n.noticeRefreshMarksFromDisk(marks.updated),
+      if (marks.conflicts > 0) l10n.noticeRefreshConflicts(marks.conflicts),
+      if (scan.unreadable > 0) l10n.noticeSyncUnreadableItems(scan.unreadable),
     ];
-    final conflicts = marks.conflicts > 0
-        ? ' · ${marks.conflicts} conflict(s)'
-        : '';
-    final unreadable = scan.unreadable > 0
-        ? "${parts.isEmpty ? '' : ' · '}${scan.unreadable} item(s) couldn't "
-              'be read'
-        : '';
     _notify(
-      'Synced ${parts.join(' · ')}$conflicts$unreadable',
+      l10n.noticeSyncedSummary(parts.join(' · ')),
       kind: marks.conflicts > 0 || scan.unreadable > 0
           ? NoticeKind.warning
           : NoticeKind.success,

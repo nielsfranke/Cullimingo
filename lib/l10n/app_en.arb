@@ -626,5 +626,2331 @@
   "approvalDecline": "Decline",
   "@approvalDecline": {
     "description": "Button to reject an AI assistant's request."
+  },
+  "commonDelete": "Delete",
+  "@commonDelete": {
+    "description": "Generic Delete button or tooltip."
+  },
+  "commonSave": "Save",
+  "@commonSave": {
+    "description": "Generic Save button."
+  },
+  "commonDone": "Done",
+  "@commonDone": {
+    "description": "Generic Done button."
+  },
+  "commonDismiss": "Dismiss",
+  "@commonDismiss": {
+    "description": "Tooltip for closing a bottom notice bar."
+  },
+  "commonOpen": "Open",
+  "@commonOpen": {
+    "description": "Action button to open a folder or card."
+  },
+  "commonImport": "Import",
+  "@commonImport": {
+    "description": "Toolbar button and action button to open the Import dialog."
+  },
+  "commonFind": "Find",
+  "@commonFind": {
+    "description": "Confirm button in the Find photos by filename dialog."
+  },
+  "commonGotIt": "Got it",
+  "@commonGotIt": {
+    "description": "Button dismissing the first-run welcome dialog."
+  },
+  "revealInFinder": "Reveal in Finder",
+  "@revealInFinder": {
+    "description": "macOS context menu / tooltip label to reveal a file in Finder."
+  },
+  "showInExplorer": "Show in Explorer",
+  "@showInExplorer": {
+    "description": "Windows context menu / tooltip label to reveal a file in File Explorer."
+  },
+  "showInFileManager": "Show in File Manager",
+  "@showInFileManager": {
+    "description": "Linux context menu / tooltip label to reveal a file in the file manager."
+  },
+  "sortCaptureTime": "Capture Time",
+  "@sortCaptureTime": {
+    "description": "Sort menu option: order photos by EXIF capture time."
+  },
+  "sortModificationTime": "Modification Time",
+  "@sortModificationTime": {
+    "description": "Sort menu option: order photos by file modification time."
+  },
+  "sortFilename": "Filename",
+  "@sortFilename": {
+    "description": "Sort menu option: order photos by filename."
+  },
+  "sortRating": "Rating",
+  "@sortRating": {
+    "description": "Sort menu option: order photos by star rating."
+  },
+  "sortColorClass": "Color Class",
+  "@sortColorClass": {
+    "description": "Sort menu option: order photos by colour label."
+  },
+  "sortCamera": "Camera",
+  "@sortCamera": {
+    "description": "Sort menu option: order photos by camera model."
+  },
+  "sortLens": "Lens",
+  "@sortLens": {
+    "description": "Sort menu option: order photos by lens model."
+  },
+  "sortWidth": "Width",
+  "@sortWidth": {
+    "description": "Sort menu option: order photos by pixel width."
+  },
+  "sortHeight": "Height",
+  "@sortHeight": {
+    "description": "Sort menu option: order photos by pixel height."
+  },
+  "sortByTooltip": "Sort by",
+  "@sortByTooltip": {
+    "description": "Tooltip on the sort field dropdown in the top bar."
+  },
+  "sortAscendingTooltip": "Ascending",
+  "@sortAscendingTooltip": {
+    "description": "Tooltip when sort order is ascending."
+  },
+  "sortDescendingTooltip": "Descending",
+  "@sortDescendingTooltip": {
+    "description": "Tooltip when sort order is descending."
+  },
+  "topBarLibrary": "Library",
+  "@topBarLibrary": {
+    "description": "Title on the left of the top toolbar."
+  },
+  "topBarPhotoCount": "{count} photos",
+  "@topBarPhotoCount": {
+    "description": "Photo count shown next to Library in the top bar.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "124"
+      }
+    }
+  },
+  "topBarFindByFilenameTooltip": "Find by filename ({shortcut})",
+  "@topBarFindByFilenameTooltip": {
+    "description": "Tooltip on the search icon in the top bar.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String",
+        "example": "⌘F"
+      }
+    }
+  },
+  "topBarHideInfoTooltip": "Hide info (I)",
+  "@topBarHideInfoTooltip": {
+    "description": "Tooltip on the inspector toggle button when open."
+  },
+  "topBarShowInfoTooltip": "Show info (I)",
+  "@topBarShowInfoTooltip": {
+    "description": "Tooltip on the inspector toggle button when closed."
+  },
+  "topBarSubfoldersIncludedTooltip": "Open folder: including sub-folders",
+  "@topBarSubfoldersIncludedTooltip": {
+    "description": "Tooltip when the sub-folders toggle is enabled."
+  },
+  "topBarSubfoldersTopOnlyTooltip": "Open folder: top level only",
+  "@topBarSubfoldersTopOnlyTooltip": {
+    "description": "Tooltip when the sub-folders toggle is disabled."
+  },
+  "topBarOpenFolder": "Open folder",
+  "@topBarOpenFolder": {
+    "description": "Button label to open a folder in the top bar and empty state."
+  },
+  "topBarOpenFolderTooltip": "Open folder ({shortcut})",
+  "@topBarOpenFolderTooltip": {
+    "description": "Tooltip on the Open folder button.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String",
+        "example": "⌘O"
+      }
+    }
+  },
+  "topBarShortcutsTooltip": "Keyboard shortcuts (?)",
+  "@topBarShortcutsTooltip": {
+    "description": "Tooltip on the keyboard icon in the top bar."
+  },
+  "topBarMoreTooltip": "More",
+  "@topBarMoreTooltip": {
+    "description": "Tooltip on the overflow menu button in the top bar."
+  },
+  "moreCompareSelected": "Compare selected (C)",
+  "@moreCompareSelected": {
+    "description": "More menu item to open the compare view."
+  },
+  "moreExpandBrackets": "Expand selection to bracket (G)",
+  "@moreExpandBrackets": {
+    "description": "More menu item to add exposure bracket siblings to the selection."
+  },
+  "moreApplyMarksToBracket": "Apply marks to whole bracket",
+  "@moreApplyMarksToBracket": {
+    "description": "Checkable More menu item toggling bracket mark propagation."
+  },
+  "moreApplyMarksToPair": "Apply marks to RAW+JPEG pair",
+  "@moreApplyMarksToPair": {
+    "description": "Checkable More menu item toggling RAW+JPEG pair mark propagation."
+  },
+  "moreFindSimilar": "Find similar photos",
+  "@moreFindSimilar": {
+    "description": "More menu item and dialog title for finding visually similar photos."
+  },
+  "moreClearSimilar": "Clear similar grouping",
+  "@moreClearSimilar": {
+    "description": "More menu item to clear similarity groups."
+  },
+  "moreEditKeywords": "Edit keywords (K)",
+  "@moreEditKeywords": {
+    "description": "More menu item to open the keyword editor."
+  },
+  "moreEditMetadata": "Edit metadata (M)",
+  "@moreEditMetadata": {
+    "description": "More menu item and toolbar tooltip to open the IPTC metadata editor."
+  },
+  "moreApplyTemplate": "Apply metadata template (T)",
+  "@moreApplyTemplate": {
+    "description": "More menu item to stamp the active metadata template."
+  },
+  "moreFillLocationFromGps": "Fill location from GPS",
+  "@moreFillLocationFromGps": {
+    "description": "More menu and context menu item to reverse-geocode selected photos."
+  },
+  "moreImportSelectionList": "Import selection list…",
+  "@moreImportSelectionList": {
+    "description": "More menu item to load a CSV/TXT filename selection list."
+  },
+  "moreContactSheet": "ContactSheet…",
+  "@moreContactSheet": {
+    "description": "More menu item to open the ContactSheet dialog."
+  },
+  "moreRefreshFolder": "Refresh folder ({shortcut})",
+  "@moreRefreshFolder": {
+    "description": "More menu item to rescan the active folder and its sidecars.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String",
+        "example": "⌘R"
+      }
+    }
+  },
+  "moreResyncSidecars": "Re-sync sidecars from disk",
+  "@moreResyncSidecars": {
+    "description": "More menu item to re-read XMP sidecars from disk."
+  },
+  "moreFindOrphanedXmps": "Find orphaned XMP files…",
+  "@moreFindOrphanedXmps": {
+    "description": "More menu item to check for XMP files without a matching photo."
+  },
+  "moreWriteMarksIntoJpegs": "Write marks into JPEG files…",
+  "@moreWriteMarksIntoJpegs": {
+    "description": "More menu item to embed XMP marks into JPEG files for Lightroom Classic."
+  },
+  "moreDeleteRejected": "Delete rejected photos… ({shortcut})",
+  "@moreDeleteRejected": {
+    "description": "More menu item to move rejected photos to Trash.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String",
+        "example": "⌘⌫"
+      }
+    }
+  },
+  "syncIndicatorTooltip": "Writing marks to XMP sidecars",
+  "@syncIndicatorTooltip": {
+    "description": "Tooltip on the syncing indicator in the top bar."
+  },
+  "syncIndicatorText": "Syncing {count}…",
+  "@syncIndicatorText": {
+    "description": "Compact status showing how many sidecar writes are in flight.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "savedSelectionsTooltip": "Saved selections",
+  "@savedSelectionsTooltip": {
+    "description": "Tooltip on the bookmark menu button in the top bar."
+  },
+  "savedSelectionsSaveCurrent": "Save current selection…",
+  "@savedSelectionsSaveCurrent": {
+    "description": "Menu item to save the current photo selection under a name."
+  },
+  "tabBarOpenAnotherTooltip": "Open another folder",
+  "@tabBarOpenAnotherTooltip": {
+    "description": "Tooltip on the + button in the tab bar when there are no recent folders."
+  },
+  "tabBarOpenOrRecentTooltip": "Open folder / recent",
+  "@tabBarOpenOrRecentTooltip": {
+    "description": "Tooltip on the + button in the tab bar when recent folders exist."
+  },
+  "tabBarOpenFolderEllipsis": "Open folder…",
+  "@tabBarOpenFolderEllipsis": {
+    "description": "Menu item in the tab bar's + menu."
+  },
+  "emptyTagline": "Open a folder of RAWs or JPEGs to start culling",
+  "@emptyTagline": {
+    "description": "Subtitle on the empty start screen."
+  },
+  "emptyVersion": "Version {version}",
+  "@emptyVersion": {
+    "description": "Version line at the bottom of the empty start screen.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.24.0"
+      }
+    }
+  },
+  "noMatchesMessage": "No photos match the current filter",
+  "@noMatchesMessage": {
+    "description": "Message shown when the active filter hides all photos."
+  },
+  "noMatchesClearFilters": "Clear filters",
+  "@noMatchesClearFilters": {
+    "description": "Button to reset all active filters."
+  },
+  "statusBarTotalPhotos": "{count, plural, =1{1 photo} other{{count} photos}}",
+  "@statusBarTotalPhotos": {
+    "description": "Unfiltered photo count in the bottom status bar.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "165"
+      }
+    }
+  },
+  "statusBarFilteredOfTotal": "{filtered} of {total} photos",
+  "@statusBarFilteredOfTotal": {
+    "description": "Filtered photo count in the bottom status bar.",
+    "placeholders": {
+      "filtered": {
+        "type": "int",
+        "example": "12"
+      },
+      "total": {
+        "type": "int",
+        "example": "165"
+      }
+    }
+  },
+  "statusBarSelected": "{count} selected",
+  "@statusBarSelected": {
+    "description": "Selection count in the bottom status bar.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "statusBarSelectedHidden": "{count} selected ({hidden} hidden by filter)",
+  "@statusBarSelectedHidden": {
+    "description": "Selection count when some selected photos are hidden by the active filter.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      },
+      "hidden": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "statusBarSelectedBatch": "{count} selected · Esc clears",
+  "@statusBarSelectedBatch": {
+    "description": "Multi-photo selection count in the status bar with Escape hint.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "statusBarSelectedBatchHidden": "{count} selected ({hidden} hidden by filter) · Esc clears",
+  "@statusBarSelectedBatchHidden": {
+    "description": "Multi-photo selection count with hidden-by-filter note and Escape hint.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      },
+      "hidden": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "statusBarExportSelected": "Export {count} selected",
+  "@statusBarExportSelected": {
+    "description": "Export button label when photos are selected.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "statusBarExportPhotos": "{count, plural, =1{Export 1 photo} other{Export {count} photos}}",
+  "@statusBarExportPhotos": {
+    "description": "Export button label when exporting the filtered grid.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "statusBarExportTooltip": "Export ({shortcut})",
+  "@statusBarExportTooltip": {
+    "description": "Tooltip on the bottom status bar's Export button.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String",
+        "example": "⌘S"
+      }
+    }
+  },
+  "jobVerbExporting": "Exporting",
+  "@jobVerbExporting": {
+    "description": "Progress card verb while rendering/exporting photos."
+  },
+  "jobVerbUploading": "Uploading",
+  "@jobVerbUploading": {
+    "description": "Progress card verb while uploading photos."
+  },
+  "jobVerbPreparing": "Preparing",
+  "@jobVerbPreparing": {
+    "description": "Progress card verb while preparing a ContactSheet gallery."
+  },
+  "jobVerbRendering": "Rendering",
+  "@jobVerbRendering": {
+    "description": "Progress card verb while rendering photos for upload."
+  },
+  "jobVerbPulling": "Pulling",
+  "@jobVerbPulling": {
+    "description": "Progress card verb while fetching client marks from ContactSheet."
+  },
+  "jobVerbApplying": "Applying",
+  "@jobVerbApplying": {
+    "description": "Progress card verb while applying pulled marks."
+  },
+  "jobVerbFindingSimilar": "Finding similar",
+  "@jobVerbFindingSimilar": {
+    "description": "Progress card verb while hashing photos to find similar groups."
+  },
+  "jobVerbCopying": "Copying",
+  "@jobVerbCopying": {
+    "description": "Progress card verb while copying photos to a folder."
+  },
+  "jobVerbMoving": "Moving",
+  "@jobVerbMoving": {
+    "description": "Progress card verb while moving photos to a folder."
+  },
+  "jobProgressLabel": "{verb} {done} of {total}…",
+  "@jobProgressLabel": {
+    "description": "Progress line inside the floating background-job card.",
+    "placeholders": {
+      "verb": {
+        "type": "String",
+        "example": "Exporting"
+      },
+      "done": {
+        "type": "int",
+        "example": "4"
+      },
+      "total": {
+        "type": "int",
+        "example": "20"
+      }
+    }
+  },
+  "cullToolbarKeywordsTooltip": "Keywords (K)",
+  "@cullToolbarKeywordsTooltip": {
+    "description": "Tooltip on the keywords button when the photo has no keywords."
+  },
+  "cullToolbarKeywordsListTooltip": "Keywords: {keywords}",
+  "@cullToolbarKeywordsListTooltip": {
+    "description": "Tooltip on the keywords button listing the photo's keywords.",
+    "placeholders": {
+      "keywords": {
+        "type": "String",
+        "example": "wedding, outdoor"
+      }
+    }
+  },
+  "cullToolbarRotateLeft": "Rotate left",
+  "@cullToolbarRotateLeft": {
+    "description": "Tooltip and menu label for rotating counter-clockwise."
+  },
+  "cullToolbarRotateRight": "Rotate right",
+  "@cullToolbarRotateRight": {
+    "description": "Tooltip and menu label for rotating clockwise."
+  },
+  "cullToolbarRateN": "Rate {stars}",
+  "@cullToolbarRateN": {
+    "description": "Tooltip on a rating star button (1 to 5).",
+    "placeholders": {
+      "stars": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "cullToolbarPick": "Pick",
+  "@cullToolbarPick": {
+    "description": "Tooltip and label for the pick flag."
+  },
+  "cullToolbarPickShortcut": "Pick (P)",
+  "@cullToolbarPickShortcut": {
+    "description": "Tooltip for the pick button with shortcut hint."
+  },
+  "cullToolbarReject": "Reject",
+  "@cullToolbarReject": {
+    "description": "Tooltip and label for the reject flag."
+  },
+  "cullToolbarRejectShortcut": "Reject (X)",
+  "@cullToolbarRejectShortcut": {
+    "description": "Tooltip for the reject button with shortcut hint."
+  },
+  "cullToolbarColorWithKey": "{color} ({key})",
+  "@cullToolbarColorWithKey": {
+    "description": "Tooltip for a colour swatch button showing its shortcut digit.",
+    "placeholders": {
+      "color": {
+        "type": "String",
+        "example": "red"
+      },
+      "key": {
+        "type": "String",
+        "example": "6"
+      }
+    }
+  },
+  "photoCellXmpConflictTooltip": "Sidecar changed outside Cullimingo (resolved newest-wins)",
+  "@photoCellXmpConflictTooltip": {
+    "description": "Tooltip on the yellow conflict icon on a photo thumbnail."
+  },
+  "photoCellCroppedTooltip": "Cropped in Lightroom / Camera Raw",
+  "@photoCellCroppedTooltip": {
+    "description": "Tooltip on the crop icon on a photo thumbnail."
+  },
+  "photoCellEditMetadataTooltip": "Edit metadata",
+  "@photoCellEditMetadataTooltip": {
+    "description": "Hover action tooltip on a photo thumbnail."
+  },
+  "contextMenuPhotoCount": "{count} photos",
+  "@contextMenuPhotoCount": {
+    "description": "Header at the top of the right-click context menu when multiple photos are targeted.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "contextMenuEditMetadata": "Edit metadata…",
+  "@contextMenuEditMetadata": {
+    "description": "Context menu item to edit IPTC metadata."
+  },
+  "contextMenuEditKeywords": "Edit keywords…",
+  "@contextMenuEditKeywords": {
+    "description": "Context menu item to edit keywords."
+  },
+  "contextMenuApplyTemplate": "Apply metadata template",
+  "@contextMenuApplyTemplate": {
+    "description": "Context menu item and shortcut action label to apply the saved metadata template."
+  },
+  "contextMenuExpandBrackets": "Expand selection to bracket",
+  "@contextMenuExpandBrackets": {
+    "description": "Context menu item and shortcut action label to include bracket siblings."
+  },
+  "contextMenuApplyMarksToBracket": "Apply marks to bracket",
+  "@contextMenuApplyMarksToBracket": {
+    "description": "Context menu item to copy the focused photo's marks to its bracket."
+  },
+  "contextMenuStackAsBracket": "Stack as bracket",
+  "@contextMenuStackAsBracket": {
+    "description": "Context menu item to manually group selected photos into a bracket."
+  },
+  "contextMenuRemoveFromBracket": "Remove from bracket",
+  "@contextMenuRemoveFromBracket": {
+    "description": "Context menu item to manually unstack photos from a bracket."
+  },
+  "contextMenuRename": "Rename…",
+  "@contextMenuRename": {
+    "description": "Context menu item and shortcut action label to rename photos."
+  },
+  "contextMenuCopyToFolder": "Copy to folder…",
+  "@contextMenuCopyToFolder": {
+    "description": "Context menu item to copy photos to another folder."
+  },
+  "contextMenuMoveToFolder": "Move to folder…",
+  "@contextMenuMoveToFolder": {
+    "description": "Context menu item to move photos to another folder."
+  },
+  "contextMenuExport": "Export…",
+  "@contextMenuExport": {
+    "description": "Context menu item to open the Export dialog."
+  },
+  "contextMenuSendToContactSheet": "Send to ContactSheet…",
+  "@contextMenuSendToContactSheet": {
+    "description": "Context menu item to upload photos to ContactSheet."
+  },
+  "contextMenuPullFromContactSheet": "Pull marks from ContactSheet…",
+  "@contextMenuPullFromContactSheet": {
+    "description": "Context menu item to fetch client marks from ContactSheet."
+  },
+  "contextMenuOpenInDefaultApp": "Open in default app",
+  "@contextMenuOpenInDefaultApp": {
+    "description": "Context menu item to open the photo with the OS default application."
+  },
+  "contextMenuOpenInEditor": "Open in {editor}",
+  "@contextMenuOpenInEditor": {
+    "description": "Context menu item to send selected photos to a configured external editor.",
+    "placeholders": {
+      "editor": {
+        "type": "String",
+        "example": "Capture One"
+      }
+    }
+  },
+  "contextMenuDelete": "Delete…",
+  "@contextMenuDelete": {
+    "description": "Context menu item to move selected photos to Trash."
+  },
+  "loupeCantDisplayFile": "Can’t display this file",
+  "@loupeCantDisplayFile": {
+    "description": "Placeholder text in the loupe when an image cannot be decoded."
+  },
+  "loupeOpenInSystemPlayer": "Open in system player",
+  "@loupeOpenInSystemPlayer": {
+    "description": "Tooltip on the play button for videos in the loupe."
+  },
+  "loupeHideCropOutline": "Hide crop outline",
+  "@loupeHideCropOutline": {
+    "description": "Tooltip on the crop toggle button in the loupe when active."
+  },
+  "loupeShowCropOutline": "Show crop outline",
+  "@loupeShowCropOutline": {
+    "description": "Tooltip on the crop toggle button in the loupe when inactive."
+  },
+  "loupeCloseTooltip": "Close loupe (Esc)",
+  "@loupeCloseTooltip": {
+    "description": "Tooltip on the close button in the loupe."
+  },
+  "loupeHideFilmstrip": "Hide filmstrip",
+  "@loupeHideFilmstrip": {
+    "description": "Tooltip on the filmstrip toggle button when visible."
+  },
+  "loupeShowFilmstrip": "Show filmstrip",
+  "@loupeShowFilmstrip": {
+    "description": "Tooltip on the filmstrip toggle button when hidden."
+  },
+  "loupeAnalysisOverlaysTooltip": "Analysis overlays",
+  "@loupeAnalysisOverlaysTooltip": {
+    "description": "Tooltip on the analysis overlays menu button in the loupe."
+  },
+  "loupeOverlayHistogram": "Histogram",
+  "@loupeOverlayHistogram": {
+    "description": "Menu item to toggle the RGB histogram in the loupe."
+  },
+  "loupeOverlayClipping": "Clipping warnings",
+  "@loupeOverlayClipping": {
+    "description": "Menu item to toggle highlight/shadow clipping warnings in the loupe."
+  },
+  "loupeOverlayFocusPeaking": "Focus peaking",
+  "@loupeOverlayFocusPeaking": {
+    "description": "Menu item to toggle the focus peaking overlay in the loupe."
+  },
+  "loupeZoomFit": "Fit",
+  "@loupeZoomFit": {
+    "description": "Zoom preset button to fit the whole photo in the viewport (loupe and compare view)."
+  },
+  "loupeFlashNoRating": "No rating",
+  "@loupeFlashNoRating": {
+    "description": "Brief overlay confirmation in the loupe when clearing a photo's star rating."
+  },
+  "loupeFlashRejected": "Rejected",
+  "@loupeFlashRejected": {
+    "description": "Brief overlay confirmation in the loupe when flagging a photo as rejected."
+  },
+  "loupeFlashFlagCleared": "Flag cleared",
+  "@loupeFlashFlagCleared": {
+    "description": "Brief overlay confirmation in the loupe when clearing a pick/reject flag."
+  },
+  "loupeFlashColorCleared": "Colour cleared",
+  "@loupeFlashColorCleared": {
+    "description": "Brief overlay confirmation in the loupe when clearing a colour label."
+  },
+  "compareTitle": "Compare {count} photos",
+  "@compareTitle": {
+    "description": "Header in the compare overlay showing how many photos are compared.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "compareZoomLinkedTooltip": "Zoom linked across tiles — click to zoom tiles separately",
+  "@compareZoomLinkedTooltip": {
+    "description": "Tooltip on the link button in compare view when zoom is linked."
+  },
+  "compareZoomSeparateTooltip": "Zoom separate per tile — click to link",
+  "@compareZoomSeparateTooltip": {
+    "description": "Tooltip on the link button in compare view when zoom is unlinked."
+  },
+  "compareHints": "Wheel zooms · Z fit/100% · drag pans · arrows focus · Esc closes",
+  "@compareHints": {
+    "description": "One-line keyboard and mouse hint bar at the top of the compare view."
+  },
+  "compareCloseTooltip": "Close compare (Esc)",
+  "@compareCloseTooltip": {
+    "description": "Tooltip on the close button in the compare view."
+  },
+  "compareRemoveTileTooltip": "Remove from compare",
+  "@compareRemoveTileTooltip": {
+    "description": "Tooltip on the close button on a single tile in the compare view."
+  },
+  "similarityStrictLabel": "Strict",
+  "@similarityStrictLabel": {
+    "description": "Label for strict similarity sensitivity."
+  },
+  "similarityStrictBlurb": "Near-duplicates only",
+  "@similarityStrictBlurb": {
+    "description": "Description for strict similarity sensitivity."
+  },
+  "similarityBalancedLabel": "Balanced",
+  "@similarityBalancedLabel": {
+    "description": "Label for balanced similarity sensitivity."
+  },
+  "similarityBalancedBlurb": "Same subject / burst",
+  "@similarityBalancedBlurb": {
+    "description": "Description for balanced similarity sensitivity."
+  },
+  "similarityLooseLabel": "Loose",
+  "@similarityLooseLabel": {
+    "description": "Label for loose similarity sensitivity."
+  },
+  "similarityLooseBlurb": "Similar scenes",
+  "@similarityLooseBlurb": {
+    "description": "Description for loose similarity sensitivity."
+  },
+  "findSimilarSensitivityLabel": "Sensitivity",
+  "@findSimilarSensitivityLabel": {
+    "description": "Section label in the Find similar photos dialog."
+  },
+  "findSimilarConfirmButton": "Find similar",
+  "@findSimilarConfirmButton": {
+    "description": "Primary confirm button in the Find similar photos dialog."
+  },
+  "deleteRejectsTitle": "Delete rejected photos",
+  "@deleteRejectsTitle": {
+    "description": "Confirmation dialog title when deleting rejected photos."
+  },
+  "deleteSelectedTitle": "{count, plural, =1{Delete photo} other{Delete {count} photos}}",
+  "@deleteSelectedTitle": {
+    "description": "Confirmation dialog title when deleting selected photos.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "deleteRejectsBody": "{count, plural, =1{Move 1 rejected photo to the Trash?\n\nYou can restore the originals and their main XMP files from the Trash.} other{Move {count} rejected photos to the Trash?\n\nYou can restore the originals and their main XMP files from the Trash.}}",
+  "@deleteRejectsBody": {
+    "description": "Body of the Move rejected photos to Trash confirmation dialog (without darktable duplicate warning).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "deleteSelectedBody": "{count, plural, =1{Move 1 photo to the Trash?\n\nYou can restore the originals and their main XMP files from the Trash.} other{Move {count} photos to the Trash?\n\nYou can restore the originals and their main XMP files from the Trash.}}",
+  "@deleteSelectedBody": {
+    "description": "Body of the Move selected photos to Trash confirmation dialog (without darktable duplicate warning).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "deleteDarktableDuplicatesWarning": "{duplicates, plural, =1{Removing the original affects all its darktable versions (1 duplicate). The numbered XMP files stay in the folder. To remove a single duplicate, use darktable.} other{Removing the original affects all its darktable versions ({duplicates} duplicates). The numbered XMP files stay in the folder. To remove a single duplicate, use darktable.}}",
+  "@deleteDarktableDuplicatesWarning": {
+    "description": "Extra paragraph shown in the delete confirmation dialog when affected photos have darktable duplicate sidecars.",
+    "placeholders": {
+      "duplicates": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "deleteMoveToTrashButton": "Move to Trash",
+  "@deleteMoveToTrashButton": {
+    "description": "Confirm button in the Move to Trash confirmation dialog."
+  },
+  "trashUnavailableTitle": "Trash not available",
+  "@trashUnavailableTitle": {
+    "description": "Dialog title when moving photos to the OS Trash fails."
+  },
+  "trashUnavailableDefaultReason": "{count, plural, =1{1 photo couldn't be moved to the Trash — the file may be open in another app, or its drive or network share has no Trash.} other{{count} photos couldn't be moved to the Trash — the file may be open in another app, or its drive or network share has no Trash.}}",
+  "@trashUnavailableDefaultReason": {
+    "description": "Default explanation when the OS refused to trash photos.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "trashUnavailableFallbackOffer": "{count, plural, =1{Move it into a \"{folder}\" folder next to the photo instead? Nothing is deleted: Cullimingo skips that folder, and you can empty it or move photos back whenever you like.} other{Move them into a \"{folder}\" folder next to the photos instead? Nothing is deleted: Cullimingo skips that folder, and you can empty it or move photos back whenever you like.}}",
+  "@trashUnavailableFallbackOffer": {
+    "description": "Second paragraph of the Trash not available dialog offering the _Rejected folder fallback.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "folder": {
+        "type": "String",
+        "example": "_Rejected"
+      }
+    }
+  },
+  "trashUnavailableDeletePermanentlyEllipsis": "Delete permanently…",
+  "@trashUnavailableDeletePermanentlyEllipsis": {
+    "description": "Button in Trash not available dialog that leads to permanent deletion confirmation."
+  },
+  "trashUnavailableMoveToFolder": "Move to {folder}",
+  "@trashUnavailableMoveToFolder": {
+    "description": "Primary button in Trash not available dialog to move files to _Rejected.",
+    "placeholders": {
+      "folder": {
+        "type": "String",
+        "example": "_Rejected"
+      }
+    }
+  },
+  "deletePermanentlyTitle": "{count, plural, =1{Delete 1 photo permanently?} other{Delete {count} photos permanently?}}",
+  "@deletePermanentlyTitle": {
+    "description": "Second confirmation dialog title before irreversible deletion.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "deletePermanentlyBody": "{count, plural, =1{The photo and its .xmp sidecar are deleted right away. This cannot be undone.} other{The photos and their .xmp sidecars are deleted right away. This cannot be undone.}}",
+  "@deletePermanentlyBody": {
+    "description": "Second confirmation dialog body before irreversible deletion.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "deletePermanentlyButton": "Delete permanently",
+  "@deletePermanentlyButton": {
+    "description": "Destructive confirm button for permanent deletion."
+  },
+  "orphanXmpTitle": "Orphaned XMP files",
+  "@orphanXmpTitle": {
+    "description": "Title of the orphaned XMP files report dialog."
+  },
+  "orphanXmpScopeRecursive": "Folder and subfolders",
+  "@orphanXmpScopeRecursive": {
+    "description": "Scope heading when orphaned XMP check includes subfolders."
+  },
+  "orphanXmpScopeTopOnly": "This folder only",
+  "@orphanXmpScopeTopOnly": {
+    "description": "Scope heading when orphaned XMP check excludes subfolders."
+  },
+  "orphanXmpScanIncomplete": "Scan incomplete. No results shown.",
+  "@orphanXmpScanIncomplete": {
+    "description": "Warning shown when part of the folder could not be read during the orphaned XMP scan."
+  },
+  "orphanXmpResultCount": "{count, plural, =0{No orphaned XMP files found.} =1{1 file has no matching photo in its folder.} other{{count} files have no matching photo in their folders.}}",
+  "@orphanXmpResultCount": {
+    "description": "Summary count in the orphaned XMP files dialog.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "orphanXmpHintMoved": "The photo may have been moved, renamed or sent to the Trash. Check the _Rejected folder too.",
+  "@orphanXmpHintMoved": {
+    "description": "Helpful note shown when orphaned XMP files are found."
+  },
+  "orphanXmpMethodNote": "Checks sidecars such as IMG.CR2.xmp and IMG_01.CR2.xmp. Plain IMG.xmp files are skipped. No files are changed.",
+  "@orphanXmpMethodNote": {
+    "description": "Explanation of which XMP files are checked."
+  },
+  "orphanXmpCouldNotCheck": "Could not check the folder. Try again.",
+  "@orphanXmpCouldNotCheck": {
+    "description": "Error text when the orphaned XMP future fails."
+  },
+  "orphanXmpChecking": "Checking XMP files…",
+  "@orphanXmpChecking": {
+    "description": "Loading label while scanning for orphaned XMP files."
+  },
+  "orphanXmpNoMatchOne": "No match for {filename}",
+  "@orphanXmpNoMatchOne": {
+    "description": "Per-file note in the orphaned XMP dialog when only one expected photo filename exists.",
+    "placeholders": {
+      "filename": {
+        "type": "String",
+        "example": "IMG_0001.CR2"
+      }
+    }
+  },
+  "orphanXmpNoMatchTwo": "No match for {filename} or {originalFilename}",
+  "@orphanXmpNoMatchTwo": {
+    "description": "Per-file note in the orphaned XMP dialog for a numbered darktable version XMP.",
+    "placeholders": {
+      "filename": {
+        "type": "String",
+        "example": "IMG_01.CR2"
+      },
+      "originalFilename": {
+        "type": "String",
+        "example": "IMG.CR2"
+      }
+    }
+  },
+  "shortcutGroupRateFlagLabel": "Rate, flag & label",
+  "@shortcutGroupRateFlagLabel": {
+    "description": "Section title in the keyboard shortcuts cheat sheet and editor."
+  },
+  "shortcutGroupViewSelect": "View & select",
+  "@shortcutGroupViewSelect": {
+    "description": "Section title in the keyboard shortcuts cheat sheet and editor."
+  },
+  "shortcutGroupLoupeOverlays": "Loupe overlays",
+  "@shortcutGroupLoupeOverlays": {
+    "description": "Section title in the keyboard shortcuts cheat sheet and editor."
+  },
+  "shortcutGroupNavigationApp": "Navigation & app",
+  "@shortcutGroupNavigationApp": {
+    "description": "Section title for fixed shortcuts in the keyboard shortcuts cheat sheet."
+  },
+  "shortcutActionClearRating": "Clear rating",
+  "@shortcutActionClearRating": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionColorRed": "Colour: red",
+  "@shortcutActionColorRed": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionColorYellow": "Colour: yellow",
+  "@shortcutActionColorYellow": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionColorGreen": "Colour: green",
+  "@shortcutActionColorGreen": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionColorBlue": "Colour: blue",
+  "@shortcutActionColorBlue": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionColorPurple": "Colour: purple",
+  "@shortcutActionColorPurple": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionSelect": "Select",
+  "@shortcutActionSelect": {
+    "description": "Rebindable shortcut action name to toggle photo selection."
+  },
+  "shortcutActionLoupe": "Loupe",
+  "@shortcutActionLoupe": {
+    "description": "Rebindable shortcut action name to open or close the loupe."
+  },
+  "shortcutActionCompare": "Compare selected",
+  "@shortcutActionCompare": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionCompareBurst": "Compare focused photo's group",
+  "@shortcutActionCompareBurst": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionInspector": "Info inspector",
+  "@shortcutActionInspector": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionKeywords": "Edit keywords",
+  "@shortcutActionKeywords": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionZoomToggle": "Loupe zoom: Fit / 100%",
+  "@shortcutActionZoomToggle": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionToggleHistogram": "Loupe: histogram",
+  "@shortcutActionToggleHistogram": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionToggleClipping": "Loupe: clipping warning",
+  "@shortcutActionToggleClipping": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionToggleFocusPeaking": "Loupe: focus peaking",
+  "@shortcutActionToggleFocusPeaking": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionZoomFit": "Loupe zoom: Fit",
+  "@shortcutActionZoomFit": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionZoom50": "Loupe zoom: 50%",
+  "@shortcutActionZoom50": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionZoom100": "Loupe zoom: 100%",
+  "@shortcutActionZoom100": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionZoom200": "Loupe zoom: 200%",
+  "@shortcutActionZoom200": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionCycleFileType": "Show: all / RAW / JPEG",
+  "@shortcutActionCycleFileType": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionShowRawOnly": "Show: RAW only",
+  "@shortcutActionShowRawOnly": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionShowJpegOnly": "Show: JPEG only",
+  "@shortcutActionShowJpegOnly": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionStackBrackets": "Stack brackets (one per bracket)",
+  "@shortcutActionStackBrackets": {
+    "description": "Rebindable shortcut action name."
+  },
+  "shortcutKeySpace": "Space",
+  "@shortcutKeySpace": {
+    "description": "Display name of the Space key in the shortcuts UI."
+  },
+  "shortcutKeyBackspace": "Backspace",
+  "@shortcutKeyBackspace": {
+    "description": "Display name of the Backspace key in the shortcuts UI."
+  },
+  "shortcutKeyDelete": "Delete",
+  "@shortcutKeyDelete": {
+    "description": "Display name of the Delete key in the shortcuts UI."
+  },
+  "shortcutKeyEnter": "Enter",
+  "@shortcutKeyEnter": {
+    "description": "Display name of the Enter key in the shortcuts UI."
+  },
+  "shortcutKeyTab": "Tab",
+  "@shortcutKeyTab": {
+    "description": "Display name of the Tab key in the shortcuts UI."
+  },
+  "shortcutKeyHome": "Home",
+  "@shortcutKeyHome": {
+    "description": "Display name of the Home key in the shortcuts UI."
+  },
+  "shortcutKeyEnd": "End",
+  "@shortcutKeyEnd": {
+    "description": "Display name of the End key in the shortcuts UI."
+  },
+  "shortcutKeyPageUp": "Page Up",
+  "@shortcutKeyPageUp": {
+    "description": "Display name of the Page Up key in the shortcuts UI."
+  },
+  "shortcutKeyPageDown": "Page Down",
+  "@shortcutKeyPageDown": {
+    "description": "Display name of the Page Down key in the shortcuts UI."
+  },
+  "shortcutKeyDoubleClick": "Double-click",
+  "@shortcutKeyDoubleClick": {
+    "description": "Keycap label for double-clicking a thumbnail."
+  },
+  "shortcutKeyHomeEnd": "Home / End",
+  "@shortcutKeyHomeEnd": {
+    "description": "Combined keycap label for Home and End keys."
+  },
+  "shortcutKeyPageUpDown": "Page Up / Down",
+  "@shortcutKeyPageUpDown": {
+    "description": "Combined keycap label for Page Up and Page Down keys."
+  },
+  "shortcutFixedMoveFocus": "Move focus",
+  "@shortcutFixedMoveFocus": {
+    "description": "Fixed shortcut description for arrow keys."
+  },
+  "shortcutFixedFirstLastPhoto": "First / last photo",
+  "@shortcutFixedFirstLastPhoto": {
+    "description": "Fixed shortcut description for Home / End."
+  },
+  "shortcutFixedPageUpDown": "One screen up / down",
+  "@shortcutFixedPageUpDown": {
+    "description": "Fixed shortcut description for Page Up / Down."
+  },
+  "shortcutFixedDoubleClick": "Open loupe / play video",
+  "@shortcutFixedDoubleClick": {
+    "description": "Fixed shortcut description for double-click."
+  },
+  "shortcutFixedEnterLoupe": "Loupe (also opens it)",
+  "@shortcutFixedEnterLoupe": {
+    "description": "Fixed shortcut description for Enter."
+  },
+  "shortcutFixedPrevNextLoupe": "Previous / next photo in loupe",
+  "@shortcutFixedPrevNextLoupe": {
+    "description": "Fixed shortcut description for [ and ]."
+  },
+  "shortcutFixedEsc": "Close loupe / compare, cancel search or dialog",
+  "@shortcutFixedEsc": {
+    "description": "Fixed shortcut description for Esc."
+  },
+  "shortcutFixedNewTab": "New tab",
+  "@shortcutFixedNewTab": {
+    "description": "Fixed shortcut description for Cmd/Ctrl+T."
+  },
+  "shortcutFixedCloseTab": "Close tab",
+  "@shortcutFixedCloseTab": {
+    "description": "Fixed shortcut description for Cmd/Ctrl+W."
+  },
+  "shortcutFixedSelectAll": "Select all (filtered)",
+  "@shortcutFixedSelectAll": {
+    "description": "Fixed shortcut description for Cmd/Ctrl+A."
+  },
+  "shortcutFixedRefreshFolder": "Refresh folder",
+  "@shortcutFixedRefreshFolder": {
+    "description": "Fixed shortcut description for Cmd/Ctrl+R."
+  },
+  "shortcutFixedFindByFilename": "Find by filename",
+  "@shortcutFixedFindByFilename": {
+    "description": "Fixed shortcut description for Cmd/Ctrl+F."
+  },
+  "shortcutFixedExport": "Export",
+  "@shortcutFixedExport": {
+    "description": "Fixed shortcut description for Cmd/Ctrl+S."
+  },
+  "shortcutFixedUndoMark": "Undo mark change",
+  "@shortcutFixedUndoMark": {
+    "description": "Fixed shortcut description for Cmd/Ctrl+Z."
+  },
+  "shortcutFixedRedoMark": "Redo mark change",
+  "@shortcutFixedRedoMark": {
+    "description": "Fixed shortcut description for Cmd/Ctrl+Shift+Z."
+  },
+  "shortcutFixedDeleteRejected": "Delete rejected photos…",
+  "@shortcutFixedDeleteRejected": {
+    "description": "Fixed shortcut description for Cmd/Ctrl+Backspace."
+  },
+  "shortcutFixedMetadataSaveNext": "Metadata editor: save & next photo",
+  "@shortcutFixedMetadataSaveNext": {
+    "description": "Fixed shortcut description for Cmd/Ctrl+Enter."
+  },
+  "shortcutFixedMetadataPrev": "Metadata editor: previous photo",
+  "@shortcutFixedMetadataPrev": {
+    "description": "Fixed shortcut description for Cmd/Ctrl+Shift+Enter."
+  },
+  "shortcutFixedShowThisList": "Show this list",
+  "@shortcutFixedShowThisList": {
+    "description": "Fixed shortcut description for ?."
+  },
+  "shortcutsWelcomeTitle": "Welcome to Cullimingo",
+  "@shortcutsWelcomeTitle": {
+    "description": "Title of the first-run welcome shortcuts dialog."
+  },
+  "shortcutsDialogTitle": "Keyboard shortcuts",
+  "@shortcutsDialogTitle": {
+    "description": "Title of the keyboard shortcuts cheat sheet dialog."
+  },
+  "shortcutsCustomizeButton": "Customize…",
+  "@shortcutsCustomizeButton": {
+    "description": "Button in the shortcuts dialog to open the shortcut editor."
+  },
+  "shortcutsWelcomeIntro": "Culling here is keyboard-first. The essentials to get going:",
+  "@shortcutsWelcomeIntro": {
+    "description": "Introductory sentence in the first-run welcome dialog."
+  },
+  "shortcutsWelcomeMove": "Move between photos",
+  "@shortcutsWelcomeMove": {
+    "description": "Essential shortcut description in the welcome dialog."
+  },
+  "shortcutsWelcomeRate": "Rate 1–5 stars",
+  "@shortcutsWelcomeRate": {
+    "description": "Essential shortcut description in the welcome dialog."
+  },
+  "shortcutsWelcomePickReject": "Pick / reject",
+  "@shortcutsWelcomePickReject": {
+    "description": "Essential shortcut description in the welcome dialog."
+  },
+  "shortcutsWelcomeColors": "Colour labels",
+  "@shortcutsWelcomeColors": {
+    "description": "Essential shortcut description in the welcome dialog."
+  },
+  "shortcutsWelcomeSelect": "Add to selection",
+  "@shortcutsWelcomeSelect": {
+    "description": "Essential shortcut description in the welcome dialog."
+  },
+  "shortcutsWelcomeLoupe": "Open the loupe",
+  "@shortcutsWelcomeLoupe": {
+    "description": "Essential shortcut description in the welcome dialog."
+  },
+  "shortcutsWelcomeFooter": "Press ? any time for the full list — and rebind anything under Settings.",
+  "@shortcutsWelcomeFooter": {
+    "description": "Footer hint in the first-run welcome dialog."
+  },
+  "shortcutEditorTitle": "Customize shortcuts",
+  "@shortcutEditorTitle": {
+    "description": "Title of the shortcut rebinding dialog."
+  },
+  "shortcutEditorArmedPrompt": "Press a key for “{action}” (Esc to cancel)",
+  "@shortcutEditorArmedPrompt": {
+    "description": "Prompt while waiting for the user to press a new key for an action.",
+    "placeholders": {
+      "action": {
+        "type": "String",
+        "example": "Pick"
+      }
+    }
+  },
+  "shortcutEditorIntro": "Click a key to rebind it. Arrows, Home, End, Page Up, Page Down, Esc, Enter and the {modifier} combos stay fixed.",
+  "@shortcutEditorIntro": {
+    "description": "Instructions at the top of the shortcut editor dialog.",
+    "placeholders": {
+      "modifier": {
+        "type": "String",
+        "example": "⌘"
+      }
+    }
+  },
+  "shortcutEditorReservedError": "“{key}” is reserved for navigation and can’t be assigned.",
+  "@shortcutEditorReservedError": {
+    "description": "Error when the user tries to bind a reserved navigation key.",
+    "placeholders": {
+      "key": {
+        "type": "String",
+        "example": "Enter"
+      }
+    }
+  },
+  "shortcutEditorConflictError": "“{key}” is already used by “{action}”.",
+  "@shortcutEditorConflictError": {
+    "description": "Error when the pressed key is already bound to another action.",
+    "placeholders": {
+      "key": {
+        "type": "String",
+        "example": "P"
+      },
+      "action": {
+        "type": "String",
+        "example": "Pick"
+      }
+    }
+  },
+  "shortcutEditorResetDefaults": "Reset to defaults",
+  "@shortcutEditorResetDefaults": {
+    "description": "Button in the shortcut editor to restore default bindings."
+  },
+  "shortcutEditorPressKey": "Press a key…",
+  "@shortcutEditorPressKey": {
+    "description": "Button text on the armed row in the shortcut editor."
+  },
+  "cullErrorPrefix": "Error: {error}",
+  "@cullErrorPrefix": {
+    "description": "Fallback error text when the photo stream fails.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeSidecarWriteError": "{count, plural, =1{1 mark saved, but the .xmp sidecar couldn't be written — check the folder is writable.} other{{count} marks saved, but the .xmp sidecar couldn't be written — check the folder is writable.}}",
+  "@noticeSidecarWriteError": {
+    "description": "Warning notice when marks were saved to the DB but sidecar writing failed.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "noticeUpdateAvailable": "Cullimingo {version} is available.",
+  "@noticeUpdateAvailable": {
+    "description": "Notice when a newer Cullimingo release is found.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.25.0"
+      }
+    }
+  },
+  "noticeInstallUpdate": "Install update",
+  "@noticeInstallUpdate": {
+    "description": "Action button on the update notice when in-app installation is supported."
+  },
+  "noticeDownloadUpdate": "Download",
+  "@noticeDownloadUpdate": {
+    "description": "Action button on the update notice when in-app installation is not supported."
+  },
+  "noticeWhatsNew": "What's new",
+  "@noticeWhatsNew": {
+    "description": "Secondary action button on the update notice opening release notes."
+  },
+  "noticeDownloadPage": "Download page",
+  "@noticeDownloadPage": {
+    "description": "Fallback action button when downloading an update fails."
+  },
+  "noticeDownloadingUpdate": "Downloading Cullimingo {version}… {percent} %",
+  "@noticeDownloadingUpdate": {
+    "description": "Progress notice while downloading an app update.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.25.0"
+      },
+      "percent": {
+        "type": "int",
+        "example": "45"
+      }
+    }
+  },
+  "noticeUpdateReady": "Cullimingo {version} is ready to install.",
+  "@noticeUpdateReady": {
+    "description": "Notice shown once an update download has been verified."
+    ,
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.25.0"
+      }
+    }
+  },
+  "noticeRestartNow": "Restart now",
+  "@noticeRestartNow": {
+    "description": "Action button to quit and install the downloaded update."
+  },
+  "noticeFolderUnavailable": "The folder is no longer available (ejected or deleted)",
+  "@noticeFolderUnavailable": {
+    "description": "Warning notice when the active folder disappears from disk."
+  },
+  "noticeCardDetected": "Card '{name}' detected",
+  "@noticeCardDetected": {
+    "description": "Notice shown when a memory card is inserted.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "EOS_DIGITAL"
+      }
+    }
+  },
+  "noticeIngestTemplateStamped": "Stamped the metadata template onto {count} ingested photo(s)",
+  "@noticeIngestTemplateStamped": {
+    "description": "Success notice after stamping the metadata template onto newly ingested photos.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "noticeSidecarsUpToDate": "Sidecars already up to date",
+  "@noticeSidecarsUpToDate": {
+    "description": "Notice when re-syncing sidecars finds no changes."
+  },
+  "noticeSidecarsUpdated": "Updated {count} photo(s) from disk",
+  "@noticeSidecarsUpdated": {
+    "description": "Notice when re-syncing sidecars updates photos without conflicts.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "noticeSidecarsUpdatedWithConflicts": "Updated {count} photo(s) from disk · {conflicts} conflict(s)",
+  "@noticeSidecarsUpdatedWithConflicts": {
+    "description": "Notice when re-syncing sidecars updates photos with conflicts.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      },
+      "conflicts": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "noticeNoMarkedJpegs": "No marked JPEGs in this folder",
+  "@noticeNoMarkedJpegs": {
+    "description": "Notice when running Write marks into JPEG files with no marked JPEGs."
+  },
+  "embedJpegsDialogTitle": "Write marks into JPEG files",
+  "@embedJpegsDialogTitle": {
+    "description": "Confirmation dialog title before embedding XMP marks into JPEG files."
+  },
+  "embedJpegsDialogBody": "{count, plural, =1{Write the rating, colour label, pick/reject and keywords into 1 JPEG file, so Lightroom Classic can read them?\n\nThis changes the original files. Only those fields are updated: the image data is not re-compressed and other metadata stays as it is. The .xmp sidecars are kept.} other{Write the rating, colour label, pick/reject and keywords into {count} JPEG files, so Lightroom Classic can read them?\n\nThis changes the original files. Only those fields are updated: the image data is not re-compressed and other metadata stays as it is. The .xmp sidecars are kept.}}",
+  "@embedJpegsDialogBody": {
+    "description": "Confirmation dialog body before embedding XMP marks into JPEG files.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "embedJpegsConfirmButton": "Write marks",
+  "@embedJpegsConfirmButton": {
+    "description": "Confirm button in the Write marks into JPEG files dialog."
+  },
+  "noticeEmbeddedJpegs": "Wrote marks into {written} JPEG(s)",
+  "@noticeEmbeddedJpegs": {
+    "description": "Base summary after embedding marks into JPEGs.",
+    "placeholders": {
+      "written": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "noticeUnchangedCount": "{count} unchanged",
+  "@noticeUnchangedCount": {
+    "description": "Segment appended in batch result notices for unchanged items.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "noticeFailedCount": "{count} failed",
+  "@noticeFailedCount": {
+    "description": "Segment appended in batch result notices for failed items.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "noticeNoMetadataTemplate": "No metadata template set up — add one in Settings",
+  "@noticeNoMetadataTemplate": {
+    "description": "Warning notice when trying to apply a template before one exists."
+  },
+  "noticeSelectPhotosForTemplate": "Select photos to apply the template to",
+  "@noticeSelectPhotosForTemplate": {
+    "description": "Notice when trying to apply a template with nothing selected."
+  },
+  "noticeAppliedTemplate": "Applied the metadata template to {count} photo(s)",
+  "@noticeAppliedTemplate": {
+    "description": "Success notice after applying the metadata template.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "8"
+      }
+    }
+  },
+  "noticeGeocodeNoTargets": "Select photos to fill their location from GPS",
+  "@noticeGeocodeNoTargets": {
+    "description": "Warning notice when geocoding with no photos selected."
+  },
+  "noticeGeocodeWithoutGps": "{count} without GPS",
+  "@noticeGeocodeWithoutGps": {
+    "description": "Segment in the geocode summary for photos lacking GPS coordinates.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "noticeGeocodeNoPlaceNearby": "{count} with no place nearby",
+  "@noticeGeocodeNoPlaceNearby": {
+    "description": "Segment in the geocode summary when no city/place was found near the GPS coordinates.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "noticeGeocodeNoneFilled": "No location filled — {details}",
+  "@noticeGeocodeNoneFilled": {
+    "description": "Warning notice when geocoding could not fill any photo.",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "3 without GPS"
+      }
+    }
+  },
+  "noticeGeocodeFilled": "Filled location on {count} photo(s)",
+  "@noticeGeocodeFilled": {
+    "description": "Success notice after geocoding photos.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "noticeSavedFoldersMissing": "{count} saved folder(s) no longer available",
+  "@noticeSavedFoldersMissing": {
+    "description": "Warning notice on startup when remembered folders no longer exist.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "noticeRefreshUnavailable": "Can't refresh: the folder is missing or empty — is the card or drive connected? Nothing was removed.",
+  "@noticeRefreshUnavailable": {
+    "description": "Warning notice when refreshing an unavailable or empty folder."
+  },
+  "noticeRefreshUnreadable": "Refreshed: +{added} photo(s), but {unreadable} item(s) in the folder couldn't be read — nothing was removed. Check the card or drive and its permissions.",
+  "@noticeRefreshUnreadable": {
+    "description": "Warning notice when a folder refresh encountered unreadable entries.",
+    "placeholders": {
+      "added": {
+        "type": "int",
+        "example": "2"
+      },
+      "unreadable": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "noticeFolderUpToDate": "Folder up to date",
+  "@noticeFolderUpToDate": {
+    "description": "Notice when refreshing a folder finds no changes."
+  },
+  "noticeRefreshedSummary": "Refreshed: {details}",
+  "@noticeRefreshedSummary": {
+    "description": "Notice summarising changes found by refreshing a folder.",
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeRefreshAddedRemovedPhotos": "+{added} / −{removed} photo(s)",
+  "@noticeRefreshAddedRemovedPhotos": {
+    "description": "Segment in refresh summary showing added and removed photos.",
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeRefreshChangedFiles": "{count} changed",
+  "@noticeRefreshChangedFiles": {
+    "description": "Segment in refresh summary showing modified files.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeRefreshMarksFromDisk": "{count} mark(s) from disk",
+  "@noticeRefreshMarksFromDisk": {
+    "description": "Segment in refresh/sync summary showing marks read from sidecars.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeRefreshConflicts": "{count} conflict(s)",
+  "@noticeRefreshConflicts": {
+    "description": "Segment in refresh/sync summary showing XMP conflicts.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeSyncedSummary": "Synced {details}",
+  "@noticeSyncedSummary": {
+    "description": "Background resync summary when reopening a folder.",
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeSyncAddedRemovedFiles": "+{added} / −{removed} file(s)",
+  "@noticeSyncAddedRemovedFiles": {
+    "description": "Segment in background resync summary showing added and removed files.",
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeSyncUnreadableItems": "{count} item(s) couldn't be read",
+  "@noticeSyncUnreadableItems": {
+    "description": "Segment in background resync summary for unreadable directory entries.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filePickerLists": "Lists",
+  "@filePickerLists": {
+    "description": "File type filter label for CSV/TXT selection lists."
+  },
+  "noticeSelectedFromFile": "Selected {matched} of {total} from {fileName}",
+  "@noticeSelectedFromFile": {
+    "description": "Notice after importing a filename selection list.",
+    "placeholders": {
+      "matched": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeSelectedFromFileWithBrackets": "Selected {matched} of {total} from {fileName} (+{extra} bracket frames)",
+  "@noticeSelectedFromFileWithBrackets": {
+    "description": "Notice after importing a filename selection list when auto-expand brackets added frames.",
+    "placeholders": {
+      "matched": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "fileName": {
+        "type": "String"
+      },
+      "extra": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeSelectedByNames": "Selected {matched} of {total} name(s)",
+  "@noticeSelectedByNames": {
+    "description": "Notice after pasting filenames in Find by filename.",
+    "placeholders": {
+      "matched": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeSelectedByNamesWithBrackets": "Selected {matched} of {total} name(s) (+{extra} bracket frames)",
+  "@noticeSelectedByNamesWithBrackets": {
+    "description": "Notice after pasting filenames when auto-expand brackets added frames.",
+    "placeholders": {
+      "matched": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "extra": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeSelectPhotosFirst": "Select photos first",
+  "@noticeSelectPhotosFirst": {
+    "description": "Warning notice when an action requires a selection."
+  },
+  "noticeNoBracketMembersToAdd": "No bracket members to add",
+  "@noticeNoBracketMembersToAdd": {
+    "description": "Notice when expanding selection to brackets adds no new photos."
+  },
+  "noticeExpandedBrackets": "Expanded {before} → {after} photos",
+  "@noticeExpandedBrackets": {
+    "description": "Success notice after expanding the selection to include bracket siblings.",
+    "placeholders": {
+      "before": {
+        "type": "int"
+      },
+      "after": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeNoBracketSiblings": "No bracket siblings to update",
+  "@noticeNoBracketSiblings": {
+    "description": "Warning notice when applying marks to a bracket finds no sibling frames."
+  },
+  "noticeAppliedMarksToBracket": "Applied marks to {count} bracket frame(s)",
+  "@noticeAppliedMarksToBracket": {
+    "description": "Success notice after copying marks to bracket siblings.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeSelectTwoToStack": "Select 2+ photos to stack",
+  "@noticeSelectTwoToStack": {
+    "description": "Warning notice when trying to stack fewer than two photos."
+  },
+  "noticeStackedPhotos": "Stacked {count} photos",
+  "@noticeStackedPhotos": {
+    "description": "Success notice after manually stacking photos into a bracket.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeSelectPhotosToUnstack": "Select photos to unstack",
+  "@noticeSelectPhotosToUnstack": {
+    "description": "Warning notice when trying to unstack with nothing selected."
+  },
+  "noticeUnstackedPhotos": "Unstacked {count} photos",
+  "@noticeUnstackedPhotos": {
+    "description": "Success notice after removing photos from a bracket.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "findOnlyRawsTitle": "Only RAWs (skip JPEG twins)",
+  "@findOnlyRawsTitle": {
+    "description": "Checkbox title in Find by filename and Import selection list dialogs."
+  },
+  "findOnlyRawsSubtitle": "When a name has both a RAW and a JPEG, select just the RAW. A JPEG with no RAW twin is still selected.",
+  "@findOnlyRawsSubtitle": {
+    "description": "Checkbox subtitle explaining RAW-only matching."
+  },
+  "findByListTitle": "Find photos by filename",
+  "@findByListTitle": {
+    "description": "Dialog title for pasting a list of filenames."
+  },
+  "findByListDescription": "Paste a list of filenames (from Capture One, Lightroom or ContactSheet). Any separator works, and the extension is optional — a JPEG list still selects your RAWs.",
+  "@findByListDescription": {
+    "description": "Instructions in the Find photos by filename dialog."
+  },
+  "findByListHint": "_AIV9551 _AIV9555 _AIV9562 …",
+  "@findByListHint": {
+    "description": "Example filename list placeholder."
+  },
+  "importListTitle": "Import selection list",
+  "@importListTitle": {
+    "description": "Dialog title when confirming an imported CSV/TXT selection list."
+  },
+  "importListSummary": "{count} name(s) from {fileName}.",
+  "@importListSummary": {
+    "description": "Line in Import selection list dialog showing how many names were parsed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeSelectPhotosToSave": "Select photos first to save a selection",
+  "@noticeSelectPhotosToSave": {
+    "description": "Warning notice when trying to save an empty selection."
+  },
+  "saveSelectionTitle": "Save selection",
+  "@saveSelectionTitle": {
+    "description": "Dialog title for naming a saved selection."
+  },
+  "saveSelectionHint": "Selection name",
+  "@saveSelectionHint": {
+    "description": "Placeholder text in the Save selection dialog."
+  },
+  "noticeSavedSelection": "Saved \"{name}\" ({count} photo(s))",
+  "@noticeSavedSelection": {
+    "description": "Success notice after saving a named selection.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeLoadedSelection": "Loaded \"{name}\" ({count})",
+  "@noticeLoadedSelection": {
+    "description": "Notice after loading a saved selection.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeDeletedSelection": "Deleted \"{name}\"",
+  "@noticeDeletedSelection": {
+    "description": "Notice after deleting a saved selection.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeNoRejectedPhotos": "No rejected photos in this folder",
+  "@noticeNoRejectedPhotos": {
+    "description": "Notice when running Delete rejected photos with no rejected photos."
+  },
+  "noticeMovedToTrash": "{count, plural, =1{Moved 1 photo to the Trash} other{Moved {count} photos to the Trash}}",
+  "@noticeMovedToTrash": {
+    "description": "Notice after moving photos to the OS Trash.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeMovedToRejectedFolder": "{count, plural, =1{Moved 1 photo to {folder}} other{Moved {count} photos to {folder}}}",
+  "@noticeMovedToRejectedFolder": {
+    "description": "Notice after moving photos into the _Rejected fallback folder.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "folder": {
+        "type": "String",
+        "example": "_Rejected"
+      }
+    }
+  },
+  "noticeDeletedPermanently": "{count, plural, =1{Deleted 1 photo permanently} other{Deleted {count} photos permanently}}",
+  "@noticeDeletedPermanently": {
+    "description": "Notice after permanently deleting photos.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeRenameCannotCheckSidecars": "Cannot check all sidecars. Check folder access before renaming.",
+  "@noticeRenameCannotCheckSidecars": {
+    "description": "Warning notice when building a rename plan fails due to folder access."
+  },
+  "noticeRenamedPhotos": "Renamed {count} photo(s)",
+  "@noticeRenamedPhotos": {
+    "description": "Summary segment after renaming photos.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeOpeningInEditor": "{count, plural, =1{Opening 1 photo in {editor}} other{Opening {count} photos in {editor}}}",
+  "@noticeOpeningInEditor": {
+    "description": "Notice when handing photos to an external editor.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "editor": {
+        "type": "String",
+        "example": "Capture One"
+      }
+    }
+  },
+  "noticeCouldNotOpenEditor": "Couldn’t open {editor}: {error}",
+  "@noticeCouldNotOpenEditor": {
+    "description": "Warning notice when launching an external editor fails.",
+    "placeholders": {
+      "editor": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeNoEditorsConfigured": "No editors configured yet — add one in Settings",
+  "@noticeNoEditorsConfigured": {
+    "description": "Warning notice when pressing Cmd/Ctrl+E with no Send-to editors configured."
+  },
+  "noticePerformanceChanged": "Performance set to {preset} — restart Cullimingo to apply",
+  "@noticePerformanceChanged": {
+    "description": "Warning notice after changing the performance preset in Settings.",
+    "placeholders": {
+      "preset": {
+        "type": "String",
+        "example": "Balanced"
+      }
+    }
+  },
+  "noticeOpenFolderWithPhotosFirst": "Open a folder with photos first",
+  "@noticeOpenFolderWithPhotosFirst": {
+    "description": "Warning notice when running Find similar with fewer than two photos."
+  },
+  "noticeClearedSimilar": "Cleared similar grouping",
+  "@noticeClearedSimilar": {
+    "description": "Notice after clearing similarity groups."
+  },
+  "noticeNothingToUndo": "Nothing to undo",
+  "@noticeNothingToUndo": {
+    "description": "Notice when pressing Undo with an empty history."
+  },
+  "noticeNothingToRedo": "Nothing to redo",
+  "@noticeNothingToRedo": {
+    "description": "Notice when pressing Redo with an empty redo stack."
+  },
+  "noticeUndidRating": "{count, plural, =1{Undid rating} other{Undid rating ({count} photos)}}",
+  "@noticeUndidRating": {
+    "description": "Notice after undoing a star rating change.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeRedidRating": "{count, plural, =1{Redid rating} other{Redid rating ({count} photos)}}",
+  "@noticeRedidRating": {
+    "description": "Notice after redoing a star rating change.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeUndidFlag": "{count, plural, =1{Undid flag} other{Undid flag ({count} photos)}}",
+  "@noticeUndidFlag": {
+    "description": "Notice after undoing a pick/reject flag change.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeRedidFlag": "{count, plural, =1{Redid flag} other{Redid flag ({count} photos)}}",
+  "@noticeRedidFlag": {
+    "description": "Notice after redoing a pick/reject flag change.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeUndidColorLabel": "{count, plural, =1{Undid colour label} other{Undid colour label ({count} photos)}}",
+  "@noticeUndidColorLabel": {
+    "description": "Notice after undoing a colour label change.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeRedidColorLabel": "{count, plural, =1{Redid colour label} other{Redid colour label ({count} photos)}}",
+  "@noticeRedidColorLabel": {
+    "description": "Notice after redoing a colour label change.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeUndidRotation": "{count, plural, =1{Undid rotation} other{Undid rotation ({count} photos)}}",
+  "@noticeUndidRotation": {
+    "description": "Notice after undoing a rotation.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeRedidRotation": "{count, plural, =1{Redid rotation} other{Redid rotation ({count} photos)}}",
+  "@noticeRedidRotation": {
+    "description": "Notice after redoing a rotation.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeUndidStack": "{count, plural, =1{Undid stack} other{Undid stack ({count} photos)}}",
+  "@noticeUndidStack": {
+    "description": "Notice after undoing a manual bracket stack.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeRedidStack": "{count, plural, =1{Redid stack} other{Redid stack ({count} photos)}}",
+  "@noticeRedidStack": {
+    "description": "Notice after redoing a manual bracket stack.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeUndidUnstack": "{count, plural, =1{Undid unstack} other{Undid unstack ({count} photos)}}",
+  "@noticeUndidUnstack": {
+    "description": "Notice after undoing a manual bracket unstack.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeRedidUnstack": "{count, plural, =1{Redid unstack} other{Redid unstack ({count} photos)}}",
+  "@noticeRedidUnstack": {
+    "description": "Notice after redoing a manual bracket unstack.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeShowingAllFiles": "Showing all files",
+  "@noticeShowingAllFiles": {
+    "description": "Notice when keyboard file-type toggle switches to all files."
+  },
+  "noticeShowingRawOnly": "Showing RAW only",
+  "@noticeShowingRawOnly": {
+    "description": "Notice when keyboard file-type toggle switches to RAW only."
+  },
+  "noticeShowingJpegOnly": "Showing JPEG only",
+  "@noticeShowingJpegOnly": {
+    "description": "Notice when keyboard file-type toggle switches to JPEG only."
+  },
+  "noticeNoExposureBrackets": "No exposure brackets in this folder",
+  "@noticeNoExposureBrackets": {
+    "description": "Notice when pressing O to stack brackets in a folder without brackets."
+  },
+  "noticeBracketsStacked": "Brackets stacked: one photo per bracket",
+  "@noticeBracketsStacked": {
+    "description": "Notice when turning bracket stacking on via keyboard."
+  },
+  "noticeShowingEveryBracketFrame": "Showing every bracket frame",
+  "@noticeShowingEveryBracketFrame": {
+    "description": "Notice when turning bracket stacking off via keyboard."
+  },
+  "noticeSelectTwoToCompare": "Select 2+ photos to compare",
+  "@noticeSelectTwoToCompare": {
+    "description": "Warning notice when opening compare view with fewer than two photos selected."
+  },
+  "noticePhotoNotInGroup": "This photo isn’t part of a group",
+  "@noticePhotoNotInGroup": {
+    "description": "Warning notice when pressing B to compare a standalone photo."
+  },
+  "noticeExportedPhotos": "Exported {count} photo(s)",
+  "@noticeExportedPhotos": {
+    "description": "Success notice after exporting photos without failures.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeExportedPhotosWithFailed": "Exported {count} photo(s) · {failed} failed",
+  "@noticeExportedPhotosWithFailed": {
+    "description": "Warning notice after exporting photos with some failures.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeExportCancelled": "Export cancelled",
+  "@noticeExportCancelled": {
+    "description": "Notice when the user cancels a running export."
+  },
+  "noticeNothingRenderedToUpload": "Nothing was rendered to upload",
+  "@noticeNothingRenderedToUpload": {
+    "description": "Warning notice when a delivered export produced zero files."
+  },
+  "noticeDeliveryFailed": "Delivery failed: {error}",
+  "@noticeDeliveryFailed": {
+    "description": "Warning notice when an FTP/SFTP delivery throws an error.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeDeliveredPhotos": "Delivered {count} photo(s) to {server}",
+  "@noticeDeliveredPhotos": {
+    "description": "Base summary segment after uploading photos to a delivery server.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeFailedToRender": "{count} failed to render",
+  "@noticeFailedToRender": {
+    "description": "Segment in delivery summary when some photos failed rendering.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeFailedToUpload": "{count} failed to upload ({error})",
+  "@noticeFailedToUpload": {
+    "description": "Segment in delivery summary when some uploads failed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeRetryFailed": "Retry failed",
+  "@noticeRetryFailed": {
+    "description": "Action button on a failed delivery notice to retry uploading failed files."
+  },
+  "noticeTransferAlreadyStarting": "A copy or move is already starting",
+  "@noticeTransferAlreadyStarting": {
+    "description": "Warning notice when a second transfer is triggered while one is initializing."
+  },
+  "noticeMoveNotStarted": "Move not started: {problems}",
+  "@noticeMoveNotStarted": {
+    "description": "Warning notice when destination checks block a move.",
+    "placeholders": {
+      "problems": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeCopyNotStarted": "Copy not started: {problems}",
+  "@noticeCopyNotStarted": {
+    "description": "Warning notice when destination checks block a copy.",
+    "placeholders": {
+      "problems": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeMovedPhotos": "Moved {count} photo(s)",
+  "@noticeMovedPhotos": {
+    "description": "Summary segment after moving photos.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeCopiedPhotos": "Copied {count} photo(s)",
+  "@noticeCopiedPhotos": {
+    "description": "Summary segment after copying photos.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeTransferSkippedNameInUse": "{count} skipped (name in use)",
+  "@noticeTransferSkippedNameInUse": {
+    "description": "Segment in transfer summary for conflicting filenames.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeTransferStillBeingWritten": "{count} still being written (retry)",
+  "@noticeTransferStillBeingWritten": {
+    "description": "Segment in transfer summary for files modified too recently.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeTransferCancelled": "Transfer cancelled",
+  "@noticeTransferCancelled": {
+    "description": "Notice when the user cancels a copy/move transfer."
+  },
+  "noticeCsSentPhotos": "Sent {count} photo(s) to ContactSheet",
+  "@noticeCsSentPhotos": {
+    "description": "Success notice after uploading photos to an existing ContactSheet gallery.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeCsSentPhotosNamed": "Sent {count} photo(s) to ContactSheet · “{gallery}”",
+  "@noticeCsSentPhotosNamed": {
+    "description": "Success notice after uploading photos to a newly created ContactSheet gallery.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "gallery": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeCsCopyLink": "Copy link",
+  "@noticeCsCopyLink": {
+    "description": "Action button on the ContactSheet upload success notice."
+  },
+  "noticeCsGalleryLinkCopied": "Gallery link copied",
+  "@noticeCsGalleryLinkCopied": {
+    "description": "Notice after copying a ContactSheet share link."
+  },
+  "noticeCsSendFailed": "Send failed: {error}",
+  "@noticeCsSendFailed": {
+    "description": "Warning notice when uploading to ContactSheet fails.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeCsBusy": "A ContactSheet upload or pull is already running",
+  "@noticeCsBusy": {
+    "description": "Warning notice when a second ContactSheet job is started while one is running."
+  },
+  "noticeCsSendCancelled": "Send cancelled",
+  "@noticeCsSendCancelled": {
+    "description": "Notice when the user cancels a ContactSheet send or pull."
+  },
+  "noticeCsPullNoMatchingMarks": "{filter, select, liked{No matching liked client marks in “{gallery}”} rated{No matching rated client marks in “{gallery}”} red{No matching red client marks in “{gallery}”} yellow{No matching yellow client marks in “{gallery}”} green{No matching green client marks in “{gallery}”} blue{No matching blue client marks in “{gallery}”} other{No matching client marks in “{gallery}”}}",
+  "@noticeCsPullNoMatchingMarks": {
+    "description": "Notice when pulling marks from ContactSheet finds no matching client marks.",
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      },
+      "gallery": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeCsPulledPhotosPart": "{filter, select, liked{{count} liked photo(s)} rated{{count} rated photo(s)} red{{count} red photo(s)} yellow{{count} yellow photo(s)} green{{count} green photo(s)} blue{{count} blue photo(s)} other{{count} photo(s)}}",
+  "@noticeCsPulledPhotosPart": {
+    "description": "Photo count segment in the ContactSheet pull summary.",
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeCsPulledPhotosWithBracketsPart": "{filter, select, liked{{count} liked photo(s) (+{extra} bracket frames selected)} rated{{count} rated photo(s) (+{extra} bracket frames selected)} red{{count} red photo(s) (+{extra} bracket frames selected)} yellow{{count} yellow photo(s) (+{extra} bracket frames selected)} green{{count} green photo(s) (+{extra} bracket frames selected)} blue{{count} blue photo(s) (+{extra} bracket frames selected)} other{{count} photo(s) (+{extra} bracket frames selected)}}",
+  "@noticeCsPulledPhotosWithBracketsPart": {
+    "description": "Photo count segment in the ContactSheet pull summary when bracket frames were also selected.",
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "extra": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeCsPulledCollectionsPart": "{count} collection(s)",
+  "@noticeCsPulledCollectionsPart": {
+    "description": "Collection count segment in the ContactSheet pull summary.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noticeCsPulledSummary": "Pulled {details} from “{gallery}”",
+  "@noticeCsPulledSummary": {
+    "description": "Success notice after pulling marks and/or collections from ContactSheet.",
+    "placeholders": {
+      "details": {
+        "type": "String"
+      },
+      "gallery": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeCsPullFailed": "Pull failed: {error}",
+  "@noticeCsPullFailed": {
+    "description": "Warning notice when pulling marks from ContactSheet fails.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeFindSimilarNone": "No similar photos found ({sensitivity} sensitivity)",
+  "@noticeFindSimilarNone": {
+    "description": "Notice when Find similar finds zero groups.",
+    "placeholders": {
+      "sensitivity": {
+        "type": "String",
+        "example": "Balanced"
+      }
+    }
+  },
+  "noticeFindSimilarFound": "Found {groups} similar group(s), {photos} photos · {sensitivity} (Similar filter)",
+  "@noticeFindSimilarFound": {
+    "description": "Success notice after Find similar finds groups.",
+    "placeholders": {
+      "groups": {
+        "type": "int"
+      },
+      "photos": {
+        "type": "int"
+      },
+      "sensitivity": {
+        "type": "String",
+        "example": "Balanced"
+      }
+    }
+  },
+  "noticeFindSimilarFailed": "Find similar failed: {error}",
+  "@noticeFindSimilarFailed": {
+    "description": "Warning notice when Find similar throws an error.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -74,6 +74,8 @@ import 'package:cullimingo/features/metadata/presentation/keyword_dialog.dart';
 import 'package:cullimingo/features/naming/data/rename_service.dart';
 import 'package:cullimingo/features/naming/presentation/rename_dialog.dart';
 import 'package:cullimingo/features/settings/presentation/settings_dialog.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart';
@@ -233,8 +235,7 @@ class _CullPageState extends ConsumerState<CullPage>
         final n = next.count;
         if (n > 0) {
           _notify(
-            '$n ${n == 1 ? 'mark' : 'marks'} saved, but the .xmp sidecar '
-            "couldn't be written — check the folder is writable.",
+            context.l10n.noticeSidecarWriteError(n),
             kind: NoticeKind.warning,
           );
         }
@@ -358,7 +359,9 @@ class _CullPageState extends ConsumerState<CullPage>
                             loading: () => const Center(
                               child: CircularProgressIndicator(),
                             ),
-                            error: (e, _) => Center(child: Text('Error: $e')),
+                            error: (e, _) => Center(
+                              child: Text(context.l10n.cullErrorPrefix('$e')),
+                            ),
                             // The key handler sits above the no-matches
                             // view too, so V/U/L (and ?) still work when a
                             // filter empties the grid (#33).

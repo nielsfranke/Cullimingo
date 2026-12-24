@@ -43,20 +43,23 @@ mixin _CullNotices on ConsumerState<CullPage> {
   /// "Download" action that opens the GitHub release page in the browser. Has
   /// an action, so the bar stays until the user dismisses it.
   void _showUpdateNotice(UpdateInfo update) {
+    final l10n = context.l10n;
     final target = detectInstallTarget();
     _showNotice(
       Notice(
         kind: NoticeKind.info,
         icon: Icons.system_update_alt,
-        message: 'Cullimingo ${update.version} is available.',
+        message: l10n.noticeUpdateAvailable(update.version),
         actions: [
           if (target != null)
             (
-              label: 'Install update',
+              label: l10n.noticeInstallUpdate,
               onTap: () => unawaited(_installUpdate(update, target)),
             ),
           (
-            label: target == null ? 'Download' : "What's new",
+            label: target == null
+                ? l10n.noticeDownloadUpdate
+                : l10n.noticeWhatsNew,
             onTap: () =>
                 unawaited(openExternally(update.releaseUrl.toString())),
           ),
@@ -69,6 +72,7 @@ mixin _CullNotices on ConsumerState<CullPage> {
   /// that installs it. The running app stays as it is until then — and on
   /// any failure, which falls back to the release page.
   Future<void> _installUpdate(UpdateInfo update, InstallTarget target) async {
+    final l10n = context.l10n;
     final notices = ref.read(noticesControllerProvider.notifier);
     final version = update.version;
     void failed(UpdateFailure failure, Object? detail) {
@@ -77,10 +81,10 @@ mixin _CullNotices on ConsumerState<CullPage> {
         Notice(
           kind: NoticeKind.warning,
           icon: Icons.system_update_alt,
-          message: failure.message,
+          message: failure.localizedMessage(l10n),
           actions: [
             (
-              label: 'Download page',
+              label: l10n.noticeDownloadPage,
               onTap: () =>
                   unawaited(openExternally(update.releaseUrl.toString())),
             ),
@@ -97,7 +101,7 @@ mixin _CullNotices on ConsumerState<CullPage> {
       Notice(
         kind: NoticeKind.info,
         icon: Icons.downloading,
-        message: 'Downloading Cullimingo $version… $percent %',
+        message: l10n.noticeDownloadingUpdate(version, percent),
         log: false,
       ),
     );
@@ -121,10 +125,10 @@ mixin _CullNotices on ConsumerState<CullPage> {
         Notice(
           kind: NoticeKind.success,
           icon: Icons.system_update_alt,
-          message: 'Cullimingo $version is ready to install.',
+          message: l10n.noticeUpdateReady(version),
           actions: [
             (
-              label: 'Restart now',
+              label: l10n.noticeRestartNow,
               onTap: () => unawaited(_restartIntoUpdate(staged, failed)),
             ),
           ],
