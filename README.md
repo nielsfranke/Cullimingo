@@ -75,22 +75,21 @@ Grab the latest build from the
   release page, then click **More info → Run anyway**. If your antivirus
   removes the setup `.exe`, use the `.msi` or the portable zip.
 
-All builds are self-contained — no Homebrew, apt or other libraries needed. See
+All builds are self-contained — no Homebrew, apt or other libraries needed.
+When a new version is out, the app offers to download and install it (Flatpak
+updates through `flatpak update`, the portable zip by hand). See
 [DISTRIBUTION.md](DISTRIBUTION.md) for the details.
 
 ## What it does
 
 - **Cull at speed** — open a folder of RAWs, JPEGs or HEIC/HIF → virtualized,
-  dense dark grid → keyboard rate / flag / colour that persists instantly. Turn
-  on auto-advance (Settings → General) to jump to the next photo after each mark.
-  Multi-select + batch marking, a right-click menu and tabs for multiple
-  folders. Delete moves originals and their main XMP files to the Trash.
-  **Open Folder** starts one level above the last folder you chose.
-  Hover over a filename in the grid, loupe or compare view to see the full
-  path. Press `I` to see and copy it in the inspector, or right-click the
-  photo in the grid or loupe and choose **Copy file path**.
-- **Loupe & compare** — full-screen loupe (zoom/pan, neighbour prefetch) and a
-  2-up / n-up compare view, both keyboard-cullable.
+  dense dark grid → keyboard rate / flag / colour that persists instantly.
+  Multi-select and batch marking, optional auto-advance, a right-click menu,
+  and tabs for multiple folders. Deleted photos go to the Trash together with
+  their XMP files.
+- **Loupe & compare** — full-screen loupe with zoom steps (Fit / 50 / 100 /
+  200%), histogram, clipping warning, focus peaking and a filmstrip, plus a
+  2-up / n-up compare view. Both are keyboard-cullable.
 - **Exposure brackets** — auto-detected from EXIF and collapsed to one cell per
   bracket in the grid (the reference frame badged with its count). Expand a
   selection to every ±EV sibling with `G` — so client picks re-attach their
@@ -101,32 +100,19 @@ All builds are self-contained — no Homebrew, apt or other libraries needed. Se
   file-type filter, saved named selections, and ⌘F find by a pasted filename
   list. Import a Picdrop/CSV list to select the matching RAWs.
 - **Ingest** — verified (SHA-256) card import with a token-based rename template,
-  dual-destination (the backup is always read back), throughput readout, and
-  auto card-detect that opens Import on insert. Pick which shooting days to
-  bring in, with or without the JPEGs. To cull before copying, open the card,
-  flag keepers with `P`, then choose **Import → Only import picks**. Turn on
-  the Picks filter first to import just the picks visible in the grid.
-  Cullimingo writes to hidden temporary files and never replaces existing
-  files. It checks for full or disconnected drives before copying and warns
-  you if it couldn't read part of the card.
+  an optional second destination (the backup is always read back) and auto
+  card-detect. Pick which shooting days to bring in, with or without the
+  JPEGs, or cull on the card first and import only your picks. Existing files
+  are never replaced.
 - **Metadata & interop** — XMP sidecars round-trip rating + colour + keywords
   with Capture One and Lightroom (read embedded XMP too); pick/reject lives in a
-  private `cullimingo:` namespace. Re-sync adopts external edits, flags conflicts.
-- **darktable**. Open a folder or refresh it with `Ctrl+R` or `⌘R`.
-  `dt ✓` means the original's XMP reports a darktable edit. `dt ?` means
-  the history is inconclusive. Previews do not render darktable edits.
-  Click the `+N` count in the grid, loupe or inspector to rate, flag or
-  label individual duplicates. These controls save directly to the numbered
-  XMP files. Grid shortcuts and filters still apply to the original.
-  Picks are private to Cullimingo. To load changed marks in an existing
-  darktable library, enable [checking for updated XMP files on startup](https://docs.darktable.org/usermanual/5.8/en/overview/sidecar-files/sidecar/)
-  and accept the updates. Remove individual duplicates in darktable.
-  If you delete an original, **More → Find orphaned XMP files…** checks the
-  open folder for leftover files like `IMG.CR2.xmp` and `IMG_01.CR2.xmp`.
-  It follows the subfolder setting and works even when no photos remain.
-  You can copy each path or reveal the XMP in your file manager. The photo
-  may still be in the Trash or in `_Rejected`. The check leaves all files
-  untouched and skips ambiguous names like `IMG.xmp`.
+  private `cullimingo:` namespace. Re-sync adopts external edits, flags
+  conflicts. Lightroom Classic ignores sidecars for JPEGs, so Cullimingo can
+  also write your marks into the JPEGs themselves (off by default).
+- **darktable** — optionally writes sidecars the way darktable reads them,
+  shows which photos have darktable edits or duplicates, and lets you mark each
+  duplicate on its own. Details:
+  [darktable on the wiki](https://github.com/nielsfranke/Cullimingo/wiki/RAW-and-Interop#darktable).
 - **Captioning for journalists** — a full IPTC Core editor (single photo or
   batch), saved metadata templates with named snapshots and apply-on-ingest,
   `=code=` replacements and multi-field "hot codes",
@@ -142,6 +128,10 @@ All builds are self-contained — no Homebrew, apt or other libraries needed. Se
   ⌘E, wire it straight to an agency over FTP / FTPS / SFTP, or send to / pull
   client ratings back from a
   [ContactSheet](https://github.com/nielsfranke/contactsheet) gallery.
+- **AI access (MCP)** — off by default. AI assistants on your computer, such as
+  Claude Code or Codex, can operate the app for you: open folders, select and
+  mark photos, start exports. You approve every export, copy, move and upload
+  in the app first. Cullimingo itself doesn't judge your photos.
 - **Polish** — metadata inspector, burst & duplicate grouping (+ perceptual-hash
   "find similar"), RAW+JPEG pairing, configurable shortcuts, performance presets,
   in-app log viewer, reopen-last-folders.
@@ -163,9 +153,11 @@ is culled by its poster frame; playback hands off to your **system player**
 | `P` / `X` | pick / reject |
 | `6 7 8 9` | colour: red / yellow / green / blue · `Backspace` purple |
 | `Space` | select · ⌘/Ctrl-click toggle · Shift-click range |
-| `G` | expand the selection to its exposure bracket |
-| `Enter` / `F` | loupe · `C` compare · `B` burst |
-| `I` | metadata inspector · `K` keywords |
+| `G` | expand the selection to its exposure bracket · `O` stack brackets |
+| `Enter` / `F` | loupe · `C` compare · `B` compare the burst |
+| `Z` | in the loupe: Fit / 100% · `H` histogram · `J` clipping · `E` focus peaking |
+| `V` | show all / RAW / JPEG · `U` RAW only · `L` JPEG only |
+| `I` | metadata inspector · `K` keywords · `M` IPTC editor · `R` rename |
 | ⌘/Ctrl `O` `T` `W` `A` `F` `S` `E` `R` | open · new tab · close tab · select all · find · export · send to primary editor · refresh |
 | `?` | shortcuts cheat sheet (rebindable in Settings) |
 
