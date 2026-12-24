@@ -3,7 +3,7 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
-## Unreleased
+## 1.23.0 — 2026-12-24
 
 ### Added
 - **Page Up** and **Page Down** move by one screen in the grid and by one
