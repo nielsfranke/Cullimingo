@@ -1,0 +1,15 @@
+{
+  "@@locale": "en",
+  "appTitle": "Cullimingo",
+  "@appTitle": {
+    "description": "Application name shown in the window title."
+  },
+  "settingsLanguageLabel": "Language",
+  "@settingsLanguageLabel": {
+    "description": "Label for the UI language dropdown in Settings > General > Interface."
+  },
+  "settingsLanguageSystem": "System",
+  "@settingsLanguageSystem": {
+    "description": "Language option that follows the operating system locale, falling back to English."
+  }
+}

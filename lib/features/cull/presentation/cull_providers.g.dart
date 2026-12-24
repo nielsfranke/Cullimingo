@@ -1804,6 +1804,118 @@ abstract class _$FilmstripPositionSetting extends $Notifier<FilmstripPosition> {
   }
 }
 
+/// Startup seed for [AppLanguageSetting] — the persisted choice, overridden in
+/// `main()` ([AppLanguage.system] on first run / in tests).
+
+@ProviderFor(appLanguageSeed)
+final appLanguageSeedProvider = AppLanguageSeedProvider._();
+
+/// Startup seed for [AppLanguageSetting] — the persisted choice, overridden in
+/// `main()` ([AppLanguage.system] on first run / in tests).
+
+final class AppLanguageSeedProvider
+    extends $FunctionalProvider<AppLanguage, AppLanguage, AppLanguage>
+    with $Provider<AppLanguage> {
+  /// Startup seed for [AppLanguageSetting] — the persisted choice, overridden in
+  /// `main()` ([AppLanguage.system] on first run / in tests).
+  AppLanguageSeedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'appLanguageSeedProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$appLanguageSeedHash();
+
+  @$internal
+  @override
+  $ProviderElement<AppLanguage> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  AppLanguage create(Ref ref) {
+    return appLanguageSeed(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AppLanguage value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AppLanguage>(value),
+    );
+  }
+}
+
+String _$appLanguageSeedHash() => r'a029aa37351a21edd970ec4d5f91be9f5594311b';
+
+/// The active UI language preference. Chosen in Settings; persisted and applied
+/// live by `CullimingoApp`.
+
+@ProviderFor(AppLanguageSetting)
+final appLanguageSettingProvider = AppLanguageSettingProvider._();
+
+/// The active UI language preference. Chosen in Settings; persisted and applied
+/// live by `CullimingoApp`.
+final class AppLanguageSettingProvider
+    extends $NotifierProvider<AppLanguageSetting, AppLanguage> {
+  /// The active UI language preference. Chosen in Settings; persisted and applied
+  /// live by `CullimingoApp`.
+  AppLanguageSettingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'appLanguageSettingProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$appLanguageSettingHash();
+
+  @$internal
+  @override
+  AppLanguageSetting create() => AppLanguageSetting();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AppLanguage value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AppLanguage>(value),
+    );
+  }
+}
+
+String _$appLanguageSettingHash() =>
+    r'dbb98f1fc8dd9aa5e9702a7cf752d4ae421ff3a1';
+
+/// The active UI language preference. Chosen in Settings; persisted and applied
+/// live by `CullimingoApp`.
+
+abstract class _$AppLanguageSetting extends $Notifier<AppLanguage> {
+  AppLanguage build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AppLanguage, AppLanguage>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AppLanguage, AppLanguage>,
+              AppLanguage,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// Startup seed for [LoupeHistogramVisible] — the value persisted last
 /// session, overridden in `main()` (default false on first run / tests).
 

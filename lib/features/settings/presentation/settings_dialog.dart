@@ -10,6 +10,7 @@ import 'package:cullimingo/core/files/open_external.dart';
 import 'package:cullimingo/core/format/shortcut_labels.dart';
 import 'package:cullimingo/core/logging/app_logger.dart';
 import 'package:cullimingo/core/secrets/secret_store.dart';
+import 'package:cullimingo/core/settings/app_language.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/core/settings/filmstrip_position.dart';
 import 'package:cullimingo/core/settings/performance_preset.dart';
@@ -32,6 +33,7 @@ import 'package:cullimingo/features/metadata/presentation/hot_codes_dialog.dart'
 import 'package:cullimingo/features/metadata/presentation/iptc_template_dialog.dart';
 import 'package:cullimingo/features/settings/presentation/diagnostics.dart';
 import 'package:cullimingo/features/settings/presentation/performance_preset_selector.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
 import 'package:cullimingo/shared/widgets/escape.dart';
 import 'package:flutter/material.dart';
@@ -155,6 +157,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
   late FilmstripPosition _filmstripPosition = ref.read(
     filmstripPositionSettingProvider,
   );
+  late AppLanguage _language = ref.read(appLanguageSettingProvider);
   late bool _autoOpenImportOnCard = ref.read(
     autoOpenImportOnCardInsertProvider,
   );
@@ -200,6 +203,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
     _autoExpandBrackets,
     _markConfirmation,
     _filmstripPosition.name,
+    _language.name,
     _autoOpenImportOnCard,
     [for (final e in _editors) e.toJson()],
     [for (final s in _servers) s.toJson()],
@@ -229,6 +233,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
         .set(_autoExpandBrackets);
     ref.read(markConfirmationEnabledProvider.notifier).set(_markConfirmation);
     ref.read(filmstripPositionSettingProvider.notifier).set(_filmstripPosition);
+    ref.read(appLanguageSettingProvider.notifier).set(_language);
     ref
         .read(autoOpenImportOnCardInsertProvider.notifier)
         .set(_autoOpenImportOnCard);
@@ -603,6 +608,39 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
       ),
       const SizedBox(height: AppSpacing.lg),
       const DialogSection('Interface'),
+      Row(
+        children: [
+          Text(
+            context.l10n.settingsLanguageLabel,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 160),
+              child: DialogDropdown<AppLanguage>(
+                value: _language,
+                items: [
+                  for (final lang in AppLanguage.values)
+                    DropdownMenuItem(
+                      value: lang,
+                      child: Text(
+                        lang.nativeLabel ?? context.l10n.settingsLanguageSystem,
+                      ),
+                    ),
+                ],
+                onChanged: (lang) {
+                  if (lang != null) setState(() => _language = lang);
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: AppSpacing.sm),
       DialogCheckbox(
         value: _showTooltips,
         onChanged: (v) => setState(() => _showTooltips = v ?? true),

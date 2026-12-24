@@ -2,9 +2,11 @@ import 'dart:ui' show AppExitResponse;
 
 import 'package:cullimingo/app/theme/app_theme.dart';
 import 'package:cullimingo/core/logging/app_logger.dart';
+import 'package:cullimingo/core/settings/app_language.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/features/cull/presentation/cull_page.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -86,10 +88,15 @@ class _CullimingoAppState extends ConsumerState<CullimingoApp> {
   @override
   Widget build(BuildContext context) {
     final tooltips = ref.watch(tooltipsEnabledProvider);
+    final language = ref.watch(appLanguageSettingProvider);
     return MaterialApp(
-      title: 'Cullimingo',
+      onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
       theme: buildDarkTheme(),
+      locale: language.locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localeListResolutionCallback: resolveAppLocale,
       // Wrap above the Navigator so the toggle reaches dialog/overlay routes.
       builder: (context, child) => TooltipVisibility(
         visible: tooltips,

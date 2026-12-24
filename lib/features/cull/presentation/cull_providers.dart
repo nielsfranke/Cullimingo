@@ -9,6 +9,7 @@ import 'package:cullimingo/core/isolates/preview_pool.dart';
 import 'package:cullimingo/core/raw/jpeg_orientation_writer.dart';
 import 'package:cullimingo/core/raw/orientation_math.dart';
 import 'package:cullimingo/core/raw/preview_extractor.dart';
+import 'package:cullimingo/core/settings/app_language.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/core/settings/filmstrip_position.dart';
 import 'package:cullimingo/core/settings/performance_preset.dart';
@@ -412,6 +413,25 @@ class FilmstripPositionSetting extends _$FilmstripPositionSetting {
   void set(FilmstripPosition value) {
     state = value;
     unawaited(updateSettings((s) => s.setFilmstripPosition(value)));
+  }
+}
+
+/// Startup seed for [AppLanguageSetting] — the persisted choice, overridden in
+/// `main()` ([AppLanguage.system] on first run / in tests).
+@Riverpod(keepAlive: true)
+AppLanguage appLanguageSeed(Ref ref) => AppLanguage.system;
+
+/// The active UI language preference. Chosen in Settings; persisted and applied
+/// live by `CullimingoApp`.
+@Riverpod(keepAlive: true)
+class AppLanguageSetting extends _$AppLanguageSetting {
+  @override
+  AppLanguage build() => ref.watch(appLanguageSeedProvider);
+
+  /// Switches the UI language and remembers the choice.
+  void set(AppLanguage value) {
+    state = value;
+    unawaited(updateSettings((s) => s.setLanguage(value)));
   }
 }
 

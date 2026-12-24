@@ -134,6 +134,7 @@ Future<void> main() async {
         filmstripPositionSeedProvider.overrideWithValue(
           settings.filmstripPosition,
         ),
+        appLanguageSeedProvider.overrideWithValue(settings.language),
         loupeHistogramVisibleSeedProvider.overrideWithValue(
           settings.loupeHistogram,
         ),

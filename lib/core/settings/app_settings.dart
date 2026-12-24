@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cullimingo/core/logging/app_logger.dart';
+import 'package:cullimingo/core/settings/app_language.dart';
 import 'package:cullimingo/core/settings/filmstrip_position.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
@@ -496,6 +497,15 @@ class AppSettings {
   /// Sets where the loupe docks the filmstrip.
   Future<void> setFilmstripPosition(FilmstripPosition value) =>
       _setAll({'filmstripPosition': value.name});
+
+  /// The chosen UI language (default [AppLanguage.system], which follows the
+  /// OS locale and falls back to English).
+  AppLanguage get language =>
+      AppLanguage.fromName(_data['language'] as String?) ?? AppLanguage.system;
+
+  /// Remembers the chosen UI language.
+  Future<void> setLanguage(AppLanguage value) =>
+      _setAll({'language': value.name});
 
   /// Whether the loupe's RGB histogram panel was on when last toggled
   /// (default false). Sticky across photos, loupe sessions and relaunches.
