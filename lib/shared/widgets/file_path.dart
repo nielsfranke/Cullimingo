@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/core/files/rel_path.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
@@ -87,7 +88,7 @@ class _CopyableFilePathState extends State<CopyableFilePath> {
         ),
       ),
       IconButton(
-        tooltip: 'Copy file path',
+        tooltip: context.l10n.copyFilePathTooltip,
         visualDensity: VisualDensity.compact,
         iconSize: 16,
         icon: Icon(_copied == widget.path ? Icons.check : Icons.copy_outlined),

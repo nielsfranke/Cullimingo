@@ -1,5 +1,7 @@
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/core/settings/performance_preset.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:flutter/material.dart';
 
 /// Radio list of the [PerformancePreset]s (Lean / Balanced / Max) showing each
@@ -67,6 +69,7 @@ class _PresetRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final mb = settings.ramBudgetBytes ~/ (1024 * 1024);
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -100,7 +103,7 @@ class _PresetRow extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          preset.label,
+                          preset.localizedLabel(l10n),
                           style: const TextStyle(
                             color: AppColors.textPrimary,
                             fontSize: 14,
@@ -115,8 +118,11 @@ class _PresetRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${preset.blurb}  ·  ${settings.thumbLongEdge}px · '
-                      '${mb}MB',
+                      l10n.perfPresetDetails(
+                        preset.localizedBlurb(l10n),
+                        settings.thumbLongEdge,
+                        mb,
+                      ),
                       style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 12,
@@ -143,9 +149,9 @@ class _RecommendedBadge extends StatelessWidget {
       color: AppColors.accent.withValues(alpha: 0.18),
       borderRadius: BorderRadius.circular(4),
     ),
-    child: const Text(
-      'Recommended',
-      style: TextStyle(color: AppColors.accent, fontSize: 10),
+    child: Text(
+      context.l10n.perfPresetRecommended,
+      style: const TextStyle(color: AppColors.accent, fontSize: 10),
     ),
   );
 }

@@ -1,4 +1,5 @@
 import 'package:cullimingo/app/theme/tokens.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// Shared form vocabulary for the app's dialogs (Import, Export, …) so they all
@@ -382,7 +383,10 @@ class DialogPathRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpacing.sm),
-        OutlinedButton(onPressed: onPick, child: const Text('Choose…')),
+        OutlinedButton(
+          onPressed: onPick,
+          child: Text(context.l10n.commonChooseEllipsis),
+        ),
       ],
     ),
   );
@@ -395,11 +399,13 @@ Future<String?> promptForName(
   BuildContext context, {
   required String title,
   String initial = '',
-  String hint = 'Customer / assignment name',
+  String? hint,
 }) async {
+  final effectiveHint = hint ?? context.l10n.promptNameDefaultHint;
   final name = await showDialog<String>(
     context: context,
-    builder: (_) => _NamePrompt(title: title, initial: initial, hint: hint),
+    builder: (_) =>
+        _NamePrompt(title: title, initial: initial, hint: effectiveHint),
   );
   return name?.trim();
 }
@@ -446,11 +452,11 @@ class _NamePromptState extends State<_NamePrompt> {
     actions: [
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('Cancel'),
+        child: Text(context.l10n.commonCancel),
       ),
       FilledButton(
         onPressed: () => Navigator.of(context).pop(_name.text),
-        child: const Text('OK'),
+        child: Text(context.l10n.commonOk),
       ),
     ],
   );
@@ -472,7 +478,7 @@ Future<void> showErrorNotice(
     actions: [
       FilledButton(
         onPressed: () => Navigator.of(context).pop(),
-        child: const Text('OK'),
+        child: Text(context.l10n.commonOk),
       ),
     ],
   ),

@@ -34,6 +34,7 @@ import 'package:cullimingo/features/metadata/presentation/iptc_template_dialog.d
 import 'package:cullimingo/features/settings/presentation/diagnostics.dart';
 import 'package:cullimingo/features/settings/presentation/performance_preset_selector.dart';
 import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
 import 'package:cullimingo/shared/widgets/escape.dart';
 import 'package:flutter/material.dart';
@@ -355,7 +356,16 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
 
   /// Picks an application and appends it as a "Send to" editor (label derived
   /// from the app/executable name; a duplicate path is ignored).
-  Future<void> _addEditor() async => _appendEditor(await pickApplication());
+  Future<void> _addEditor() async {
+    final l10n = context.l10n;
+    _appendEditor(
+      await pickApplication(
+        applicationsLabel: l10n.filePickerApplications,
+        programsLabel: l10n.filePickerPrograms,
+        confirmButtonText: l10n.commonAdd,
+      ),
+    );
+  }
 
   /// Windows: picks a Store app (Paint, Photos, …) by its execution alias,
   /// which the file dialog can't select.
@@ -364,12 +374,12 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
     final path = await showDialog<String>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Add Store app'),
+        title: Text(context.l10n.settingsAddStoreAppTitle),
         children: [
           if (aliases.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(AppSpacing.lg),
-              child: Text('No Store apps with a command-line alias found.'),
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Text(context.l10n.settingsNoStoreAppsFound),
             ),
           for (final alias in aliases)
             SimpleDialogOption(
@@ -478,7 +488,10 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
   /// Cancelling either step adds nothing; an existing name is never
   /// overwritten from here.
   Future<void> _addSnapshot() async {
-    final name = await promptForName(context, title: 'New template');
+    final name = await promptForName(
+      context,
+      title: context.l10n.settingsNewTemplate,
+    );
     if (name == null || name.isEmpty || !mounted) return;
     if (_snapshots.snapshots.any((s) => s.name == name)) return;
     final edited = await showTemplateEditor(
@@ -500,7 +513,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
     if (current == null) return;
     final name = await promptForName(
       context,
-      title: 'Rename template',
+      title: context.l10n.settingsRenameTemplate,
       initial: current.name,
     );
     if (name == null || name.isEmpty || name == current.name || !mounted) {
@@ -530,10 +543,11 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return EscapeCancelsForm(
       snapshot: _snapshot,
       child: AlertDialog(
-        title: const Text('Settings'),
+        title: Text(l10n.settingsTitle),
         // A fixed-size body so the nav-rail and Apply/Cancel never jump as you
         // switch groups: a left nav-rail selects the group, the right pane
         // scrolls its sections when a tab outgrows the height.
@@ -560,9 +574,9 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
-          FilledButton(onPressed: _apply, child: const Text('Apply')),
+          FilledButton(onPressed: _apply, child: Text(l10n.commonApply)),
         ],
       ),
     );
@@ -591,10 +605,11 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
   };
 
   List<Widget> _generalSection() {
+    final l10n = context.l10n;
     final available = availablePresets(totalBytes: _totalRam);
     final recommended = recommendedPreset(totalBytes: _totalRam);
     return [
-      const DialogSection('Performance'),
+      DialogSection(l10n.settingsSectionPerformance),
       PerformancePresetSelector(
         available: available,
         recommended: recommended,
@@ -602,16 +617,16 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
         totalRamBytes: _totalRam,
         onSelect: (p) => setState(() => _selectedPreset = p),
       ),
-      const Text(
-        'Applies the next time you start Cullimingo.',
-        style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+      Text(
+        l10n.settingsPerformanceRestartNote,
+        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
       ),
       const SizedBox(height: AppSpacing.lg),
-      const DialogSection('Interface'),
+      DialogSection(l10n.settingsSectionInterface),
       Row(
         children: [
           Text(
-            context.l10n.settingsLanguageLabel,
+            l10n.settingsLanguageLabel,
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
@@ -628,7 +643,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
                     DropdownMenuItem(
                       value: lang,
                       child: Text(
-                        lang.nativeLabel ?? context.l10n.settingsLanguageSystem,
+                        lang.nativeLabel ?? l10n.settingsLanguageSystem,
                       ),
                     ),
                 ],
@@ -644,24 +659,27 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
       DialogCheckbox(
         value: _showTooltips,
         onChanged: (v) => setState(() => _showTooltips = v ?? true),
-        label: 'Show button tooltips',
+        label: l10n.settingsShowTooltips,
       ),
       DialogCheckbox(
         value: _autoAdvanceAfterMark,
         onChanged: (v) => setState(() => _autoAdvanceAfterMark = v ?? false),
-        label: 'Auto-advance to the next photo after rating or flagging',
+        label: l10n.settingsAutoAdvance,
       ),
       DialogCheckbox(
         value: _markConfirmation,
         onChanged: (v) => setState(() => _markConfirmation = v ?? true),
-        label: 'Flash a confirmation over the loupe when you mark a photo',
+        label: l10n.settingsMarkConfirmation,
       ),
       const SizedBox(height: AppSpacing.sm),
       Row(
         children: [
-          const Text(
-            'Loupe filmstrip position',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+          Text(
+            l10n.settingsLoupeFilmstripPosition,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+            ),
           ),
           const SizedBox(width: AppSpacing.md),
           // Flexible so a narrow dialog shrinks the dropdown, not overflows.
@@ -672,7 +690,10 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
                 value: _filmstripPosition,
                 items: [
                   for (final p in FilmstripPosition.values)
-                    DropdownMenuItem(value: p, child: Text(p.label)),
+                    DropdownMenuItem(
+                      value: p,
+                      child: Text(p.localizedLabel(l10n)),
+                    ),
                 ],
                 onChanged: (p) {
                   if (p != null) setState(() => _filmstripPosition = p);
@@ -683,356 +704,358 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
         ],
       ),
       const SizedBox(height: AppSpacing.lg),
-      const DialogSection('RAW+JPEG pairs'),
+      DialogSection(l10n.settingsSectionRawJpegPairs),
       DialogCheckbox(
         value: _propagateMarksToPair,
         onChanged: (v) => setState(() => _propagateMarksToPair = v ?? false),
-        label: 'Apply ratings, flags and colours to both files of a pair',
+        label: l10n.settingsPropagateMarksToPair,
       ),
       const SizedBox(height: AppSpacing.lg),
-      const DialogSection('JPEG metadata'),
+      DialogSection(l10n.settingsSectionJpegMetadata),
       DialogCheckbox(
         value: _embedXmpInJpeg,
         onChanged: (v) => setState(() => _embedXmpInJpeg = v ?? false),
-        label:
-            'Also write ratings, labels and keywords into JPEG files '
-            '(for Lightroom Classic)',
+        label: l10n.settingsEmbedXmpInJpeg,
       ),
-      const Text(
-        'Lightroom Classic ignores .xmp sidecars for JPEGs. With this on, '
-        'Cullimingo also updates the XMP inside each JPEG you mark. The image '
-        'data is never re-compressed, and the sidecar is still written.',
-        style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+      Text(
+        l10n.settingsEmbedXmpInJpegNote,
+        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
       ),
       const SizedBox(height: AppSpacing.lg),
-      const DialogSection('darktable'),
+      DialogSection(l10n.settingsSectionDarktable),
       DialogCheckbox(
         value: _darktableSidecars,
         onChanged: (v) => setState(() => _darktableSidecars = v ?? false),
-        label: 'Write sidecars the way darktable reads them',
+        label: l10n.settingsDarktableSidecars,
       ),
-      const Text(
-        'Marks go to IMG_0001.CR2.xmp instead of IMG_0001.xmp, a reject is '
-        'saved as rating -1 and colour labels as darktable labels. darktable '
-        'reads sidecars when it imports a folder, so cull first, then import '
-        '(or turn on "look for updated XMP files on startup" in darktable). '
-        'Lightroom and Capture One will no longer see new marks on RAW files.',
-        style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+      Text(
+        l10n.settingsDarktableSidecarsNote,
+        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
       ),
       const SizedBox(height: AppSpacing.lg),
-      const DialogSection('Exposure brackets'),
+      DialogSection(l10n.settingsSectionExposureBrackets),
       DialogCheckbox(
         value: _propagateMarksToStack,
         onChanged: (v) => setState(() => _propagateMarksToStack = v ?? false),
-        label: 'Apply ratings, flags and colours to the whole bracket',
+        label: l10n.settingsPropagateMarksToStack,
       ),
       DialogCheckbox(
         value: _autoExpandBrackets,
         onChanged: (v) => setState(() => _autoExpandBrackets = v ?? false),
-        label:
-            'Expand pulled-in client picks (Find / ContactSheet) to their '
-            'brackets automatically',
+        label: l10n.settingsAutoExpandBrackets,
       ),
       const SizedBox(height: AppSpacing.lg),
-      const DialogSection('Ingest'),
+      DialogSection(l10n.settingsSectionIngest),
       DialogCheckbox(
         value: _autoOpenImportOnCard,
         onChanged: (v) => setState(() => _autoOpenImportOnCard = v ?? true),
-        label: 'Open Import automatically when a memory card is inserted',
+        label: l10n.settingsAutoOpenImportOnCard,
       ),
       const SizedBox(height: AppSpacing.lg),
-      const DialogSection('Startup'),
+      DialogSection(l10n.settingsSectionStartup),
       DialogCheckbox(
         value: _reopenLastFolders,
         onChanged: (v) => setState(() => _reopenLastFolders = v ?? false),
-        label: 'Reopen last folders on startup',
+        label: l10n.settingsReopenLastFolders,
       ),
       // Flatpak builds update via `flatpak update`; no check to toggle.
       if (!runningInFlatpak)
         DialogCheckbox(
           value: _checkForUpdates,
           onChanged: (v) => setState(() => _checkForUpdates = v ?? true),
-          label: 'Check for updates on startup',
+          label: l10n.settingsCheckForUpdates,
         ),
       const SizedBox(height: AppSpacing.lg),
-      const DialogSection('Cache'),
+      DialogSection(l10n.settingsSectionCache),
       Align(
         alignment: Alignment.centerLeft,
         child: OutlinedButton.icon(
           onPressed: _cacheCleared ? null : _clearCache,
           icon: const Icon(Icons.delete_sweep_outlined, size: 16),
           label: Text(
-            _cacheCleared ? 'Thumbnail cache cleared' : 'Clear thumbnail cache',
+            _cacheCleared ? l10n.settingsCacheCleared : l10n.settingsClearCache,
           ),
         ),
       ),
     ];
   }
 
-  List<Widget> _metadataSection() => [
-    const DialogSection('Metadata templates'),
-    const Text(
-      'Caption, credit, location… to stamp onto photos, saved as '
-      'named templates you can switch per customer or assignment. '
-      'Use {year}/{name}/{camera}… variables and =code= '
-      'replacements; the active template applies with the ⋮ menu, '
-      'T, or automatically on ingest.',
-      style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
-    ),
-    const SizedBox(height: AppSpacing.sm),
-    Row(
-      children: [
-        Expanded(
-          child: DialogDropdown<String>(
-            value: _snapshots.activeSnapshot?.name,
-            hint: 'No saved templates',
-            items: [
-              for (final s in _snapshots.snapshots)
-                DropdownMenuItem(value: s.name, child: Text(s.name)),
-            ],
-            onChanged: (name) {
-              if (name != null) {
-                setState(() => _snapshots = _snapshots.setActive(name));
-              }
-            },
-          ),
-        ),
-        const SizedBox(width: AppSpacing.xs),
-        IconButton(
-          iconSize: 16,
-          visualDensity: VisualDensity.compact,
-          tooltip: 'New template',
-          icon: const Icon(Icons.add),
-          onPressed: () => unawaited(_addSnapshot()),
-        ),
-        IconButton(
-          iconSize: 16,
-          visualDensity: VisualDensity.compact,
-          tooltip: 'Rename template',
-          icon: const Icon(Icons.drive_file_rename_outline),
-          onPressed: _snapshots.isEmpty
-              ? null
-              : () => unawaited(_renameSnapshot()),
-        ),
-        IconButton(
-          iconSize: 16,
-          visualDensity: VisualDensity.compact,
-          tooltip: 'Delete template',
-          icon: const Icon(Icons.delete_outline),
-          onPressed: _snapshots.isEmpty ? null : _deleteSnapshot,
-        ),
-      ],
-    ),
-    const SizedBox(height: AppSpacing.sm),
-    Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.xs,
-      children: [
-        OutlinedButton.icon(
-          onPressed: () => unawaited(_editTemplate()),
-          icon: const Icon(Icons.edit_note_outlined, size: 16),
-          label: Text(switch (_snapshots.activeSnapshot?.name) {
-            null => 'Set up template…',
-            final name => 'Edit "$name" (${_templateFieldCount()} fields)…',
-          }),
-        ),
-        OutlinedButton.icon(
-          onPressed: () => unawaited(_editCodes()),
-          icon: const Icon(Icons.code, size: 16),
-          label: Text(
-            _codes.isEmpty
-                ? 'Code replacements…'
-                : 'Code replacements (${_codes.codes.length})…',
-          ),
-        ),
-        OutlinedButton.icon(
-          onPressed: () => unawaited(_editHotCodes()),
-          icon: const Icon(Icons.bolt_outlined, size: 16),
-          label: Text(
-            _hotCodes.isEmpty
-                ? 'Hot codes…'
-                : 'Hot codes (${_hotCodes.codes.length})…',
-          ),
-        ),
-      ],
-    ),
-    const SizedBox(height: AppSpacing.xs),
-    DialogCheckbox(
-      value: _applyTemplateOnIngest,
-      onChanged: (v) => setState(() => _applyTemplateOnIngest = v ?? false),
-      label: 'Apply to photos as they are ingested',
-    ),
-  ];
-
-  List<Widget> _deliverySection() => [
-    const DialogSection('ContactSheet'),
-    TextField(
-      controller: _baseUrl,
-      decoration: dialogInputDecoration('https://contactsheet.example.com'),
-      style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
-    ),
-    const SizedBox(height: AppSpacing.sm),
-    TextField(
-      controller: _token,
-      obscureText: true,
-      decoration: dialogInputDecoration('Access token (cs_pat_…)'),
-      style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
-    ),
-    const SizedBox(height: AppSpacing.lg),
-    const DialogSection('Send to editors'),
-    Text(
-      'Hand the selected photos to another app from the right-click '
-      'menu; the first editor is ${modShortcut('E')}.',
-      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
-    ),
-    const SizedBox(height: AppSpacing.sm),
-    for (final editor in _editors)
-      Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                editor.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 13,
-                ),
-              ),
-            ),
-            IconButton(
-              iconSize: 16,
-              visualDensity: VisualDensity.compact,
-              tooltip: 'Remove',
-              icon: const Icon(Icons.close_rounded),
-              onPressed: () => setState(
-                () => _editors = [
-                  for (final e in _editors)
-                    if (e != editor) e,
-                ],
-              ),
-            ),
-          ],
-        ),
+  List<Widget> _metadataSection() {
+    final l10n = context.l10n;
+    return [
+      DialogSection(l10n.settingsSectionMetadataTemplates),
+      Text(
+        l10n.settingsMetadataTemplatesNote('{year}/{name}/{camera}'),
+        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
       ),
-    Align(
-      alignment: Alignment.centerLeft,
-      child: Wrap(
-        spacing: AppSpacing.sm,
+      const SizedBox(height: AppSpacing.sm),
+      Row(
         children: [
-          OutlinedButton.icon(
-            onPressed: () => unawaited(_addEditor()),
-            icon: const Icon(Icons.add, size: 16),
-            label: const Text('Add editor…'),
-          ),
-          if (Platform.isWindows)
-            OutlinedButton.icon(
-              onPressed: () => unawaited(_addStoreApp()),
-              icon: const Icon(Icons.storefront_outlined, size: 16),
-              label: const Text('Add Store app…'),
+          Expanded(
+            child: DialogDropdown<String>(
+              value: _snapshots.activeSnapshot?.name,
+              hint: l10n.settingsNoSavedTemplates,
+              items: [
+                for (final s in _snapshots.snapshots)
+                  DropdownMenuItem(value: s.name, child: Text(s.name)),
+              ],
+              onChanged: (name) {
+                if (name != null) {
+                  setState(() => _snapshots = _snapshots.setActive(name));
+                }
+              },
             ),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          IconButton(
+            iconSize: 16,
+            visualDensity: VisualDensity.compact,
+            tooltip: l10n.settingsNewTemplate,
+            icon: const Icon(Icons.add),
+            onPressed: () => unawaited(_addSnapshot()),
+          ),
+          IconButton(
+            iconSize: 16,
+            visualDensity: VisualDensity.compact,
+            tooltip: l10n.settingsRenameTemplate,
+            icon: const Icon(Icons.drive_file_rename_outline),
+            onPressed: _snapshots.isEmpty
+                ? null
+                : () => unawaited(_renameSnapshot()),
+          ),
+          IconButton(
+            iconSize: 16,
+            visualDensity: VisualDensity.compact,
+            tooltip: l10n.settingsDeleteTemplate,
+            icon: const Icon(Icons.delete_outline),
+            onPressed: _snapshots.isEmpty ? null : _deleteSnapshot,
+          ),
         ],
       ),
-    ),
-    const SizedBox(height: AppSpacing.lg),
-    const DialogSection('Delivery servers'),
-    const Text(
-      'FTP/FTPS/SFTP destinations the export dialog can upload to '
-      '(wire/agency delivery). Passwords are stored in the system '
-      'keychain, not in the settings file.',
-      style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
-    ),
-    const SizedBox(height: AppSpacing.sm),
-    for (final server in _servers)
-      Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                '${server.name} — ${server.protocol.label} · '
-                '${server.host}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 13,
+      const SizedBox(height: AppSpacing.sm),
+      Wrap(
+        spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.xs,
+        children: [
+          OutlinedButton.icon(
+            onPressed: () => unawaited(_editTemplate()),
+            icon: const Icon(Icons.edit_note_outlined, size: 16),
+            label: Text(switch (_snapshots.activeSnapshot?.name) {
+              null => l10n.settingsSetUpTemplate,
+              final name => l10n.settingsEditTemplateWithCount(
+                name,
+                _templateFieldCount(),
+              ),
+            }),
+          ),
+          OutlinedButton.icon(
+            onPressed: () => unawaited(_editCodes()),
+            icon: const Icon(Icons.code, size: 16),
+            label: Text(
+              _codes.isEmpty
+                  ? l10n.settingsCodeReplacements
+                  : l10n.settingsCodeReplacementsCount(_codes.codes.length),
+            ),
+          ),
+          OutlinedButton.icon(
+            onPressed: () => unawaited(_editHotCodes()),
+            icon: const Icon(Icons.bolt_outlined, size: 16),
+            label: Text(
+              _hotCodes.isEmpty
+                  ? l10n.settingsHotCodes
+                  : l10n.settingsHotCodesCount(_hotCodes.codes.length),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: AppSpacing.xs),
+      DialogCheckbox(
+        value: _applyTemplateOnIngest,
+        onChanged: (v) => setState(() => _applyTemplateOnIngest = v ?? false),
+        label: l10n.settingsApplyTemplateOnIngest,
+      ),
+    ];
+  }
+
+  List<Widget> _deliverySection() {
+    final l10n = context.l10n;
+    return [
+      DialogSection(l10n.settingsSectionContactSheet),
+      TextField(
+        controller: _baseUrl,
+        decoration: dialogInputDecoration(l10n.settingsContactSheetUrlHint),
+        style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      TextField(
+        controller: _token,
+        obscureText: true,
+        decoration: dialogInputDecoration(l10n.settingsContactSheetTokenHint),
+        style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+      ),
+      const SizedBox(height: AppSpacing.lg),
+      DialogSection(l10n.settingsSectionSendToEditors),
+      Text(
+        l10n.settingsSendToEditorsNote(modShortcut('E')),
+        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      for (final editor in _editors)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  editor.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 13,
+                  ),
                 ),
               ),
+              IconButton(
+                iconSize: 16,
+                visualDensity: VisualDensity.compact,
+                tooltip: l10n.commonRemove,
+                icon: const Icon(Icons.close_rounded),
+                onPressed: () => setState(
+                  () => _editors = [
+                    for (final e in _editors)
+                      if (e != editor) e,
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Wrap(
+          spacing: AppSpacing.sm,
+          children: [
+            OutlinedButton.icon(
+              onPressed: () => unawaited(_addEditor()),
+              icon: const Icon(Icons.add, size: 16),
+              label: Text(l10n.settingsAddEditor),
             ),
-            IconButton(
-              iconSize: 16,
-              visualDensity: VisualDensity.compact,
-              tooltip: 'Edit server',
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: () => unawaited(_editServer(server)),
-            ),
-            IconButton(
-              iconSize: 16,
-              visualDensity: VisualDensity.compact,
-              tooltip: 'Remove server',
-              icon: const Icon(Icons.close_rounded),
-              onPressed: () => _removeServer(server),
-            ),
+            if (Platform.isWindows)
+              OutlinedButton.icon(
+                onPressed: () => unawaited(_addStoreApp()),
+                icon: const Icon(Icons.storefront_outlined, size: 16),
+                label: Text(l10n.settingsAddStoreApp),
+              ),
           ],
         ),
       ),
-    Align(
-      alignment: Alignment.centerLeft,
-      child: OutlinedButton.icon(
-        onPressed: () => unawaited(_addServer()),
-        icon: const Icon(Icons.add, size: 16),
-        label: const Text('Add server…'),
+      const SizedBox(height: AppSpacing.lg),
+      DialogSection(l10n.settingsSectionDeliveryServers),
+      Text(
+        l10n.settingsDeliveryServersNote,
+        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
       ),
-    ),
-  ];
-
-  List<Widget> _aboutSection() => [
-    const DialogSection('About'),
-    const Text(
-      'Cullimingo · Version $kAppVersion',
-      style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-    ),
-    const SizedBox(height: AppSpacing.md),
-    Wrap(
-      spacing: AppSpacing.sm,
-      runSpacing: AppSpacing.sm,
-      children: [
-        OutlinedButton.icon(
-          onPressed: () => showLogViewer(context),
-          icon: const Icon(Icons.article_outlined, size: 16),
-          label: const Text('View logs'),
-        ),
-        if (appLogFile case final log?)
-          OutlinedButton.icon(
-            onPressed: () => unawaited(revealInFileManager(log.path)),
-            icon: const Icon(Icons.folder_open_outlined, size: 16),
-            label: const Text('Show log file'),
+      const SizedBox(height: AppSpacing.sm),
+      for (final server in _servers)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${server.name} — ${server.protocol.label} · '
+                  '${server.host}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+              IconButton(
+                iconSize: 16,
+                visualDensity: VisualDensity.compact,
+                tooltip: l10n.settingsEditServer,
+                icon: const Icon(Icons.edit_outlined),
+                onPressed: () => unawaited(_editServer(server)),
+              ),
+              IconButton(
+                iconSize: 16,
+                visualDensity: VisualDensity.compact,
+                tooltip: l10n.settingsRemoveServer,
+                icon: const Icon(Icons.close_rounded),
+                onPressed: () => _removeServer(server),
+              ),
+            ],
           ),
-        OutlinedButton.icon(
-          onPressed: () => showAboutCullimingo(context),
-          icon: const Icon(Icons.info_outline, size: 16),
-          label: const Text('About & licenses'),
         ),
-      ],
-    ),
-  ];
+      Align(
+        alignment: Alignment.centerLeft,
+        child: OutlinedButton.icon(
+          onPressed: () => unawaited(_addServer()),
+          icon: const Icon(Icons.add, size: 16),
+          label: Text(l10n.settingsAddServer),
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _aboutSection() {
+    final l10n = context.l10n;
+    return [
+      DialogSection(l10n.settingsTabAbout),
+      Text(
+        l10n.settingsVersionLine(kAppVersion),
+        style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+      ),
+      const SizedBox(height: AppSpacing.md),
+      Wrap(
+        spacing: AppSpacing.sm,
+        runSpacing: AppSpacing.sm,
+        children: [
+          OutlinedButton.icon(
+            onPressed: () => showLogViewer(context),
+            icon: const Icon(Icons.article_outlined, size: 16),
+            label: Text(l10n.settingsViewLogs),
+          ),
+          if (appLogFile case final log?)
+            OutlinedButton.icon(
+              onPressed: () => unawaited(revealInFileManager(log.path)),
+              icon: const Icon(Icons.folder_open_outlined, size: 16),
+              label: Text(l10n.settingsShowLogFile),
+            ),
+          OutlinedButton.icon(
+            onPressed: () => showAboutCullimingo(context),
+            icon: const Icon(Icons.info_outline, size: 16),
+            label: Text(l10n.settingsAboutAndLicenses),
+          ),
+        ],
+      ),
+    ];
+  }
 }
 
 /// The settings groups shown in the dialog's left nav-rail.
 enum _SettingsTab {
-  general('General', Icons.tune),
-  metadata('Metadata', Icons.sell_outlined),
-  delivery('Delivery', Icons.cloud_upload_outlined),
-  ai('AI access', Icons.smart_toy_outlined),
-  about('About', Icons.info_outline);
+  general(Icons.tune),
+  metadata(Icons.sell_outlined),
+  delivery(Icons.cloud_upload_outlined),
+  ai(Icons.smart_toy_outlined),
+  about(Icons.info_outline);
 
-  const _SettingsTab(this.label, this.icon);
+  const _SettingsTab(this.icon);
 
-  final String label;
   final IconData icon;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    _SettingsTab.general => l10n.settingsTabGeneral,
+    _SettingsTab.metadata => l10n.settingsTabMetadata,
+    _SettingsTab.delivery => l10n.settingsTabDelivery,
+    _SettingsTab.ai => l10n.settingsTabAi,
+    _SettingsTab.about => l10n.settingsTabAbout,
+  };
 }
 
 /// One selectable row in the settings nav-rail.
@@ -1069,7 +1092,7 @@ class _NavItem extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Flexible(
                   child: Text(
-                    tab.label,
+                    tab.label(context.l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

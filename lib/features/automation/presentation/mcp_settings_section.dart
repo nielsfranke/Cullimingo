@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/features/automation/presentation/mcp_controller.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,11 +20,13 @@ class McpSettingsSection extends ConsumerStatefulWidget {
   ConsumerState<McpSettingsSection> createState() => _McpSettingsSectionState();
 }
 
+enum _CopiedSetup { claudeCode, jsonConfig }
+
 class _McpSettingsSectionState extends ConsumerState<McpSettingsSection> {
   late final TextEditingController _port = TextEditingController(
     text: '${ref.read(mcpControllerProvider).port}',
   );
-  String? _copied;
+  _CopiedSetup? _copied;
 
   @override
   void dispose() {
@@ -32,7 +35,7 @@ class _McpSettingsSectionState extends ConsumerState<McpSettingsSection> {
   }
 
   Future<void> _copy(
-    String label,
+    _CopiedSetup kind,
     String Function(McpStatus status, String token) text,
   ) async {
     // A port typed but not yet applied (the click lands before the field's
@@ -41,7 +44,7 @@ class _McpSettingsSectionState extends ConsumerState<McpSettingsSection> {
     final token = await ref.read(mcpControllerProvider.notifier).token();
     final status = ref.read(mcpControllerProvider);
     await Clipboard.setData(ClipboardData(text: text(status, token)));
-    if (mounted) setState(() => _copied = label);
+    if (mounted) setState(() => _copied = kind);
   }
 
   Future<void> _applyPort() async {
@@ -57,30 +60,29 @@ class _McpSettingsSectionState extends ConsumerState<McpSettingsSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final status = ref.watch(mcpControllerProvider);
     final controller = ref.read(mcpControllerProvider.notifier);
     const note = TextStyle(color: AppColors.textSecondary, fontSize: 11);
+    final statusText = status.running
+        ? l10n.mcpStatusListening(status.url)
+        : status.portInUse
+        ? l10n.mcpPortInUse(status.port)
+        : (status.error ?? l10n.mcpStatusStarting);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const DialogSection('AI access (MCP)'),
-        const Text(
-          'Lets an AI assistant on this computer (Claude Code, Codex, …) use '
-          'Cullimingo through MCP: open folders, list photos, select and mark '
-          'them, and send to or pull from ContactSheet. Only reachable from '
-          'this computer, and only with the key below. Uploads always ask you '
-          'here first.',
-          style: note,
-        ),
+        DialogSection(l10n.mcpSectionTitle),
+        Text(l10n.mcpSectionDescription, style: note),
         const SizedBox(height: AppSpacing.sm),
         DialogCheckbox(
           value: status.enabled,
           onChanged: (v) =>
               unawaited(controller.setEnabled(enabled: v ?? false)),
-          label: 'Allow AI assistants to control Cullimingo',
+          label: l10n.mcpEnableCheckbox,
         ),
         DialogField(
-          label: 'Port',
+          label: l10n.mcpPortLabel,
           child: TextField(
             controller: _port,
             keyboardType: TextInputType.number,
@@ -106,9 +108,7 @@ class _McpSettingsSectionState extends ConsumerState<McpSettingsSection> {
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
-                  status.running
-                      ? 'Listening on ${status.url}'
-                      : (status.error ?? 'Starting…'),
+                  statusText,
                   style: TextStyle(
                     color: status.running
                         ? AppColors.textSecondary
@@ -127,19 +127,19 @@ class _McpSettingsSectionState extends ConsumerState<McpSettingsSection> {
             OutlinedButton.icon(
               onPressed: () => unawaited(
                 _copy(
-                  'Claude Code command',
+                  _CopiedSetup.claudeCode,
                   claudeCodeMcpCommand,
                 ),
               ),
               icon: const Icon(Icons.terminal, size: 16),
-              label: const Text('Copy Claude Code command'),
+              label: Text(l10n.mcpCopyClaudeCodeCommand),
             ),
             OutlinedButton.icon(
               onPressed: () => unawaited(
-                _copy('JSON config', mcpJsonConfig),
+                _copy(_CopiedSetup.jsonConfig, mcpJsonConfig),
               ),
               icon: const Icon(Icons.data_object, size: 16),
-              label: const Text('Copy JSON config'),
+              label: Text(l10n.mcpCopyJsonConfig),
             ),
             TextButton(
               onPressed: () => unawaited(() async {
@@ -150,23 +150,22 @@ class _McpSettingsSectionState extends ConsumerState<McpSettingsSection> {
                   );
                 }
               }()),
-              child: const Text('New key'),
+              child: Text(l10n.mcpNewKey),
             ),
           ],
         ),
-        if (_copied != null) ...[
+        if (_copied case final copied?) ...[
           const SizedBox(height: AppSpacing.xs),
           Text(
-            '$_copied copied — it contains the key, keep it private.',
+            switch (copied) {
+              _CopiedSetup.claudeCode => l10n.mcpCopiedClaudeCode,
+              _CopiedSetup.jsonConfig => l10n.mcpCopiedJsonConfig,
+            },
             style: note,
           ),
         ],
         const SizedBox(height: AppSpacing.xs),
-        const Text(
-          'New key: connected assistants stop working until you copy the '
-          'setup again.',
-          style: note,
-        ),
+        Text(l10n.mcpNewKeyNote, style: note),
       ],
     );
   }

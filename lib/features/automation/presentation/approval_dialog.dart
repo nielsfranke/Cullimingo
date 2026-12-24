@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/features/automation/presentation/automation_bridge.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// How long an automation request waits for the user before it is declined —
@@ -49,6 +50,7 @@ Future<bool> showApprovalDialog(
         if (timedOut) {
           WidgetsBinding.instance.addPostFrameCallback((_) => close());
         }
+        final l10n = context.l10n;
         return AlertDialog(
           title: Row(
             children: [
@@ -63,9 +65,9 @@ Future<bool> showApprovalDialog(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'An AI assistant connected to Cullimingo asks for this:',
-                  style: TextStyle(
+                Text(
+                  l10n.approvalIntro,
+                  style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
                   ),
@@ -84,7 +86,7 @@ Future<bool> showApprovalDialog(
                   ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  'Declined automatically after ${timeout.inSeconds} s.',
+                  l10n.approvalTimeoutNote(timeout.inSeconds),
                   style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 11,
@@ -96,7 +98,7 @@ Future<bool> showApprovalDialog(
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Decline'),
+              child: Text(l10n.approvalDecline),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(!timedOut),

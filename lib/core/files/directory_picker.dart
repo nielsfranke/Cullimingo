@@ -66,20 +66,29 @@ const XTypeGroup macApplicationTypeGroup = XTypeGroup(
 /// opens in Program Files (Store apps can't be picked there — see
 /// `windowsAppAliases`); on Linux an app is a plain executable, picked as a
 /// file.
-Future<String?> pickApplication() async {
+Future<String?> pickApplication({
+  String applicationsLabel = 'Applications',
+  String programsLabel = 'Programs',
+  String confirmButtonText = 'Add',
+}) async {
   final file = Platform.isMacOS
       ? await openFile(
-          acceptedTypeGroups: const [macApplicationTypeGroup],
+          acceptedTypeGroups: [
+            XTypeGroup(
+              label: applicationsLabel,
+              uniformTypeIdentifiers: const ['com.apple.application-bundle'],
+            ),
+          ],
           initialDirectory: '/Applications',
-          confirmButtonText: 'Add',
+          confirmButtonText: confirmButtonText,
         )
       : Platform.isWindows
       ? await openFile(
-          acceptedTypeGroups: const [
-            XTypeGroup(label: 'Programs', extensions: ['exe']),
+          acceptedTypeGroups: [
+            XTypeGroup(label: programsLabel, extensions: const ['exe']),
           ],
           initialDirectory: Platform.environment['ProgramFiles'],
-          confirmButtonText: 'Add',
+          confirmButtonText: confirmButtonText,
         )
       : await openFile();
   return file?.path;

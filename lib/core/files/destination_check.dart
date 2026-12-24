@@ -11,13 +11,121 @@ import 'package:path/path.dart' as p;
 /// root, and its `sizeBytes` (negative: unknown, read from `source`).
 typedef PlannedCopy = ({String source, String relPath, int sizeBytes});
 
+/// A structured problem reported by [checkDestinationsSync], so UI layers can
+/// localize the message without passing a `BuildContext` into the isolate.
+sealed class DestinationProblem {
+  const DestinationProblem();
+
+  /// English fallback message (used in tests and logs).
+  String get fallbackMessage;
+}
+
+/// The destination isn't responding within the probe timeout.
+final class DestinationNotResponding extends DestinationProblem {
+  /// Creates a timeout problem.
+  const DestinationNotResponding();
+
+  @override
+  String get fallbackMessage => _notResponding;
+}
+
+/// A remembered destination root is no longer on its recorded volume.
+final class DestinationDriveDisconnectedRechoose extends DestinationProblem {
+  /// Creates a disconnected-drive problem (remembered volume).
+  const DestinationDriveDisconnectedRechoose({
+    required this.folderName,
+    required this.mountPoint,
+  });
+
+  /// Basename of the destination folder.
+  final String folderName;
+
+  /// Expected mount point.
+  final String mountPoint;
+
+  @override
+  String get fallbackMessage =>
+      "$folderName: its drive isn't connected (expected at "
+      '$mountPoint). Connect it — or choose the folder again if it moved.';
+}
+
+/// A destination under a removable-media or fstab mount point isn't mounted.
+final class DestinationDriveDisconnectedRetry extends DestinationProblem {
+  /// Creates a disconnected-drive problem (unmounted removable/fstab drive).
+  const DestinationDriveDisconnectedRetry({
+    required this.folderName,
+    required this.mountPoint,
+  });
+
+  /// Basename of the destination folder.
+  final String folderName;
+
+  /// Expected mount point.
+  final String mountPoint;
+
+  @override
+  String get fallbackMessage =>
+      "$folderName: its drive isn't connected (expected at "
+      '$mountPoint). Connect it and try again.';
+}
+
+/// A required destination folder does not exist.
+final class DestinationFolderNotFound extends DestinationProblem {
+  /// Creates a missing-folder problem.
+  const DestinationFolderNotFound({
+    required this.folderName,
+    required this.fullPath,
+  });
+
+  /// Basename of the destination folder.
+  final String folderName;
+
+  /// Full path that was checked.
+  final String fullPath;
+
+  @override
+  String get fallbackMessage =>
+      '$folderName: folder not found ($fullPath). Is its drive connected?';
+}
+
+/// A destination volume does not have enough free space for the run.
+final class DestinationNotEnoughSpace extends DestinationProblem {
+  /// Creates a free-space problem.
+  const DestinationNotEnoughSpace({
+    required this.mountPoint,
+    required this.neededBytes,
+    required this.availableBytes,
+  });
+
+  /// Mount point of the volume.
+  final String mountPoint;
+
+  /// Bytes required by the copy run.
+  final int neededBytes;
+
+  /// Bytes currently free on the volume.
+  final int availableBytes;
+
+  @override
+  String get fallbackMessage =>
+      'Not enough space on $mountPoint: needs ${formatBytes(neededBytes)}, '
+      '${formatBytes(availableBytes)} free.';
+}
+
 /// What [checkDestinationsSync] found.
 class DestinationCheck {
   /// Creates a check result.
-  const DestinationCheck({this.problems = const [], this.mounts = const {}});
+  const DestinationCheck({
+    this.problems = const [],
+    this.issues = const [],
+    this.mounts = const {},
+  });
 
   /// One human-readable line per failed check; empty when good to go.
   final List<String> problems;
+
+  /// Structured versions of [problems] for localization at the UI layer.
+  final List<DestinationProblem> issues;
 
   /// The folder each checked root lands in (the root itself, or its nearest
   /// existing ancestor when the run will create it) → that folder's current
@@ -26,7 +134,7 @@ class DestinationCheck {
   final Map<String, String> mounts;
 
   /// Whether every check passed.
-  bool get ok => problems.isEmpty;
+  bool get ok => problems.isEmpty && issues.isEmpty;
 }
 
 const String _notResponding =
@@ -77,6 +185,12 @@ DestinationCheck checkDestinationsSync({
     mountInfo ?? (Platform.isLinux ? readLinuxMountInfo() : ''),
   );
   final problems = <String>[];
+  final issues = <DestinationProblem>[];
+  void addIssue(DestinationProblem issue) {
+    issues.add(issue);
+    problems.add(issue.fallbackMessage);
+  }
+
   final mounts = <String, String>{};
   final needed = <String, int>{};
   final free = <String, int>{};
@@ -95,9 +209,11 @@ DestinationCheck checkDestinationsSync({
     if (volume != null &&
         remembered != null &&
         volume.mountPoint != remembered) {
-      problems.add(
-        "${p.basename(root)}: its drive isn't connected (expected at "
-        '$remembered). Connect it — or choose the folder again if it moved.',
+      addIssue(
+        DestinationDriveDisconnectedRechoose(
+          folderName: p.basename(root),
+          mountPoint: remembered,
+        ),
       );
       continue;
     }
@@ -110,16 +226,20 @@ DestinationCheck checkDestinationsSync({
       mounted: mounted,
     );
     if (expected != null) {
-      problems.add(
-        "${p.basename(root)}: its drive isn't connected (expected at "
-        '$expected). Connect it and try again.',
+      addIssue(
+        DestinationDriveDisconnectedRetry(
+          folderName: p.basename(root),
+          mountPoint: expected,
+        ),
       );
       continue;
     }
     if (mustExist && !Directory(root).existsSync()) {
-      problems.add(
-        '${p.basename(root)}: folder not found ($root). Is its drive '
-        'connected?',
+      addIssue(
+        DestinationFolderNotFound(
+          folderName: p.basename(root),
+          fullPath: root,
+        ),
       );
       continue;
     }
@@ -147,13 +267,16 @@ DestinationCheck checkDestinationsSync({
         : _minHeadroomBytes;
     final available = free[mount]!;
     if (need + headroom > available) {
-      problems.add(
-        'Not enough space on $mount: needs ${formatBytes(need)}, '
-        '${formatBytes(available)} free.',
+      addIssue(
+        DestinationNotEnoughSpace(
+          mountPoint: mount,
+          neededBytes: need,
+          availableBytes: available,
+        ),
       );
     }
   }
-  return DestinationCheck(problems: problems, mounts: mounts);
+  return DestinationCheck(problems: problems, issues: issues, mounts: mounts);
 }
 
 /// Where [root]'s drive should be mounted when it plainly isn't, else null.
@@ -264,6 +387,7 @@ Future<DestinationCheck> checkDestinations({
       timeout,
       onTimeout: () => const DestinationCheck(
         problems: [_notResponding],
+        issues: [DestinationNotResponding()],
       ),
     );
 

@@ -24,6 +24,7 @@ class McpStatus {
     this.enabled = false,
     this.port = defaultMcpPort,
     this.running = false,
+    this.portInUse = false,
     this.error,
   });
 
@@ -35,6 +36,9 @@ class McpStatus {
 
   /// Listening right now.
   final bool running;
+
+  /// Whether startup failed because [port] is already in use.
+  final bool portInUse;
 
   /// Why it isn't running although enabled (port taken, …).
   final String? error;
@@ -48,10 +52,11 @@ class McpStatus {
       other.enabled == enabled &&
       other.port == port &&
       other.running == running &&
+      other.portInUse == portInUse &&
       other.error == error;
 
   @override
-  int get hashCode => Object.hash(enabled, port, running, error);
+  int get hashCode => Object.hash(enabled, port, running, portInUse, error);
 }
 
 /// Owns the local MCP server (AI access): starts it at launch when enabled,
@@ -185,6 +190,7 @@ class McpController extends Notifier<McpStatus> {
       state = McpStatus(
         enabled: true,
         port: port,
+        portInUse: true,
         error:
             'Port $port is in use — is another Cullimingo window '
             'open? Pick another port.',

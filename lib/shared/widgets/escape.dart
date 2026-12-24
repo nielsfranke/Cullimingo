@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 /// Whether the focused text field has an input-method composition in progress
@@ -81,17 +82,17 @@ class _EscapeCancelsFormState extends State<EscapeCancelsForm> {
       final discard = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Discard changes?'),
-          content: const Text('Your changes have not been saved.'),
+          title: Text(context.l10n.discardChangesTitle),
+          content: Text(context.l10n.discardChangesBody),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Discard'),
+              child: Text(context.l10n.discardChangesDiscard),
             ),
             FilledButton(
               autofocus: true,
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Keep editing'),
+              child: Text(context.l10n.discardChangesKeepEditing),
             ),
           ],
         ),

@@ -4,6 +4,283 @@
   "@appTitle": {
     "description": "Application name shown in the window title."
   },
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Generic Cancel dialog button."
+  },
+  "commonApply": "Apply",
+  "@commonApply": {
+    "description": "Generic Apply dialog button."
+  },
+  "commonOk": "OK",
+  "@commonOk": {
+    "description": "Generic OK dialog button."
+  },
+  "commonClose": "Close",
+  "@commonClose": {
+    "description": "Generic Close button."
+  },
+  "commonChooseEllipsis": "Choose…",
+  "@commonChooseEllipsis": {
+    "description": "Button that opens a file or folder picker."
+  },
+  "commonRemove": "Remove",
+  "@commonRemove": {
+    "description": "Tooltip or button to remove an item from a list."
+  },
+  "commonAdd": "Add",
+  "@commonAdd": {
+    "description": "Confirm button label in native file picker when adding an application."
+  },
+  "filePickerApplications": "Applications",
+  "@filePickerApplications": {
+    "description": "File type filter label for macOS application bundles."
+  },
+  "filePickerPrograms": "Programs",
+  "@filePickerPrograms": {
+    "description": "File type filter label for Windows executables."
+  },
+  "promptNameDefaultHint": "Customer / assignment name",
+  "@promptNameDefaultHint": {
+    "description": "Default placeholder in the short-name prompt dialog."
+  },
+  "discardChangesTitle": "Discard changes?",
+  "@discardChangesTitle": {
+    "description": "Confirmation dialog title when pressing Escape in a modified form."
+  },
+  "discardChangesBody": "Your changes have not been saved.",
+  "@discardChangesBody": {
+    "description": "Confirmation dialog body when pressing Escape in a modified form."
+  },
+  "discardChangesDiscard": "Discard",
+  "@discardChangesDiscard": {
+    "description": "Button that closes the form and drops unsaved edits."
+  },
+  "discardChangesKeepEditing": "Keep editing",
+  "@discardChangesKeepEditing": {
+    "description": "Button that returns to the modified form."
+  },
+  "copyFilePathTooltip": "Copy file path",
+  "@copyFilePathTooltip": {
+    "description": "Tooltip and menu item for copying a photo's full file path."
+  },
+  "colorLabelNone": "None",
+  "@colorLabelNone": {
+    "description": "Display name for no colour label on a photo."
+  },
+  "colorLabelRed": "Red",
+  "@colorLabelRed": {
+    "description": "Display name for the red colour label."
+  },
+  "colorLabelYellow": "Yellow",
+  "@colorLabelYellow": {
+    "description": "Display name for the yellow colour label."
+  },
+  "colorLabelGreen": "Green",
+  "@colorLabelGreen": {
+    "description": "Display name for the green colour label."
+  },
+  "colorLabelBlue": "Blue",
+  "@colorLabelBlue": {
+    "description": "Display name for the blue colour label."
+  },
+  "colorLabelPurple": "Purple",
+  "@colorLabelPurple": {
+    "description": "Display name for the purple colour label."
+  },
+  "filmstripPositionBottom": "Bottom",
+  "@filmstripPositionBottom": {
+    "description": "Loupe filmstrip dock position along the bottom edge."
+  },
+  "filmstripPositionLeft": "Left",
+  "@filmstripPositionLeft": {
+    "description": "Loupe filmstrip dock position along the left edge."
+  },
+  "filmstripPositionRight": "Right",
+  "@filmstripPositionRight": {
+    "description": "Loupe filmstrip dock position along the right edge."
+  },
+  "perfPresetLeanLabel": "Lean",
+  "@perfPresetLeanLabel": {
+    "description": "Short name of the low-memory performance preset."
+  },
+  "perfPresetLeanBlurb": "Lighter on memory, less sharp thumbnails",
+  "@perfPresetLeanBlurb": {
+    "description": "One-line description of the Lean performance preset."
+  },
+  "perfPresetBalancedLabel": "Balanced",
+  "@perfPresetBalancedLabel": {
+    "description": "Short name of the balanced performance preset."
+  },
+  "perfPresetBalancedBlurb": "Sharp thumbnails, memory scaled to RAM",
+  "@perfPresetBalancedBlurb": {
+    "description": "One-line description of the Balanced performance preset."
+  },
+  "perfPresetMaxLabel": "Max",
+  "@perfPresetMaxLabel": {
+    "description": "Short name of the maximum performance preset."
+  },
+  "perfPresetMaxBlurb": "Keeps the most resident — fastest scroll-back",
+  "@perfPresetMaxBlurb": {
+    "description": "One-line description of the Max performance preset."
+  },
+  "perfPresetRecommended": "Recommended",
+  "@perfPresetRecommended": {
+    "description": "Badge next to the RAM-recommended performance preset."
+  },
+  "perfPresetDetails": "{blurb}  ·  {thumbPx}px · {ramMb}MB",
+  "@perfPresetDetails": {
+    "description": "Subtext under a performance preset showing its blurb, thumbnail resolution in pixels, and RAM cache size in MB.",
+    "placeholders": {
+      "blurb": {
+        "type": "String"
+      },
+      "thumbPx": {
+        "type": "int",
+        "example": "1024"
+      },
+      "ramMb": {
+        "type": "int",
+        "example": "128"
+      }
+    }
+  },
+  "updateFailureNetwork": "The update could not be downloaded — check the connection.",
+  "@updateFailureNetwork": {
+    "description": "Error message when downloading an app update fails due to network."
+  },
+  "updateFailureManifest": "The release has no update information.",
+  "@updateFailureManifest": {
+    "description": "Error message when the GitHub release lacks a valid latest.json."
+  },
+  "updateFailureNoPackage": "The release has no update package for this installation.",
+  "@updateFailureNoPackage": {
+    "description": "Error message when the release has no matching installer for this platform."
+  },
+  "updateFailureSignature": "The downloaded update failed its signature check — not installed.",
+  "@updateFailureSignature": {
+    "description": "Error message when update signature or SHA-256 verification fails."
+  },
+  "updateFailureDisk": "The update could not be saved — is the disk full?",
+  "@updateFailureDisk": {
+    "description": "Error message when writing the update download to disk fails."
+  },
+  "updateFailurePermission": "Cullimingo is not allowed to replace itself in its folder.",
+  "@updateFailurePermission": {
+    "description": "Error message when the app lacks write permission to self-update."
+  },
+  "destCheckNotResponding": "The destination isn't responding (drive disconnected or network share hung?).",
+  "@destCheckNotResponding": {
+    "description": "Error shown when probing a destination folder times out."
+  },
+  "destCheckDriveDisconnectedRechoose": "{folderName}: its drive isn't connected (expected at {mountPoint}). Connect it — or choose the folder again if it moved.",
+  "@destCheckDriveDisconnectedRechoose": {
+    "description": "Error shown when a remembered destination drive is no longer mounted at its expected mount point.",
+    "placeholders": {
+      "folderName": {
+        "type": "String",
+        "example": "Photos"
+      },
+      "mountPoint": {
+        "type": "String",
+        "example": "/Volumes/Archive"
+      }
+    }
+  },
+  "destCheckDriveDisconnectedRetry": "{folderName}: its drive isn't connected (expected at {mountPoint}). Connect it and try again.",
+  "@destCheckDriveDisconnectedRetry": {
+    "description": "Error shown when a destination under a removable-media or fstab mount point is not mounted.",
+    "placeholders": {
+      "folderName": {
+        "type": "String",
+        "example": "Photos"
+      },
+      "mountPoint": {
+        "type": "String",
+        "example": "/Volumes/Backup"
+      }
+    }
+  },
+  "destCheckFolderNotFound": "{folderName}: folder not found ({fullPath}). Is its drive connected?",
+  "@destCheckFolderNotFound": {
+    "description": "Error shown when a required destination directory does not exist.",
+    "placeholders": {
+      "folderName": {
+        "type": "String",
+        "example": "Photos"
+      },
+      "fullPath": {
+        "type": "String",
+        "example": "/Volumes/Drive/Photos"
+      }
+    }
+  },
+  "destCheckNotEnoughSpace": "Not enough space on {mountPoint}: needs {needed}, {available} free.",
+  "@destCheckNotEnoughSpace": {
+    "description": "Error shown when a destination volume lacks free space for a copy/import run.",
+    "placeholders": {
+      "mountPoint": {
+        "type": "String",
+        "example": "/Volumes/SSD"
+      },
+      "needed": {
+        "type": "String",
+        "example": "6.0 GB"
+      },
+      "available": {
+        "type": "String",
+        "example": "5.0 GB"
+      }
+    }
+  },
+  "logsScreenTitle": "Cullimingo Logs",
+  "@logsScreenTitle": {
+    "description": "App bar title of the in-app log viewer screen."
+  },
+  "aboutLegalese": "Open-source · github.com/nielsfranke/Cullimingo",
+  "@aboutLegalese": {
+    "description": "Subtitle/legalese line in the About dialog."
+  },
+  "aboutDescription": "A fast, cross-platform photo culling app. Ingest, cull, filter, export, hand off — speed is the product.",
+  "@aboutDescription": {
+    "description": "Short app description in the About dialog."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the Settings dialog."
+  },
+  "settingsTabGeneral": "General",
+  "@settingsTabGeneral": {
+    "description": "Settings navigation tab for general options."
+  },
+  "settingsTabMetadata": "Metadata",
+  "@settingsTabMetadata": {
+    "description": "Settings navigation tab for IPTC templates and code replacements."
+  },
+  "settingsTabDelivery": "Delivery",
+  "@settingsTabDelivery": {
+    "description": "Settings navigation tab for ContactSheet, external editors, and FTP/SFTP servers."
+  },
+  "settingsTabAi": "AI access",
+  "@settingsTabAi": {
+    "description": "Settings navigation tab for local MCP server settings."
+  },
+  "settingsTabAbout": "About",
+  "@settingsTabAbout": {
+    "description": "Settings navigation tab for version, logs, and licenses."
+  },
+  "settingsSectionPerformance": "Performance",
+  "@settingsSectionPerformance": {
+    "description": "Section heading in Settings > General."
+  },
+  "settingsPerformanceRestartNote": "Applies the next time you start Cullimingo.",
+  "@settingsPerformanceRestartNote": {
+    "description": "Hint under the performance preset selector."
+  },
+  "settingsSectionInterface": "Interface",
+  "@settingsSectionInterface": {
+    "description": "Section heading in Settings > General."
+  },
   "settingsLanguageLabel": "Language",
   "@settingsLanguageLabel": {
     "description": "Label for the UI language dropdown in Settings > General > Interface."
@@ -11,5 +288,343 @@
   "settingsLanguageSystem": "System",
   "@settingsLanguageSystem": {
     "description": "Language option that follows the operating system locale, falling back to English."
+  },
+  "settingsShowTooltips": "Show button tooltips",
+  "@settingsShowTooltips": {
+    "description": "Checkbox label in Settings > General > Interface."
+  },
+  "settingsAutoAdvance": "Auto-advance to the next photo after rating or flagging",
+  "@settingsAutoAdvance": {
+    "description": "Checkbox label in Settings > General > Interface."
+  },
+  "settingsMarkConfirmation": "Flash a confirmation over the loupe when you mark a photo",
+  "@settingsMarkConfirmation": {
+    "description": "Checkbox label in Settings > General > Interface."
+  },
+  "settingsLoupeFilmstripPosition": "Loupe filmstrip position",
+  "@settingsLoupeFilmstripPosition": {
+    "description": "Dropdown label in Settings > General > Interface."
+  },
+  "settingsSectionRawJpegPairs": "RAW+JPEG pairs",
+  "@settingsSectionRawJpegPairs": {
+    "description": "Section heading in Settings > General."
+  },
+  "settingsPropagateMarksToPair": "Apply ratings, flags and colours to both files of a pair",
+  "@settingsPropagateMarksToPair": {
+    "description": "Checkbox label in Settings > General > RAW+JPEG pairs."
+  },
+  "settingsSectionJpegMetadata": "JPEG metadata",
+  "@settingsSectionJpegMetadata": {
+    "description": "Section heading in Settings > General."
+  },
+  "settingsEmbedXmpInJpeg": "Also write ratings, labels and keywords into JPEG files (for Lightroom Classic)",
+  "@settingsEmbedXmpInJpeg": {
+    "description": "Checkbox label in Settings > General > JPEG metadata."
+  },
+  "settingsEmbedXmpInJpegNote": "Lightroom Classic ignores .xmp sidecars for JPEGs. With this on, Cullimingo also updates the XMP inside each JPEG you mark. The image data is never re-compressed, and the sidecar is still written.",
+  "@settingsEmbedXmpInJpegNote": {
+    "description": "Explanatory note under the embedded JPEG XMP checkbox."
+  },
+  "settingsSectionDarktable": "darktable",
+  "@settingsSectionDarktable": {
+    "description": "Section heading in Settings > General for darktable compatibility."
+  },
+  "settingsDarktableSidecars": "Write sidecars the way darktable reads them",
+  "@settingsDarktableSidecars": {
+    "description": "Checkbox label in Settings > General > darktable."
+  },
+  "settingsDarktableSidecarsNote": "Marks go to IMG_0001.CR2.xmp instead of IMG_0001.xmp, a reject is saved as rating -1 and colour labels as darktable labels. darktable reads sidecars when it imports a folder, so cull first, then import (or turn on \"look for updated XMP files on startup\" in darktable). Lightroom and Capture One will no longer see new marks on RAW files.",
+  "@settingsDarktableSidecarsNote": {
+    "description": "Explanatory note under the darktable sidecars checkbox."
+  },
+  "settingsSectionExposureBrackets": "Exposure brackets",
+  "@settingsSectionExposureBrackets": {
+    "description": "Section heading in Settings > General."
+  },
+  "settingsPropagateMarksToStack": "Apply ratings, flags and colours to the whole bracket",
+  "@settingsPropagateMarksToStack": {
+    "description": "Checkbox label in Settings > General > Exposure brackets."
+  },
+  "settingsAutoExpandBrackets": "Expand pulled-in client picks (Find / ContactSheet) to their brackets automatically",
+  "@settingsAutoExpandBrackets": {
+    "description": "Checkbox label in Settings > General > Exposure brackets."
+  },
+  "settingsSectionIngest": "Ingest",
+  "@settingsSectionIngest": {
+    "description": "Section heading in Settings > General."
+  },
+  "settingsAutoOpenImportOnCard": "Open Import automatically when a memory card is inserted",
+  "@settingsAutoOpenImportOnCard": {
+    "description": "Checkbox label in Settings > General > Ingest."
+  },
+  "settingsSectionStartup": "Startup",
+  "@settingsSectionStartup": {
+    "description": "Section heading in Settings > General."
+  },
+  "settingsReopenLastFolders": "Reopen last folders on startup",
+  "@settingsReopenLastFolders": {
+    "description": "Checkbox label in Settings > General > Startup."
+  },
+  "settingsCheckForUpdates": "Check for updates on startup",
+  "@settingsCheckForUpdates": {
+    "description": "Checkbox label in Settings > General > Startup."
+  },
+  "settingsSectionCache": "Cache",
+  "@settingsSectionCache": {
+    "description": "Section heading in Settings > General."
+  },
+  "settingsClearCache": "Clear thumbnail cache",
+  "@settingsClearCache": {
+    "description": "Button in Settings > General > Cache."
+  },
+  "settingsCacheCleared": "Thumbnail cache cleared",
+  "@settingsCacheCleared": {
+    "description": "Button label after the thumbnail cache has been cleared."
+  },
+  "settingsSectionMetadataTemplates": "Metadata templates",
+  "@settingsSectionMetadataTemplates": {
+    "description": "Section heading in Settings > Metadata."
+  },
+  "settingsMetadataTemplatesNote": "Caption, credit, location… to stamp onto photos, saved as named templates you can switch per customer or assignment. Use {exampleVars}… variables and =code= replacements; the active template applies with the ⋮ menu, T, or automatically on ingest.",
+  "@settingsMetadataTemplatesNote": {
+    "description": "Explanatory note in Settings > Metadata. Keep =code= literal.",
+    "placeholders": {
+      "exampleVars": {
+        "type": "String",
+        "example": "{year}/{name}/{camera}"
+      }
+    }
+  },
+  "settingsNoSavedTemplates": "No saved templates",
+  "@settingsNoSavedTemplates": {
+    "description": "Dropdown placeholder when no metadata templates have been saved yet."
+  },
+  "settingsNewTemplate": "New template",
+  "@settingsNewTemplate": {
+    "description": "Tooltip and prompt dialog title for creating a new metadata template."
+  },
+  "settingsRenameTemplate": "Rename template",
+  "@settingsRenameTemplate": {
+    "description": "Tooltip and prompt dialog title for renaming a metadata template."
+  },
+  "settingsDeleteTemplate": "Delete template",
+  "@settingsDeleteTemplate": {
+    "description": "Tooltip for deleting the active metadata template."
+  },
+  "settingsSetUpTemplate": "Set up template…",
+  "@settingsSetUpTemplate": {
+    "description": "Button to create and edit the first metadata template."
+  },
+  "settingsEditTemplateWithCount": "Edit \"{name}\" ({count} fields)…",
+  "@settingsEditTemplateWithCount": {
+    "description": "Button to edit an existing metadata template showing its name and number of configured fields.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Default"
+      },
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "settingsCodeReplacements": "Code replacements…",
+  "@settingsCodeReplacements": {
+    "description": "Button to open the code replacements editor when empty."
+  },
+  "settingsCodeReplacementsCount": "Code replacements ({count})…",
+  "@settingsCodeReplacementsCount": {
+    "description": "Button to open the code replacements editor showing the entry count.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "settingsHotCodes": "Hot codes…",
+  "@settingsHotCodes": {
+    "description": "Button to open the hot codes editor when empty."
+  },
+  "settingsHotCodesCount": "Hot codes ({count})…",
+  "@settingsHotCodesCount": {
+    "description": "Button to open the hot codes editor showing the entry count.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "settingsApplyTemplateOnIngest": "Apply to photos as they are ingested",
+  "@settingsApplyTemplateOnIngest": {
+    "description": "Checkbox label in Settings > Metadata."
+  },
+  "settingsSectionContactSheet": "ContactSheet",
+  "@settingsSectionContactSheet": {
+    "description": "Section heading in Settings > Delivery for ContactSheet server settings."
+  },
+  "settingsContactSheetUrlHint": "https://contactsheet.example.com",
+  "@settingsContactSheetUrlHint": {
+    "description": "Placeholder URL in Settings > Delivery > ContactSheet."
+  },
+  "settingsContactSheetTokenHint": "Access token (cs_pat_…)",
+  "@settingsContactSheetTokenHint": {
+    "description": "Placeholder for the ContactSheet access token field."
+  },
+  "settingsSectionSendToEditors": "Send to editors",
+  "@settingsSectionSendToEditors": {
+    "description": "Section heading in Settings > Delivery."
+  },
+  "settingsSendToEditorsNote": "Hand the selected photos to another app from the right-click menu; the first editor is {shortcut}.",
+  "@settingsSendToEditorsNote": {
+    "description": "Explanatory note in Settings > Delivery > Send to editors.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String",
+        "example": "⌘E"
+      }
+    }
+  },
+  "settingsAddEditor": "Add editor…",
+  "@settingsAddEditor": {
+    "description": "Button in Settings > Delivery to add an external editor."
+  },
+  "settingsAddStoreApp": "Add Store app…",
+  "@settingsAddStoreApp": {
+    "description": "Windows-only button in Settings > Delivery to add a Microsoft Store app."
+  },
+  "settingsAddStoreAppTitle": "Add Store app",
+  "@settingsAddStoreAppTitle": {
+    "description": "Dialog title when picking a Windows Store app."
+  },
+  "settingsNoStoreAppsFound": "No Store apps with a command-line alias found.",
+  "@settingsNoStoreAppsFound": {
+    "description": "Empty state in the Windows Store app picker dialog."
+  },
+  "settingsSectionDeliveryServers": "Delivery servers",
+  "@settingsSectionDeliveryServers": {
+    "description": "Section heading in Settings > Delivery for FTP/FTPS/SFTP servers."
+  },
+  "settingsDeliveryServersNote": "FTP/FTPS/SFTP destinations the export dialog can upload to (wire/agency delivery). Passwords are stored in the system keychain, not in the settings file.",
+  "@settingsDeliveryServersNote": {
+    "description": "Explanatory note in Settings > Delivery > Delivery servers."
+  },
+  "settingsEditServer": "Edit server",
+  "@settingsEditServer": {
+    "description": "Tooltip for editing a delivery server."
+  },
+  "settingsRemoveServer": "Remove server",
+  "@settingsRemoveServer": {
+    "description": "Tooltip for removing a delivery server."
+  },
+  "settingsAddServer": "Add server…",
+  "@settingsAddServer": {
+    "description": "Button to add a new delivery server."
+  },
+  "settingsVersionLine": "Cullimingo · Version {version}",
+  "@settingsVersionLine": {
+    "description": "Version line in Settings > About.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.24.0"
+      }
+    }
+  },
+  "settingsViewLogs": "View logs",
+  "@settingsViewLogs": {
+    "description": "Button in Settings > About to open the in-app log viewer."
+  },
+  "settingsShowLogFile": "Show log file",
+  "@settingsShowLogFile": {
+    "description": "Button in Settings > About to reveal the log file in the OS file manager."
+  },
+  "settingsAboutAndLicenses": "About & licenses",
+  "@settingsAboutAndLicenses": {
+    "description": "Button in Settings > About to open the About dialog."
+  },
+  "mcpSectionTitle": "AI access (MCP)",
+  "@mcpSectionTitle": {
+    "description": "Section heading in Settings > AI access."
+  },
+  "mcpSectionDescription": "Lets an AI assistant on this computer (Claude Code, Codex, …) use Cullimingo through MCP: open folders, list photos, select and mark them, and send to or pull from ContactSheet. Only reachable from this computer, and only with the key below. Uploads always ask you here first.",
+  "@mcpSectionDescription": {
+    "description": "Explanatory note in Settings > AI access."
+  },
+  "mcpEnableCheckbox": "Allow AI assistants to control Cullimingo",
+  "@mcpEnableCheckbox": {
+    "description": "Checkbox in Settings > AI access to enable the local MCP server."
+  },
+  "mcpPortLabel": "Port",
+  "@mcpPortLabel": {
+    "description": "Field label for the local MCP server port."
+  },
+  "mcpStatusListening": "Listening on {url}",
+  "@mcpStatusListening": {
+    "description": "Status line when the local MCP server is running.",
+    "placeholders": {
+      "url": {
+        "type": "String",
+        "example": "http://127.0.0.1:47390/mcp"
+      }
+    }
+  },
+  "mcpStatusStarting": "Starting…",
+  "@mcpStatusStarting": {
+    "description": "Status line while the local MCP server is starting."
+  },
+  "mcpPortInUse": "Port {port} is in use — is another Cullimingo window open? Pick another port.",
+  "@mcpPortInUse": {
+    "description": "Error shown in Settings > AI access when the chosen MCP port is already bound.",
+    "placeholders": {
+      "port": {
+        "type": "int",
+        "example": "47390"
+      }
+    }
+  },
+  "mcpCopyClaudeCodeCommand": "Copy Claude Code command",
+  "@mcpCopyClaudeCodeCommand": {
+    "description": "Button to copy the claude mcp add command."
+  },
+  "mcpCopyJsonConfig": "Copy JSON config",
+  "@mcpCopyJsonConfig": {
+    "description": "Button to copy the generic MCP JSON config snippet."
+  },
+  "mcpNewKey": "New key",
+  "@mcpNewKey": {
+    "description": "Button to regenerate the MCP bearer access key."
+  },
+  "mcpCopiedClaudeCode": "Claude Code command copied — it contains the key, keep it private.",
+  "@mcpCopiedClaudeCode": {
+    "description": "Confirmation note shown after copying the Claude Code MCP command."
+  },
+  "mcpCopiedJsonConfig": "JSON config copied — it contains the key, keep it private.",
+  "@mcpCopiedJsonConfig": {
+    "description": "Confirmation note shown after copying the MCP JSON config."
+  },
+  "mcpNewKeyNote": "New key: connected assistants stop working until you copy the setup again.",
+  "@mcpNewKeyNote": {
+    "description": "Hint under the New key button in Settings > AI access."
+  },
+  "approvalIntro": "An AI assistant connected to Cullimingo asks for this:",
+  "@approvalIntro": {
+    "description": "Introductory line in the AI action approval dialog."
+  },
+  "approvalTimeoutNote": "Declined automatically after {seconds} s.",
+  "@approvalTimeoutNote": {
+    "description": "Timeout note at the bottom of the AI approval dialog.",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "50"
+      }
+    }
+  },
+  "approvalDecline": "Decline",
+  "@approvalDecline": {
+    "description": "Button to reject an AI assistant's request."
   }
 }
