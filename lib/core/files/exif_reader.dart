@@ -8,13 +8,15 @@ import 'package:exif/exif.dart';
 import 'package:flutter/foundation.dart';
 
 /// The handful of EXIF fields the cull workflow needs: capture time (drives the
-/// grid sort and Phase 3 rename tokens), camera, pixel dimensions, and the GPS
-/// position (drives reverse geocoding for the IPTC location fields).
+/// grid sort and Phase 3 rename tokens), camera and its serial, pixel
+/// dimensions, and the GPS position (drives reverse geocoding for the IPTC
+/// location fields).
 class PhotoExif {
   /// Creates an EXIF summary.
   const PhotoExif({
     this.capturedAt,
     this.camera,
+    this.cameraSerial,
     this.width,
     this.height,
     this.latitude,
@@ -29,6 +31,10 @@ class PhotoExif {
 
   /// "Make Model", deduplicated (e.g. `Sony ILCE-7M4`).
   final String? camera;
+
+  /// The camera body's serial number (`EXIF BodySerialNumber`), when the
+  /// camera writes the standard tag. Sony keeps it in its maker note only.
+  final String? cameraSerial;
 
   /// EXIF orientation (1–8), when present; null if the file has no tag.
   final int? orientation;
@@ -57,6 +63,7 @@ class PhotoExif {
   bool get isEmpty =>
       capturedAt == null &&
       camera == null &&
+      cameraSerial == null &&
       width == null &&
       height == null &&
       latitude == null &&
@@ -97,9 +104,49 @@ Future<PhotoExif> readPhotoExif(File file) async {
       height ??= header.height;
     }
   }
-  if (tags.isEmpty && width == null && height == null) return const PhotoExif();
+  final cr3Serial = tags.isEmpty ? await _cr3Serial(file) : null;
+  if (tags.isEmpty && width == null && height == null && cr3Serial == null) {
+    return const PhotoExif();
+  }
 
-  return _fromTags(tags, width: width, height: height);
+  return _fromTags(
+    tags,
+    width: width,
+    height: height,
+    cameraSerial: cr3Serial,
+  );
+}
+
+/// The body serial of a Canon `.CR3`, or null for any other file. The `exif`
+/// package can't walk CR3 and the embedded preview doesn't carry the serial:
+/// it sits in the `CMT2` box, a small TIFF block holding the EXIF IFD, within
+/// the `moov` box at the start of the file.
+Future<String?> _cr3Serial(File file) async {
+  try {
+    final raf = await file.open();
+    final Uint8List head;
+    try {
+      head = await raf.read(kExifHeadSizes.first);
+    } finally {
+      await raf.close();
+    }
+    if (!_isIsoBmff(head) || String.fromCharCodes(head, 8, 12) != 'crx ') {
+      return null;
+    }
+    final at = String.fromCharCodes(head).indexOf('CMT2');
+    if (at < 4) return null;
+    // The box's 32-bit size precedes its name and counts both.
+    final size = ByteData.sublistView(head, at - 4, at).getUint32(0);
+    final end = at - 4 + size;
+    if (size <= 8 || end > head.length) return null;
+    final tags = await readExifFromBytes(
+      Uint8List.sublistView(head, at + 4, end),
+      details: false,
+    );
+    return exifText(tags, 'Image BodySerialNumber');
+  } on Object {
+    return null;
+  }
 }
 
 /// The standard IFD0/EXIF/GPS tags of [file], as [readPhotoExif] reads them;
@@ -248,13 +295,19 @@ Future<PhotoExif> readPhotoExifBytes(Uint8List bytes) async {
   return _fromTags(tags);
 }
 
-PhotoExif _fromTags(Map<String, IfdTag> tags, {int? width, int? height}) {
+PhotoExif _fromTags(
+  Map<String, IfdTag> tags, {
+  int? width,
+  int? height,
+  String? cameraSerial,
+}) {
   return PhotoExif(
     capturedAt: _parseExifDate(
       exifText(tags, 'EXIF DateTimeOriginal') ??
           exifText(tags, 'Image DateTime'),
     ),
     camera: _camera(tags),
+    cameraSerial: cameraSerial ?? exifText(tags, 'EXIF BodySerialNumber'),
     width: width,
     height: height,
     latitude: _gpsCoordinate(

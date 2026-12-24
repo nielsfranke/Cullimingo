@@ -345,6 +345,28 @@ void main() {
       expect(bytes.cut, isTrue);
     });
 
+    test('reads the serial of a Canon CR3 from its CMT2 box', () async {
+      // Little-endian TIFF with one ASCII entry: BodySerialNumber "1234567".
+      final tiff = <int>[
+        ...'II'.codeUnits, 42, 0, 8, 0, 0, 0, //
+        1, 0, 0x31, 0xA4, 2, 0, 8, 0, 0, 0, 26, 0, 0, 0, //
+        0, 0, 0, 0, //
+        ...'1234567'.codeUnits, 0,
+      ];
+      List<int> box(String name, List<int> body) => [
+        0, 0, 0, body.length + 8, ...name.codeUnits, ...body, //
+      ];
+      final dir = await Directory.systemTemp.createTemp('cr3_serial');
+      addTearDown(() => dir.delete(recursive: true));
+      final file = File('${dir.path}/a.cr3');
+      await file.writeAsBytes([
+        ...box('ftyp', 'crx '.codeUnits),
+        ...box('CMT2', tiff),
+      ]);
+
+      expect((await readPhotoExif(file)).cameraSerial, '1234567');
+    });
+
     // Opt-in, local only (see test/core/raw/raw_samples_test.dart): every real
     // camera file in CULLIMINGO_SAMPLES must read exactly as the exif
     // package's full file reader reads it, for every tag PhotoExif uses.
@@ -364,6 +386,7 @@ void main() {
           'Image ImageWidth',
           'Image ImageLength',
           'EXIF ExposureBiasValue',
+          'EXIF BodySerialNumber',
           'EXIF ExposureTime',
           'GPS GPSLatitude',
           'GPS GPSLatitudeRef',

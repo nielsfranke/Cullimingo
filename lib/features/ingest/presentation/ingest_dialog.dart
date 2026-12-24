@@ -758,6 +758,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
       originalName: p.basename(first.path),
       sequence: 1,
       camera: first.camera,
+      cameraSerial: first.cameraSerial,
       shoot: shoot.isEmpty ? 'Shoot' : shoot,
     );
   }

@@ -12,13 +12,14 @@ import 'package:cullimingo/features/library/data/folder_scanner.dart';
 import 'package:path/path.dart' as p;
 
 /// One source file resolved enough to plan its destination: absolute [path],
-/// resolved [capturedAt] (EXIF or mtime), and [camera].
+/// resolved [capturedAt] (EXIF or mtime), [camera] and [cameraSerial].
 class IngestSource {
   /// Creates an ingest source.
   const IngestSource({
     required this.path,
     required this.capturedAt,
     this.camera,
+    this.cameraSerial,
     this.sizeBytes = 0,
     this.companions = const [],
   });
@@ -31,6 +32,9 @@ class IngestSource {
 
   /// Camera make/model, when known.
   final String? camera;
+
+  /// Camera body serial number, when known.
+  final String? cameraSerial;
 
   /// File size in bytes.
   final int sizeBytes;
@@ -92,6 +96,7 @@ class IngestPicks {
           path: s.path,
           capturedAt: s.capturedAt,
           camera: s.camera,
+          cameraSerial: s.cameraSerial,
           sizeBytes: s.sizeBytes,
           companions: [
             for (final c in s.companions)
@@ -218,6 +223,7 @@ IngestPlan buildPlan({
         originalName: p.basename(s.path),
         sequence: i + 1,
         camera: s.camera,
+        cameraSerial: s.cameraSerial,
         shoot: shoot,
       ),
     );
@@ -281,6 +287,7 @@ Future<SourceScan> scanSources(
           path: f.path,
           capturedAt: byPath[f.path]?.capturedAt ?? f.mtime,
           camera: byPath[f.path]?.camera,
+          cameraSerial: byPath[f.path]?.cameraSerial,
           sizeBytes: f.sizeBytes,
           companions: f.companions,
         ),

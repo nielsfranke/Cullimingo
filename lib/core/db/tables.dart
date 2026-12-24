@@ -105,6 +105,9 @@ class Photos extends Table {
   /// Camera model from EXIF.
   TextColumn get camera => text().nullable()();
 
+  /// Camera body serial number from EXIF, for the `{serial}` naming token.
+  TextColumn get cameraSerial => text().nullable()();
+
   /// Lens model from EXIF.
   TextColumn get lens => text().nullable()();
 

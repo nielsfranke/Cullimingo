@@ -244,6 +244,7 @@ class LibraryRepository {
           PhotosCompanion(
             capturedAt: Value(e.capturedAt),
             camera: Value(e.camera),
+            cameraSerial: Value(e.cameraSerial),
             width: Value(e.width),
             height: Value(e.height),
             latitude: Value(e.latitude),
@@ -261,9 +262,9 @@ class LibraryRepository {
   }
 
   /// One-time backfill for photos whose [Photo.exposureTime] is NULL: imported
-  /// before the v8 schema, or reset by the v11 migration. Writes the two
-  /// exposure columns, plus the GPS position where the row has none, so it
-  /// never clobbers capture time / camera / GPS that a later manual edit or
+  /// before the v8 schema, or reset by the v12 migration. Writes the
+  /// camera serial and the two exposure columns, plus the GPS position where
+  /// the row has none, so it never clobbers capture time / camera / GPS that a later manual edit or
   /// sidecar sync may have refined. Runs at most once per row thanks to the
   /// 0.0 sentinel written below.
   Future<void> _backfillExposure(List<Photo> existing) async {
@@ -286,6 +287,7 @@ class LibraryRepository {
         b.update(
           _db.photos,
           PhotosCompanion(
+            cameraSerial: Value(e.cameraSerial),
             exposureBias: Value(e.exposureBias),
             exposureTime: Value(e.exposureTime ?? 0),
             latitude: fillGps ? Value(e.latitude) : const Value.absent(),

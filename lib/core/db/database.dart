@@ -15,7 +15,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -90,14 +90,12 @@ class AppDatabase extends _$AppDatabase {
           'ON photos (import_id, captured_at, path)',
         );
       }
-      if (from < 11) {
-        // Data only: up to 1.20.0 the EXIF reader lost the exposure bias and
-        // GPS position of raws whose tags sit past the first 64 KB (DJI DNG).
-        // A NULL shutter makes refreshImport re-read them once.
-        await customStatement(
-          'UPDATE photos SET exposure_time = NULL '
-          'WHERE is_raw = 1 AND exposure_bias IS NULL',
-        );
+      if (from < 12) {
+        // Camera serial for the `{serial}` naming token. A NULL shutter makes
+        // refreshImport re-read every row once, which fills it. This also does
+        // what v11 did: re-read the raws whose tags the old reader lost.
+        await addPhotoColumn(photos.cameraSerial);
+        await customStatement('UPDATE photos SET exposure_time = NULL');
       }
     },
   );

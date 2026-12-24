@@ -206,6 +206,7 @@ mixin _CullJobs on _CullSelections {
             path: photo.path,
             capturedAt: photo.capturedAt ?? photo.mtime,
             camera: photo.camera,
+            cameraSerial: photo.cameraSerial,
           ),
     ];
     if (sources.isEmpty) return;

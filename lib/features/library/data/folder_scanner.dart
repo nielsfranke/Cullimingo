@@ -64,6 +64,7 @@ class ScannedExif {
     required this.path,
     this.capturedAt,
     this.camera,
+    this.cameraSerial,
     this.width,
     this.height,
     this.latitude,
@@ -81,6 +82,9 @@ class ScannedExif {
 
   /// Camera make/model, when available.
   final String? camera;
+
+  /// Camera body serial number, when available.
+  final String? cameraSerial;
 
   /// Full-image pixel width, when available.
   final int? width;
@@ -473,6 +477,7 @@ Future<List<ScannedExif>> _readExif(
         exif = PhotoExif(
           capturedAt: exif.capturedAt ?? preview.capturedAt ?? raw.capturedAt,
           camera: exif.camera ?? preview.camera ?? raw.camera,
+          cameraSerial: exif.cameraSerial ?? preview.cameraSerial,
           width: exif.width,
           height: exif.height,
           latitude: exif.latitude,
@@ -499,6 +504,7 @@ Future<List<ScannedExif>> _readExif(
         path: path,
         capturedAt: exif.capturedAt,
         camera: exif.camera,
+        cameraSerial: exif.cameraSerial,
         width: exif.width,
         height: exif.height,
         latitude: hasFix ? exif.latitude : null,

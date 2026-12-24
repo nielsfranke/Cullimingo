@@ -8,7 +8,7 @@ import 'package:cullimingo/core/raw/preview_extractor.dart';
 import 'package:path/path.dart' as p;
 
 /// A photo an in-place rename acts on: its DB [id], absolute [path], capture
-/// time and camera (the last two drive the date/camera tokens).
+/// time, camera and serial (these drive the date/camera/serial tokens).
 class RenameSource {
   /// Creates a rename source.
   const RenameSource({
@@ -16,6 +16,7 @@ class RenameSource {
     required this.path,
     required this.capturedAt,
     this.camera,
+    this.cameraSerial,
   });
 
   /// The DB row id, so the caller can rewrite `photos.path` after the rename.
@@ -29,6 +30,9 @@ class RenameSource {
 
   /// Camera make/model for the `{camera}` token, when known.
   final String? camera;
+
+  /// Camera body serial number for the `{serial}` token, when known.
+  final String? cameraSerial;
 }
 
 /// One planned in-place rename: the file at [source] keeps its folder but takes
@@ -248,6 +252,7 @@ List<RenameItem> planRenames(
         originalName: p.basename(rep.path),
         sequence: seq++,
         camera: rep.camera,
+        cameraSerial: rep.cameraSerial,
         shoot: shoot,
       ),
     );

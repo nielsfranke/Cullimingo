@@ -3,6 +3,14 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Added
+- **Camera serial** element for file and folder names in Import, Rename and
+  Export, to tell two bodies of the same model apart. It stays empty when a
+  camera doesn't store its serial number in the standard EXIF field, as Sony
+  doesn't (#42).
+
 ## 1.23.0 — 2026-12-24
 
 ### Added

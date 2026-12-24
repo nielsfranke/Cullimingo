@@ -12,6 +12,7 @@ class ExportSource {
     required this.capturedAt,
     required this.originalName,
     this.camera,
+    this.cameraSerial,
     this.meta,
     this.userRotation = 0,
   });
@@ -27,6 +28,9 @@ class ExportSource {
 
   /// Camera make/model for the `{camera}` token, when known.
   final String? camera;
+
+  /// Camera body serial number for the `{serial}` token, when known.
+  final String? cameraSerial;
 
   /// The marks + IPTC to embed in the exported JPEG (as XMP + legacy IIM), or
   /// null to write no metadata.
@@ -98,6 +102,7 @@ List<ExportItem> buildExportPlan(
         originalName: source.originalName,
         sequence: sequence,
         camera: source.camera,
+        cameraSerial: source.cameraSerial,
         shoot: preset.shoot,
       ),
     );

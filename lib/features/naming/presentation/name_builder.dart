@@ -100,6 +100,7 @@ class _NameBuilderState extends State<NameBuilder> {
         originalName: 'DSC0001.ARW',
         sequence: 1,
         camera: 'ILCE-7M4',
+        cameraSerial: '3012345',
         shoot: widget.sampleShoot,
       );
 

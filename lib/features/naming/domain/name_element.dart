@@ -92,6 +92,7 @@ const List<NameElementGroup> paletteGroups = [
   NameElementGroup('File', [
     NameElement(label: 'Original filename', token: 'origname'),
     NameElement(label: 'Camera', token: 'camera'),
+    NameElement(label: 'Camera serial', token: 'serial'),
   ]),
 ];
 
@@ -104,6 +105,7 @@ final Map<String, String> tokenDisplayLabels = {
   'shoot': 'Job name',
   'origname': 'Original filename',
   'camera': 'Camera',
+  'serial': 'Camera serial',
   'seq': 'Counter',
   for (final w in counterWidths) 'seq:$w': 'Counter $w',
   for (final f in dateFormats) 'date:${f.key}': f.label,

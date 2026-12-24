@@ -104,6 +104,19 @@ void main() {
       expect(t.pathFor(input()), '2026/DSC0001.ARW');
     });
 
+    test('{serial} tells two bodies apart, empty when unknown', () {
+      const t = RenameTemplate('{serial}_{origname}');
+      RenameInput body(String? serial) => RenameInput(
+        capturedAt: DateTime(2026),
+        originalName: 'DSC0001.NEF',
+        sequence: 1,
+        cameraSerial: serial,
+      );
+      expect(t.unknownTokens(), isEmpty);
+      expect(t.pathFor(body('6041028')), '6041028_DSC0001.NEF');
+      expect(t.pathFor(body(null)), '_DSC0001.NEF');
+    });
+
     test('unknown tokens are reported and left literal', () {
       const t = RenameTemplate('{YYYY}/{bogus}_{origname}');
       expect(t.unknownTokens(), ['bogus']);

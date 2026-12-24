@@ -448,6 +448,17 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _cameraSerialMeta = const VerificationMeta(
+    'cameraSerial',
+  );
+  @override
+  late final GeneratedColumn<String> cameraSerial = GeneratedColumn<String>(
+    'camera_serial',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _lensMeta = const VerificationMeta('lens');
   @override
   late final GeneratedColumn<String> lens = GeneratedColumn<String>(
@@ -761,6 +772,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
     mtime,
     capturedAt,
     camera,
+    cameraSerial,
     lens,
     width,
     height,
@@ -845,6 +857,15 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
       context.handle(
         _cameraMeta,
         camera.isAcceptableOrUnknown(data['camera']!, _cameraMeta),
+      );
+    }
+    if (data.containsKey('camera_serial')) {
+      context.handle(
+        _cameraSerialMeta,
+        cameraSerial.isAcceptableOrUnknown(
+          data['camera_serial']!,
+          _cameraSerialMeta,
+        ),
       );
     }
     if (data.containsKey('lens')) {
@@ -1040,6 +1061,10 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
         DriftSqlType.string,
         data['${effectivePrefix}camera'],
       ),
+      cameraSerial: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}camera_serial'],
+      ),
       lens: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}lens'],
@@ -1198,6 +1223,9 @@ class Photo extends DataClass implements Insertable<Photo> {
   /// Camera model from EXIF.
   final String? camera;
 
+  /// Camera body serial number from EXIF, for the `{serial}` naming token.
+  final String? cameraSerial;
+
   /// Lens model from EXIF.
   final String? lens;
 
@@ -1306,6 +1334,7 @@ class Photo extends DataClass implements Insertable<Photo> {
     required this.mtime,
     this.capturedAt,
     this.camera,
+    this.cameraSerial,
     this.lens,
     this.width,
     this.height,
@@ -1351,6 +1380,9 @@ class Photo extends DataClass implements Insertable<Photo> {
     }
     if (!nullToAbsent || camera != null) {
       map['camera'] = Variable<String>(camera);
+    }
+    if (!nullToAbsent || cameraSerial != null) {
+      map['camera_serial'] = Variable<String>(cameraSerial);
     }
     if (!nullToAbsent || lens != null) {
       map['lens'] = Variable<String>(lens);
@@ -1441,6 +1473,9 @@ class Photo extends DataClass implements Insertable<Photo> {
       camera: camera == null && nullToAbsent
           ? const Value.absent()
           : Value(camera),
+      cameraSerial: cameraSerial == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cameraSerial),
       lens: lens == null && nullToAbsent ? const Value.absent() : Value(lens),
       width: width == null && nullToAbsent
           ? const Value.absent()
@@ -1512,6 +1547,7 @@ class Photo extends DataClass implements Insertable<Photo> {
       mtime: serializer.fromJson<DateTime>(json['mtime']),
       capturedAt: serializer.fromJson<DateTime?>(json['capturedAt']),
       camera: serializer.fromJson<String?>(json['camera']),
+      cameraSerial: serializer.fromJson<String?>(json['cameraSerial']),
       lens: serializer.fromJson<String?>(json['lens']),
       width: serializer.fromJson<int?>(json['width']),
       height: serializer.fromJson<int?>(json['height']),
@@ -1556,6 +1592,7 @@ class Photo extends DataClass implements Insertable<Photo> {
       'mtime': serializer.toJson<DateTime>(mtime),
       'capturedAt': serializer.toJson<DateTime?>(capturedAt),
       'camera': serializer.toJson<String?>(camera),
+      'cameraSerial': serializer.toJson<String?>(cameraSerial),
       'lens': serializer.toJson<String?>(lens),
       'width': serializer.toJson<int?>(width),
       'height': serializer.toJson<int?>(height),
@@ -1596,6 +1633,7 @@ class Photo extends DataClass implements Insertable<Photo> {
     DateTime? mtime,
     Value<DateTime?> capturedAt = const Value.absent(),
     Value<String?> camera = const Value.absent(),
+    Value<String?> cameraSerial = const Value.absent(),
     Value<String?> lens = const Value.absent(),
     Value<int?> width = const Value.absent(),
     Value<int?> height = const Value.absent(),
@@ -1631,6 +1669,7 @@ class Photo extends DataClass implements Insertable<Photo> {
     mtime: mtime ?? this.mtime,
     capturedAt: capturedAt.present ? capturedAt.value : this.capturedAt,
     camera: camera.present ? camera.value : this.camera,
+    cameraSerial: cameraSerial.present ? cameraSerial.value : this.cameraSerial,
     lens: lens.present ? lens.value : this.lens,
     width: width.present ? width.value : this.width,
     height: height.present ? height.value : this.height,
@@ -1672,6 +1711,9 @@ class Photo extends DataClass implements Insertable<Photo> {
           ? data.capturedAt.value
           : this.capturedAt,
       camera: data.camera.present ? data.camera.value : this.camera,
+      cameraSerial: data.cameraSerial.present
+          ? data.cameraSerial.value
+          : this.cameraSerial,
       lens: data.lens.present ? data.lens.value : this.lens,
       width: data.width.present ? data.width.value : this.width,
       height: data.height.present ? data.height.value : this.height,
@@ -1730,6 +1772,7 @@ class Photo extends DataClass implements Insertable<Photo> {
           ..write('mtime: $mtime, ')
           ..write('capturedAt: $capturedAt, ')
           ..write('camera: $camera, ')
+          ..write('cameraSerial: $cameraSerial, ')
           ..write('lens: $lens, ')
           ..write('width: $width, ')
           ..write('height: $height, ')
@@ -1770,6 +1813,7 @@ class Photo extends DataClass implements Insertable<Photo> {
     mtime,
     capturedAt,
     camera,
+    cameraSerial,
     lens,
     width,
     height,
@@ -1809,6 +1853,7 @@ class Photo extends DataClass implements Insertable<Photo> {
           other.mtime == this.mtime &&
           other.capturedAt == this.capturedAt &&
           other.camera == this.camera &&
+          other.cameraSerial == this.cameraSerial &&
           other.lens == this.lens &&
           other.width == this.width &&
           other.height == this.height &&
@@ -1846,6 +1891,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
   final Value<DateTime> mtime;
   final Value<DateTime?> capturedAt;
   final Value<String?> camera;
+  final Value<String?> cameraSerial;
   final Value<String?> lens;
   final Value<int?> width;
   final Value<int?> height;
@@ -1881,6 +1927,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     this.mtime = const Value.absent(),
     this.capturedAt = const Value.absent(),
     this.camera = const Value.absent(),
+    this.cameraSerial = const Value.absent(),
     this.lens = const Value.absent(),
     this.width = const Value.absent(),
     this.height = const Value.absent(),
@@ -1917,6 +1964,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     required DateTime mtime,
     this.capturedAt = const Value.absent(),
     this.camera = const Value.absent(),
+    this.cameraSerial = const Value.absent(),
     this.lens = const Value.absent(),
     this.width = const Value.absent(),
     this.height = const Value.absent(),
@@ -1954,6 +2002,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     Expression<DateTime>? mtime,
     Expression<DateTime>? capturedAt,
     Expression<String>? camera,
+    Expression<String>? cameraSerial,
     Expression<String>? lens,
     Expression<int>? width,
     Expression<int>? height,
@@ -1990,6 +2039,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
       if (mtime != null) 'mtime': mtime,
       if (capturedAt != null) 'captured_at': capturedAt,
       if (camera != null) 'camera': camera,
+      if (cameraSerial != null) 'camera_serial': cameraSerial,
       if (lens != null) 'lens': lens,
       if (width != null) 'width': width,
       if (height != null) 'height': height,
@@ -2028,6 +2078,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     Value<DateTime>? mtime,
     Value<DateTime?>? capturedAt,
     Value<String?>? camera,
+    Value<String?>? cameraSerial,
     Value<String?>? lens,
     Value<int?>? width,
     Value<int?>? height,
@@ -2064,6 +2115,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
       mtime: mtime ?? this.mtime,
       capturedAt: capturedAt ?? this.capturedAt,
       camera: camera ?? this.camera,
+      cameraSerial: cameraSerial ?? this.cameraSerial,
       lens: lens ?? this.lens,
       width: width ?? this.width,
       height: height ?? this.height,
@@ -2117,6 +2169,9 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     }
     if (camera.present) {
       map['camera'] = Variable<String>(camera.value);
+    }
+    if (cameraSerial.present) {
+      map['camera_serial'] = Variable<String>(cameraSerial.value);
     }
     if (lens.present) {
       map['lens'] = Variable<String>(lens.value);
@@ -2220,6 +2275,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
           ..write('mtime: $mtime, ')
           ..write('capturedAt: $capturedAt, ')
           ..write('camera: $camera, ')
+          ..write('cameraSerial: $cameraSerial, ')
           ..write('lens: $lens, ')
           ..write('width: $width, ')
           ..write('height: $height, ')
@@ -3041,6 +3097,7 @@ typedef $$PhotosTableCreateCompanionBuilder =
       required DateTime mtime,
       Value<DateTime?> capturedAt,
       Value<String?> camera,
+      Value<String?> cameraSerial,
       Value<String?> lens,
       Value<int?> width,
       Value<int?> height,
@@ -3078,6 +3135,7 @@ typedef $$PhotosTableUpdateCompanionBuilder =
       Value<DateTime> mtime,
       Value<DateTime?> capturedAt,
       Value<String?> camera,
+      Value<String?> cameraSerial,
       Value<String?> lens,
       Value<int?> width,
       Value<int?> height,
@@ -3165,6 +3223,11 @@ class $$PhotosTableFilterComposer
 
   ColumnFilters<String> get camera => $composableBuilder(
     column: $table.camera,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cameraSerial => $composableBuilder(
+    column: $table.cameraSerial,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3370,6 +3433,11 @@ class $$PhotosTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get cameraSerial => $composableBuilder(
+    column: $table.cameraSerial,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get lens => $composableBuilder(
     column: $table.lens,
     builder: (column) => ColumnOrderings(column),
@@ -3560,6 +3628,11 @@ class $$PhotosTableAnnotationComposer
   GeneratedColumn<String> get camera =>
       $composableBuilder(column: $table.camera, builder: (column) => column);
 
+  GeneratedColumn<String> get cameraSerial => $composableBuilder(
+    column: $table.cameraSerial,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get lens =>
       $composableBuilder(column: $table.lens, builder: (column) => column);
 
@@ -3719,6 +3792,7 @@ class $$PhotosTableTableManager
                 Value<DateTime> mtime = const Value.absent(),
                 Value<DateTime?> capturedAt = const Value.absent(),
                 Value<String?> camera = const Value.absent(),
+                Value<String?> cameraSerial = const Value.absent(),
                 Value<String?> lens = const Value.absent(),
                 Value<int?> width = const Value.absent(),
                 Value<int?> height = const Value.absent(),
@@ -3754,6 +3828,7 @@ class $$PhotosTableTableManager
                 mtime: mtime,
                 capturedAt: capturedAt,
                 camera: camera,
+                cameraSerial: cameraSerial,
                 lens: lens,
                 width: width,
                 height: height,
@@ -3791,6 +3866,7 @@ class $$PhotosTableTableManager
                 required DateTime mtime,
                 Value<DateTime?> capturedAt = const Value.absent(),
                 Value<String?> camera = const Value.absent(),
+                Value<String?> cameraSerial = const Value.absent(),
                 Value<String?> lens = const Value.absent(),
                 Value<int?> width = const Value.absent(),
                 Value<int?> height = const Value.absent(),
@@ -3826,6 +3902,7 @@ class $$PhotosTableTableManager
                 mtime: mtime,
                 capturedAt: capturedAt,
                 camera: camera,
+                cameraSerial: cameraSerial,
                 lens: lens,
                 width: width,
                 height: height,

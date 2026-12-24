@@ -8,6 +8,7 @@ class RenameInput {
     required this.originalName,
     required this.sequence,
     this.camera,
+    this.cameraSerial,
     this.shoot = '',
   });
 
@@ -26,6 +27,9 @@ class RenameInput {
   /// Camera make/model for `{camera}`, when known.
   final String? camera;
 
+  /// Camera body serial number for `{serial}`, when known.
+  final String? cameraSerial;
+
   /// User-supplied shoot name for `{shoot}`, when given.
   final String shoot;
 }
@@ -38,7 +42,7 @@ class RenameInput {
 ///
 /// Tokens (case-sensitive):
 /// - Plain: `{YYYY} {MM} {DD} {HH} {mm} {ss} {HHmmss} {YYYY-MM-DD} {camera}
-///   {seq} {origname} {shoot}`.
+///   {serial} {seq} {origname} {shoot}`.
 /// - Counter with an explicit width: `{seq:3}` renders `007` regardless of
 ///   [sequenceWidth] (the width dropdown on the counter chip writes this).
 /// - Date with a named format: `{date:<key>}` for one of [dateKeys] (the format
@@ -100,6 +104,7 @@ class RenameTemplate {
     'HHmmss',
     'YYYY-MM-DD',
     'camera',
+    'serial',
     'seq',
     'origname',
     'shoot',
@@ -218,6 +223,8 @@ class RenameTemplate {
         return '${_pad4(d.year)}-${_pad2(d.month)}-${_pad2(d.day)}';
       case 'camera':
         return input.camera ?? '';
+      case 'serial':
+        return input.cameraSerial ?? '';
       case 'seq':
         return _counterValue(input).toString().padLeft(sequenceWidth, '0');
       case 'origname':
