@@ -47,6 +47,8 @@ Riverpod (`@riverpod`), freezed, json_serializable and drift all use build_runne
 
 `lib/core/version/app_version.g.dart` is generated from pubspec's `version:` by `dart run tool/gen_version.dart` — lefthook regenerates it automatically when pubspec.yaml changes.
 
+UI strings use Flutter's built-in `gen-l10n` (`l10n.yaml`, `lib/l10n/app_en.arb`, `app_fr.arb`, `app_de.arb`). Always add new visible UI strings to all three ARB files and run `flutter gen-l10n`. Keep logs, MCP tool descriptions/responses (`lib/features/automation/`), XMP values, stored keys, and naming tokens (`name_element.dart`) in English.
+
 ## Hooks & CI
 
 - lefthook pre-commit: `dart format` on staged files, `flutter analyze`, version regen. Pre-push runs `flutter test` — red code can't reach the remote; main stays green.
@@ -61,6 +63,7 @@ Feature-first, layered Flutter desktop app. One window, no router.
 - `lib/app/` — MaterialApp, dark theme, design tokens
 - `lib/core/` — cross-cutting: isolate pool, two-tier cache, drift db, LibRaw/libvips FFI (`raw/`, `vips/`, `native/`), files, logging, settings, update check
 - `lib/features/<name>/` — each feature owns `data/` (repositories), `domain/` (models, logic), `presentation/` (widgets, Riverpod providers). Features: cull, loupe, filter, inspector, metadata, ingest, export, handoff, delivery, library, naming, settings
+- `lib/l10n/` — ARB translation files (`app_en.arb`, `app_fr.arb`, `app_de.arb`), generated `AppLocalizations`, `context.l10n`, and domain-to-UI display helpers
 - `lib/shared/` — reusable widgets + freezed models
 - `packages/cullimingo_raw/` — placeholder for future FFI package
 

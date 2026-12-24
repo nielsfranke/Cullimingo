@@ -13,6 +13,7 @@ lib/
   core/                # cross-cutting: isolates, cache, db, raw/vips/native
                        # (FFI), files, logging, settings, secrets, update
   features/<name>/     # each owns data / domain / presentation
+  l10n/                # ARB files (en/fr/de), generated AppLocalizations, helpers
   shared/              # reusable widgets + freezed models
 packages/
   cullimingo_raw/      # (placeholder) future home of LibRaw/libvips FFI
@@ -132,6 +133,21 @@ packages/
   only other write to originals is the lossless EXIF rotate.
 - **UI isolate is sacred:** decode/encode/hash/large I/O/XMP go through the
   isolate pool (built in Phase 2). The UI only ever receives results.
+- **Localization:** Flutter's built-in `gen-l10n` (`l10n.yaml`, template
+  `lib/l10n/app_en.arb`, plus `app_fr.arb` and `app_de.arb`; `format: true`
+  keeps generated files formatted for CI). Language defaults to the OS locale
+  with English fallback (`resolveAppLocale` overrides `gen-l10n`'s alphabetical
+  `supportedLocales` order so unsupported locales never fall back to `de`), and
+  can be switched in Settings → General (`AppLanguage`, persisted in
+  `AppSettings.language`). Widgets read `context.l10n` (falls back to English
+  when an isolated widget test omits delegates); non-widget UI controllers
+  (e.g. `CullJobRunner`) use `resolveAppLocalizations`. Errors crossing
+  isolates or data layers carry structured enums/sealed types
+  (`DestinationProblem`, `TemplateFileErrorKind`, `ContactSheetErrorDetail`)
+  and are formatted at the UI edge (`lib/l10n/l10n_helpers.dart`) so
+  `BuildContext` never enters isolates. Logs, MCP tool descriptions/responses,
+  XMP field values, engine tokens, stored preset/enum keys, and naming tokens
+  (`name_element.dart`) stay in English.
 - **Two-tier disk cache:** grid thumbnails + screen-res loupe previews, keyed by
   `path + size + mtime` (+ tier/long-edge salt; no file content is read — see
   `core/cache/file_signature.dart`). Orientation is covered indirectly: a JPEG

@@ -3,6 +3,13 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Added
+- **Interface language** setting in Settings → General (System, English,
+  Français, Deutsch), following the system language with English fallback,
+  backed by Flutter's `gen-l10n` ARB localization files.
+
 ## 1.24.0 — 2026-12-24
 
 ### Added
