@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui' show Locale;
 
 import 'package:cullimingo/app/app.dart';
 import 'package:cullimingo/core/secrets/secret_store.dart';
@@ -8,7 +7,6 @@ import 'package:cullimingo/core/settings/app_language.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/settings/presentation/settings_dialog.dart';
-import 'package:cullimingo/l10n/app_localizations.dart';
 import 'package:cullimingo/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
