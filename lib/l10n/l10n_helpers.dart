@@ -8,6 +8,8 @@ import 'package:cullimingo/features/cull/domain/cull_shortcuts.dart';
 import 'package:cullimingo/features/cull/domain/mark_undo.dart';
 import 'package:cullimingo/features/cull/domain/similarity_sensitivity.dart';
 import 'package:cullimingo/features/filter/domain/photo_sort.dart';
+import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
+import 'package:cullimingo/features/naming/domain/name_preset.dart';
 import 'package:cullimingo/l10n/app_localizations.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:flutter/services.dart';
@@ -243,3 +245,120 @@ String localizedJobVerb(AppLocalizations l10n, String verb) => switch (verb) {
   'Moving' => l10n.jobVerbMoving,
   _ => verb,
 };
+
+/// Localized EXIF orientation label (1–8), or null for out-of-range values.
+String? localizedOrientation(AppLocalizations l10n, int orientation) =>
+    switch (orientation) {
+      1 => l10n.orientationNormal,
+      2 => l10n.orientationMirrored,
+      3 => l10n.orientationRotated180,
+      4 => l10n.orientationMirrored180,
+      5 => l10n.orientationMirrored90Ccw,
+      6 => l10n.orientationRotated90Cw,
+      7 => l10n.orientationMirrored90Cw,
+      8 => l10n.orientationRotated90Ccw,
+      _ => null,
+    };
+
+/// Localization helpers for [IptcFieldGroup].
+extension IptcFieldGroupL10n on IptcFieldGroup {
+  /// Localized section title.
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    IptcFieldGroup.description => l10n.iptcGroupDescription,
+    IptcFieldGroup.location => l10n.iptcGroupLocation,
+    IptcFieldGroup.credit => l10n.iptcGroupCredit,
+    IptcFieldGroup.status => l10n.iptcGroupStatus,
+    IptcFieldGroup.releases => l10n.iptcGroupReleases,
+    IptcFieldGroup.ai => l10n.iptcGroupAi,
+  };
+}
+
+/// Localization helpers for [IptcField].
+extension IptcFieldL10n on IptcField {
+  /// Localized human-readable IPTC field label.
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    IptcField.caption => l10n.iptcFieldCaption,
+    IptcField.headline => l10n.iptcFieldHeadline,
+    IptcField.dateCreated => l10n.iptcFieldDateCreated,
+    IptcField.title => l10n.iptcFieldTitle,
+    IptcField.altText => l10n.iptcFieldAltText,
+    IptcField.subjectCodes => l10n.iptcFieldSubjectCodes,
+    IptcField.descriptionWriters => l10n.iptcFieldDescriptionWriters,
+    IptcField.personsShown => l10n.iptcFieldPersonsShown,
+    IptcField.featuredOrgName => l10n.iptcFieldFeaturedOrgName,
+    IptcField.featuredOrgCode => l10n.iptcFieldFeaturedOrgCode,
+    IptcField.intellectualGenre => l10n.iptcFieldIntellectualGenre,
+    IptcField.iptcScene => l10n.iptcFieldIptcScene,
+    IptcField.event => l10n.iptcFieldEvent,
+    IptcField.location => l10n.iptcFieldLocation,
+    IptcField.city => l10n.iptcFieldCity,
+    IptcField.state => l10n.iptcFieldState,
+    IptcField.country => l10n.iptcFieldCountry,
+    IptcField.countryCode => l10n.iptcFieldCountryCode,
+    IptcField.worldRegion => l10n.iptcFieldWorldRegion,
+    IptcField.locationId => l10n.iptcFieldLocationId,
+    IptcField.creator => l10n.iptcFieldCreator,
+    IptcField.authorTitle => l10n.iptcFieldAuthorTitle,
+    IptcField.creatorEmail => l10n.iptcFieldCreatorEmail,
+    IptcField.creatorWebsite => l10n.iptcFieldCreatorWebsite,
+    IptcField.creatorAddress => l10n.iptcFieldCreatorAddress,
+    IptcField.creatorCity => l10n.iptcFieldCreatorCity,
+    IptcField.creatorRegion => l10n.iptcFieldCreatorRegion,
+    IptcField.creatorPostalCode => l10n.iptcFieldCreatorPostalCode,
+    IptcField.creatorCountry => l10n.iptcFieldCreatorCountry,
+    IptcField.creatorPhone => l10n.iptcFieldCreatorPhone,
+    IptcField.credit => l10n.iptcFieldCredit,
+    IptcField.source => l10n.iptcFieldSource,
+    IptcField.copyright => l10n.iptcFieldCopyright,
+    IptcField.copyrightStatus => l10n.iptcFieldCopyrightStatus,
+    IptcField.usageTerms => l10n.iptcFieldUsageTerms,
+    IptcField.webStatement => l10n.iptcFieldWebStatement,
+    IptcField.instructions => l10n.iptcFieldInstructions,
+    IptcField.jobId => l10n.iptcFieldJobId,
+    IptcField.imageSupplierName => l10n.iptcFieldImageSupplierName,
+    IptcField.imageSupplierId => l10n.iptcFieldImageSupplierId,
+    IptcField.imageSupplierImageId => l10n.iptcFieldImageSupplierImageId,
+    IptcField.category => l10n.iptcFieldCategory,
+    IptcField.supplementalCategories => l10n.iptcFieldSupplementalCategories,
+    IptcField.urgency => l10n.iptcFieldUrgency,
+    IptcField.editStatus => l10n.iptcFieldEditStatus,
+    IptcField.digImageGuid => l10n.iptcFieldDigImageGuid,
+    IptcField.modelReleaseStatus => l10n.iptcFieldModelReleaseStatus,
+    IptcField.modelReleaseIds => l10n.iptcFieldModelReleaseIds,
+    IptcField.propertyReleaseStatus => l10n.iptcFieldPropertyReleaseStatus,
+    IptcField.propertyReleaseIds => l10n.iptcFieldPropertyReleaseIds,
+    IptcField.additionalModelInfo => l10n.iptcFieldAdditionalModelInfo,
+    IptcField.modelAge => l10n.iptcFieldModelAge,
+    IptcField.minorModelAgeDisclosure => l10n.iptcFieldMinorModelAgeDisclosure,
+    IptcField.digitalSourceType => l10n.iptcFieldDigitalSourceType,
+    IptcField.aiSystemUsed => l10n.iptcFieldAiSystemUsed,
+    IptcField.aiSystemVersion => l10n.iptcFieldAiSystemVersion,
+    IptcField.aiPromptInfo => l10n.iptcFieldAiPromptInfo,
+    IptcField.aiPromptWriter => l10n.iptcFieldAiPromptWriter,
+  };
+}
+
+/// Localization helpers for built-in [NamePreset] display names (their `name`
+/// field stays the stable storage key).
+extension NamePresetL10n on NamePreset {
+  /// Display name in the preset dropdown (user presets keep their own name).
+  String localizedDisplayName(AppLocalizations l10n) {
+    if (!builtIn) return name;
+    return switch (name) {
+      'Keep filenames' => l10n.namePresetKeepFilenames,
+      'Year / date_shoot / name' => l10n.namePresetYearDateShoot,
+      'Year / month / name' => l10n.namePresetYearMonth,
+      'Timestamped' => l10n.namePresetTimestamped,
+      _ => name,
+    };
+  }
+}
+
+/// Localized heading for a `paletteGroups` group in `NameBuilder`.
+String localizedNameGroupTitle(AppLocalizations l10n, String title) =>
+    switch (title) {
+      'Job' => l10n.nameBuilderGroupJob,
+      'Date & time' => l10n.nameBuilderGroupDateTime,
+      'File' => l10n.nameBuilderGroupFile,
+      _ => title,
+    };

@@ -2952,5 +2952,1227 @@
         "type": "String"
       }
     }
+  },
+  "commonClear": "Clear",
+  "@commonClear": {
+    "description": "Tooltip or button to clear a search field or input."
+  },
+  "commonEdit": "Edit",
+  "@commonEdit": {
+    "description": "Generic Edit button."
+  },
+  "commonBrowseEllipsis": "Browse…",
+  "@commonBrowseEllipsis": {
+    "description": "Button to browse for a folder or file."
+  },
+  "filterSimilar": "Similar",
+  "@filterSimilar": {
+    "description": "Grouping filter menu item when perceptual-hash similarity groups are active."
+  },
+  "filterBursts": "Bursts",
+  "@filterBursts": {
+    "description": "Grouping filter menu item for capture-time bursts."
+  },
+  "filterAllCount": "All ({count})",
+  "@filterAllCount": {
+    "description": "Filter bar chip showing total photo count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterSelectedCount": "Selected ({count})",
+  "@filterSelectedCount": {
+    "description": "Filter bar chip for showing only selected photos.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterPicksCount": "Picks ({count})",
+  "@filterPicksCount": {
+    "description": "Filter bar chip for showing picked photos.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterRejectedCount": "Rejected ({count})",
+  "@filterRejectedCount": {
+    "description": "Filter bar chip for showing rejected photos.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterUnflaggedCount": "Unflagged ({count})",
+  "@filterUnflaggedCount": {
+    "description": "Filter bar chip for showing unflagged photos.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterUnratedCount": "Unrated ({count})",
+  "@filterUnratedCount": {
+    "description": "Filter bar chip for showing unrated photos.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterMetadataMenu": "Metadata",
+  "@filterMetadataMenu": {
+    "description": "Filter bar dropdown trigger for metadata filters."
+  },
+  "filterKeywordedCount": "Keyworded ({count})",
+  "@filterKeywordedCount": {
+    "description": "Metadata filter checkbox for photos with keywords.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterNeedsCaptionCount": "Needs caption ({count})",
+  "@filterNeedsCaptionCount": {
+    "description": "Metadata filter checkbox for photos without a caption.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterGroupingMenu": "Grouping",
+  "@filterGroupingMenu": {
+    "description": "Filter bar dropdown trigger for burst, bracket, and file-type filters."
+  },
+  "filterGroupWithCount": "{label} ({count})",
+  "@filterGroupWithCount": {
+    "description": "Grouping filter checkbox showing Bursts or Similar with member count.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterStackBracketsCount": "Stack brackets ({count})",
+  "@filterStackBracketsCount": {
+    "description": "Grouping filter checkbox to collapse exposure brackets to one frame each.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterHideJpegCount": "Hide JPEG ({count})",
+  "@filterHideJpegCount": {
+    "description": "Grouping filter checkbox to hide the JPEG half of RAW+JPEG pairs.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterAllFileTypes": "All file types",
+  "@filterAllFileTypes": {
+    "description": "Radio option in Grouping filter menu to show all file types."
+  },
+  "filterRawOnlyCount": "RAW only ({count})",
+  "@filterRawOnlyCount": {
+    "description": "Radio option in Grouping filter menu to show only RAW files.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterJpegOnlyCount": "JPEG only ({count})",
+  "@filterJpegOnlyCount": {
+    "description": "Radio option in Grouping filter menu to show only JPEG files.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterSearchHint": "Search filename…",
+  "@filterSearchHint": {
+    "description": "Placeholder text in the filter bar's live filename search box."
+  },
+  "filterRatingAtLeastTooltip": "Rating ≥ {star}",
+  "@filterRatingAtLeastTooltip": {
+    "description": "Tooltip on a star threshold toggle in the filter bar.",
+    "placeholders": {
+      "star": {
+        "type": "int"
+      }
+    }
+  },
+  "filterColorActiveTooltip": "{color} label — showing only these",
+  "@filterColorActiveTooltip": {
+    "description": "Tooltip on an active colour filter dot in the filter bar.",
+    "placeholders": {
+      "color": {
+        "type": "String",
+        "example": "Red"
+      }
+    }
+  },
+  "filterColorInactiveTooltip": "Filter: {color} label",
+  "@filterColorInactiveTooltip": {
+    "description": "Tooltip on an inactive colour filter dot in the filter bar.",
+    "placeholders": {
+      "color": {
+        "type": "String",
+        "example": "Red"
+      }
+    }
+  },
+  "filterPresetsTooltip": "Filter presets",
+  "@filterPresetsTooltip": {
+    "description": "Tooltip on the filter presets menu button in the filter bar."
+  },
+  "filterSaveCurrent": "Save current filter…",
+  "@filterSaveCurrent": {
+    "description": "Menu item to save the active filter as a preset."
+  },
+  "filterSavePresetTitle": "Save filter preset",
+  "@filterSavePresetTitle": {
+    "description": "Dialog title when saving a filter preset."
+  },
+  "filterPresetNameHint": "Preset name",
+  "@filterPresetNameHint": {
+    "description": "Text field placeholder for naming a preset."
+  },
+  "inspectorTitle": "Info",
+  "@inspectorTitle": {
+    "description": "Header title of the metadata inspector side panel."
+  },
+  "inspectorHideTooltip": "Hide inspector (I)",
+  "@inspectorHideTooltip": {
+    "description": "Tooltip on the close chevron of the inspector panel."
+  },
+  "inspectorSectionMarks": "Marks",
+  "@inspectorSectionMarks": {
+    "description": "Section heading in the inspector panel."
+  },
+  "inspectorNoMarks": "No marks",
+  "@inspectorNoMarks": {
+    "description": "Placeholder in the inspector when a photo has no rating, flag, or colour label."
+  },
+  "inspectorSectionIptc": "IPTC",
+  "@inspectorSectionIptc": {
+    "description": "Section heading in the inspector panel for IPTC metadata."
+  },
+  "inspectorNoCaptionOrCredit": "No caption or credit",
+  "@inspectorNoCaptionOrCredit": {
+    "description": "Placeholder in the inspector when all IPTC fields are empty."
+  },
+  "inspectorAddFieldTooltip": "Add a metadata field",
+  "@inspectorAddFieldTooltip": {
+    "description": "Tooltip on the + Add field button in the inspector."
+  },
+  "inspectorAddFieldButton": "+ Add field",
+  "@inspectorAddFieldButton": {
+    "description": "Button in the inspector to add an inline IPTC field."
+  },
+  "inspectorTableLocationsShown": "Locations shown",
+  "@inspectorTableLocationsShown": {
+    "description": "Structured IPTC table heading."
+  },
+  "inspectorTableArtwork": "Artwork or object",
+  "@inspectorTableArtwork": {
+    "description": "Structured IPTC table heading."
+  },
+  "inspectorTableImageCreators": "Image creators",
+  "@inspectorTableImageCreators": {
+    "description": "Structured IPTC table heading."
+  },
+  "inspectorTableCopyrightOwners": "Copyright owners",
+  "@inspectorTableCopyrightOwners": {
+    "description": "Structured IPTC table heading."
+  },
+  "inspectorTableLicensors": "Licensors",
+  "@inspectorTableLicensors": {
+    "description": "Structured IPTC table heading."
+  },
+  "inspectorTableRegistryEntries": "Registry entries",
+  "@inspectorTableRegistryEntries": {
+    "description": "Structured IPTC table heading."
+  },
+  "inspectorSectionCamera": "Camera",
+  "@inspectorSectionCamera": {
+    "description": "Section heading in the inspector panel for camera EXIF."
+  },
+  "inspectorFieldCamera": "Camera",
+  "@inspectorFieldCamera": {
+    "description": "EXIF row label in the inspector."
+  },
+  "inspectorFieldLens": "Lens",
+  "@inspectorFieldLens": {
+    "description": "EXIF row label in the inspector."
+  },
+  "inspectorFieldExposure": "Exposure",
+  "@inspectorFieldExposure": {
+    "description": "EXIF row label for shutter speed in the inspector."
+  },
+  "inspectorFieldAperture": "Aperture",
+  "@inspectorFieldAperture": {
+    "description": "EXIF row label in the inspector."
+  },
+  "inspectorFieldIso": "ISO",
+  "@inspectorFieldIso": {
+    "description": "EXIF row label in the inspector."
+  },
+  "inspectorFieldFocalLength": "Focal length",
+  "@inspectorFieldFocalLength": {
+    "description": "EXIF row label in the inspector."
+  },
+  "inspectorFieldExpComp": "Exp. comp.",
+  "@inspectorFieldExpComp": {
+    "description": "EXIF row label for exposure compensation in the inspector."
+  },
+  "inspectorSectionImage": "Image",
+  "@inspectorSectionImage": {
+    "description": "Section heading in the inspector panel for image dimensions and capture time."
+  },
+  "inspectorFieldDimensions": "Dimensions",
+  "@inspectorFieldDimensions": {
+    "description": "Image row label for pixel dimensions in the inspector."
+  },
+  "inspectorFieldResolution": "Resolution",
+  "@inspectorFieldResolution": {
+    "description": "Image row label for megapixel count in the inspector."
+  },
+  "inspectorFieldOrientation": "Orientation",
+  "@inspectorFieldOrientation": {
+    "description": "Image row label in the inspector."
+  },
+  "inspectorFieldCrop": "Crop",
+  "@inspectorFieldCrop": {
+    "description": "Image row label in the inspector."
+  },
+  "inspectorCroppedLr": "Cropped (LR) · {details}",
+  "@inspectorCroppedLr": {
+    "description": "Crop value in the inspector showing Lightroom/Camera Raw crop dimensions and angle.",
+    "placeholders": {
+      "details": {
+        "type": "String",
+        "example": "90% × 75%"
+      }
+    }
+  },
+  "inspectorFieldCaptured": "Captured",
+  "@inspectorFieldCaptured": {
+    "description": "Image row label for capture timestamp in the inspector."
+  },
+  "inspectorNoPhotoSelected": "No photo selected",
+  "@inspectorNoPhotoSelected": {
+    "description": "Empty state inside the inspector when no photo is focused."
+  },
+  "orientationNormal": "Normal",
+  "@orientationNormal": {
+    "description": "EXIF orientation 1 label."
+  },
+  "orientationMirrored": "Mirrored",
+  "@orientationMirrored": {
+    "description": "EXIF orientation 2 label."
+  },
+  "orientationRotated180": "Rotated 180°",
+  "@orientationRotated180": {
+    "description": "EXIF orientation 3 label."
+  },
+  "orientationMirrored180": "Mirrored, 180°",
+  "@orientationMirrored180": {
+    "description": "EXIF orientation 4 label."
+  },
+  "orientationMirrored90Ccw": "Mirrored, 90° CCW",
+  "@orientationMirrored90Ccw": {
+    "description": "EXIF orientation 5 label."
+  },
+  "orientationRotated90Cw": "Rotated 90° CW",
+  "@orientationRotated90Cw": {
+    "description": "EXIF orientation 6 label."
+  },
+  "orientationMirrored90Cw": "Mirrored, 90° CW",
+  "@orientationMirrored90Cw": {
+    "description": "EXIF orientation 7 label."
+  },
+  "orientationRotated90Ccw": "Rotated 90° CCW",
+  "@orientationRotated90Ccw": {
+    "description": "EXIF orientation 8 label."
+  },
+  "iptcGroupDescription": "Description",
+  "@iptcGroupDescription": {
+    "description": "IPTC editor and template section title."
+  },
+  "iptcGroupLocation": "Location",
+  "@iptcGroupLocation": {
+    "description": "IPTC editor and template section title."
+  },
+  "iptcGroupCredit": "Credit & rights",
+  "@iptcGroupCredit": {
+    "description": "IPTC editor and template section title."
+  },
+  "iptcGroupStatus": "Status",
+  "@iptcGroupStatus": {
+    "description": "IPTC editor and template section title."
+  },
+  "iptcGroupReleases": "Models & releases",
+  "@iptcGroupReleases": {
+    "description": "IPTC editor and template section title."
+  },
+  "iptcGroupAi": "AI & provenance",
+  "@iptcGroupAi": {
+    "description": "IPTC editor and template section title."
+  },
+  "iptcFieldCaption": "Caption",
+  "@iptcFieldCaption": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldHeadline": "Headline",
+  "@iptcFieldHeadline": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldDateCreated": "Date created",
+  "@iptcFieldDateCreated": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldTitle": "Title / Slug",
+  "@iptcFieldTitle": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldAltText": "Alt text",
+  "@iptcFieldAltText": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldSubjectCodes": "Media topics",
+  "@iptcFieldSubjectCodes": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldDescriptionWriters": "Description writers",
+  "@iptcFieldDescriptionWriters": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldPersonsShown": "Persons shown",
+  "@iptcFieldPersonsShown": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldFeaturedOrgName": "Featured org",
+  "@iptcFieldFeaturedOrgName": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldFeaturedOrgCode": "Featured org code",
+  "@iptcFieldFeaturedOrgCode": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldIntellectualGenre": "Intellectual genre",
+  "@iptcFieldIntellectualGenre": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldIptcScene": "IPTC scene",
+  "@iptcFieldIptcScene": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldEvent": "Event",
+  "@iptcFieldEvent": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldLocation": "Sublocation",
+  "@iptcFieldLocation": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldCity": "City",
+  "@iptcFieldCity": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldState": "State / Province",
+  "@iptcFieldState": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldCountry": "Country",
+  "@iptcFieldCountry": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldCountryCode": "ISO code",
+  "@iptcFieldCountryCode": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldWorldRegion": "World region",
+  "@iptcFieldWorldRegion": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldLocationId": "Location ID",
+  "@iptcFieldLocationId": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldCreator": "Creator",
+  "@iptcFieldCreator": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldAuthorTitle": "Job title",
+  "@iptcFieldAuthorTitle": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldCreatorEmail": "Creator email",
+  "@iptcFieldCreatorEmail": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldCreatorWebsite": "Creator website",
+  "@iptcFieldCreatorWebsite": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldCreatorAddress": "Creator address",
+  "@iptcFieldCreatorAddress": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldCreatorCity": "Creator city",
+  "@iptcFieldCreatorCity": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldCreatorRegion": "Creator state/region",
+  "@iptcFieldCreatorRegion": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldCreatorPostalCode": "Creator postcode",
+  "@iptcFieldCreatorPostalCode": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldCreatorCountry": "Creator country",
+  "@iptcFieldCreatorCountry": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldCreatorPhone": "Creator phone",
+  "@iptcFieldCreatorPhone": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldCredit": "Credit",
+  "@iptcFieldCredit": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldSource": "Source",
+  "@iptcFieldSource": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldCopyright": "Copyright",
+  "@iptcFieldCopyright": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldCopyrightStatus": "Copyright status",
+  "@iptcFieldCopyrightStatus": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldUsageTerms": "Usage terms",
+  "@iptcFieldUsageTerms": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldWebStatement": "Rights URL",
+  "@iptcFieldWebStatement": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldInstructions": "Instructions",
+  "@iptcFieldInstructions": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldJobId": "Job ID / Transmission",
+  "@iptcFieldJobId": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldImageSupplierName": "Image supplier",
+  "@iptcFieldImageSupplierName": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldImageSupplierId": "Supplier ID",
+  "@iptcFieldImageSupplierId": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldImageSupplierImageId": "Supplier image ID",
+  "@iptcFieldImageSupplierImageId": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldCategory": "Category",
+  "@iptcFieldCategory": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldSupplementalCategories": "Supplemental categories",
+  "@iptcFieldSupplementalCategories": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldUrgency": "Urgency",
+  "@iptcFieldUrgency": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldEditStatus": "Edit status",
+  "@iptcFieldEditStatus": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldDigImageGuid": "Image GUID",
+  "@iptcFieldDigImageGuid": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldModelReleaseStatus": "Model release",
+  "@iptcFieldModelReleaseStatus": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldModelReleaseIds": "Model release IDs",
+  "@iptcFieldModelReleaseIds": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldPropertyReleaseStatus": "Property release",
+  "@iptcFieldPropertyReleaseStatus": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldPropertyReleaseIds": "Property release IDs",
+  "@iptcFieldPropertyReleaseIds": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldAdditionalModelInfo": "Additional model info",
+  "@iptcFieldAdditionalModelInfo": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldModelAge": "Model age",
+  "@iptcFieldModelAge": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldMinorModelAgeDisclosure": "Minor model age disclosure",
+  "@iptcFieldMinorModelAgeDisclosure": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldDigitalSourceType": "Source type",
+  "@iptcFieldDigitalSourceType": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldAiSystemUsed": "AI system",
+  "@iptcFieldAiSystemUsed": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldAiSystemVersion": "AI system version",
+  "@iptcFieldAiSystemVersion": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldAiPromptInfo": "AI prompt",
+  "@iptcFieldAiPromptInfo": {
+    "description": "IPTC field label."
+  },
+  "iptcFieldAiPromptWriter": "AI prompt writer",
+  "@iptcFieldAiPromptWriter": {
+    "description": "IPTC field label."
+  },
+  "freeSpaceOnMount": "{size} free on {mountPoint}",
+  "@freeSpaceOnMount": {
+    "description": "Free disk space line shown under a destination folder in the Import dialog.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "127 GB"
+      },
+      "mountPoint": {
+        "type": "String",
+        "example": "/Volumes/Photos"
+      }
+    }
+  },
+  "ingestTitle": "Import photos",
+  "@ingestTitle": {
+    "description": "Title of the Import photos (card ingest) dialog."
+  },
+  "ingestStillSavingMarks": "Still saving marks. Retry when syncing finishes.",
+  "@ingestStillSavingMarks": {
+    "description": "Error in Import dialog when pending XMP writes did not drain in time."
+  },
+  "ingestSectionSource": "Source",
+  "@ingestSectionSource": {
+    "description": "Card heading in the Import dialog."
+  },
+  "ingestSectionDestination": "Destination",
+  "@ingestSectionDestination": {
+    "description": "Card heading in the Import and Export dialogs."
+  },
+  "ingestSectionNaming": "Naming",
+  "@ingestSectionNaming": {
+    "description": "Card heading in the Import and Export dialogs."
+  },
+  "ingestOnlyImportPicks": "Only import picks",
+  "@ingestOnlyImportPicks": {
+    "description": "Checkbox label in Import dialog to import only picked photos from the active tab."
+  },
+  "ingestPicksFromFilteredGrid": "{count} from the filtered grid",
+  "@ingestPicksFromFilteredGrid": {
+    "description": "Trailing count next to Only import picks when the Picks filter is active.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ingestPicksFromOpenFolder": "{count} from the open folder",
+  "@ingestPicksFromOpenFolder": {
+    "description": "Trailing count next to Only import picks when the Picks filter is not active.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ingestIncludeJpegs": "Include JPEGs",
+  "@ingestIncludeJpegs": {
+    "description": "Checkbox label in Import dialog."
+  },
+  "ingestIncludeJpegsTooltip": "Uncheck to import RAW files only",
+  "@ingestIncludeJpegsTooltip": {
+    "description": "Tooltip on the Include JPEGs checkbox."
+  },
+  "ingestIncludeVideos": "Include videos",
+  "@ingestIncludeVideos": {
+    "description": "Checkbox label in Import dialog."
+  },
+  "ingestIncludeVideosTooltip": "Videos are copied alongside the photos",
+  "@ingestIncludeVideosTooltip": {
+    "description": "Tooltip on the Include videos checkbox."
+  },
+  "ingestDestHint": "Choose where the photos are copied…",
+  "@ingestDestHint": {
+    "description": "Placeholder text for the primary destination in the Import dialog."
+  },
+  "ingestVerifyChecksum": "Verify each copy by checksum (recommended)",
+  "@ingestVerifyChecksum": {
+    "description": "Checkbox label in Import dialog."
+  },
+  "ingestBackupCheckbox": "Also copy to a backup destination (always verified)",
+  "@ingestBackupCheckbox": {
+    "description": "Checkbox label in Import dialog."
+  },
+  "ingestBackupHint": "Choose backup…",
+  "@ingestBackupHint": {
+    "description": "Placeholder text for the backup destination in the Import dialog."
+  },
+  "ingestCardEntry": "{name}  •  card",
+  "@ingestCardEntry": {
+    "description": "Dropdown entry for a detected camera card volume.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "EOS_DIGITAL"
+      }
+    }
+  },
+  "ingestSelectCardOrFolderHint": "Select a card or folder",
+  "@ingestSelectCardOrFolderHint": {
+    "description": "Dropdown placeholder in the Import dialog's Source card."
+  },
+  "ingestDaysHeader": "Days on this card — {included} of {total} included",
+  "@ingestDaysHeader": {
+    "description": "Header above the capture-date chips in the Import dialog.",
+    "placeholders": {
+      "included": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ingestNewestDay": "Newest day",
+  "@ingestNewestDay": {
+    "description": "Quick button to keep only the most recent capture date in Import."
+  },
+  "ingestDaysAll": "All",
+  "@ingestDaysAll": {
+    "description": "Quick button to include all capture dates in Import."
+  },
+  "ingestDaysNone": "None",
+  "@ingestDaysNone": {
+    "description": "Quick button to exclude all capture dates in Import."
+  },
+  "ingestMonthDay": "{month, select, 1{Jan {day}} 2{Feb {day}} 3{Mar {day}} 4{Apr {day}} 5{May {day}} 6{Jun {day}} 7{Jul {day}} 8{Aug {day}} 9{Sep {day}} 10{Oct {day}} 11{Nov {day}} other{Dec {day}}}",
+  "@ingestMonthDay": {
+    "description": "Short month and day label on a capture-date chip in Import (e.g. 'Jul 2' in English, '2. Jul.' in German, '2 juil.' in French).",
+    "placeholders": {
+      "month": {
+        "type": "String",
+        "example": "7"
+      },
+      "day": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "ingestDayToday": "Today · {date}",
+  "@ingestDayToday": {
+    "description": "Date chip label for today's photos in Import.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jul 2"
+      }
+    }
+  },
+  "ingestDayYesterday": "Yesterday · {date}",
+  "@ingestDayYesterday": {
+    "description": "Date chip label for yesterday's photos in Import.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Jul 1"
+      }
+    }
+  },
+  "ingestWholeDriveNotice": "That looks like a whole drive. Choose a folder on it with Browse… (or insert a camera card) to scan.",
+  "@ingestWholeDriveNotice": {
+    "description": "Notice when the user picks a non-card drive root in Import."
+  },
+  "ingestScanning": "Scanning…",
+  "@ingestScanning": {
+    "description": "Status line while scanning the import source."
+  },
+  "ingestScanError": "Couldn't scan this source: {error}",
+  "@ingestScanError": {
+    "description": "Error shown when scanning the import source fails.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "ingestSelectSourceToScan": "Select a card or folder to scan.",
+  "@ingestSelectSourceToScan": {
+    "description": "Hint when no import source is selected."
+  },
+  "ingestNoMatchingPicks": "No matching picks on this source. Turn off “Only import picks” to include other files.",
+  "@ingestNoMatchingPicks": {
+    "description": "Message when Only import picks matches zero files on the selected card."
+  },
+  "ingestAllFilteredOut": "Everything is filtered out — re-include a day or file type.",
+  "@ingestAllFilteredOut": {
+    "description": "Message when day/type filters exclude every file on the card."
+  },
+  "ingestNoPhotosFound": "No photos found in the source.",
+  "@ingestNoPhotosFound": {
+    "description": "Message when the selected import source contains no supported files."
+  },
+  "ingestUnreadableWarning": "{count, plural, =1{1 item on the source couldn't be read and won't be imported. Don't format the card until you've checked it.} other{{count} items on the source couldn't be read and won't be imported. Don't format the card until you've checked it.}}",
+  "@ingestUnreadableWarning": {
+    "description": "Warning in Import dialog when some files or subfolders on the source could not be read.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ingestAndMoreBullet": "• …and {count} more",
+  "@ingestAndMoreBullet": {
+    "description": "Overflow line after listing up to 5 unreadable paths in Import.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ingestCheckingDestinations": "Checking destinations…",
+  "@ingestCheckingDestinations": {
+    "description": "Progress text while checking destination drives and free space."
+  },
+  "ingestCopyingProgress": "Copying {done} / {total}  ·  {speed}  —  {fileName}",
+  "@ingestCopyingProgress": {
+    "description": "Live copy progress line in the Import dialog.",
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "speed": {
+        "type": "String",
+        "example": "120 MB/s"
+      },
+      "fileName": {
+        "type": "String",
+        "example": "DSC_0001.ARW"
+      }
+    }
+  },
+  "ingestSummaryCancelled": "Import cancelled",
+  "@ingestSummaryCancelled": {
+    "description": "Summary heading when an import was cancelled."
+  },
+  "ingestSummaryComplete": "Import complete",
+  "@ingestSummaryComplete": {
+    "description": "Summary heading when an import succeeded cleanly."
+  },
+  "ingestSummaryWithIssues": "Import finished with issues",
+  "@ingestSummaryWithIssues": {
+    "description": "Summary heading when an import had conflicts, failures, or unreadable items."
+  },
+  "ingestStatCopiedVerified": "Copied & verified",
+  "@ingestStatCopiedVerified": {
+    "description": "Summary row label when copies were verified by checksum."
+  },
+  "ingestStatCopiedBackupOnly": "Copied (only the backup verified)",
+  "@ingestStatCopiedBackupOnly": {
+    "description": "Summary row label when primary verify was off but a verified backup was written."
+  },
+  "ingestStatCopiedNotVerified": "Copied (not verified)",
+  "@ingestStatCopiedNotVerified": {
+    "description": "Summary row label when verification was turned off."
+  },
+  "ingestStatSkipped": "Already present (skipped)",
+  "@ingestStatSkipped": {
+    "description": "Summary row label for identical files already at the destination."
+  },
+  "ingestStatExcludedByFilters": "Excluded by filters",
+  "@ingestStatExcludedByFilters": {
+    "description": "Summary row label when Only import picks excluded other files."
+  },
+  "ingestStatNotCopiedCancelled": "Not copied (cancelled)",
+  "@ingestStatNotCopiedCancelled": {
+    "description": "Summary row label for files not started before cancellation."
+  },
+  "ingestStatConflicts": "Conflicts (kept existing)",
+  "@ingestStatConflicts": {
+    "description": "Summary row label for filename conflicts."
+  },
+  "ingestStatStillBeingWritten": "Still being written (import again)",
+  "@ingestStatStillBeingWritten": {
+    "description": "Summary row label for recently modified source files held back."
+  },
+  "ingestStatFailed": "Failed",
+  "@ingestStatFailed": {
+    "description": "Summary row label for failed file copies."
+  },
+  "ingestStatUnreadable": "Couldn't read on the source",
+  "@ingestStatUnreadable": {
+    "description": "Summary row label for unreadable items on the source card."
+  },
+  "ingestSummaryUnreadableWarning": "Part of the source couldn't be read, so its files weren't imported. Don't format the card until you've checked it.",
+  "@ingestSummaryUnreadableWarning": {
+    "description": "Warning in the import summary when the source had unreadable entries."
+  },
+  "ingestOpenInLibrary": "Open in library",
+  "@ingestOpenInLibrary": {
+    "description": "Button at the end of an import to open the imported folder in the cull grid."
+  },
+  "ingestCancelling": "Cancelling…",
+  "@ingestCancelling": {
+    "description": "Cancel button text while waiting for in-flight copies to finish."
+  },
+  "ingestImporting": "Importing…",
+  "@ingestImporting": {
+    "description": "Primary button text while an import is running."
+  },
+  "ingestImportPhotosButton": "{count, plural, =1{Import 1 photo} other{Import {count} photos}}",
+  "@ingestImportPhotosButton": {
+    "description": "Primary button text in the Import dialog once a plan is ready.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ingestFooterSelectSource": "Select a source above",
+  "@ingestFooterSelectSource": {
+    "description": "Footer hint explaining why Import is disabled when no source is picked."
+  },
+  "ingestFooterChooseDest": "Choose a destination to import",
+  "@ingestFooterChooseDest": {
+    "description": "Footer hint explaining why Import is disabled when no destination is picked."
+  },
+  "ingestFooterChooseBackup": "Choose the backup destination",
+  "@ingestFooterChooseBackup": {
+    "description": "Footer hint explaining why Import is disabled when backup is checked without a folder."
+  },
+  "ingestFooterPlanSummary": "{count, plural, =1{1 photo · {size}} other{{count} photos · {size}}}",
+  "@ingestFooterPlanSummary": {
+    "description": "Running total in the Import dialog footer.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String",
+        "example": "1.2 GB"
+      }
+    }
+  },
+  "exportSizeOriginal": "Original",
+  "@exportSizeOriginal": {
+    "description": "Long-edge size dropdown option keeping the original resolution."
+  },
+  "exportSizeCustom": "Custom…",
+  "@exportSizeCustom": {
+    "description": "Long-edge size dropdown option revealing a custom pixel field."
+  },
+  "exportTitle": "{count, plural, =1{Export 1 photo} other{Export {count} photos}}",
+  "@exportTitle": {
+    "description": "Dialog title of the Export dialog.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportLocalFolder": "Local folder",
+  "@exportLocalFolder": {
+    "description": "Destination dropdown option for local export (no upload server)."
+  },
+  "exportUploadToServer": "Upload to {server} ({protocol})",
+  "@exportUploadToServer": {
+    "description": "Destination dropdown option for uploading to a configured delivery server.",
+    "placeholders": {
+      "server": {
+        "type": "String",
+        "example": "Agency FTP"
+      },
+      "protocol": {
+        "type": "String",
+        "example": "SFTP"
+      }
+    }
+  },
+  "exportKeepLocalCopy": "Also keep a local copy",
+  "@exportKeepLocalCopy": {
+    "description": "Checkbox label when exporting to a delivery server."
+  },
+  "exportIntoOneFolder": "Into one folder",
+  "@exportIntoOneFolder": {
+    "description": "Local destination mode: write all exports into one chosen folder."
+  },
+  "exportSameFolderAsOriginals": "Same folder as originals",
+  "@exportSameFolderAsOriginals": {
+    "description": "Local destination mode: write each export beside its source photo."
+  },
+  "exportSubfolderLabel": "Subfolder",
+  "@exportSubfolderLabel": {
+    "description": "Field label for the per-source subfolder name."
+  },
+  "exportSubfolderHint": "Exports (blank = alongside)",
+  "@exportSubfolderHint": {
+    "description": "Placeholder text for the subfolder input in Export."
+  },
+  "exportChooseFolderHint": "Choose a folder…",
+  "@exportChooseFolderHint": {
+    "description": "Placeholder when no destination folder is chosen."
+  },
+  "exportOpenFolderWhenDone": "Open folder when done",
+  "@exportOpenFolderWhenDone": {
+    "description": "Checkbox label in Export and Transfer dialogs."
+  },
+  "exportSectionSizeQuality": "Size & quality",
+  "@exportSectionSizeQuality": {
+    "description": "Card heading in the Export dialog."
+  },
+  "exportLongEdgeLabel": "Long edge",
+  "@exportLongEdgeLabel": {
+    "description": "Field label for the output image long-edge size."
+  },
+  "exportQualityLabel": "Quality",
+  "@exportQualityLabel": {
+    "description": "Field label for the output compression quality slider."
+  },
+  "exportFormatLabel": "Format",
+  "@exportFormatLabel": {
+    "description": "Field label for the output image format dropdown."
+  },
+  "exportSharpenAfterResize": "Sharpen after resize",
+  "@exportSharpenAfterResize": {
+    "description": "Checkbox label in the Export dialog."
+  },
+  "exportLimitFileSize": "Limit file size to",
+  "@exportLimitFileSize": {
+    "description": "Checkbox label before the max MB input in the Export dialog."
+  },
+  "exportSectionOutput": "Output",
+  "@exportSectionOutput": {
+    "description": "Card heading for the live output filename preview in the Export dialog."
+  },
+  "exportOutputExample": "e.g.  {preview}",
+  "@exportOutputExample": {
+    "description": "Live example output filename line in the Export dialog.",
+    "placeholders": {
+      "preview": {
+        "type": "String",
+        "example": "DSC0001.jpg"
+      }
+    }
+  },
+  "exportEmbeddedPreviewNote": "Embedded-preview export — the in-camera look (great for proofs/web), not a Capture One / Lightroom render.",
+  "@exportEmbeddedPreviewNote": {
+    "description": "Caveat note in the Export dialog's Output card."
+  },
+  "exportSubmitButton": "Export {count}",
+  "@exportSubmitButton": {
+    "description": "Primary confirm button in the Export dialog for local export.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportSubmitUploadButton": "Export & upload {count}",
+  "@exportSubmitUploadButton": {
+    "description": "Primary confirm button in the Export dialog when uploading to a delivery server.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renameTitle": "{count, plural, =1{Rename 1 photo} other{Rename {count} photos}}",
+  "@renameTitle": {
+    "description": "Dialog title of the in-place Rename dialog.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renameJobNameHint": "Job name (the Job-name element)",
+  "@renameJobNameHint": {
+    "description": "Placeholder text for the job name field in the Rename dialog."
+  },
+  "renameSectionPreview": "Preview",
+  "@renameSectionPreview": {
+    "description": "Section heading above the old -> new filename preview in the Rename dialog."
+  },
+  "renameAndMore": "…and {count} more",
+  "@renameAndMore": {
+    "description": "Overflow note below the first 4 preview rows in the Rename dialog.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renameInPlaceNote": "Renames the files in place (with their .xmp sidecars). Name clashes get a _2, _3… suffix.",
+  "@renameInPlaceNote": {
+    "description": "Explanatory note at the bottom of the Rename dialog."
+  },
+  "renameSubmitButton": "Rename {count}",
+  "@renameSubmitButton": {
+    "description": "Primary confirm button in the Rename dialog.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nameBuilderCustomiseFilenameFolders": "Customise filename & folders",
+  "@nameBuilderCustomiseFilenameFolders": {
+    "description": "Disclosure toggle in NameBuilder when folder pattern is shown."
+  },
+  "nameBuilderCustomiseFilename": "Customise filename",
+  "@nameBuilderCustomiseFilename": {
+    "description": "Disclosure toggle in NameBuilder when only filename pattern is shown."
+  },
+  "nameBuilderFilenameLabel": "Filename",
+  "@nameBuilderFilenameLabel": {
+    "description": "Row label for the filename pattern field in NameBuilder."
+  },
+  "nameBuilderFilenameHint": "Type here, or insert elements below…",
+  "@nameBuilderFilenameHint": {
+    "description": "Placeholder in the filename pattern field."
+  },
+  "nameBuilderFolderLabel": "Folder",
+  "@nameBuilderFolderLabel": {
+    "description": "Row label for the folder pattern field in NameBuilder."
+  },
+  "nameBuilderFolderHint": "Optional sub-folders, e.g. {example}",
+  "@nameBuilderFolderHint": {
+    "description": "Placeholder in the folder pattern field.",
+    "placeholders": {
+      "example": {
+        "type": "String",
+        "example": "{YYYY}/{MM}"
+      }
+    }
+  },
+  "nameBuilderSectionElements": "Elements",
+  "@nameBuilderSectionElements": {
+    "description": "Section heading above the insertable naming elements palette."
+  },
+  "nameBuilderJobNameLabel": "Job name",
+  "@nameBuilderJobNameLabel": {
+    "description": "Row label for the shoot/job name input in NameBuilder."
+  },
+  "nameBuilderJobNameHint": "e.g. Wedding-Anna (used by the Job-name element)",
+  "@nameBuilderJobNameHint": {
+    "description": "Placeholder for the job name input in NameBuilder."
+  },
+  "nameBuilderCustomPreset": "Custom",
+  "@nameBuilderCustomPreset": {
+    "description": "Dropdown placeholder when the current naming pattern does not match a saved preset."
+  },
+  "nameBuilderPresetActionsTooltip": "Preset actions",
+  "@nameBuilderPresetActionsTooltip": {
+    "description": "Tooltip on the naming preset menu button."
+  },
+  "nameBuilderSaveAsNewPreset": "Save as new preset…",
+  "@nameBuilderSaveAsNewPreset": {
+    "description": "Menu item to save the current naming pattern as a preset."
+  },
+  "nameBuilderDeletePreset": "Delete '{name}'",
+  "@nameBuilderDeletePreset": {
+    "description": "Menu item to delete a user-saved naming preset.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nameBuilderExampleLabel": "Example",
+  "@nameBuilderExampleLabel": {
+    "description": "Row label for the live filename example in NameBuilder."
+  },
+  "nameBuilderGroupJob": "Job",
+  "@nameBuilderGroupJob": {
+    "description": "Element palette group heading in NameBuilder."
+  },
+  "nameBuilderGroupDateTime": "Date & time",
+  "@nameBuilderGroupDateTime": {
+    "description": "Element palette group heading in NameBuilder."
+  },
+  "nameBuilderGroupFile": "File",
+  "@nameBuilderGroupFile": {
+    "description": "Element palette group heading in NameBuilder."
+  },
+  "nameBuilderDigitsCount": "{count, plural, =1{1 digit} other{{count} digits}}",
+  "@nameBuilderDigitsCount": {
+    "description": "Counter width menu item in NameBuilder.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nameBuilderSavePresetTitle": "Save naming preset",
+  "@nameBuilderSavePresetTitle": {
+    "description": "Dialog title when saving a naming preset."
+  },
+  "namePresetKeepFilenames": "Keep filenames",
+  "@namePresetKeepFilenames": {
+    "description": "Display name for the built-in Keep filenames naming preset."
+  },
+  "namePresetYearDateShoot": "Year / date_shoot / name",
+  "@namePresetYearDateShoot": {
+    "description": "Display name for the built-in Year / date_shoot / name naming preset."
+  },
+  "namePresetYearMonth": "Year / month / name",
+  "@namePresetYearMonth": {
+    "description": "Display name for the built-in Year / month / name naming preset."
+  },
+  "namePresetTimestamped": "Timestamped",
+  "@namePresetTimestamped": {
+    "description": "Display name for the built-in Timestamped naming preset."
   }
 }

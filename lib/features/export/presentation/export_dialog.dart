@@ -9,6 +9,7 @@ import 'package:cullimingo/features/export/domain/export_plan.dart';
 import 'package:cullimingo/features/export/domain/export_preset.dart';
 import 'package:cullimingo/features/naming/domain/name_preset.dart';
 import 'package:cullimingo/features/naming/presentation/name_builder.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
 import 'package:flutter/material.dart';
 
@@ -328,7 +329,7 @@ class _ExportDialogState extends State<_ExportDialog> {
   Widget build(BuildContext context) {
     final count = widget.sources.length;
     return AlertDialog(
-      title: Text('Export $count photo${count == 1 ? '' : 's'}'),
+      title: Text(context.l10n.exportTitle(count)),
       content: SizedBox(
         width: 780,
         child: SingleChildScrollView(child: _form()),
@@ -367,190 +368,212 @@ class _ExportDialogState extends State<_ExportDialog> {
   );
 
   /// The Destination card: upload target or local folder.
-  Widget _destinationCard() => DialogCard(
-    title: 'Destination',
-    children: [
-      if (_servers.isNotEmpty) ...[
-        DialogDropdown<String>(
-          value: _server?.id ?? '',
-          onChanged: (id) => setState(
-            () => _server = _servers.where((s) => s.id == id).firstOrNull,
-          ),
-          items: [
-            const DropdownMenuItem(value: '', child: Text('Local folder')),
-            for (final server in _servers)
-              DropdownMenuItem(
-                value: server.id,
-                child: Text(
-                  'Upload to ${server.name} (${server.protocol.label})',
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-      ],
-      if (_server != null)
-        DialogCheckbox(
-          value: _keepLocalCopy,
-          onChanged: (v) => setState(() => _keepLocalCopy = v ?? false),
-          label: 'Also keep a local copy',
-        ),
-      // Local export: pick between one chosen folder and beside-each-original.
-      if (_nextToOriginalsAvailable) ...[
-        DialogDropdown<bool>(
-          value: _nextToOriginals,
-          onChanged: (v) => setState(() => _nextToOriginals = v ?? false),
-          items: const [
-            DropdownMenuItem(value: false, child: Text('Into one folder')),
-            DropdownMenuItem(
-              value: true,
-              child: Text('Same folder as originals'),
+  Widget _destinationCard() {
+    final l10n = context.l10n;
+    return DialogCard(
+      title: l10n.ingestSectionDestination,
+      children: [
+        if (_servers.isNotEmpty) ...[
+          DialogDropdown<String>(
+            value: _server?.id ?? '',
+            onChanged: (id) => setState(
+              () => _server = _servers.where((s) => s.id == id).firstOrNull,
             ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.sm),
-      ],
-      if (_useNextToOriginals)
-        DialogField(
-          label: 'Subfolder',
-          child: TextField(
-            controller: _subfolder,
-            decoration: dialogInputDecoration('Exports (blank = alongside)'),
-            style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
-            onChanged: (_) => setState(() {}),
+            items: [
+              DropdownMenuItem(value: '', child: Text(l10n.exportLocalFolder)),
+              for (final server in _servers)
+                DropdownMenuItem(
+                  value: server.id,
+                  child: Text(
+                    l10n.exportUploadToServer(
+                      server.name,
+                      server.protocol.label,
+                    ),
+                  ),
+                ),
+            ],
           ),
-        )
-      else if (_server == null || _keepLocalCopy)
-        DialogPathRow(
-          path: _destination,
-          onPick: _pickDestination,
-          hint: 'Choose a folder…',
-        ),
-      if (_server == null || _keepLocalCopy)
-        DialogCheckbox(
-          value: _openWhenDone,
-          onChanged: (v) => setState(() => _openWhenDone = v ?? true),
-          label: 'Open folder when done',
-        ),
-    ],
-  );
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        if (_server != null)
+          DialogCheckbox(
+            value: _keepLocalCopy,
+            onChanged: (v) => setState(() => _keepLocalCopy = v ?? false),
+            label: l10n.exportKeepLocalCopy,
+          ),
+        // Local export: pick between one chosen folder and beside originals.
+        if (_nextToOriginalsAvailable) ...[
+          DialogDropdown<bool>(
+            value: _nextToOriginals,
+            onChanged: (v) => setState(() => _nextToOriginals = v ?? false),
+            items: [
+              DropdownMenuItem(
+                value: false,
+                child: Text(l10n.exportIntoOneFolder),
+              ),
+              DropdownMenuItem(
+                value: true,
+                child: Text(l10n.exportSameFolderAsOriginals),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        if (_useNextToOriginals)
+          DialogField(
+            label: l10n.exportSubfolderLabel,
+            child: TextField(
+              controller: _subfolder,
+              decoration: dialogInputDecoration(l10n.exportSubfolderHint),
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 14,
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          )
+        else if (_server == null || _keepLocalCopy)
+          DialogPathRow(
+            path: _destination,
+            onPick: _pickDestination,
+            hint: l10n.exportChooseFolderHint,
+          ),
+        if (_server == null || _keepLocalCopy)
+          DialogCheckbox(
+            value: _openWhenDone,
+            onChanged: (v) => setState(() => _openWhenDone = v ?? true),
+            label: l10n.exportOpenFolderWhenDone,
+          ),
+      ],
+    );
+  }
 
   /// The Size & quality card: long edge, quality, format, and size limits.
-  Widget _sizeQualityCard() => DialogCard(
-    title: 'Size & quality',
-    children: [
-      DialogField(
-        label: 'Long edge',
-        child: Row(
-          children: [
-            Expanded(
-              child: DialogDropdown<int>(
-                value: _sizeValue,
-                onChanged: (v) => setState(() => _sizeValue = v!),
-                items: [
-                  for (final s in _sizeChoices)
-                    DropdownMenuItem(value: s.value, child: Text(s.label)),
-                ],
+  Widget _sizeQualityCard() {
+    final l10n = context.l10n;
+    return DialogCard(
+      title: l10n.exportSectionSizeQuality,
+      children: [
+        DialogField(
+          label: l10n.exportLongEdgeLabel,
+          child: Row(
+            children: [
+              Expanded(
+                child: DialogDropdown<int>(
+                  value: _sizeValue,
+                  onChanged: (v) => setState(() => _sizeValue = v!),
+                  items: [
+                    for (final s in _sizeChoices)
+                      DropdownMenuItem(
+                        value: s.value,
+                        child: Text(switch (s.value) {
+                          _originalSize => l10n.exportSizeOriginal,
+                          _customSize => l10n.exportSizeCustom,
+                          _ => s.label,
+                        }),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            if (_sizeValue == _customSize) ...[
-              const SizedBox(width: AppSpacing.sm),
-              SizedBox(
-                width: 88,
-                child: TextField(
-                  controller: _customEdge,
-                  keyboardType: TextInputType.number,
-                  decoration: dialogInputDecoration('px').copyWith(
-                    suffixText: 'px',
+              if (_sizeValue == _customSize) ...[
+                const SizedBox(width: AppSpacing.sm),
+                SizedBox(
+                  width: 88,
+                  child: TextField(
+                    controller: _customEdge,
+                    keyboardType: TextInputType.number,
+                    decoration: dialogInputDecoration('px').copyWith(
+                      suffixText: 'px',
+                    ),
+                    onChanged: (_) => setState(() {}),
                   ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        DialogField(
+          label: l10n.exportQualityLabel,
+          child: Row(
+            children: [
+              Expanded(
+                child: Slider(
+                  value: _preset.quality.toDouble(),
+                  min: 50,
+                  max: 100,
+                  divisions: 50,
+                  label: '${_preset.quality}',
+                  onChanged: (v) => setState(
+                    () => _preset = _preset.copyWith(quality: v.round()),
+                  ),
+                ),
+              ),
+              SizedBox(
+                width: 28,
+                child: Text(
+                  '${_preset.quality}',
+                  style: const TextStyle(color: AppColors.textPrimary),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (_altFormats)
+          DialogField(
+            label: l10n.exportFormatLabel,
+            child: DialogDropdown<ExportFormat>(
+              value: _preset.format,
+              onChanged: (f) =>
+                  setState(() => _preset = _preset.copyWith(format: f)),
+              items: [
+                for (final f in ExportFormat.values)
+                  // AVIF needs the vips-heif runtime module; hide it where the
+                  // probe encode fails (e.g. a bundle without the module).
+                  if (f != ExportFormat.avif ||
+                      (VipsEncoder.instance()?.supportsAvif ?? true))
+                    DropdownMenuItem(value: f, child: Text(f.label)),
+              ],
+            ),
+          ),
+        DialogCheckbox(
+          value: _preset.sharpen,
+          onChanged: (v) =>
+              setState(() => _preset = _preset.copyWith(sharpen: v ?? false)),
+          label: l10n.exportSharpenAfterResize,
+        ),
+        DialogCheckbox(
+          value: _limitSize,
+          onChanged: (v) => setState(() => _limitSize = v ?? false),
+          label: l10n.exportLimitFileSize,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 60,
+                child: TextField(
+                  controller: _maxMb,
+                  enabled: _limitSize,
+                  keyboardType: TextInputType.number,
+                  decoration: dialogInputDecoration('2'),
                   onChanged: (_) => setState(() {}),
                 ),
               ),
-            ],
-          ],
-        ),
-      ),
-      DialogField(
-        label: 'Quality',
-        child: Row(
-          children: [
-            Expanded(
-              child: Slider(
-                value: _preset.quality.toDouble(),
-                min: 50,
-                max: 100,
-                divisions: 50,
-                label: '${_preset.quality}',
-                onChanged: (v) => setState(
-                  () => _preset = _preset.copyWith(quality: v.round()),
-                ),
+              const SizedBox(width: AppSpacing.xs),
+              const Text(
+                'MB',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
               ),
-            ),
-            SizedBox(
-              width: 28,
-              child: Text(
-                '${_preset.quality}',
-                style: const TextStyle(color: AppColors.textPrimary),
-              ),
-            ),
-          ],
-        ),
-      ),
-      if (_altFormats)
-        DialogField(
-          label: 'Format',
-          child: DialogDropdown<ExportFormat>(
-            value: _preset.format,
-            onChanged: (f) =>
-                setState(() => _preset = _preset.copyWith(format: f)),
-            items: [
-              for (final f in ExportFormat.values)
-                // AVIF needs the vips-heif runtime module; hide it where the
-                // probe encode fails (e.g. a bundle without the module).
-                if (f != ExportFormat.avif ||
-                    (VipsEncoder.instance()?.supportsAvif ?? true))
-                  DropdownMenuItem(value: f, child: Text(f.label)),
             ],
           ),
         ),
-      DialogCheckbox(
-        value: _preset.sharpen,
-        onChanged: (v) =>
-            setState(() => _preset = _preset.copyWith(sharpen: v ?? false)),
-        label: 'Sharpen after resize',
-      ),
-      DialogCheckbox(
-        value: _limitSize,
-        onChanged: (v) => setState(() => _limitSize = v ?? false),
-        label: 'Limit file size to',
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              width: 60,
-              child: TextField(
-                controller: _maxMb,
-                enabled: _limitSize,
-                keyboardType: TextInputType.number,
-                decoration: dialogInputDecoration('2'),
-                onChanged: (_) => setState(() {}),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            const Text(
-              'MB',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 
   /// The Naming card: the pattern builder, which renders the job-name row
   /// inline (right under the preset picker, only while the pattern uses it).
   Widget _namingCard() => DialogCard(
-    title: 'Naming',
+    title: context.l10n.ingestSectionNaming,
     children: [
       NameBuilder(
         initial: _naming,
@@ -566,34 +589,39 @@ class _ExportDialogState extends State<_ExportDialog> {
   );
 
   /// The full-width Output card: the live filename preview and a look caveat.
-  Widget _outputCard() => DialogCard(
-    title: 'Output',
-    children: [
-      Text(
-        'e.g.  $_previewName',
-        style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
-      ),
-      const SizedBox(height: AppSpacing.xs),
-      const Text(
-        'Embedded-preview export — the in-camera look (great for proofs/web), '
-        'not a Capture One / Lightroom render.',
-        style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
-      ),
-    ],
-  );
+  Widget _outputCard() {
+    final l10n = context.l10n;
+    return DialogCard(
+      title: l10n.exportSectionOutput,
+      children: [
+        Text(
+          l10n.exportOutputExample(_previewName),
+          style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          l10n.exportEmbeddedPreviewNote,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+        ),
+      ],
+    );
+  }
 
-  List<Widget> _actions() => [
-    TextButton(
-      onPressed: () => Navigator.of(context).pop(),
-      child: const Text('Cancel'),
-    ),
-    FilledButton(
-      onPressed: _canSubmit ? _submit : null,
-      child: Text(
-        _server == null
-            ? 'Export ${widget.sources.length}'
-            : 'Export & upload ${widget.sources.length}',
+  List<Widget> _actions() {
+    final l10n = context.l10n;
+    return [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(l10n.commonCancel),
       ),
-    ),
-  ];
+      FilledButton(
+        onPressed: _canSubmit ? _submit : null,
+        child: Text(
+          _server == null
+              ? l10n.exportSubmitButton(widget.sources.length)
+              : l10n.exportSubmitUploadButton(widget.sources.length),
+        ),
+      ),
+    ];
+  }
 }

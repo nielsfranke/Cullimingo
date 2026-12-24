@@ -2097,4 +2097,887 @@ class AppLocalizationsDe extends AppLocalizations {
   String noticeFindSimilarFailed(String error) {
     return 'Find similar failed: $error';
   }
+
+  @override
+  String get commonClear => 'Clear';
+
+  @override
+  String get commonEdit => 'Edit';
+
+  @override
+  String get commonBrowseEllipsis => 'Browse…';
+
+  @override
+  String get filterSimilar => 'Similar';
+
+  @override
+  String get filterBursts => 'Bursts';
+
+  @override
+  String filterAllCount(int count) {
+    return 'All ($count)';
+  }
+
+  @override
+  String filterSelectedCount(int count) {
+    return 'Selected ($count)';
+  }
+
+  @override
+  String filterPicksCount(int count) {
+    return 'Picks ($count)';
+  }
+
+  @override
+  String filterRejectedCount(int count) {
+    return 'Rejected ($count)';
+  }
+
+  @override
+  String filterUnflaggedCount(int count) {
+    return 'Unflagged ($count)';
+  }
+
+  @override
+  String filterUnratedCount(int count) {
+    return 'Unrated ($count)';
+  }
+
+  @override
+  String get filterMetadataMenu => 'Metadata';
+
+  @override
+  String filterKeywordedCount(int count) {
+    return 'Keyworded ($count)';
+  }
+
+  @override
+  String filterNeedsCaptionCount(int count) {
+    return 'Needs caption ($count)';
+  }
+
+  @override
+  String get filterGroupingMenu => 'Grouping';
+
+  @override
+  String filterGroupWithCount(String label, int count) {
+    return '$label ($count)';
+  }
+
+  @override
+  String filterStackBracketsCount(int count) {
+    return 'Stack brackets ($count)';
+  }
+
+  @override
+  String filterHideJpegCount(int count) {
+    return 'Hide JPEG ($count)';
+  }
+
+  @override
+  String get filterAllFileTypes => 'All file types';
+
+  @override
+  String filterRawOnlyCount(int count) {
+    return 'RAW only ($count)';
+  }
+
+  @override
+  String filterJpegOnlyCount(int count) {
+    return 'JPEG only ($count)';
+  }
+
+  @override
+  String get filterSearchHint => 'Search filename…';
+
+  @override
+  String filterRatingAtLeastTooltip(int star) {
+    return 'Rating ≥ $star';
+  }
+
+  @override
+  String filterColorActiveTooltip(String color) {
+    return '$color label — showing only these';
+  }
+
+  @override
+  String filterColorInactiveTooltip(String color) {
+    return 'Filter: $color label';
+  }
+
+  @override
+  String get filterPresetsTooltip => 'Filter presets';
+
+  @override
+  String get filterSaveCurrent => 'Save current filter…';
+
+  @override
+  String get filterSavePresetTitle => 'Save filter preset';
+
+  @override
+  String get filterPresetNameHint => 'Preset name';
+
+  @override
+  String get inspectorTitle => 'Info';
+
+  @override
+  String get inspectorHideTooltip => 'Hide inspector (I)';
+
+  @override
+  String get inspectorSectionMarks => 'Marks';
+
+  @override
+  String get inspectorNoMarks => 'No marks';
+
+  @override
+  String get inspectorSectionIptc => 'IPTC';
+
+  @override
+  String get inspectorNoCaptionOrCredit => 'No caption or credit';
+
+  @override
+  String get inspectorAddFieldTooltip => 'Add a metadata field';
+
+  @override
+  String get inspectorAddFieldButton => '+ Add field';
+
+  @override
+  String get inspectorTableLocationsShown => 'Locations shown';
+
+  @override
+  String get inspectorTableArtwork => 'Artwork or object';
+
+  @override
+  String get inspectorTableImageCreators => 'Image creators';
+
+  @override
+  String get inspectorTableCopyrightOwners => 'Copyright owners';
+
+  @override
+  String get inspectorTableLicensors => 'Licensors';
+
+  @override
+  String get inspectorTableRegistryEntries => 'Registry entries';
+
+  @override
+  String get inspectorSectionCamera => 'Camera';
+
+  @override
+  String get inspectorFieldCamera => 'Camera';
+
+  @override
+  String get inspectorFieldLens => 'Lens';
+
+  @override
+  String get inspectorFieldExposure => 'Exposure';
+
+  @override
+  String get inspectorFieldAperture => 'Aperture';
+
+  @override
+  String get inspectorFieldIso => 'ISO';
+
+  @override
+  String get inspectorFieldFocalLength => 'Focal length';
+
+  @override
+  String get inspectorFieldExpComp => 'Exp. comp.';
+
+  @override
+  String get inspectorSectionImage => 'Image';
+
+  @override
+  String get inspectorFieldDimensions => 'Dimensions';
+
+  @override
+  String get inspectorFieldResolution => 'Resolution';
+
+  @override
+  String get inspectorFieldOrientation => 'Orientation';
+
+  @override
+  String get inspectorFieldCrop => 'Crop';
+
+  @override
+  String inspectorCroppedLr(String details) {
+    return 'Cropped (LR) · $details';
+  }
+
+  @override
+  String get inspectorFieldCaptured => 'Captured';
+
+  @override
+  String get inspectorNoPhotoSelected => 'No photo selected';
+
+  @override
+  String get orientationNormal => 'Normal';
+
+  @override
+  String get orientationMirrored => 'Mirrored';
+
+  @override
+  String get orientationRotated180 => 'Rotated 180°';
+
+  @override
+  String get orientationMirrored180 => 'Mirrored, 180°';
+
+  @override
+  String get orientationMirrored90Ccw => 'Mirrored, 90° CCW';
+
+  @override
+  String get orientationRotated90Cw => 'Rotated 90° CW';
+
+  @override
+  String get orientationMirrored90Cw => 'Mirrored, 90° CW';
+
+  @override
+  String get orientationRotated90Ccw => 'Rotated 90° CCW';
+
+  @override
+  String get iptcGroupDescription => 'Description';
+
+  @override
+  String get iptcGroupLocation => 'Location';
+
+  @override
+  String get iptcGroupCredit => 'Credit & rights';
+
+  @override
+  String get iptcGroupStatus => 'Status';
+
+  @override
+  String get iptcGroupReleases => 'Models & releases';
+
+  @override
+  String get iptcGroupAi => 'AI & provenance';
+
+  @override
+  String get iptcFieldCaption => 'Caption';
+
+  @override
+  String get iptcFieldHeadline => 'Headline';
+
+  @override
+  String get iptcFieldDateCreated => 'Date created';
+
+  @override
+  String get iptcFieldTitle => 'Title / Slug';
+
+  @override
+  String get iptcFieldAltText => 'Alt text';
+
+  @override
+  String get iptcFieldSubjectCodes => 'Media topics';
+
+  @override
+  String get iptcFieldDescriptionWriters => 'Description writers';
+
+  @override
+  String get iptcFieldPersonsShown => 'Persons shown';
+
+  @override
+  String get iptcFieldFeaturedOrgName => 'Featured org';
+
+  @override
+  String get iptcFieldFeaturedOrgCode => 'Featured org code';
+
+  @override
+  String get iptcFieldIntellectualGenre => 'Intellectual genre';
+
+  @override
+  String get iptcFieldIptcScene => 'IPTC scene';
+
+  @override
+  String get iptcFieldEvent => 'Event';
+
+  @override
+  String get iptcFieldLocation => 'Sublocation';
+
+  @override
+  String get iptcFieldCity => 'City';
+
+  @override
+  String get iptcFieldState => 'State / Province';
+
+  @override
+  String get iptcFieldCountry => 'Country';
+
+  @override
+  String get iptcFieldCountryCode => 'ISO code';
+
+  @override
+  String get iptcFieldWorldRegion => 'World region';
+
+  @override
+  String get iptcFieldLocationId => 'Location ID';
+
+  @override
+  String get iptcFieldCreator => 'Creator';
+
+  @override
+  String get iptcFieldAuthorTitle => 'Job title';
+
+  @override
+  String get iptcFieldCreatorEmail => 'Creator email';
+
+  @override
+  String get iptcFieldCreatorWebsite => 'Creator website';
+
+  @override
+  String get iptcFieldCreatorAddress => 'Creator address';
+
+  @override
+  String get iptcFieldCreatorCity => 'Creator city';
+
+  @override
+  String get iptcFieldCreatorRegion => 'Creator state/region';
+
+  @override
+  String get iptcFieldCreatorPostalCode => 'Creator postcode';
+
+  @override
+  String get iptcFieldCreatorCountry => 'Creator country';
+
+  @override
+  String get iptcFieldCreatorPhone => 'Creator phone';
+
+  @override
+  String get iptcFieldCredit => 'Credit';
+
+  @override
+  String get iptcFieldSource => 'Source';
+
+  @override
+  String get iptcFieldCopyright => 'Copyright';
+
+  @override
+  String get iptcFieldCopyrightStatus => 'Copyright status';
+
+  @override
+  String get iptcFieldUsageTerms => 'Usage terms';
+
+  @override
+  String get iptcFieldWebStatement => 'Rights URL';
+
+  @override
+  String get iptcFieldInstructions => 'Instructions';
+
+  @override
+  String get iptcFieldJobId => 'Job ID / Transmission';
+
+  @override
+  String get iptcFieldImageSupplierName => 'Image supplier';
+
+  @override
+  String get iptcFieldImageSupplierId => 'Supplier ID';
+
+  @override
+  String get iptcFieldImageSupplierImageId => 'Supplier image ID';
+
+  @override
+  String get iptcFieldCategory => 'Category';
+
+  @override
+  String get iptcFieldSupplementalCategories => 'Supplemental categories';
+
+  @override
+  String get iptcFieldUrgency => 'Urgency';
+
+  @override
+  String get iptcFieldEditStatus => 'Edit status';
+
+  @override
+  String get iptcFieldDigImageGuid => 'Image GUID';
+
+  @override
+  String get iptcFieldModelReleaseStatus => 'Model release';
+
+  @override
+  String get iptcFieldModelReleaseIds => 'Model release IDs';
+
+  @override
+  String get iptcFieldPropertyReleaseStatus => 'Property release';
+
+  @override
+  String get iptcFieldPropertyReleaseIds => 'Property release IDs';
+
+  @override
+  String get iptcFieldAdditionalModelInfo => 'Additional model info';
+
+  @override
+  String get iptcFieldModelAge => 'Model age';
+
+  @override
+  String get iptcFieldMinorModelAgeDisclosure => 'Minor model age disclosure';
+
+  @override
+  String get iptcFieldDigitalSourceType => 'Source type';
+
+  @override
+  String get iptcFieldAiSystemUsed => 'AI system';
+
+  @override
+  String get iptcFieldAiSystemVersion => 'AI system version';
+
+  @override
+  String get iptcFieldAiPromptInfo => 'AI prompt';
+
+  @override
+  String get iptcFieldAiPromptWriter => 'AI prompt writer';
+
+  @override
+  String freeSpaceOnMount(String size, String mountPoint) {
+    return '$size free on $mountPoint';
+  }
+
+  @override
+  String get ingestTitle => 'Import photos';
+
+  @override
+  String get ingestStillSavingMarks =>
+      'Still saving marks. Retry when syncing finishes.';
+
+  @override
+  String get ingestSectionSource => 'Source';
+
+  @override
+  String get ingestSectionDestination => 'Destination';
+
+  @override
+  String get ingestSectionNaming => 'Naming';
+
+  @override
+  String get ingestOnlyImportPicks => 'Only import picks';
+
+  @override
+  String ingestPicksFromFilteredGrid(int count) {
+    return '$count from the filtered grid';
+  }
+
+  @override
+  String ingestPicksFromOpenFolder(int count) {
+    return '$count from the open folder';
+  }
+
+  @override
+  String get ingestIncludeJpegs => 'Include JPEGs';
+
+  @override
+  String get ingestIncludeJpegsTooltip => 'Uncheck to import RAW files only';
+
+  @override
+  String get ingestIncludeVideos => 'Include videos';
+
+  @override
+  String get ingestIncludeVideosTooltip =>
+      'Videos are copied alongside the photos';
+
+  @override
+  String get ingestDestHint => 'Choose where the photos are copied…';
+
+  @override
+  String get ingestVerifyChecksum =>
+      'Verify each copy by checksum (recommended)';
+
+  @override
+  String get ingestBackupCheckbox =>
+      'Also copy to a backup destination (always verified)';
+
+  @override
+  String get ingestBackupHint => 'Choose backup…';
+
+  @override
+  String ingestCardEntry(String name) {
+    return '$name  •  card';
+  }
+
+  @override
+  String get ingestSelectCardOrFolderHint => 'Select a card or folder';
+
+  @override
+  String ingestDaysHeader(int included, int total) {
+    return 'Days on this card — $included of $total included';
+  }
+
+  @override
+  String get ingestNewestDay => 'Newest day';
+
+  @override
+  String get ingestDaysAll => 'All';
+
+  @override
+  String get ingestDaysNone => 'None';
+
+  @override
+  String ingestMonthDay(String month, int day) {
+    String _temp0 = intl.Intl.selectLogic(
+      month,
+      {
+        '1': 'Jan $day',
+        '2': 'Feb $day',
+        '3': 'Mar $day',
+        '4': 'Apr $day',
+        '5': 'May $day',
+        '6': 'Jun $day',
+        '7': 'Jul $day',
+        '8': 'Aug $day',
+        '9': 'Sep $day',
+        '10': 'Oct $day',
+        '11': 'Nov $day',
+        'other': 'Dec $day',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ingestDayToday(String date) {
+    return 'Today · $date';
+  }
+
+  @override
+  String ingestDayYesterday(String date) {
+    return 'Yesterday · $date';
+  }
+
+  @override
+  String get ingestWholeDriveNotice =>
+      'That looks like a whole drive. Choose a folder on it with Browse… (or insert a camera card) to scan.';
+
+  @override
+  String get ingestScanning => 'Scanning…';
+
+  @override
+  String ingestScanError(String error) {
+    return 'Couldn\'t scan this source: $error';
+  }
+
+  @override
+  String get ingestSelectSourceToScan => 'Select a card or folder to scan.';
+
+  @override
+  String get ingestNoMatchingPicks =>
+      'No matching picks on this source. Turn off “Only import picks” to include other files.';
+
+  @override
+  String get ingestAllFilteredOut =>
+      'Everything is filtered out — re-include a day or file type.';
+
+  @override
+  String get ingestNoPhotosFound => 'No photos found in the source.';
+
+  @override
+  String ingestUnreadableWarning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count items on the source couldn\'t be read and won\'t be imported. Don\'t format the card until you\'ve checked it.',
+      one:
+          '1 item on the source couldn\'t be read and won\'t be imported. Don\'t format the card until you\'ve checked it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ingestAndMoreBullet(int count) {
+    return '• …and $count more';
+  }
+
+  @override
+  String get ingestCheckingDestinations => 'Checking destinations…';
+
+  @override
+  String ingestCopyingProgress(
+    int done,
+    int total,
+    String speed,
+    String fileName,
+  ) {
+    return 'Copying $done / $total  ·  $speed  —  $fileName';
+  }
+
+  @override
+  String get ingestSummaryCancelled => 'Import cancelled';
+
+  @override
+  String get ingestSummaryComplete => 'Import complete';
+
+  @override
+  String get ingestSummaryWithIssues => 'Import finished with issues';
+
+  @override
+  String get ingestStatCopiedVerified => 'Copied & verified';
+
+  @override
+  String get ingestStatCopiedBackupOnly => 'Copied (only the backup verified)';
+
+  @override
+  String get ingestStatCopiedNotVerified => 'Copied (not verified)';
+
+  @override
+  String get ingestStatSkipped => 'Already present (skipped)';
+
+  @override
+  String get ingestStatExcludedByFilters => 'Excluded by filters';
+
+  @override
+  String get ingestStatNotCopiedCancelled => 'Not copied (cancelled)';
+
+  @override
+  String get ingestStatConflicts => 'Conflicts (kept existing)';
+
+  @override
+  String get ingestStatStillBeingWritten =>
+      'Still being written (import again)';
+
+  @override
+  String get ingestStatFailed => 'Failed';
+
+  @override
+  String get ingestStatUnreadable => 'Couldn\'t read on the source';
+
+  @override
+  String get ingestSummaryUnreadableWarning =>
+      'Part of the source couldn\'t be read, so its files weren\'t imported. Don\'t format the card until you\'ve checked it.';
+
+  @override
+  String get ingestOpenInLibrary => 'Open in library';
+
+  @override
+  String get ingestCancelling => 'Cancelling…';
+
+  @override
+  String get ingestImporting => 'Importing…';
+
+  @override
+  String ingestImportPhotosButton(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Import $count photos',
+      one: 'Import 1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ingestFooterSelectSource => 'Select a source above';
+
+  @override
+  String get ingestFooterChooseDest => 'Choose a destination to import';
+
+  @override
+  String get ingestFooterChooseBackup => 'Choose the backup destination';
+
+  @override
+  String ingestFooterPlanSummary(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos · $size',
+      one: '1 photo · $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportSizeOriginal => 'Original';
+
+  @override
+  String get exportSizeCustom => 'Custom…';
+
+  @override
+  String exportTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Export $count photos',
+      one: 'Export 1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exportLocalFolder => 'Local folder';
+
+  @override
+  String exportUploadToServer(String server, String protocol) {
+    return 'Upload to $server ($protocol)';
+  }
+
+  @override
+  String get exportKeepLocalCopy => 'Also keep a local copy';
+
+  @override
+  String get exportIntoOneFolder => 'Into one folder';
+
+  @override
+  String get exportSameFolderAsOriginals => 'Same folder as originals';
+
+  @override
+  String get exportSubfolderLabel => 'Subfolder';
+
+  @override
+  String get exportSubfolderHint => 'Exports (blank = alongside)';
+
+  @override
+  String get exportChooseFolderHint => 'Choose a folder…';
+
+  @override
+  String get exportOpenFolderWhenDone => 'Open folder when done';
+
+  @override
+  String get exportSectionSizeQuality => 'Size & quality';
+
+  @override
+  String get exportLongEdgeLabel => 'Long edge';
+
+  @override
+  String get exportQualityLabel => 'Quality';
+
+  @override
+  String get exportFormatLabel => 'Format';
+
+  @override
+  String get exportSharpenAfterResize => 'Sharpen after resize';
+
+  @override
+  String get exportLimitFileSize => 'Limit file size to';
+
+  @override
+  String get exportSectionOutput => 'Output';
+
+  @override
+  String exportOutputExample(String preview) {
+    return 'e.g.  $preview';
+  }
+
+  @override
+  String get exportEmbeddedPreviewNote =>
+      'Embedded-preview export — the in-camera look (great for proofs/web), not a Capture One / Lightroom render.';
+
+  @override
+  String exportSubmitButton(int count) {
+    return 'Export $count';
+  }
+
+  @override
+  String exportSubmitUploadButton(int count) {
+    return 'Export & upload $count';
+  }
+
+  @override
+  String renameTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rename $count photos',
+      one: 'Rename 1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get renameJobNameHint => 'Job name (the Job-name element)';
+
+  @override
+  String get renameSectionPreview => 'Preview';
+
+  @override
+  String renameAndMore(int count) {
+    return '…and $count more';
+  }
+
+  @override
+  String get renameInPlaceNote =>
+      'Renames the files in place (with their .xmp sidecars). Name clashes get a _2, _3… suffix.';
+
+  @override
+  String renameSubmitButton(int count) {
+    return 'Rename $count';
+  }
+
+  @override
+  String get nameBuilderCustomiseFilenameFolders =>
+      'Customise filename & folders';
+
+  @override
+  String get nameBuilderCustomiseFilename => 'Customise filename';
+
+  @override
+  String get nameBuilderFilenameLabel => 'Filename';
+
+  @override
+  String get nameBuilderFilenameHint => 'Type here, or insert elements below…';
+
+  @override
+  String get nameBuilderFolderLabel => 'Folder';
+
+  @override
+  String nameBuilderFolderHint(String example) {
+    return 'Optional sub-folders, e.g. $example';
+  }
+
+  @override
+  String get nameBuilderSectionElements => 'Elements';
+
+  @override
+  String get nameBuilderJobNameLabel => 'Job name';
+
+  @override
+  String get nameBuilderJobNameHint =>
+      'e.g. Wedding-Anna (used by the Job-name element)';
+
+  @override
+  String get nameBuilderCustomPreset => 'Custom';
+
+  @override
+  String get nameBuilderPresetActionsTooltip => 'Preset actions';
+
+  @override
+  String get nameBuilderSaveAsNewPreset => 'Save as new preset…';
+
+  @override
+  String nameBuilderDeletePreset(String name) {
+    return 'Delete \'$name\'';
+  }
+
+  @override
+  String get nameBuilderExampleLabel => 'Example';
+
+  @override
+  String get nameBuilderGroupJob => 'Job';
+
+  @override
+  String get nameBuilderGroupDateTime => 'Date & time';
+
+  @override
+  String get nameBuilderGroupFile => 'File';
+
+  @override
+  String nameBuilderDigitsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count digits',
+      one: '1 digit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nameBuilderSavePresetTitle => 'Save naming preset';
+
+  @override
+  String get namePresetKeepFilenames => 'Keep filenames';
+
+  @override
+  String get namePresetYearDateShoot => 'Year / date_shoot / name';
+
+  @override
+  String get namePresetYearMonth => 'Year / month / name';
+
+  @override
+  String get namePresetTimestamped => 'Timestamped';
 }

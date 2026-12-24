@@ -16,6 +16,8 @@ import 'package:cullimingo/features/ingest/presentation/free_space_line.dart';
 import 'package:cullimingo/features/library/data/folder_scanner.dart';
 import 'package:cullimingo/features/naming/domain/name_preset.dart';
 import 'package:cullimingo/features/naming/presentation/name_builder.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -274,7 +276,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
         if (ref.read(sidecarSyncProvider) > 0) {
           setState(() {
             _scanning = false;
-            _scanError = 'Still saving marks. Retry when syncing finishes.';
+            _scanError = context.l10n.ingestStillSavingMarks;
           });
           return;
         }
@@ -427,7 +429,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
       setState(() {
         _running = false;
         _checking = false;
-        _destProblems = check.problems;
+        _destProblems = check.localizedProblems(context.l10n);
       });
       return;
     }
@@ -537,9 +539,9 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'Import photos',
-                style: TextStyle(
+              Text(
+                context.l10n.ingestTitle,
+                style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -592,10 +594,11 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
   }
 
   Widget _sourceCard() {
+    final l10n = context.l10n;
     final status = _scanStatus();
     final dates = _dateCounts;
     return DialogCard(
-      title: 'Source',
+      title: l10n.ingestSectionSource,
       children: [
         Row(
           children: [
@@ -603,7 +606,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
             const SizedBox(width: AppSpacing.sm),
             OutlinedButton(
               onPressed: _pickSource,
-              child: const Text('Browse…'),
+              child: Text(l10n.commonBrowseEllipsis),
             ),
           ],
         ),
@@ -617,11 +620,11 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
         ],
         if (_pickedSources case final picks?)
           DialogCheckbox(
-            label: 'Only import picks',
+            label: l10n.ingestOnlyImportPicks,
             trailing: Text(
               widget.picks!.filterActive
-                  ? '${picks.length} from the filtered grid'
-                  : '${picks.length} from the open folder',
+                  ? l10n.ingestPicksFromFilteredGrid(picks.length)
+                  : l10n.ingestPicksFromOpenFolder(picks.length),
               style: const TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12,
@@ -647,7 +650,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
           children: [
             Expanded(
               child: Tooltip(
-                message: 'Uncheck to import RAW files only',
+                message: l10n.ingestIncludeJpegsTooltip,
                 child: DialogCheckbox(
                   value: _includeJpegs,
                   onChanged: (v) {
@@ -655,14 +658,14 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
                     // Instant re-filter of the cached scan (RAW+JPEG cards).
                     _rebuildPlan();
                   },
-                  label: 'Include JPEGs',
+                  label: l10n.ingestIncludeJpegs,
                 ),
               ),
             ),
             if (!_onlyPicks)
               Expanded(
                 child: Tooltip(
-                  message: 'Videos are copied alongside the photos',
+                  message: l10n.ingestIncludeVideosTooltip,
                   child: DialogCheckbox(
                     value: _includeVideos,
                     onChanged: (v) {
@@ -670,7 +673,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
                       // Instant: videos were already scanned, this re-filters.
                       _rebuildPlan();
                     },
-                    label: 'Include videos',
+                    label: l10n.ingestIncludeVideos,
                   ),
                 ),
               ),
@@ -680,46 +683,52 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
     );
   }
 
-  Widget _destinationCard() => DialogCard(
-    title: 'Destination',
-    children: [
-      DialogPathRow(
-        path: _dest,
-        onPick: () => _pickDest(backup: false),
-        hint: 'Choose where the photos are copied…',
-      ),
-      FreeSpaceLine(path: _dest, probe: widget.volumeProbe),
-      const SizedBox(height: AppSpacing.xs),
-      DialogCheckbox(
-        value: _verify,
-        onChanged: (v) => setState(() => _verify = v ?? true),
-        label: 'Verify each copy by checksum (recommended)',
-      ),
-      DialogCheckbox(
-        value: _backup,
-        onChanged: (v) => setState(() => _backup = v ?? false),
-        label: 'Also copy to a backup destination (always verified)',
-      ),
-      if (_backup)
+  Widget _destinationCard() {
+    final l10n = context.l10n;
+    return DialogCard(
+      title: l10n.ingestSectionDestination,
+      children: [
         DialogPathRow(
-          path: _dest2,
-          onPick: () => _pickDest(backup: true),
-          hint: 'Choose backup…',
+          path: _dest,
+          onPick: () => _pickDest(backup: false),
+          hint: l10n.ingestDestHint,
         ),
-      if (_backup) FreeSpaceLine(path: _dest2, probe: widget.volumeProbe),
-      for (final problem in _destProblems)
-        Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.xs),
-          child: Text(
-            problem,
-            style: const TextStyle(color: AppColors.labelYellow, fontSize: 13),
+        FreeSpaceLine(path: _dest, probe: widget.volumeProbe),
+        const SizedBox(height: AppSpacing.xs),
+        DialogCheckbox(
+          value: _verify,
+          onChanged: (v) => setState(() => _verify = v ?? true),
+          label: l10n.ingestVerifyChecksum,
+        ),
+        DialogCheckbox(
+          value: _backup,
+          onChanged: (v) => setState(() => _backup = v ?? false),
+          label: l10n.ingestBackupCheckbox,
+        ),
+        if (_backup)
+          DialogPathRow(
+            path: _dest2,
+            onPick: () => _pickDest(backup: true),
+            hint: l10n.ingestBackupHint,
           ),
-        ),
-    ],
-  );
+        if (_backup) FreeSpaceLine(path: _dest2, probe: widget.volumeProbe),
+        for (final problem in _destProblems)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Text(
+              problem,
+              style: const TextStyle(
+                color: AppColors.labelYellow,
+                fontSize: 13,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 
   Widget _namingCard() => DialogCard(
-    title: 'Naming',
+    title: context.l10n.ingestSectionNaming,
     children: [
       NameBuilder(
         initial: _naming,
@@ -764,12 +773,13 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
   }
 
   Widget _sourceDropdown() {
+    final l10n = context.l10n;
     final items = [
       for (final v in _volumes)
         DropdownMenuItem(
           value: v.path,
           child: Text(
-            v.hasDcim ? '${v.name}  •  card' : v.name,
+            v.hasDcim ? l10n.ingestCardEntry(v.name) : v.name,
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -778,7 +788,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
     ];
     return DialogDropdown<String>(
       value: _source,
-      hint: 'Select a card or folder',
+      hint: l10n.ingestSelectCardOrFolderHint,
       items: items,
       onChanged: (v) {
         setState(() => _source = v);
@@ -807,6 +817,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
   /// grouped by year (cards routinely span several) and run newest-first,
   /// since the recent shoot is almost always the one being imported.
   Widget _dayFilter(List<MapEntry<DateTime, int>> dates) {
+    final l10n = context.l10n;
     final counts = dates.reversed.toList(); // newest first
     final byYear = <int, List<MapEntry<DateTime, int>>>{};
     for (final entry in counts) {
@@ -822,20 +833,20 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
           children: [
             Expanded(
               child: Text(
-                'Days on this card — $included of ${counts.length} included',
+                l10n.ingestDaysHeader(included, counts.length),
                 style: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 12,
                 ),
               ),
             ),
-            _dateActionButton('Newest day', _selectNewestDayOnly),
+            _dateActionButton(l10n.ingestNewestDay, _selectNewestDayOnly),
             _dateActionButton(
-              'All',
+              l10n.ingestDaysAll,
               () => _setAllDatesIncluded(included: true),
             ),
             _dateActionButton(
-              'None',
+              l10n.ingestDaysNone,
               () => _setAllDatesIncluded(included: false),
             ),
           ],
@@ -877,7 +888,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
                               for (final entry in byYear[year]!)
                                 _DateChip(
                                   label:
-                                      '${_formatDay(entry.key)} · '
+                                      '${_formatDay(l10n, entry.key)} · '
                                       '${entry.value}',
                                   selected: !_excludedDates.contains(entry.key),
                                   onTap: () => _toggleDate(entry.key),
@@ -917,21 +928,16 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
     child: Text(label),
   );
 
-  static const List<String> _dayMonths = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-
-  static String _formatDay(DateTime d) {
-    final date = '${_dayMonths[d.month - 1]} ${d.day}';
+  static String _formatDay(AppLocalizations l10n, DateTime d) {
+    final date = l10n.ingestMonthDay('${d.month}', d.day);
     final now = DateTime.now();
     final days = DateTime(
       now.year,
       now.month,
       now.day,
     ).difference(DateTime(d.year, d.month, d.day)).inDays;
-    if (days == 0) return 'Today · $date';
-    if (days == 1) return 'Yesterday · $date';
+    if (days == 0) return l10n.ingestDayToday(date);
+    if (days == 1) return l10n.ingestDayYesterday(date);
     return date;
   }
 
@@ -939,57 +945,57 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
   /// or "nothing to import" — null when the scan produced a non-empty plan
   /// (the footer then carries the count/size summary).
   Widget? _scanStatus() {
+    final l10n = context.l10n;
     if (_wholeDrive) {
-      return const Text(
-        'That looks like a whole drive. Choose a folder on it with Browse… '
-        '(or insert a camera card) to scan.',
-        style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+      return Text(
+        l10n.ingestWholeDriveNotice,
+        style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
       );
     }
     if (_scanning) {
-      return const Row(
+      return Row(
         children: [
-          SizedBox(
+          const SizedBox(
             width: 14,
             height: 14,
             child: CircularProgressIndicator(strokeWidth: 2),
           ),
-          SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.sm),
           Text(
-            'Scanning…',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            l10n.ingestScanning,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+            ),
           ),
         ],
       );
     }
     if (_scanError != null) {
       return Text(
-        "Couldn't scan this source: $_scanError",
+        l10n.ingestScanError(_scanError!),
         style: const TextStyle(color: AppColors.labelYellow, fontSize: 13),
       );
     }
     if (_source == null) {
-      return const Text(
-        'Select a card or folder to scan.',
-        style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+      return Text(
+        l10n.ingestSelectSourceToScan,
+        style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
       );
     }
     final plan = _plan;
     if (plan == null || plan.items.isEmpty) {
       if (_onlyPicks && _pickedSources!.isEmpty) {
-        return const Text(
-          'No matching picks on this source. Turn off “Only import picks” '
-          'to include other files.',
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+        return Text(
+          l10n.ingestNoMatchingPicks,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
         );
       }
       // Distinguish a genuinely empty source from one the filters emptied, so
       // the fix (re-include a day / file type) is obvious.
       final scannedSomething = (_sources ?? const []).isNotEmpty;
       return Text(
-        scannedSomething
-            ? 'Everything is filtered out — re-include a day or file type.'
-            : 'No photos found in the source.',
+        scannedSomething ? l10n.ingestAllFilteredOut : l10n.ingestNoPhotosFound,
         style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
       );
     }
@@ -1000,14 +1006,13 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
   /// not in the plan. Loud on purpose — the next step after an import is
   /// often formatting the card.
   Widget _unreadableWarning() {
-    final n = _unreadable.length;
+    final l10n = context.l10n;
     return Column(
       key: const ValueKey('ingest-unreadable-warning'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "$n ${n == 1 ? 'item' : 'items'} on the source couldn't be read and "
-          "won't be imported. Don't format the card until you've checked it.",
+          l10n.ingestUnreadableWarning(_unreadable.length),
           style: const TextStyle(color: AppColors.labelYellow, fontSize: 13),
         ),
         ..._unreadableLines(_unreadable),
@@ -1031,13 +1036,14 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
         ),
       if (problems.length > 5)
         Text(
-          '• …and ${problems.length - 5} more',
+          context.l10n.ingestAndMoreBullet(problems.length - 5),
           style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
         ),
     ];
   }
 
   Widget _progressView() {
+    final l10n = context.l10n;
     final pr = _progress;
     final value = (pr == null || pr.total == 0) ? null : pr.done / pr.total;
     return Column(
@@ -1047,9 +1053,15 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
         const SizedBox(height: AppSpacing.xs),
         Text(
           pr == null
-              ? (_checking ? 'Checking destinations…' : 'Starting…')
-              : 'Copying ${pr.done} / ${pr.total}  ·  ${_speed(pr)}  —  '
-                    '${p.basename(pr.last.source)}',
+              ? (_checking
+                    ? l10n.ingestCheckingDestinations
+                    : l10n.mcpStatusStarting)
+              : l10n.ingestCopyingProgress(
+                  pr.done,
+                  pr.total,
+                  _speed(pr),
+                  p.basename(pr.last.source),
+                ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
@@ -1066,6 +1078,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
   }
 
   Widget _summaryView() {
+    final l10n = context.l10n;
     final s = _summary!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1079,10 +1092,10 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
             const SizedBox(width: AppSpacing.sm),
             Text(
               s.cancelled
-                  ? 'Import cancelled'
+                  ? l10n.ingestSummaryCancelled
                   : s.allOk
-                  ? 'Import complete'
-                  : 'Import finished with issues',
+                  ? l10n.ingestSummaryComplete
+                  : l10n.ingestSummaryWithIssues,
               style: const TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 15,
@@ -1094,28 +1107,31 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
         const SizedBox(height: AppSpacing.md),
         _statRow(
           _ranVerified
-              ? 'Copied & verified'
+              ? l10n.ingestStatCopiedVerified
               : _ranBackup
-              ? 'Copied (only the backup verified)'
-              : 'Copied (not verified)',
+              ? l10n.ingestStatCopiedBackupOnly
+              : l10n.ingestStatCopiedNotVerified,
           s.copied,
         ),
-        _statRow('Already present (skipped)', s.skipped),
+        _statRow(l10n.ingestStatSkipped, s.skipped),
         if (_onlyPicks)
-          _statRow('Excluded by filters', _sources!.length - s.planned),
-        if (s.notStarted > 0) _statRow('Not copied (cancelled)', s.notStarted),
-        if (s.conflicts > 0) _statRow('Conflicts (kept existing)', s.conflicts),
+          _statRow(
+            l10n.ingestStatExcludedByFilters,
+            _sources!.length - s.planned,
+          ),
+        if (s.notStarted > 0)
+          _statRow(l10n.ingestStatNotCopiedCancelled, s.notStarted),
+        if (s.conflicts > 0) _statRow(l10n.ingestStatConflicts, s.conflicts),
         if (s.stillBeingWritten > 0)
-          _statRow('Still being written (import again)', s.stillBeingWritten),
-        if (s.failed > 0) _statRow('Failed', s.failed),
+          _statRow(l10n.ingestStatStillBeingWritten, s.stillBeingWritten),
+        if (s.failed > 0) _statRow(l10n.ingestStatFailed, s.failed),
         if (s.unreadable.isNotEmpty) ...[
-          _statRow("Couldn't read on the source", s.unreadable.length),
+          _statRow(l10n.ingestStatUnreadable, s.unreadable.length),
           const SizedBox(height: AppSpacing.sm),
-          const Text(
-            "Part of the source couldn't be read, so its files weren't "
-            "imported. Don't format the card until you've checked it.",
-            key: ValueKey('ingest-summary-unreadable'),
-            style: TextStyle(color: AppColors.labelYellow, fontSize: 13),
+          Text(
+            l10n.ingestSummaryUnreadableWarning,
+            key: const ValueKey('ingest-summary-unreadable'),
+            style: const TextStyle(color: AppColors.labelYellow, fontSize: 13),
           ),
           ..._unreadableLines(s.unreadable),
         ],
@@ -1158,6 +1174,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
   );
 
   Widget _actions() {
+    final l10n = context.l10n;
     if (_summary != null) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.end,
@@ -1172,7 +1189,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
               final dest = _dest!;
               Navigator.of(context).pop(sub == null ? dest : p.join(dest, sub));
             },
-            child: const Text('Open in library'),
+            child: Text(l10n.ingestOpenInLibrary),
           ),
         ],
       );
@@ -1187,17 +1204,17 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
           onPressed: _running
               ? (_cancelled ? null : _cancel)
               : () => Navigator.of(context).pop(),
-          child: Text(_cancelled ? 'Cancelling…' : 'Cancel'),
+          child: Text(_cancelled ? l10n.ingestCancelling : l10n.commonCancel),
         ),
         const SizedBox(width: AppSpacing.sm),
         FilledButton(
           onPressed: _canRun ? _run : null,
           child: Text(
             _running
-                ? 'Importing…'
+                ? l10n.ingestImporting
                 : count > 0
-                ? 'Import $count photo${count == 1 ? '' : 's'}'
-                : 'Import',
+                ? l10n.ingestImportPhotosButton(count)
+                : l10n.commonImport,
           ),
         ),
       ],
@@ -1208,16 +1225,17 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
   /// crucially — *why* Import is still disabled (missing destination, …), so
   /// a greyed-out button never leaves the user guessing.
   Widget _footerStatus() {
+    final l10n = context.l10n;
     final plan = _plan;
     final hasPlan = plan != null && plan.items.isNotEmpty;
     String? reason;
     if (!_running) {
       if (_source == null) {
-        reason = 'Select a source above';
+        reason = l10n.ingestFooterSelectSource;
       } else if (hasPlan && _dest == null) {
-        reason = 'Choose a destination to import';
+        reason = l10n.ingestFooterChooseDest;
       } else if (hasPlan && _backup && _dest2 == null) {
-        reason = 'Choose the backup destination';
+        reason = l10n.ingestFooterChooseBackup;
       }
     }
     return Text.rich(
@@ -1225,10 +1243,10 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
         children: [
           if (hasPlan)
             TextSpan(
-              text:
-                  '${plan.items.length} '
-                  '${plan.items.length == 1 ? 'photo' : 'photos'} · '
-                  '${_formatBytes(plan.totalBytes)}',
+              text: l10n.ingestFooterPlanSummary(
+                plan.items.length,
+                _formatBytes(plan.totalBytes),
+              ),
               style: const TextStyle(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w600,

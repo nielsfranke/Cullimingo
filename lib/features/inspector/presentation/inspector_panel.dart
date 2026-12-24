@@ -12,6 +12,8 @@ import 'package:cullimingo/features/metadata/domain/crop_rect.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
 import 'package:cullimingo/features/metadata/presentation/darktable_badge.dart';
 import 'package:cullimingo/features/metadata/presentation/iptc_editor_dialog.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:cullimingo/shared/widgets/color_dot.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
@@ -220,7 +222,7 @@ class InspectorPanelBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _header(),
+          _header(context),
           const Divider(height: 1, color: AppColors.border),
           if (top != null) ...[
             top!,
@@ -231,7 +233,7 @@ class InspectorPanelBody extends StatelessWidget {
                 ? const _Empty()
                 : ListView(
                     padding: const EdgeInsets.all(AppSpacing.lg),
-                    children: _sections(d),
+                    children: _sections(context, d),
                   ),
           ),
         ],
@@ -239,7 +241,7 @@ class InspectorPanelBody extends StatelessWidget {
     );
   }
 
-  Widget _header() => Container(
+  Widget _header(BuildContext context) => Container(
     height: 52,
     padding: const EdgeInsets.only(left: AppSpacing.lg, right: AppSpacing.sm),
     child: Row(
@@ -250,9 +252,9 @@ class InspectorPanelBody extends StatelessWidget {
           color: AppColors.textSecondary,
         ),
         const SizedBox(width: AppSpacing.sm),
-        const Text(
-          'Info',
-          style: TextStyle(
+        Text(
+          context.l10n.inspectorTitle,
+          style: const TextStyle(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.w600,
           ),
@@ -260,14 +262,15 @@ class InspectorPanelBody extends StatelessWidget {
         const Spacer(),
         IconButton(
           onPressed: onClose,
-          tooltip: 'Hide inspector (I)',
+          tooltip: context.l10n.inspectorHideTooltip,
           icon: const Icon(Icons.chevron_right, size: 18),
         ),
       ],
     ),
   );
 
-  List<Widget> _sections(InspectorData d) {
+  List<Widget> _sections(BuildContext context, InspectorData d) {
+    final l10n = context.l10n;
     final exif = d.exif;
     return [
       Row(
@@ -312,7 +315,7 @@ class InspectorPanelBody extends StatelessWidget {
       ?status,
       const SizedBox(height: AppSpacing.lg),
 
-      const DialogSection('Marks'),
+      DialogSection(l10n.inspectorSectionMarks),
       _MarksRow(rating: d.rating, color: d.color, flag: d.flag),
       if (d.keywords.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.sm),
@@ -325,56 +328,63 @@ class InspectorPanelBody extends StatelessWidget {
       _IptcTables(iptc: d.iptc),
       const SizedBox(height: AppSpacing.lg),
 
-      const DialogSection('Camera'),
-      _Kv('Camera', d.camera),
-      _Kv('Lens', exif?.lens),
+      DialogSection(l10n.inspectorSectionCamera),
+      _Kv(l10n.inspectorFieldCamera, d.camera),
+      _Kv(l10n.inspectorFieldLens, exif?.lens),
       _Kv(
-        'Exposure',
+        l10n.inspectorFieldExposure,
         exif?.shutterSeconds == null
             ? null
             : formatShutter(exif!.shutterSeconds!),
       ),
       _Kv(
-        'Aperture',
+        l10n.inspectorFieldAperture,
         exif?.aperture == null ? null : formatAperture(exif!.aperture!),
       ),
-      _Kv('ISO', exif?.iso == null ? null : formatIso(exif!.iso!)),
       _Kv(
-        'Focal length',
+        l10n.inspectorFieldIso,
+        exif?.iso == null ? null : formatIso(exif!.iso!),
+      ),
+      _Kv(
+        l10n.inspectorFieldFocalLength,
         exif?.focalLength == null
             ? null
             : formatFocalLength(exif!.focalLength!),
       ),
       _Kv(
-        'Exp. comp.',
+        l10n.inspectorFieldExpComp,
         exif?.exposureBias == null
             ? null
             : formatExposureBias(exif!.exposureBias!),
       ),
       const SizedBox(height: AppSpacing.lg),
 
-      const DialogSection('Image'),
+      DialogSection(l10n.inspectorSectionImage),
       _Kv(
-        'Dimensions',
+        l10n.inspectorFieldDimensions,
         (d.width == null || d.height == null)
             ? null
             : formatDimensions(d.width!, d.height!),
       ),
       _Kv(
-        'Resolution',
+        l10n.inspectorFieldResolution,
         (d.width == null || d.height == null)
             ? null
             : formatMegapixels(d.width!, d.height!),
       ),
-      _Kv('Orientation', formatOrientation(d.orientation)),
+      _Kv(
+        l10n.inspectorFieldOrientation,
+        localizedOrientation(l10n, d.orientation),
+      ),
       if (d.crop != null)
         _Kv(
-          'Crop',
-          'Cropped (LR) · '
-              '${formatCrop(d.crop!.width, d.crop!.height, d.crop!.angle)}',
+          l10n.inspectorFieldCrop,
+          l10n.inspectorCroppedLr(
+            formatCrop(d.crop!.width, d.crop!.height, d.crop!.angle),
+          ),
         ),
       _Kv(
-        'Captured',
+        l10n.inspectorFieldCaptured,
         d.capturedAt == null
             ? null
             : displayDateTime(d.capturedAt!, seconds: true),
@@ -403,6 +413,7 @@ class _IptcSectionState extends State<_IptcSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final iptc = widget.iptc;
     final onSave = widget.onSave;
     final visible = [
@@ -413,11 +424,14 @@ class _IptcSectionState extends State<_IptcSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (visible.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 3),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
             child: Text(
-              'No caption or credit',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              l10n.inspectorNoCaptionOrCredit,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
             ),
           ),
         for (final field in visible)
@@ -439,19 +453,25 @@ class _IptcSectionState extends State<_IptcSection> {
           ),
         if (onSave != null)
           PopupMenuButton<IptcField>(
-            tooltip: 'Add a metadata field',
+            tooltip: l10n.inspectorAddFieldTooltip,
             popUpAnimationStyle: kMenuAnimationStyle,
             onSelected: (field) => setState(() => _adding = field),
-            itemBuilder: (_) => [
+            itemBuilder: (context) => [
               for (final field in IptcField.values)
                 if (iptc.valueFor(field).isEmpty)
-                  PopupMenuItem(value: field, child: Text(field.label)),
+                  PopupMenuItem(
+                    value: field,
+                    child: Text(field.localizedLabel(context.l10n)),
+                  ),
             ],
-            child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 3),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
               child: Text(
-                '+ Add field',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                l10n.inspectorAddFieldButton,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                ),
               ),
             ),
           ),
@@ -474,29 +494,30 @@ class _IptcTables extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final groups = <({String title, List<String> rows})>[
       (
-        title: 'Locations shown',
+        title: l10n.inspectorTableLocationsShown,
         rows: [for (final l in iptc.locationsShown) _row(l.toJson())],
       ),
       (
-        title: 'Artwork or object',
+        title: l10n.inspectorTableArtwork,
         rows: [for (final a in iptc.artwork) _row(a.toJson())],
       ),
       (
-        title: 'Image creators',
+        title: l10n.inspectorTableImageCreators,
         rows: [for (final e in iptc.imageCreators) _row(e.toJson())],
       ),
       (
-        title: 'Copyright owners',
+        title: l10n.inspectorTableCopyrightOwners,
         rows: [for (final e in iptc.copyrightOwners) _row(e.toJson())],
       ),
       (
-        title: 'Licensors',
+        title: l10n.inspectorTableLicensors,
         rows: [for (final l in iptc.licensors) _row(l.toJson())],
       ),
       (
-        title: 'Registry entries',
+        title: l10n.inspectorTableRegistryEntries,
         rows: [for (final r in iptc.registryEntries) _row(r.toJson())],
       ),
     ].where((g) => g.rows.isNotEmpty).toList();
@@ -594,12 +615,13 @@ class _IptcRowState extends State<_IptcRow> {
 
   @override
   Widget build(BuildContext context) {
+    final fieldLabel = widget.field.localizedLabel(context.l10n);
     if (!_editing) {
       return InkWell(
         onTap: widget.onSave == null
             ? null
             : () => setState(() => _editing = true),
-        child: _Kv(widget.field.label, widget.value),
+        child: _Kv(fieldLabel, widget.value),
       );
     }
     return Padding(
@@ -612,7 +634,7 @@ class _IptcRowState extends State<_IptcRow> {
             child: Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(
-                widget.field.label,
+                fieldLabel,
                 style: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 13,
@@ -696,27 +718,30 @@ class _IptcHeader extends StatelessWidget {
   final VoidCallback? onEdit;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-    child: Row(
-      children: [
-        const Expanded(child: DialogSection('IPTC')),
-        if (onEdit != null)
-          TextButton.icon(
-            onPressed: onEdit,
-            icon: const Icon(Icons.edit_outlined, size: 14),
-            label: const Text('Edit'),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.textSecondary,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              minimumSize: const Size(0, 28),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              textStyle: const TextStyle(fontSize: 12),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: Row(
+        children: [
+          Expanded(child: DialogSection(l10n.inspectorSectionIptc)),
+          if (onEdit != null)
+            TextButton.icon(
+              onPressed: onEdit,
+              icon: const Icon(Icons.edit_outlined, size: 14),
+              label: Text(l10n.commonEdit),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.textSecondary,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                minimumSize: const Size(0, 28),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                textStyle: const TextStyle(fontSize: 12),
+              ),
             ),
-          ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _MarksRow extends StatelessWidget {
@@ -732,14 +757,15 @@ class _MarksRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final hasNothing =
         rating <= 0 && color == ColorLabel.none && flag == PickFlag.none;
     if (hasNothing) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 3),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
         child: Text(
-          'No marks',
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+          l10n.inspectorNoMarks,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
         ),
       );
     }
@@ -755,7 +781,7 @@ class _MarksRow extends StatelessWidget {
             ColorDot(label: color, size: 13),
             const SizedBox(width: AppSpacing.xs),
             Text(
-              _name(color),
+              color.localizedName(l10n),
               style: const TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 13,
@@ -767,7 +793,9 @@ class _MarksRow extends StatelessWidget {
             FlagBadge(flag: flag, size: 16),
             const SizedBox(width: AppSpacing.xs),
             Text(
-              flag == PickFlag.pick ? 'Pick' : 'Reject',
+              flag == PickFlag.pick
+                  ? l10n.cullToolbarPick
+                  : l10n.cullToolbarReject,
               style: const TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 13,
@@ -777,11 +805,6 @@ class _MarksRow extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  static String _name(ColorLabel c) {
-    final n = c.name;
-    return '${n[0].toUpperCase()}${n.substring(1)}';
   }
 }
 
@@ -822,12 +845,12 @@ class _Empty extends StatelessWidget {
   const _Empty();
 
   @override
-  Widget build(BuildContext context) => const Center(
+  Widget build(BuildContext context) => Center(
     child: Padding(
-      padding: EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Text(
-        'No photo selected',
-        style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+        context.l10n.inspectorNoPhotoSelected,
+        style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
       ),
     ),
   );

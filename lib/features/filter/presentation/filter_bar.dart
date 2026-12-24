@@ -5,6 +5,8 @@ import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/filter/domain/filter_preset.dart';
 import 'package:cullimingo/features/filter/domain/photo_filter.dart';
 import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:cullimingo/shared/widgets/edge_fade_scroll.dart';
 import 'package:cullimingo/shared/widgets/escape.dart';
@@ -20,6 +22,7 @@ class FilterBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final all = ref.watch(photosProvider).value ?? const <Photo>[];
     final filter = ref.watch(photoFilterControllerProvider);
     final controller = ref.read(photoFilterControllerProvider.notifier);
@@ -32,8 +35,8 @@ class FilterBar extends ConsumerWidget {
     // "Similar" once a perceptual-hash pass has run for this folder, else the
     // free capture-time bursts.
     final groupLabel = ref.watch(currentSimilarGroupsProvider) != null
-        ? 'Similar'
-        : 'Bursts';
+        ? l10n.filterSimilar
+        : l10n.filterBursts;
     final groupCount = ref.watch(effectiveGroupsProvider).memberIds.length;
     final pairCount = ref.watch(rawJpegPairsProvider).pairCount;
     final bracketCount = ref.watch(bracketGroupsProvider).bracketCount;
@@ -66,34 +69,40 @@ class FilterBar extends ConsumerWidget {
             const _SearchField(),
             const _Divider(),
             _Chip(
-              label: 'All (${all.length})',
+              label: l10n.filterAllCount(all.length),
               selected: !filter.isActive,
               onTap: controller.clear,
             ),
             _Chip(
-              label: 'Selected ($selectedCount)',
+              label: l10n.filterSelectedCount(selectedCount),
               selected: filter.selectedOnly,
               onTap: controller.toggleSelectedOnly,
             ),
             const _Divider(),
             _Chip(
-              label: 'Picks (${count((p) => p.flag == PickFlag.pick)})',
+              label: l10n.filterPicksCount(
+                count((p) => p.flag == PickFlag.pick),
+              ),
               selected: filter.flag == PickFlag.pick,
               onTap: () => controller.toggleFlag(PickFlag.pick),
             ),
             _Chip(
-              label: 'Rejected (${count((p) => p.flag == PickFlag.reject)})',
+              label: l10n.filterRejectedCount(
+                count((p) => p.flag == PickFlag.reject),
+              ),
               selected: filter.flag == PickFlag.reject,
               onTap: () => controller.toggleFlag(PickFlag.reject),
             ),
             _Chip(
-              label: 'Unflagged (${count((p) => p.flag == PickFlag.none)})',
+              label: l10n.filterUnflaggedCount(
+                count((p) => p.flag == PickFlag.none),
+              ),
               selected: filter.flag == PickFlag.none,
               onTap: () => controller.toggleFlag(PickFlag.none),
             ),
             const _Divider(),
             _Chip(
-              label: 'Unrated (${count((p) => p.rating == 0)})',
+              label: l10n.filterUnratedCount(count((p) => p.rating == 0)),
               selected: filter.unratedOnly,
               onTap: controller.toggleUnratedOnly,
             ),
@@ -117,7 +126,7 @@ class FilterBar extends ConsumerWidget {
             // (flags / stars / colours) stay inline. Each dropdown tints when
             // any of its filters is active, and its items carry live counts.
             _FilterMenuButton(
-              label: 'Metadata',
+              label: l10n.filterMetadataMenu,
               active: filter.hasKeyword || filter.needsCaption,
               menuChildren: [
                 CheckboxMenuButton(
@@ -125,7 +134,9 @@ class FilterBar extends ConsumerWidget {
                   closeOnActivate: false,
                   onChanged: (_) => controller.toggleHasKeyword(),
                   child: Text(
-                    'Keyworded (${count((p) => p.keywords.isNotEmpty)})',
+                    l10n.filterKeywordedCount(
+                      count((p) => p.keywords.isNotEmpty),
+                    ),
                   ),
                 ),
                 CheckboxMenuButton(
@@ -133,14 +144,15 @@ class FilterBar extends ConsumerWidget {
                   closeOnActivate: false,
                   onChanged: (_) => controller.toggleNeedsCaption(),
                   child: Text(
-                    'Needs caption '
-                    '(${count((p) => p.iptc.caption.trim().isEmpty)})',
+                    l10n.filterNeedsCaptionCount(
+                      count((p) => p.iptc.caption.trim().isEmpty),
+                    ),
                   ),
                 ),
               ],
             ),
             _FilterMenuButton(
-              label: 'Grouping',
+              label: l10n.filterGroupingMenu,
               active:
                   filter.burstsOnly ||
                   filter.hideJpegPairs ||
@@ -151,7 +163,9 @@ class FilterBar extends ConsumerWidget {
                   value: filter.burstsOnly,
                   closeOnActivate: false,
                   onChanged: (_) => controller.toggleBurstsOnly(),
-                  child: Text('$groupLabel ($groupCount)'),
+                  child: Text(
+                    l10n.filterGroupWithCount(groupLabel, groupCount),
+                  ),
                 ),
                 // Only offered when the folder actually has exposure brackets.
                 if (bracketCount > 0)
@@ -159,7 +173,7 @@ class FilterBar extends ConsumerWidget {
                     value: filter.collapseBrackets,
                     closeOnActivate: false,
                     onChanged: (_) => controller.toggleCollapseBrackets(),
-                    child: Text('Stack brackets ($bracketCount)'),
+                    child: Text(l10n.filterStackBracketsCount(bracketCount)),
                   ),
                 // Only offered when the folder actually has RAW+JPEG pairs.
                 if (pairCount > 0)
@@ -167,7 +181,7 @@ class FilterBar extends ConsumerWidget {
                     value: filter.hideJpegPairs,
                     closeOnActivate: false,
                     onChanged: (_) => controller.toggleHideJpegPairs(),
-                    child: Text('Hide JPEG ($pairCount)'),
+                    child: Text(l10n.filterHideJpegCount(pairCount)),
                   ),
                 // File-type radio (All / RAW / JPEG) — shown when the folder
                 // mixes both, or while a type filter is still active.
@@ -179,7 +193,7 @@ class FilterBar extends ConsumerWidget {
                     closeOnActivate: false,
                     onChanged: (v) =>
                         controller.setFileType(v ?? FileTypeFilter.all),
-                    child: const Text('All file types'),
+                    child: Text(l10n.filterAllFileTypes),
                   ),
                   RadioMenuButton<FileTypeFilter>(
                     value: FileTypeFilter.raw,
@@ -187,7 +201,7 @@ class FilterBar extends ConsumerWidget {
                     closeOnActivate: false,
                     onChanged: (v) =>
                         controller.setFileType(v ?? FileTypeFilter.all),
-                    child: Text('RAW only ($rawCount)'),
+                    child: Text(l10n.filterRawOnlyCount(rawCount)),
                   ),
                   RadioMenuButton<FileTypeFilter>(
                     value: FileTypeFilter.jpeg,
@@ -195,7 +209,7 @@ class FilterBar extends ConsumerWidget {
                     closeOnActivate: false,
                     onChanged: (v) =>
                         controller.setFileType(v ?? FileTypeFilter.all),
-                    child: Text('JPEG only ($jpegCount)'),
+                    child: Text(l10n.filterJpegOnlyCount(jpegCount)),
                   ),
                 ],
               ],
@@ -332,7 +346,7 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
                 isDense: true,
                 filled: true,
                 fillColor: AppColors.surfaceElevated,
-                hintText: 'Search filename…',
+                hintText: context.l10n.filterSearchHint,
                 hintStyle: const TextStyle(
                   fontSize: 12,
                   color: AppColors.textSecondary,
@@ -349,7 +363,7 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
                 suffixIcon: query.isEmpty
                     ? null
                     : IconButton(
-                        tooltip: 'Clear',
+                        tooltip: context.l10n.commonClear,
                         iconSize: 14,
                         visualDensity: VisualDensity.compact,
                         icon: const Icon(Icons.close),
@@ -444,7 +458,7 @@ class _StarToggle extends StatelessWidget {
       onPressed: onTap,
       iconSize: 16,
       visualDensity: VisualDensity.compact,
-      tooltip: 'Rating ≥ $star',
+      tooltip: context.l10n.filterRatingAtLeastTooltip(star),
       icon: Icon(
         active ? Icons.star_rounded : Icons.star_outline_rounded,
         color: active ? AppColors.ratingGold : AppColors.textSecondary,
@@ -466,12 +480,14 @@ class _ColorToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final name = label.localizedName(l10n);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
       child: Tooltip(
         message: selected
-            ? '${label.displayName} label — showing only these'
-            : 'Filter: ${label.displayName} label',
+            ? l10n.filterColorActiveTooltip(name)
+            : l10n.filterColorInactiveTooltip(name),
         child: MouseRegion(
           cursor: SystemMouseCursors.click,
           child: GestureDetector(
@@ -534,7 +550,7 @@ class _FilterPresetsButton extends ConsumerWidget {
     final presetsController = ref.read(filterPresetsProvider.notifier);
 
     return PopupMenuButton<Object>(
-      tooltip: 'Filter presets',
+      tooltip: context.l10n.filterPresetsTooltip,
       icon: hasPresets
           ? const Badge(
               backgroundColor: AppColors.accent,
@@ -556,7 +572,7 @@ class _FilterPresetsButton extends ConsumerWidget {
         PopupMenuItem<Object>(
           value: _saveCurrentFilter,
           enabled: filter.isActive,
-          child: const Text('Save current filter…'),
+          child: Text(context.l10n.filterSaveCurrent),
         ),
         if (hasPresets) const PopupMenuDivider(),
         for (final preset in presets)
@@ -568,7 +584,7 @@ class _FilterPresetsButton extends ConsumerWidget {
                   child: Text(preset.name, overflow: TextOverflow.ellipsis),
                 ),
                 IconButton(
-                  tooltip: 'Delete',
+                  tooltip: context.l10n.commonDelete,
                   iconSize: 16,
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.delete_outline),
@@ -590,21 +606,23 @@ class _FilterPresetsButton extends ConsumerWidget {
     return showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Save filter preset'),
+        title: Text(context.l10n.filterSavePresetTitle),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(hintText: 'Preset name'),
+          decoration: InputDecoration(
+            hintText: context.l10n.filterPresetNameHint,
+          ),
           onSubmitted: (value) => Navigator.of(context).pop(value),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(controller.text),
-            child: const Text('Save'),
+            child: Text(context.l10n.commonSave),
           ),
         ],
       ),

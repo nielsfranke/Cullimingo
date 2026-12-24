@@ -3163,6 +3163,1463 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Find similar failed: {error}'**
   String noticeFindSimilarFailed(String error);
+
+  /// Tooltip or button to clear a search field or input.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get commonClear;
+
+  /// Generic Edit button.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get commonEdit;
+
+  /// Button to browse for a folder or file.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse…'**
+  String get commonBrowseEllipsis;
+
+  /// Grouping filter menu item when perceptual-hash similarity groups are active.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar'**
+  String get filterSimilar;
+
+  /// Grouping filter menu item for capture-time bursts.
+  ///
+  /// In en, this message translates to:
+  /// **'Bursts'**
+  String get filterBursts;
+
+  /// Filter bar chip showing total photo count.
+  ///
+  /// In en, this message translates to:
+  /// **'All ({count})'**
+  String filterAllCount(int count);
+
+  /// Filter bar chip for showing only selected photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected ({count})'**
+  String filterSelectedCount(int count);
+
+  /// Filter bar chip for showing picked photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Picks ({count})'**
+  String filterPicksCount(int count);
+
+  /// Filter bar chip for showing rejected photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected ({count})'**
+  String filterRejectedCount(int count);
+
+  /// Filter bar chip for showing unflagged photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Unflagged ({count})'**
+  String filterUnflaggedCount(int count);
+
+  /// Filter bar chip for showing unrated photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Unrated ({count})'**
+  String filterUnratedCount(int count);
+
+  /// Filter bar dropdown trigger for metadata filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Metadata'**
+  String get filterMetadataMenu;
+
+  /// Metadata filter checkbox for photos with keywords.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyworded ({count})'**
+  String filterKeywordedCount(int count);
+
+  /// Metadata filter checkbox for photos without a caption.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs caption ({count})'**
+  String filterNeedsCaptionCount(int count);
+
+  /// Filter bar dropdown trigger for burst, bracket, and file-type filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Grouping'**
+  String get filterGroupingMenu;
+
+  /// Grouping filter checkbox showing Bursts or Similar with member count.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} ({count})'**
+  String filterGroupWithCount(String label, int count);
+
+  /// Grouping filter checkbox to collapse exposure brackets to one frame each.
+  ///
+  /// In en, this message translates to:
+  /// **'Stack brackets ({count})'**
+  String filterStackBracketsCount(int count);
+
+  /// Grouping filter checkbox to hide the JPEG half of RAW+JPEG pairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide JPEG ({count})'**
+  String filterHideJpegCount(int count);
+
+  /// Radio option in Grouping filter menu to show all file types.
+  ///
+  /// In en, this message translates to:
+  /// **'All file types'**
+  String get filterAllFileTypes;
+
+  /// Radio option in Grouping filter menu to show only RAW files.
+  ///
+  /// In en, this message translates to:
+  /// **'RAW only ({count})'**
+  String filterRawOnlyCount(int count);
+
+  /// Radio option in Grouping filter menu to show only JPEG files.
+  ///
+  /// In en, this message translates to:
+  /// **'JPEG only ({count})'**
+  String filterJpegOnlyCount(int count);
+
+  /// Placeholder text in the filter bar's live filename search box.
+  ///
+  /// In en, this message translates to:
+  /// **'Search filename…'**
+  String get filterSearchHint;
+
+  /// Tooltip on a star threshold toggle in the filter bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating ≥ {star}'**
+  String filterRatingAtLeastTooltip(int star);
+
+  /// Tooltip on an active colour filter dot in the filter bar.
+  ///
+  /// In en, this message translates to:
+  /// **'{color} label — showing only these'**
+  String filterColorActiveTooltip(String color);
+
+  /// Tooltip on an inactive colour filter dot in the filter bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter: {color} label'**
+  String filterColorInactiveTooltip(String color);
+
+  /// Tooltip on the filter presets menu button in the filter bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter presets'**
+  String get filterPresetsTooltip;
+
+  /// Menu item to save the active filter as a preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Save current filter…'**
+  String get filterSaveCurrent;
+
+  /// Dialog title when saving a filter preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Save filter preset'**
+  String get filterSavePresetTitle;
+
+  /// Text field placeholder for naming a preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset name'**
+  String get filterPresetNameHint;
+
+  /// Header title of the metadata inspector side panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get inspectorTitle;
+
+  /// Tooltip on the close chevron of the inspector panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide inspector (I)'**
+  String get inspectorHideTooltip;
+
+  /// Section heading in the inspector panel.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks'**
+  String get inspectorSectionMarks;
+
+  /// Placeholder in the inspector when a photo has no rating, flag, or colour label.
+  ///
+  /// In en, this message translates to:
+  /// **'No marks'**
+  String get inspectorNoMarks;
+
+  /// Section heading in the inspector panel for IPTC metadata.
+  ///
+  /// In en, this message translates to:
+  /// **'IPTC'**
+  String get inspectorSectionIptc;
+
+  /// Placeholder in the inspector when all IPTC fields are empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No caption or credit'**
+  String get inspectorNoCaptionOrCredit;
+
+  /// Tooltip on the + Add field button in the inspector.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a metadata field'**
+  String get inspectorAddFieldTooltip;
+
+  /// Button in the inspector to add an inline IPTC field.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add field'**
+  String get inspectorAddFieldButton;
+
+  /// Structured IPTC table heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Locations shown'**
+  String get inspectorTableLocationsShown;
+
+  /// Structured IPTC table heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Artwork or object'**
+  String get inspectorTableArtwork;
+
+  /// Structured IPTC table heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Image creators'**
+  String get inspectorTableImageCreators;
+
+  /// Structured IPTC table heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Copyright owners'**
+  String get inspectorTableCopyrightOwners;
+
+  /// Structured IPTC table heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Licensors'**
+  String get inspectorTableLicensors;
+
+  /// Structured IPTC table heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Registry entries'**
+  String get inspectorTableRegistryEntries;
+
+  /// Section heading in the inspector panel for camera EXIF.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get inspectorSectionCamera;
+
+  /// EXIF row label in the inspector.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get inspectorFieldCamera;
+
+  /// EXIF row label in the inspector.
+  ///
+  /// In en, this message translates to:
+  /// **'Lens'**
+  String get inspectorFieldLens;
+
+  /// EXIF row label for shutter speed in the inspector.
+  ///
+  /// In en, this message translates to:
+  /// **'Exposure'**
+  String get inspectorFieldExposure;
+
+  /// EXIF row label in the inspector.
+  ///
+  /// In en, this message translates to:
+  /// **'Aperture'**
+  String get inspectorFieldAperture;
+
+  /// EXIF row label in the inspector.
+  ///
+  /// In en, this message translates to:
+  /// **'ISO'**
+  String get inspectorFieldIso;
+
+  /// EXIF row label in the inspector.
+  ///
+  /// In en, this message translates to:
+  /// **'Focal length'**
+  String get inspectorFieldFocalLength;
+
+  /// EXIF row label for exposure compensation in the inspector.
+  ///
+  /// In en, this message translates to:
+  /// **'Exp. comp.'**
+  String get inspectorFieldExpComp;
+
+  /// Section heading in the inspector panel for image dimensions and capture time.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get inspectorSectionImage;
+
+  /// Image row label for pixel dimensions in the inspector.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimensions'**
+  String get inspectorFieldDimensions;
+
+  /// Image row label for megapixel count in the inspector.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolution'**
+  String get inspectorFieldResolution;
+
+  /// Image row label in the inspector.
+  ///
+  /// In en, this message translates to:
+  /// **'Orientation'**
+  String get inspectorFieldOrientation;
+
+  /// Image row label in the inspector.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get inspectorFieldCrop;
+
+  /// Crop value in the inspector showing Lightroom/Camera Raw crop dimensions and angle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cropped (LR) · {details}'**
+  String inspectorCroppedLr(String details);
+
+  /// Image row label for capture timestamp in the inspector.
+  ///
+  /// In en, this message translates to:
+  /// **'Captured'**
+  String get inspectorFieldCaptured;
+
+  /// Empty state inside the inspector when no photo is focused.
+  ///
+  /// In en, this message translates to:
+  /// **'No photo selected'**
+  String get inspectorNoPhotoSelected;
+
+  /// EXIF orientation 1 label.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get orientationNormal;
+
+  /// EXIF orientation 2 label.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirrored'**
+  String get orientationMirrored;
+
+  /// EXIF orientation 3 label.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotated 180°'**
+  String get orientationRotated180;
+
+  /// EXIF orientation 4 label.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirrored, 180°'**
+  String get orientationMirrored180;
+
+  /// EXIF orientation 5 label.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirrored, 90° CCW'**
+  String get orientationMirrored90Ccw;
+
+  /// EXIF orientation 6 label.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotated 90° CW'**
+  String get orientationRotated90Cw;
+
+  /// EXIF orientation 7 label.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirrored, 90° CW'**
+  String get orientationMirrored90Cw;
+
+  /// EXIF orientation 8 label.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotated 90° CCW'**
+  String get orientationRotated90Ccw;
+
+  /// IPTC editor and template section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get iptcGroupDescription;
+
+  /// IPTC editor and template section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get iptcGroupLocation;
+
+  /// IPTC editor and template section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit & rights'**
+  String get iptcGroupCredit;
+
+  /// IPTC editor and template section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get iptcGroupStatus;
+
+  /// IPTC editor and template section title.
+  ///
+  /// In en, this message translates to:
+  /// **'Models & releases'**
+  String get iptcGroupReleases;
+
+  /// IPTC editor and template section title.
+  ///
+  /// In en, this message translates to:
+  /// **'AI & provenance'**
+  String get iptcGroupAi;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Caption'**
+  String get iptcFieldCaption;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Headline'**
+  String get iptcFieldHeadline;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Date created'**
+  String get iptcFieldDateCreated;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Title / Slug'**
+  String get iptcFieldTitle;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Alt text'**
+  String get iptcFieldAltText;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Media topics'**
+  String get iptcFieldSubjectCodes;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Description writers'**
+  String get iptcFieldDescriptionWriters;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Persons shown'**
+  String get iptcFieldPersonsShown;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured org'**
+  String get iptcFieldFeaturedOrgName;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured org code'**
+  String get iptcFieldFeaturedOrgCode;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Intellectual genre'**
+  String get iptcFieldIntellectualGenre;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'IPTC scene'**
+  String get iptcFieldIptcScene;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get iptcFieldEvent;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Sublocation'**
+  String get iptcFieldLocation;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get iptcFieldCity;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'State / Province'**
+  String get iptcFieldState;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get iptcFieldCountry;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'ISO code'**
+  String get iptcFieldCountryCode;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'World region'**
+  String get iptcFieldWorldRegion;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Location ID'**
+  String get iptcFieldLocationId;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Creator'**
+  String get iptcFieldCreator;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Job title'**
+  String get iptcFieldAuthorTitle;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Creator email'**
+  String get iptcFieldCreatorEmail;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Creator website'**
+  String get iptcFieldCreatorWebsite;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Creator address'**
+  String get iptcFieldCreatorAddress;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Creator city'**
+  String get iptcFieldCreatorCity;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Creator state/region'**
+  String get iptcFieldCreatorRegion;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Creator postcode'**
+  String get iptcFieldCreatorPostalCode;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Creator country'**
+  String get iptcFieldCreatorCountry;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Creator phone'**
+  String get iptcFieldCreatorPhone;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get iptcFieldCredit;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get iptcFieldSource;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Copyright'**
+  String get iptcFieldCopyright;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Copyright status'**
+  String get iptcFieldCopyrightStatus;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage terms'**
+  String get iptcFieldUsageTerms;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Rights URL'**
+  String get iptcFieldWebStatement;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get iptcFieldInstructions;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Job ID / Transmission'**
+  String get iptcFieldJobId;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Image supplier'**
+  String get iptcFieldImageSupplierName;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier ID'**
+  String get iptcFieldImageSupplierId;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier image ID'**
+  String get iptcFieldImageSupplierImageId;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get iptcFieldCategory;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplemental categories'**
+  String get iptcFieldSupplementalCategories;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Urgency'**
+  String get iptcFieldUrgency;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit status'**
+  String get iptcFieldEditStatus;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Image GUID'**
+  String get iptcFieldDigImageGuid;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Model release'**
+  String get iptcFieldModelReleaseStatus;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Model release IDs'**
+  String get iptcFieldModelReleaseIds;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Property release'**
+  String get iptcFieldPropertyReleaseStatus;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Property release IDs'**
+  String get iptcFieldPropertyReleaseIds;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional model info'**
+  String get iptcFieldAdditionalModelInfo;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Model age'**
+  String get iptcFieldModelAge;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Minor model age disclosure'**
+  String get iptcFieldMinorModelAgeDisclosure;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'Source type'**
+  String get iptcFieldDigitalSourceType;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'AI system'**
+  String get iptcFieldAiSystemUsed;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'AI system version'**
+  String get iptcFieldAiSystemVersion;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'AI prompt'**
+  String get iptcFieldAiPromptInfo;
+
+  /// IPTC field label.
+  ///
+  /// In en, this message translates to:
+  /// **'AI prompt writer'**
+  String get iptcFieldAiPromptWriter;
+
+  /// Free disk space line shown under a destination folder in the Import dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} free on {mountPoint}'**
+  String freeSpaceOnMount(String size, String mountPoint);
+
+  /// Title of the Import photos (card ingest) dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Import photos'**
+  String get ingestTitle;
+
+  /// Error in Import dialog when pending XMP writes did not drain in time.
+  ///
+  /// In en, this message translates to:
+  /// **'Still saving marks. Retry when syncing finishes.'**
+  String get ingestStillSavingMarks;
+
+  /// Card heading in the Import dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get ingestSectionSource;
+
+  /// Card heading in the Import and Export dialogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get ingestSectionDestination;
+
+  /// Card heading in the Import and Export dialogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Naming'**
+  String get ingestSectionNaming;
+
+  /// Checkbox label in Import dialog to import only picked photos from the active tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Only import picks'**
+  String get ingestOnlyImportPicks;
+
+  /// Trailing count next to Only import picks when the Picks filter is active.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} from the filtered grid'**
+  String ingestPicksFromFilteredGrid(int count);
+
+  /// Trailing count next to Only import picks when the Picks filter is not active.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} from the open folder'**
+  String ingestPicksFromOpenFolder(int count);
+
+  /// Checkbox label in Import dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Include JPEGs'**
+  String get ingestIncludeJpegs;
+
+  /// Tooltip on the Include JPEGs checkbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncheck to import RAW files only'**
+  String get ingestIncludeJpegsTooltip;
+
+  /// Checkbox label in Import dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Include videos'**
+  String get ingestIncludeVideos;
+
+  /// Tooltip on the Include videos checkbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos are copied alongside the photos'**
+  String get ingestIncludeVideosTooltip;
+
+  /// Placeholder text for the primary destination in the Import dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where the photos are copied…'**
+  String get ingestDestHint;
+
+  /// Checkbox label in Import dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify each copy by checksum (recommended)'**
+  String get ingestVerifyChecksum;
+
+  /// Checkbox label in Import dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Also copy to a backup destination (always verified)'**
+  String get ingestBackupCheckbox;
+
+  /// Placeholder text for the backup destination in the Import dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose backup…'**
+  String get ingestBackupHint;
+
+  /// Dropdown entry for a detected camera card volume.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}  •  card'**
+  String ingestCardEntry(String name);
+
+  /// Dropdown placeholder in the Import dialog's Source card.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a card or folder'**
+  String get ingestSelectCardOrFolderHint;
+
+  /// Header above the capture-date chips in the Import dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Days on this card — {included} of {total} included'**
+  String ingestDaysHeader(int included, int total);
+
+  /// Quick button to keep only the most recent capture date in Import.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest day'**
+  String get ingestNewestDay;
+
+  /// Quick button to include all capture dates in Import.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get ingestDaysAll;
+
+  /// Quick button to exclude all capture dates in Import.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get ingestDaysNone;
+
+  /// Short month and day label on a capture-date chip in Import (e.g. 'Jul 2' in English, '2. Jul.' in German, '2 juil.' in French).
+  ///
+  /// In en, this message translates to:
+  /// **'{month, select, 1{Jan {day}} 2{Feb {day}} 3{Mar {day}} 4{Apr {day}} 5{May {day}} 6{Jun {day}} 7{Jul {day}} 8{Aug {day}} 9{Sep {day}} 10{Oct {day}} 11{Nov {day}} other{Dec {day}}}'**
+  String ingestMonthDay(String month, int day);
+
+  /// Date chip label for today's photos in Import.
+  ///
+  /// In en, this message translates to:
+  /// **'Today · {date}'**
+  String ingestDayToday(String date);
+
+  /// Date chip label for yesterday's photos in Import.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday · {date}'**
+  String ingestDayYesterday(String date);
+
+  /// Notice when the user picks a non-card drive root in Import.
+  ///
+  /// In en, this message translates to:
+  /// **'That looks like a whole drive. Choose a folder on it with Browse… (or insert a camera card) to scan.'**
+  String get ingestWholeDriveNotice;
+
+  /// Status line while scanning the import source.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning…'**
+  String get ingestScanning;
+
+  /// Error shown when scanning the import source fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t scan this source: {error}'**
+  String ingestScanError(String error);
+
+  /// Hint when no import source is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a card or folder to scan.'**
+  String get ingestSelectSourceToScan;
+
+  /// Message when Only import picks matches zero files on the selected card.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching picks on this source. Turn off “Only import picks” to include other files.'**
+  String get ingestNoMatchingPicks;
+
+  /// Message when day/type filters exclude every file on the card.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is filtered out — re-include a day or file type.'**
+  String get ingestAllFilteredOut;
+
+  /// Message when the selected import source contains no supported files.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos found in the source.'**
+  String get ingestNoPhotosFound;
+
+  /// Warning in Import dialog when some files or subfolders on the source could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item on the source couldn\'t be read and won\'t be imported. Don\'t format the card until you\'ve checked it.} other{{count} items on the source couldn\'t be read and won\'t be imported. Don\'t format the card until you\'ve checked it.}}'**
+  String ingestUnreadableWarning(int count);
+
+  /// Overflow line after listing up to 5 unreadable paths in Import.
+  ///
+  /// In en, this message translates to:
+  /// **'• …and {count} more'**
+  String ingestAndMoreBullet(int count);
+
+  /// Progress text while checking destination drives and free space.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking destinations…'**
+  String get ingestCheckingDestinations;
+
+  /// Live copy progress line in the Import dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying {done} / {total}  ·  {speed}  —  {fileName}'**
+  String ingestCopyingProgress(
+    int done,
+    int total,
+    String speed,
+    String fileName,
+  );
+
+  /// Summary heading when an import was cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Import cancelled'**
+  String get ingestSummaryCancelled;
+
+  /// Summary heading when an import succeeded cleanly.
+  ///
+  /// In en, this message translates to:
+  /// **'Import complete'**
+  String get ingestSummaryComplete;
+
+  /// Summary heading when an import had conflicts, failures, or unreadable items.
+  ///
+  /// In en, this message translates to:
+  /// **'Import finished with issues'**
+  String get ingestSummaryWithIssues;
+
+  /// Summary row label when copies were verified by checksum.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied & verified'**
+  String get ingestStatCopiedVerified;
+
+  /// Summary row label when primary verify was off but a verified backup was written.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied (only the backup verified)'**
+  String get ingestStatCopiedBackupOnly;
+
+  /// Summary row label when verification was turned off.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied (not verified)'**
+  String get ingestStatCopiedNotVerified;
+
+  /// Summary row label for identical files already at the destination.
+  ///
+  /// In en, this message translates to:
+  /// **'Already present (skipped)'**
+  String get ingestStatSkipped;
+
+  /// Summary row label when Only import picks excluded other files.
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded by filters'**
+  String get ingestStatExcludedByFilters;
+
+  /// Summary row label for files not started before cancellation.
+  ///
+  /// In en, this message translates to:
+  /// **'Not copied (cancelled)'**
+  String get ingestStatNotCopiedCancelled;
+
+  /// Summary row label for filename conflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicts (kept existing)'**
+  String get ingestStatConflicts;
+
+  /// Summary row label for recently modified source files held back.
+  ///
+  /// In en, this message translates to:
+  /// **'Still being written (import again)'**
+  String get ingestStatStillBeingWritten;
+
+  /// Summary row label for failed file copies.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get ingestStatFailed;
+
+  /// Summary row label for unreadable items on the source card.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read on the source'**
+  String get ingestStatUnreadable;
+
+  /// Warning in the import summary when the source had unreadable entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of the source couldn\'t be read, so its files weren\'t imported. Don\'t format the card until you\'ve checked it.'**
+  String get ingestSummaryUnreadableWarning;
+
+  /// Button at the end of an import to open the imported folder in the cull grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in library'**
+  String get ingestOpenInLibrary;
+
+  /// Cancel button text while waiting for in-flight copies to finish.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelling…'**
+  String get ingestCancelling;
+
+  /// Primary button text while an import is running.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing…'**
+  String get ingestImporting;
+
+  /// Primary button text in the Import dialog once a plan is ready.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Import 1 photo} other{Import {count} photos}}'**
+  String ingestImportPhotosButton(int count);
+
+  /// Footer hint explaining why Import is disabled when no source is picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a source above'**
+  String get ingestFooterSelectSource;
+
+  /// Footer hint explaining why Import is disabled when no destination is picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a destination to import'**
+  String get ingestFooterChooseDest;
+
+  /// Footer hint explaining why Import is disabled when backup is checked without a folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the backup destination'**
+  String get ingestFooterChooseBackup;
+
+  /// Running total in the Import dialog footer.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo · {size}} other{{count} photos · {size}}}'**
+  String ingestFooterPlanSummary(int count, String size);
+
+  /// Long-edge size dropdown option keeping the original resolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get exportSizeOriginal;
+
+  /// Long-edge size dropdown option revealing a custom pixel field.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom…'**
+  String get exportSizeCustom;
+
+  /// Dialog title of the Export dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Export 1 photo} other{Export {count} photos}}'**
+  String exportTitle(int count);
+
+  /// Destination dropdown option for local export (no upload server).
+  ///
+  /// In en, this message translates to:
+  /// **'Local folder'**
+  String get exportLocalFolder;
+
+  /// Destination dropdown option for uploading to a configured delivery server.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload to {server} ({protocol})'**
+  String exportUploadToServer(String server, String protocol);
+
+  /// Checkbox label when exporting to a delivery server.
+  ///
+  /// In en, this message translates to:
+  /// **'Also keep a local copy'**
+  String get exportKeepLocalCopy;
+
+  /// Local destination mode: write all exports into one chosen folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Into one folder'**
+  String get exportIntoOneFolder;
+
+  /// Local destination mode: write each export beside its source photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Same folder as originals'**
+  String get exportSameFolderAsOriginals;
+
+  /// Field label for the per-source subfolder name.
+  ///
+  /// In en, this message translates to:
+  /// **'Subfolder'**
+  String get exportSubfolderLabel;
+
+  /// Placeholder text for the subfolder input in Export.
+  ///
+  /// In en, this message translates to:
+  /// **'Exports (blank = alongside)'**
+  String get exportSubfolderHint;
+
+  /// Placeholder when no destination folder is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a folder…'**
+  String get exportChooseFolderHint;
+
+  /// Checkbox label in Export and Transfer dialogs.
+  ///
+  /// In en, this message translates to:
+  /// **'Open folder when done'**
+  String get exportOpenFolderWhenDone;
+
+  /// Card heading in the Export dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Size & quality'**
+  String get exportSectionSizeQuality;
+
+  /// Field label for the output image long-edge size.
+  ///
+  /// In en, this message translates to:
+  /// **'Long edge'**
+  String get exportLongEdgeLabel;
+
+  /// Field label for the output compression quality slider.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality'**
+  String get exportQualityLabel;
+
+  /// Field label for the output image format dropdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get exportFormatLabel;
+
+  /// Checkbox label in the Export dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharpen after resize'**
+  String get exportSharpenAfterResize;
+
+  /// Checkbox label before the max MB input in the Export dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit file size to'**
+  String get exportLimitFileSize;
+
+  /// Card heading for the live output filename preview in the Export dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get exportSectionOutput;
+
+  /// Live example output filename line in the Export dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g.  {preview}'**
+  String exportOutputExample(String preview);
+
+  /// Caveat note in the Export dialog's Output card.
+  ///
+  /// In en, this message translates to:
+  /// **'Embedded-preview export — the in-camera look (great for proofs/web), not a Capture One / Lightroom render.'**
+  String get exportEmbeddedPreviewNote;
+
+  /// Primary confirm button in the Export dialog for local export.
+  ///
+  /// In en, this message translates to:
+  /// **'Export {count}'**
+  String exportSubmitButton(int count);
+
+  /// Primary confirm button in the Export dialog when uploading to a delivery server.
+  ///
+  /// In en, this message translates to:
+  /// **'Export & upload {count}'**
+  String exportSubmitUploadButton(int count);
+
+  /// Dialog title of the in-place Rename dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Rename 1 photo} other{Rename {count} photos}}'**
+  String renameTitle(int count);
+
+  /// Placeholder text for the job name field in the Rename dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Job name (the Job-name element)'**
+  String get renameJobNameHint;
+
+  /// Section heading above the old -> new filename preview in the Rename dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get renameSectionPreview;
+
+  /// Overflow note below the first 4 preview rows in the Rename dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'…and {count} more'**
+  String renameAndMore(int count);
+
+  /// Explanatory note at the bottom of the Rename dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Renames the files in place (with their .xmp sidecars). Name clashes get a _2, _3… suffix.'**
+  String get renameInPlaceNote;
+
+  /// Primary confirm button in the Rename dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename {count}'**
+  String renameSubmitButton(int count);
+
+  /// Disclosure toggle in NameBuilder when folder pattern is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Customise filename & folders'**
+  String get nameBuilderCustomiseFilenameFolders;
+
+  /// Disclosure toggle in NameBuilder when only filename pattern is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Customise filename'**
+  String get nameBuilderCustomiseFilename;
+
+  /// Row label for the filename pattern field in NameBuilder.
+  ///
+  /// In en, this message translates to:
+  /// **'Filename'**
+  String get nameBuilderFilenameLabel;
+
+  /// Placeholder in the filename pattern field.
+  ///
+  /// In en, this message translates to:
+  /// **'Type here, or insert elements below…'**
+  String get nameBuilderFilenameHint;
+
+  /// Row label for the folder pattern field in NameBuilder.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder'**
+  String get nameBuilderFolderLabel;
+
+  /// Placeholder in the folder pattern field.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional sub-folders, e.g. {example}'**
+  String nameBuilderFolderHint(String example);
+
+  /// Section heading above the insertable naming elements palette.
+  ///
+  /// In en, this message translates to:
+  /// **'Elements'**
+  String get nameBuilderSectionElements;
+
+  /// Row label for the shoot/job name input in NameBuilder.
+  ///
+  /// In en, this message translates to:
+  /// **'Job name'**
+  String get nameBuilderJobNameLabel;
+
+  /// Placeholder for the job name input in NameBuilder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Wedding-Anna (used by the Job-name element)'**
+  String get nameBuilderJobNameHint;
+
+  /// Dropdown placeholder when the current naming pattern does not match a saved preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get nameBuilderCustomPreset;
+
+  /// Tooltip on the naming preset menu button.
+  ///
+  /// In en, this message translates to:
+  /// **'Preset actions'**
+  String get nameBuilderPresetActionsTooltip;
+
+  /// Menu item to save the current naming pattern as a preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as new preset…'**
+  String get nameBuilderSaveAsNewPreset;
+
+  /// Menu item to delete a user-saved naming preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \'{name}\''**
+  String nameBuilderDeletePreset(String name);
+
+  /// Row label for the live filename example in NameBuilder.
+  ///
+  /// In en, this message translates to:
+  /// **'Example'**
+  String get nameBuilderExampleLabel;
+
+  /// Element palette group heading in NameBuilder.
+  ///
+  /// In en, this message translates to:
+  /// **'Job'**
+  String get nameBuilderGroupJob;
+
+  /// Element palette group heading in NameBuilder.
+  ///
+  /// In en, this message translates to:
+  /// **'Date & time'**
+  String get nameBuilderGroupDateTime;
+
+  /// Element palette group heading in NameBuilder.
+  ///
+  /// In en, this message translates to:
+  /// **'File'**
+  String get nameBuilderGroupFile;
+
+  /// Counter width menu item in NameBuilder.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 digit} other{{count} digits}}'**
+  String nameBuilderDigitsCount(int count);
+
+  /// Dialog title when saving a naming preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Save naming preset'**
+  String get nameBuilderSavePresetTitle;
+
+  /// Display name for the built-in Keep filenames naming preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep filenames'**
+  String get namePresetKeepFilenames;
+
+  /// Display name for the built-in Year / date_shoot / name naming preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Year / date_shoot / name'**
+  String get namePresetYearDateShoot;
+
+  /// Display name for the built-in Year / month / name naming preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Year / month / name'**
+  String get namePresetYearMonth;
+
+  /// Display name for the built-in Timestamped naming preset.
+  ///
+  /// In en, this message translates to:
+  /// **'Timestamped'**
+  String get namePresetTimestamped;
 }
 
 class _AppLocalizationsDelegate

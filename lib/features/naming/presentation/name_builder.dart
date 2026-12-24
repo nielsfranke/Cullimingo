@@ -2,6 +2,8 @@ import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/core/naming/rename_template.dart';
 import 'package:cullimingo/features/naming/domain/name_element.dart';
 import 'package:cullimingo/features/naming/domain/name_preset.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
 import 'package:flutter/material.dart';
 
@@ -219,6 +221,7 @@ class _NameBuilderState extends State<NameBuilder> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -232,32 +235,32 @@ class _NameBuilderState extends State<NameBuilder> {
         const SizedBox(height: AppSpacing.xs),
         DialogDisclosure(
           label: widget.showFolder
-              ? 'Customise filename & folders'
-              : 'Customise filename',
+              ? l10n.nameBuilderCustomiseFilenameFolders
+              : l10n.nameBuilderCustomiseFilename,
           open: _customiseOpen,
           onToggle: () => setState(() => _customiseOpen = !_customiseOpen),
         ),
         if (_customiseOpen) ...[
           const SizedBox(height: AppSpacing.xs),
           _fieldRow(
-            'Filename',
+            l10n.nameBuilderFilenameLabel,
             _fileCtrl,
             _fileFocus,
             _Field.file,
-            'Type here, or insert elements below…',
+            l10n.nameBuilderFilenameHint,
           ),
           if (widget.showFolder) ...[
             const SizedBox(height: AppSpacing.xs),
             _fieldRow(
-              'Folder',
+              l10n.nameBuilderFolderLabel,
               _folderCtrl,
               _folderFocus,
               _Field.folder,
-              'Optional sub-folders, e.g. {YYYY}/{MM}',
+              l10n.nameBuilderFolderHint('{YYYY}/{MM}'),
             ),
           ],
           const SizedBox(height: AppSpacing.md),
-          const DialogSection('Elements'),
+          DialogSection(l10n.nameBuilderSectionElements),
           _palette(),
         ],
       ],
@@ -267,54 +270,67 @@ class _NameBuilderState extends State<NameBuilder> {
   /// The Job-name input, aligned with the Filename/Folder/Example rows. Shown
   /// right under the preset picker: it's the one thing a user types on a
   /// routine import, so it must not hide below the pattern editor.
-  Widget _shootRow() => Row(
-    children: [
-      const SizedBox(
-        width: 64,
-        child: Text(
-          'Job name',
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+  Widget _shootRow() {
+    final l10n = context.l10n;
+    return Row(
+      children: [
+        SizedBox(
+          width: 64,
+          child: Text(
+            l10n.nameBuilderJobNameLabel,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+            ),
+          ),
         ),
-      ),
-      Expanded(
-        child: TextField(
-          controller: widget.shootController,
-          onChanged: widget.onShootChanged,
-          decoration: dialogInputDecoration(
-            'e.g. Wedding-Anna (used by the Job-name element)',
-          ).copyWith(isDense: true),
-          style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
+        Expanded(
+          child: TextField(
+            controller: widget.shootController,
+            onChanged: widget.onShootChanged,
+            decoration: dialogInputDecoration(
+              l10n.nameBuilderJobNameHint,
+            ).copyWith(isDense: true),
+            style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
+          ),
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 
-  Widget _presetRow() => Row(
-    children: [
-      Expanded(
-        child: DialogDropdown<String>(
-          value: _selectedName,
-          hint: 'Custom',
-          items: [
-            for (final p in _presets)
-              DropdownMenuItem(value: p.name, child: Text(p.name)),
-          ],
-          onChanged: (name) {
-            final preset = _presets.where((p) => p.name == name).firstOrNull;
-            if (preset != null) _selectPreset(preset);
-          },
+  Widget _presetRow() {
+    final l10n = context.l10n;
+    return Row(
+      children: [
+        Expanded(
+          child: DialogDropdown<String>(
+            value: _selectedName,
+            hint: l10n.nameBuilderCustomPreset,
+            items: [
+              for (final p in _presets)
+                DropdownMenuItem(
+                  value: p.name,
+                  child: Text(p.localizedDisplayName(l10n)),
+                ),
+            ],
+            onChanged: (name) {
+              final preset = _presets.where((p) => p.name == name).firstOrNull;
+              if (preset != null) _selectPreset(preset);
+            },
+          ),
         ),
-      ),
-      const SizedBox(width: AppSpacing.sm),
-      _presetMenu(),
-    ],
-  );
+        const SizedBox(width: AppSpacing.sm),
+        _presetMenu(),
+      ],
+    );
+  }
 
   Widget _presetMenu() {
+    final l10n = context.l10n;
     final selected = _presets.where((p) => p.name == _selectedName).firstOrNull;
     final canDelete = selected != null && !selected.builtIn;
     return PopupMenuButton<String>(
-      tooltip: 'Preset actions',
+      tooltip: l10n.nameBuilderPresetActionsTooltip,
       popUpAnimationStyle: kMenuAnimationStyle,
       color: AppColors.surfaceElevated,
       icon: const Icon(
@@ -322,15 +338,15 @@ class _NameBuilderState extends State<NameBuilder> {
         size: 18,
         color: AppColors.textSecondary,
       ),
-      itemBuilder: (_) => [
-        const PopupMenuItem(
+      itemBuilder: (context) => [
+        PopupMenuItem(
           value: 'saveAs',
-          child: Text('Save as new preset…'),
+          child: Text(context.l10n.nameBuilderSaveAsNewPreset),
         ),
         if (canDelete)
           PopupMenuItem(
             value: 'delete',
-            child: Text("Delete '${selected.name}'"),
+            child: Text(context.l10n.nameBuilderDeletePreset(selected.name)),
           ),
       ],
       onSelected: (action) async {
@@ -393,11 +409,11 @@ class _NameBuilderState extends State<NameBuilder> {
   Widget _exampleLine() => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const SizedBox(
+      SizedBox(
         width: 64,
         child: Text(
-          'Example',
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          context.l10n.nameBuilderExampleLabel,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
         ),
       ),
       Expanded(
@@ -413,36 +429,39 @@ class _NameBuilderState extends State<NameBuilder> {
     ],
   );
 
-  Widget _palette() => Wrap(
-    spacing: AppSpacing.lg,
-    runSpacing: AppSpacing.sm,
-    children: [
-      for (final group in paletteGroups)
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-              child: Text(
-                group.title,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.4,
+  Widget _palette() {
+    final l10n = context.l10n;
+    return Wrap(
+      spacing: AppSpacing.lg,
+      runSpacing: AppSpacing.sm,
+      children: [
+        for (final group in paletteGroups)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: Text(
+                  localizedNameGroupTitle(l10n, group.title),
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
+                  ),
                 ),
               ),
-            ),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: [for (final el in group.elements) _element(el)],
-            ),
-          ],
-        ),
-    ],
-  );
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [for (final el in group.elements) _element(el)],
+              ),
+            ],
+          ),
+      ],
+    );
+  }
 
   Widget _element(NameElement el) {
     switch (el.option) {
@@ -453,7 +472,7 @@ class _NameBuilderState extends State<NameBuilder> {
             for (final w in counterWidths)
               PopupMenuItem(
                 value: w,
-                child: Text('$w digit${w == 1 ? '' : 's'}'),
+                child: Text(context.l10n.nameBuilderDigitsCount(w)),
               ),
           ],
           onSelected: (w) => _insert('seq:$w'),
@@ -504,21 +523,21 @@ class _NameBuilderState extends State<NameBuilder> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surface,
-        title: const Text('Save naming preset'),
+        title: Text(ctx.l10n.nameBuilderSavePresetTitle),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: dialogInputDecoration('Preset name'),
+          decoration: dialogInputDecoration(ctx.l10n.filterPresetNameHint),
           onSubmitted: (v) => Navigator.of(ctx).pop(v),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: Text(ctx.l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(controller.text),
-            child: const Text('Save'),
+            child: Text(ctx.l10n.commonSave),
           ),
         ],
       ),

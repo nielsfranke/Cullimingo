@@ -6,6 +6,7 @@ import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/features/naming/data/rename_service.dart';
 import 'package:cullimingo/features/naming/domain/name_preset.dart';
 import 'package:cullimingo/features/naming/presentation/name_builder.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
@@ -137,9 +138,10 @@ class _RenameDialogState extends State<_RenameDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final count = widget.sources.length;
     return AlertDialog(
-      title: Text('Rename $count photo${count == 1 ? '' : 's'}'),
+      title: Text(l10n.renameTitle(count)),
       content: SizedBox(
         width: 460,
         child: SingleChildScrollView(
@@ -159,9 +161,7 @@ class _RenameDialogState extends State<_RenameDialog> {
               const SizedBox(height: AppSpacing.sm),
               TextField(
                 controller: _shoot,
-                decoration: dialogInputDecoration(
-                  'Job name (the Job-name element)',
-                ),
+                decoration: dialogInputDecoration(l10n.renameJobNameHint),
                 style: const TextStyle(
                   color: AppColors.textPrimary,
                   fontSize: 14,
@@ -169,7 +169,7 @@ class _RenameDialogState extends State<_RenameDialog> {
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: AppSpacing.lg),
-              const DialogSection('Preview'),
+              DialogSection(l10n.renameSectionPreview),
               for (final row in _preview)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 1),
@@ -207,7 +207,7 @@ class _RenameDialogState extends State<_RenameDialog> {
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.xs),
                   child: Text(
-                    '…and ${widget.sources.length - 4} more',
+                    l10n.renameAndMore(widget.sources.length - 4),
                     style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11,
@@ -215,10 +215,12 @@ class _RenameDialogState extends State<_RenameDialog> {
                   ),
                 ),
               const SizedBox(height: AppSpacing.xs),
-              const Text(
-                'Renames the files in place (with their .xmp sidecars). '
-                'Name clashes get a _2, _3… suffix.',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+              Text(
+                l10n.renameInPlaceNote,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 11,
+                ),
               ),
             ],
           ),
@@ -227,11 +229,11 @@ class _RenameDialogState extends State<_RenameDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n.commonCancel),
         ),
         FilledButton(
           onPressed: _submit,
-          child: Text('Rename ${widget.sources.length}'),
+          child: Text(l10n.renameSubmitButton(widget.sources.length)),
         ),
       ],
     );
