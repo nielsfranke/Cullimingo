@@ -2980,4 +2980,782 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get namePresetTimestamped => 'Timestamped';
+
+  @override
+  String sendToTooltip(String editor, String shortcut) {
+    return 'Send the selection to $editor ($shortcut)';
+  }
+
+  @override
+  String sendToEditorLabel(String editor) {
+    return 'Send to $editor';
+  }
+
+  @override
+  String get sendToAnotherEditorTooltip => 'Send to another editor';
+
+  @override
+  String transferMoveTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move $count photos',
+      one: 'Move 1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String transferCopyTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Copy $count photos',
+      one: 'Copy 1 photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get transferDestinationSection => 'Destination';
+
+  @override
+  String get transferChooseFolderHint => 'Choose a folder…';
+
+  @override
+  String get transferSubfolderHint => 'Subfolder (optional, e.g. selects)';
+
+  @override
+  String get transferIncludeSidecars => 'Include XMP sidecars';
+
+  @override
+  String get transferOpenFolderWhenDone => 'Open folder when done';
+
+  @override
+  String get transferMoveHelp =>
+      'Move copies the originals to the destination and removes them from their current folder — only after each copy is verified.';
+
+  @override
+  String get transferCopyHelp =>
+      'Copy duplicates the originals; the files stay where they are.';
+
+  @override
+  String transferMoveButton(int count) {
+    return 'Move $count';
+  }
+
+  @override
+  String transferCopyButton(int count) {
+    return 'Copy $count';
+  }
+
+  @override
+  String get csDialogTitle => 'ContactSheet';
+
+  @override
+  String get csModeSend => 'Send';
+
+  @override
+  String get csPullMarksButton => 'Pull marks';
+
+  @override
+  String csSendAllButton(int count) {
+    return 'Send all $count';
+  }
+
+  @override
+  String csSendCountButton(int count) {
+    return 'Send $count';
+  }
+
+  @override
+  String get csSectionServer => 'Server';
+
+  @override
+  String get csChangeButton => 'Change';
+
+  @override
+  String get csServerUrlHint => 'https://contactsheet.example.com';
+
+  @override
+  String get csAccessTokenHint => 'Access token (cs_pat_…)';
+
+  @override
+  String csNothingSelectedWarning(int count) {
+    return 'Nothing is selected — this sends all $count visible photos. Select photos first to send only those.';
+  }
+
+  @override
+  String get csSectionGallery => 'Gallery';
+
+  @override
+  String get csPickGallery => 'Pick gallery';
+
+  @override
+  String get csNewShoot => 'New shoot';
+
+  @override
+  String get csLoadingGalleries => 'Loading galleries…';
+
+  @override
+  String get csLoadGalleriesForShootHint =>
+      'Load the galleries to choose where the shoot goes.';
+
+  @override
+  String get csLoadButton => 'Load';
+
+  @override
+  String get csJobParentLabel => 'Parent';
+
+  @override
+  String get csTopLevel => '(Top level)';
+
+  @override
+  String get csJobYearLabel => 'Year';
+
+  @override
+  String get csJobShootLabel => 'Shoot';
+
+  @override
+  String get csJobShootHint => 'e.g. Smith Wedding';
+
+  @override
+  String get csJobGroupByYear => 'Group shoots by year';
+
+  @override
+  String get csJobUploadIntoLabel => 'Upload into';
+
+  @override
+  String get csJobUploadIntoHint => 'Blank = straight into the shoot';
+
+  @override
+  String get csJobAlsoCreateLabel => 'Also create';
+
+  @override
+  String get csJobAlsoCreateHint => 'Optional, comma-separated, e.g. Final';
+
+  @override
+  String get csJobCreateReviewMode =>
+      'Create the upload gallery in Review mode';
+
+  @override
+  String csJobLayoutSummary(String summary) {
+    return 'Layout: $summary';
+  }
+
+  @override
+  String csJobLayoutSummaryReview(String summary) {
+    return 'Layout: $summary (Review)';
+  }
+
+  @override
+  String csJobLayoutWithSiblings(String base, String siblings) {
+    return '$base + $siblings';
+  }
+
+  @override
+  String get csJobFillYearAndShoot => 'Fill in year and shoot.';
+
+  @override
+  String get csJobFillShoot => 'Fill in the shoot.';
+
+  @override
+  String csJobStatusExistsPhotos(int count) {
+    return 'exists · $count photos';
+  }
+
+  @override
+  String get csJobStatusExists => 'exists';
+
+  @override
+  String get csJobStatusNew => 'new';
+
+  @override
+  String csJobStatusAmbiguous(int count) {
+    return '$count with this name — rename one on ContactSheet';
+  }
+
+  @override
+  String get csJobNoteUploadHereReview => 'upload here · Review';
+
+  @override
+  String get csJobNoteUploadHere => 'upload here';
+
+  @override
+  String get csPullLoadGalleryHint => 'Load the gallery the client reviewed.';
+
+  @override
+  String get csSendLoadGalleryHint =>
+      'Create a new gallery, or load existing ones.';
+
+  @override
+  String csGalleryCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count galleries',
+      one: '1 gallery',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get csLoading => 'Loading…';
+
+  @override
+  String get csLoadExisting => 'Load existing';
+
+  @override
+  String get csReload => 'Reload';
+
+  @override
+  String csSelectedFrom(String path) {
+    return 'From: $path';
+  }
+
+  @override
+  String csSelectedInto(String path) {
+    return 'Into: $path';
+  }
+
+  @override
+  String get csNewGalleryNameHint => 'New gallery name';
+
+  @override
+  String get csSectionPull => 'Pull';
+
+  @override
+  String get csPullDescription =>
+      'Fetches client ratings + colours and applies them to the matching photos by filename (selecting the ones the client marked).';
+
+  @override
+  String get csPullApplyLabel => 'Apply';
+
+  @override
+  String get csPullFilterAll => 'All marked';
+
+  @override
+  String get csPullFilterLiked => 'Liked';
+
+  @override
+  String get csPullFilterRated => 'Rated';
+
+  @override
+  String get csPullImportCollections =>
+      'Import collections as saved selections';
+
+  @override
+  String get csSectionSizeQuality => 'Size & quality';
+
+  @override
+  String get csLongEdgeLabel => 'Long edge';
+
+  @override
+  String csSizePixels(int pixels) {
+    return '$pixels px';
+  }
+
+  @override
+  String get csQualityLabel => 'Quality';
+
+  @override
+  String get csSendDescription =>
+      'Renders JPEGs (in-camera look) and uploads them to the gallery.';
+
+  @override
+  String get csSearchGalleriesHint => 'Search galleries…';
+
+  @override
+  String get csNoGalleriesMatch => 'No galleries match.';
+
+  @override
+  String get csNewGalleryRow => 'New gallery…';
+
+  @override
+  String get csNewSubGalleryTooltip => 'New sub-gallery';
+
+  @override
+  String get csNewGalleryInlineHint => 'New gallery name…';
+
+  @override
+  String get csNestedSubGalleryTooltip => 'Nested sub-gallery';
+
+  @override
+  String csErrorUnreachable(String error) {
+    return 'Could not reach ContactSheet ($error)';
+  }
+
+  @override
+  String get csErrorNotAuthorised =>
+      'Not authorised — check the token and its scopes';
+
+  @override
+  String get csErrorNotFound => 'Not found — check the URL or gallery';
+
+  @override
+  String csErrorServerStatus(int statusCode) {
+    return 'Server returned $statusCode';
+  }
+
+  @override
+  String get csErrorParentGone =>
+      'The parent gallery no longer exists on ContactSheet';
+
+  @override
+  String csErrorAmbiguousName(int count, String name) {
+    return '$count galleries are named “$name” at the same level — rename one on ContactSheet or pick the gallery by hand';
+  }
+
+  @override
+  String get csErrorNoGallery => 'No gallery to upload into';
+
+  @override
+  String get csErrorNothingRendered => 'Nothing was rendered to upload';
+
+  @override
+  String get csErrorNoFolderOpen => 'No folder is open';
+
+  @override
+  String noticeCsPullSkippedOtherFolder(int count) {
+    return '$count skipped (uploaded from another folder)';
+  }
+
+  @override
+  String get deliveryAddServerTitle => 'Add server';
+
+  @override
+  String get deliveryEditServerTitle => 'Edit server';
+
+  @override
+  String get deliveryNameHint => 'Name (e.g. AP wire)';
+
+  @override
+  String get deliveryProtocolFtps => 'FTPS (explicit TLS)';
+
+  @override
+  String get deliveryPlainFtpWarning =>
+      'Plain FTP sends the password unencrypted — fine on a LAN/VPN, avoid on the open internet.';
+
+  @override
+  String get deliveryHostHint => 'Host';
+
+  @override
+  String get deliveryPortHint => 'Port';
+
+  @override
+  String get deliveryAcceptSelfSigned => 'Accept self-signed certificate';
+
+  @override
+  String get deliveryUsernameHint => 'Username (empty = anonymous)';
+
+  @override
+  String get deliveryKeyFileHint => 'Private key file (empty = password auth)';
+
+  @override
+  String get deliveryChooseKeyFileTooltip => 'Choose key file';
+
+  @override
+  String get deliveryKeyPassphraseHint =>
+      'Key passphrase (empty = unencrypted key)';
+
+  @override
+  String get deliveryPasswordHint => 'Password';
+
+  @override
+  String get deliveryRemoteFolderHint => 'Remote folder (e.g. incoming/photos)';
+
+  @override
+  String get deliveryTestConnectionButton => 'Test connection';
+
+  @override
+  String get deliveryConnectionOk =>
+      'Connection OK — logged in, folder reachable.';
+
+  @override
+  String get darktableStatusNoEdits => 'No edits detected';
+
+  @override
+  String get darktableStatusEdited => 'Edited in darktable';
+
+  @override
+  String get darktableStatusUnknown => 'Edit status unknown';
+
+  @override
+  String darktableBadgeDuplicates(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'darktable · $count duplicates',
+      one: 'darktable · 1 duplicate',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String darktableTooltip(String title) {
+    return '$title\nPreview excludes darktable edits.';
+  }
+
+  @override
+  String darktableTooltipWithDuplicates(String title) {
+    return '$title\nPreview excludes darktable edits.\nClick to manage duplicates.';
+  }
+
+  @override
+  String get darktableDialogTitle => 'darktable duplicates';
+
+  @override
+  String darktableSaveError(String filename) {
+    return 'Could not save $filename. Refresh the folder and check file permissions.';
+  }
+
+  @override
+  String darktableOriginalStatus(String status) {
+    return 'Original · $status';
+  }
+
+  @override
+  String get darktableOriginalNote =>
+      'All versions share one preview. Edit the original in the grid. Open darktable to view edits or delete a duplicate.';
+
+  @override
+  String darktableDuplicateStatus(int number, String status) {
+    return 'Duplicate $number · $status';
+  }
+
+  @override
+  String get darktableReadOnly => 'Read only. Check the XMP and its original.';
+
+  @override
+  String get darktableFooterNote =>
+      'Marks save directly to each XMP. In darktable, enable checking for updated XMP files at startup and reload them. Picks are only visible in Cullimingo.';
+
+  @override
+  String get keywordsDialogTitle => 'Keywords';
+
+  @override
+  String get keywordsDialogHint => 'sunset, beach, portrait';
+
+  @override
+  String keywordsAppliesToPhotos(int count) {
+    return 'Applies to $count photos (replaces their keywords)';
+  }
+
+  @override
+  String get keywordsCommaSeparated => 'Comma-separated';
+
+  @override
+  String get iptcTableRemoveRowTooltip => 'Remove row';
+
+  @override
+  String get iptcTableAddRow => 'Add row';
+
+  @override
+  String get iptcTableLocationsShown => 'Locations shown';
+
+  @override
+  String get iptcTableArtworkOrObject => 'Artwork or object';
+
+  @override
+  String get iptcTableImageCreators => 'Image creators';
+
+  @override
+  String get iptcTableCopyrightOwners => 'Copyright owners';
+
+  @override
+  String get iptcTableLicensors => 'Licensors';
+
+  @override
+  String get iptcTableRegistryEntries => 'Registry entries';
+
+  @override
+  String get iptcColSublocation => 'Sublocation';
+
+  @override
+  String get iptcColCity => 'City';
+
+  @override
+  String get iptcColState => 'State';
+
+  @override
+  String get iptcColCountry => 'Country';
+
+  @override
+  String get iptcColIso => 'ISO';
+
+  @override
+  String get iptcColWorldRegion => 'World region';
+
+  @override
+  String get iptcColLocationId => 'Location ID';
+
+  @override
+  String get iptcColTitle => 'Title';
+
+  @override
+  String get iptcColCreator => 'Creator';
+
+  @override
+  String get iptcColSource => 'Source';
+
+  @override
+  String get iptcColCopyright => 'Copyright';
+
+  @override
+  String get iptcColName => 'Name';
+
+  @override
+  String get iptcColIdentifier => 'Identifier';
+
+  @override
+  String get iptcColId => 'ID';
+
+  @override
+  String get iptcColPhone => 'Phone';
+
+  @override
+  String get iptcColEmail => 'Email';
+
+  @override
+  String get iptcColUrl => 'URL';
+
+  @override
+  String get iptcColItemId => 'Item ID';
+
+  @override
+  String get iptcColOrgId => 'Org ID';
+
+  @override
+  String get iptcTabContent => 'Content';
+
+  @override
+  String get iptcTabLocation => 'Location';
+
+  @override
+  String get iptcTabRights => 'Rights';
+
+  @override
+  String get iptcTabStatus => 'Status';
+
+  @override
+  String get iptcTabAi => 'AI';
+
+  @override
+  String get iptcTabTables => 'Tables';
+
+  @override
+  String get iptcTabKeywords => 'Keywords';
+
+  @override
+  String get xmpTemplatesFileTypeLabel => 'XMP templates';
+
+  @override
+  String get iptcLoadTemplateErrorTitle => 'Could not load the template';
+
+  @override
+  String get iptcSaveTemplateErrorTitle => 'Could not save the template';
+
+  @override
+  String get templateFileErrorOpenFailed =>
+      'The file could not be opened. Check that it still exists and is readable.';
+
+  @override
+  String get templateFileErrorNotXmp =>
+      'This is not an XMP template. Choose a .xmp file saved from a metadata template — by Photo Mechanic, Adobe Bridge, or Cullimingo.';
+
+  @override
+  String get templateFileErrorEmpty =>
+      'This XMP file contains no template fields — nothing to load.';
+
+  @override
+  String get templateFileErrorWriteFailed =>
+      'The file could not be written. Check that the folder exists and is writable.';
+
+  @override
+  String get iptcTextModeReplace => 'Replace';
+
+  @override
+  String get iptcTextModePrefix => 'Prefix';
+
+  @override
+  String get iptcTextModeAppend => 'Append';
+
+  @override
+  String get iptcKeywordModeAdd => 'Add to existing';
+
+  @override
+  String get iptcTemplateDialogTitle => 'Metadata template';
+
+  @override
+  String iptcTemplateHint(String exampleVars) {
+    return 'Tick the fields to stamp onto photos. Unticked fields are left untouched. Use $exampleVars variables and =code= replacements — they expand per photo when applied.';
+  }
+
+  @override
+  String get iptcTemplateClearTooltip => 'Empty every field, keyword and table';
+
+  @override
+  String get iptcTemplateLoadXmp => 'Load XMP…';
+
+  @override
+  String get iptcTemplateLoadXmpTooltip =>
+      'Load an XMP template file (Photo Mechanic / Bridge)';
+
+  @override
+  String get iptcTemplateSaveXmp => 'Save XMP…';
+
+  @override
+  String get iptcTemplateSaveXmpTooltip =>
+      'Save these values as an XMP template file';
+
+  @override
+  String get iptcTemplateRecentValuesTooltip => 'Recent values';
+
+  @override
+  String get iptcTemplateKeywordsHint => 'sport, munich, final';
+
+  @override
+  String get iptcEditorDialogTitle => 'Metadata';
+
+  @override
+  String get iptcEditorSaveAsTemplateTitle => 'Save as template';
+
+  @override
+  String get iptcEditorClearTooltip => 'Empty every field and table';
+
+  @override
+  String get iptcEditorLoadButton => 'Load';
+
+  @override
+  String get iptcEditorLoadTooltip =>
+      'Stamp a metadata template onto the fields';
+
+  @override
+  String get iptcEditorLoadFromXmpFile => 'From XMP file…';
+
+  @override
+  String get iptcEditorSaveAsButton => 'Save as…';
+
+  @override
+  String get iptcEditorSaveAsTooltip =>
+      'Save these fields as a named metadata template';
+
+  @override
+  String get iptcEditorCopyButton => 'Copy';
+
+  @override
+  String iptcEditorCopyTooltip(String shortcut) {
+    return 'Copy all IPTC fields ($shortcut)';
+  }
+
+  @override
+  String get iptcEditorPasteButton => 'Paste';
+
+  @override
+  String iptcEditorPasteTooltip(String shortcut) {
+    return 'Paste copied IPTC fields ($shortcut)';
+  }
+
+  @override
+  String get iptcEditorFromGps => 'From GPS';
+
+  @override
+  String get iptcEditorNoGpsTooltip => 'This photo has no GPS position';
+
+  @override
+  String get iptcEditorFromGpsTooltip =>
+      'Fill city/state/country from the photo’s GPS position';
+
+  @override
+  String iptcEditorSerialCounter(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String iptcEditorPrevPhotoTooltip(String pgUp, String shiftEnter) {
+    return 'Previous photo — saves edits ($pgUp or $shiftEnter)';
+  }
+
+  @override
+  String iptcEditorNextPhotoTooltip(String pgDn, String enter) {
+    return 'Next photo — saves edits ($pgDn or $enter)';
+  }
+
+  @override
+  String iptcEditorBatchBanner(int count) {
+    return 'Editing $count photos — only fields you change are applied.';
+  }
+
+  @override
+  String get iptcEditorMixedHint => 'Mixed — leave to keep each photo’s value';
+
+  @override
+  String get iptcEditorSearchTopicsHint =>
+      'Type to search the IPTC vocabulary…';
+
+  @override
+  String get iptcEditorDateNotSet => 'Not set';
+
+  @override
+  String get iptcEditorClearDateTooltip => 'Clear (use capture time)';
+
+  @override
+  String get iptcEditorFromCaptureTime => 'From capture time';
+
+  @override
+  String get hotCodesDialogTitle => 'Hot codes';
+
+  @override
+  String hotCodesHelp(String variablesToken) {
+    return 'A hot code fills several metadata fields at once: type its =code= in any Metadata-editor field and every field below is stamped (the field you typed in keeps its other text). Values may use =text codes= and $variablesToken. Uses the same delimiter as the code replacements.';
+  }
+
+  @override
+  String get hotCodesAddButton => 'Add hot code';
+
+  @override
+  String get hotCodesCodeLabel => 'Code';
+
+  @override
+  String get hotCodesCodeHint => 'e.g. arena';
+
+  @override
+  String get hotCodesRemoveCodeTooltip => 'Remove hot code';
+
+  @override
+  String get hotCodesAddFieldButton => 'Add field';
+
+  @override
+  String get hotCodesValueHint => 'value';
+
+  @override
+  String get hotCodesRemoveFieldTooltip => 'Remove field';
+
+  @override
+  String get codeTableDialogTitle => 'Code replacements';
+
+  @override
+  String get codeTableHelp =>
+      'Type a code between the delimiter (e.g. =ff=) in any template field and it expands to its text. Separate alternates with “ | ” — =ff#2= picks the second.';
+
+  @override
+  String get codeTableDelimiterLabel => 'Delimiter';
+
+  @override
+  String get codeTableCodesSection => 'Codes';
+
+  @override
+  String get codeTableAddCodeButton => 'Add code';
+
+  @override
+  String get codeTablePreviewSection => 'Preview';
+
+  @override
+  String get codeTablePreviewHint => 'Type text with a =code= to preview…';
+
+  @override
+  String get codeTableCodeHint => 'code';
+
+  @override
+  String get codeTableReplacementHint => 'replacement  (alt1 | alt2)';
 }

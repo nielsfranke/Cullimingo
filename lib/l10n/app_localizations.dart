@@ -4620,6 +4620,1314 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Timestamped'**
   String get namePresetTimestamped;
+
+  /// Tooltip on the Send to external editor toolbar button.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the selection to {editor} ({shortcut})'**
+  String sendToTooltip(String editor, String shortcut);
+
+  /// Button and menu label for sending photos to an external editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to {editor}'**
+  String sendToEditorLabel(String editor);
+
+  /// Tooltip on the dropdown arrow next to the Send to toolbar button.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to another editor'**
+  String get sendToAnotherEditorTooltip;
+
+  /// Title of the transfer dialog when moving photos.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Move 1 photo} other{Move {count} photos}}'**
+  String transferMoveTitle(int count);
+
+  /// Title of the transfer dialog when copying photos.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Copy 1 photo} other{Copy {count} photos}}'**
+  String transferCopyTitle(int count);
+
+  /// Section heading in the Copy/Move dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get transferDestinationSection;
+
+  /// Placeholder when no destination folder has been chosen in the Copy/Move dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a folder…'**
+  String get transferChooseFolderHint;
+
+  /// Hint text for the optional subfolder input in the Copy/Move dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Subfolder (optional, e.g. selects)'**
+  String get transferSubfolderHint;
+
+  /// Checkbox label in the Copy/Move dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Include XMP sidecars'**
+  String get transferIncludeSidecars;
+
+  /// Checkbox label in the Copy/Move dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Open folder when done'**
+  String get transferOpenFolderWhenDone;
+
+  /// Explanatory footnote in the Move dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Move copies the originals to the destination and removes them from their current folder — only after each copy is verified.'**
+  String get transferMoveHelp;
+
+  /// Explanatory footnote in the Copy dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy duplicates the originals; the files stay where they are.'**
+  String get transferCopyHelp;
+
+  /// Primary submit button in the Move dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {count}'**
+  String transferMoveButton(int count);
+
+  /// Primary submit button in the Copy dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {count}'**
+  String transferCopyButton(int count);
+
+  /// Title of the ContactSheet upload/pull dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'ContactSheet'**
+  String get csDialogTitle;
+
+  /// Segmented button option to send photos to ContactSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get csModeSend;
+
+  /// Segmented button option and submit button to pull client marks from ContactSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull marks'**
+  String get csPullMarksButton;
+
+  /// Submit button when sending all visible photos because nothing is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Send all {count}'**
+  String csSendAllButton(int count);
+
+  /// Submit button when sending selected photos to ContactSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Send {count}'**
+  String csSendCountButton(int count);
+
+  /// Section heading for the ContactSheet server settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get csSectionServer;
+
+  /// Button to expand collapsed ContactSheet server or layout settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get csChangeButton;
+
+  /// Placeholder URL for the ContactSheet server field.
+  ///
+  /// In en, this message translates to:
+  /// **'https://contactsheet.example.com'**
+  String get csServerUrlHint;
+
+  /// Placeholder for the ContactSheet personal access token field.
+  ///
+  /// In en, this message translates to:
+  /// **'Access token (cs_pat_…)'**
+  String get csAccessTokenHint;
+
+  /// Warning banner in ContactSheet dialog when sending all visible photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is selected — this sends all {count} visible photos. Select photos first to send only those.'**
+  String csNothingSelectedWarning(int count);
+
+  /// Section heading for choosing a ContactSheet gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get csSectionGallery;
+
+  /// Segmented button option to pick an existing gallery or create a manual chain.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick gallery'**
+  String get csPickGallery;
+
+  /// Segmented button option to create/reuse a structured shoot gallery hierarchy.
+  ///
+  /// In en, this message translates to:
+  /// **'New shoot'**
+  String get csNewShoot;
+
+  /// Status line while fetching the gallery tree from ContactSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading galleries…'**
+  String get csLoadingGalleries;
+
+  /// Prompt in New shoot mode before galleries have been loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Load the galleries to choose where the shoot goes.'**
+  String get csLoadGalleriesForShootHint;
+
+  /// Button to load galleries in New shoot mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get csLoadButton;
+
+  /// Field label for the parent gallery in New shoot mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent'**
+  String get csJobParentLabel;
+
+  /// Dropdown option meaning the root level of ContactSheet (no parent gallery).
+  ///
+  /// In en, this message translates to:
+  /// **'(Top level)'**
+  String get csTopLevel;
+
+  /// Field label and layout summary token for the year level in New shoot mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get csJobYearLabel;
+
+  /// Field label and layout summary token for the shoot gallery name.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoot'**
+  String get csJobShootLabel;
+
+  /// Example shoot name placeholder in New shoot mode.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Smith Wedding'**
+  String get csJobShootHint;
+
+  /// Checkbox to place shoots inside a year parent gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Group shoots by year'**
+  String get csJobGroupByYear;
+
+  /// Field label for the upload sub-gallery name in New shoot mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload into'**
+  String get csJobUploadIntoLabel;
+
+  /// Hint text for the upload sub-gallery field in New shoot mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Blank = straight into the shoot'**
+  String get csJobUploadIntoHint;
+
+  /// Field label for sibling sub-galleries to create alongside the upload gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Also create'**
+  String get csJobAlsoCreateLabel;
+
+  /// Hint text for the sibling sub-galleries field in New shoot mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional, comma-separated, e.g. Final'**
+  String get csJobAlsoCreateHint;
+
+  /// Checkbox to create the upload gallery in ContactSheet Review mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Create the upload gallery in Review mode'**
+  String get csJobCreateReviewMode;
+
+  /// Collapsed summary of the shoot gallery layout without Review mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout: {summary}'**
+  String csJobLayoutSummary(String summary);
+
+  /// Collapsed summary of the shoot gallery layout with Review mode enabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout: {summary} (Review)'**
+  String csJobLayoutSummaryReview(String summary);
+
+  /// Appends sibling gallery names to the collapsed layout summary.
+  ///
+  /// In en, this message translates to:
+  /// **'{base} + {siblings}'**
+  String csJobLayoutWithSiblings(String base, String siblings);
+
+  /// Hint when year or shoot name is missing in New shoot mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in year and shoot.'**
+  String get csJobFillYearAndShoot;
+
+  /// Hint when shoot name is missing in New shoot mode without year grouping.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the shoot.'**
+  String get csJobFillShoot;
+
+  /// Preview status for an existing gallery that already contains photos.
+  ///
+  /// In en, this message translates to:
+  /// **'exists · {count} photos'**
+  String csJobStatusExistsPhotos(int count);
+
+  /// Preview status for an existing empty gallery or parent level.
+  ///
+  /// In en, this message translates to:
+  /// **'exists'**
+  String get csJobStatusExists;
+
+  /// Preview status for a gallery that will be created.
+  ///
+  /// In en, this message translates to:
+  /// **'new'**
+  String get csJobStatusNew;
+
+  /// Preview warning when multiple sibling galleries share the same name.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} with this name — rename one on ContactSheet'**
+  String csJobStatusAmbiguous(int count);
+
+  /// Preview note on the target gallery when it will be created in Review mode.
+  ///
+  /// In en, this message translates to:
+  /// **'upload here · Review'**
+  String get csJobNoteUploadHereReview;
+
+  /// Preview note on the target gallery receiving uploads.
+  ///
+  /// In en, this message translates to:
+  /// **'upload here'**
+  String get csJobNoteUploadHere;
+
+  /// Prompt in Pull mode before galleries have been loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Load the gallery the client reviewed.'**
+  String get csPullLoadGalleryHint;
+
+  /// Prompt in Send mode before galleries have been loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new gallery, or load existing ones.'**
+  String get csSendLoadGalleryHint;
+
+  /// Count of loaded ContactSheet galleries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 gallery} other{{count} galleries}}'**
+  String csGalleryCount(int count);
+
+  /// Button label while loading galleries from ContactSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get csLoading;
+
+  /// Button to fetch existing galleries from ContactSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Load existing'**
+  String get csLoadExisting;
+
+  /// Button to refresh the loaded gallery list from ContactSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get csReload;
+
+  /// Shows the selected gallery path in Pull mode.
+  ///
+  /// In en, this message translates to:
+  /// **'From: {path}'**
+  String csSelectedFrom(String path);
+
+  /// Shows the selected destination gallery path in Send mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Into: {path}'**
+  String csSelectedInto(String path);
+
+  /// Placeholder for the top-level new gallery name before loading existing galleries.
+  ///
+  /// In en, this message translates to:
+  /// **'New gallery name'**
+  String get csNewGalleryNameHint;
+
+  /// Section heading for Pull options in the ContactSheet dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull'**
+  String get csSectionPull;
+
+  /// Explanatory text under the Pull section in the ContactSheet dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetches client ratings + colours and applies them to the matching photos by filename (selecting the ones the client marked).'**
+  String get csPullDescription;
+
+  /// Field label for choosing which client marks to pull.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get csPullApplyLabel;
+
+  /// Pull filter option to apply every photo the client rated, coloured, or liked.
+  ///
+  /// In en, this message translates to:
+  /// **'All marked'**
+  String get csPullFilterAll;
+
+  /// Pull filter option for liked photos only.
+  ///
+  /// In en, this message translates to:
+  /// **'Liked'**
+  String get csPullFilterLiked;
+
+  /// Pull filter option for rated photos only.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated'**
+  String get csPullFilterRated;
+
+  /// Checkbox to import client-made collections as saved selections.
+  ///
+  /// In en, this message translates to:
+  /// **'Import collections as saved selections'**
+  String get csPullImportCollections;
+
+  /// Section heading for JPEG size and quality in the ContactSheet dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Size & quality'**
+  String get csSectionSizeQuality;
+
+  /// Field label for the exported JPEG long-edge size in ContactSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Long edge'**
+  String get csLongEdgeLabel;
+
+  /// Pixel size choice in the ContactSheet long-edge dropdown.
+  ///
+  /// In en, this message translates to:
+  /// **'{pixels} px'**
+  String csSizePixels(int pixels);
+
+  /// Field label for JPEG quality slider in ContactSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Quality'**
+  String get csQualityLabel;
+
+  /// Explanatory footnote in Send mode of the ContactSheet dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Renders JPEGs (in-camera look) and uploads them to the gallery.'**
+  String get csSendDescription;
+
+  /// Search field placeholder in the ContactSheet gallery picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Search galleries…'**
+  String get csSearchGalleriesHint;
+
+  /// Empty state in the ContactSheet gallery picker when search matches nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No galleries match.'**
+  String get csNoGalleriesMatch;
+
+  /// Row in the ContactSheet gallery picker to create a new top-level gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'New gallery…'**
+  String get csNewGalleryRow;
+
+  /// Tooltip on the + button next to an existing gallery row.
+  ///
+  /// In en, this message translates to:
+  /// **'New sub-gallery'**
+  String get csNewSubGalleryTooltip;
+
+  /// Inline text field placeholder when naming a new gallery in the picker.
+  ///
+  /// In en, this message translates to:
+  /// **'New gallery name…'**
+  String get csNewGalleryInlineHint;
+
+  /// Tooltip on the + button to nest another new gallery level.
+  ///
+  /// In en, this message translates to:
+  /// **'Nested sub-gallery'**
+  String get csNestedSubGalleryTooltip;
+
+  /// Error when ContactSheet cannot be reached over the network.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach ContactSheet ({error})'**
+  String csErrorUnreachable(String error);
+
+  /// Error when ContactSheet returns HTTP 401 or 403.
+  ///
+  /// In en, this message translates to:
+  /// **'Not authorised — check the token and its scopes'**
+  String get csErrorNotAuthorised;
+
+  /// Error when ContactSheet returns HTTP 404.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found — check the URL or gallery'**
+  String get csErrorNotFound;
+
+  /// Error when ContactSheet returns another unexpected HTTP status.
+  ///
+  /// In en, this message translates to:
+  /// **'Server returned {statusCode}'**
+  String csErrorServerStatus(int statusCode);
+
+  /// Error when the chosen parent gallery disappeared before uploading.
+  ///
+  /// In en, this message translates to:
+  /// **'The parent gallery no longer exists on ContactSheet'**
+  String get csErrorParentGone;
+
+  /// Error when multiple galleries share the same name at one level.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} galleries are named “{name}” at the same level — rename one on ContactSheet or pick the gallery by hand'**
+  String csErrorAmbiguousName(int count, String name);
+
+  /// Error when a ContactSheet send has no resolved gallery ID.
+  ///
+  /// In en, this message translates to:
+  /// **'No gallery to upload into'**
+  String get csErrorNoGallery;
+
+  /// Error when no JPEG files were produced for ContactSheet upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was rendered to upload'**
+  String get csErrorNothingRendered;
+
+  /// Error when pulling ContactSheet marks with no folder open.
+  ///
+  /// In en, this message translates to:
+  /// **'No folder is open'**
+  String get csErrorNoFolderOpen;
+
+  /// Suffix in the ContactSheet pull notice when some marks belonged to files uploaded from a different folder.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} skipped (uploaded from another folder)'**
+  String noticeCsPullSkippedOtherFolder(int count);
+
+  /// Dialog title when adding a new FTP/FTPS/SFTP delivery server.
+  ///
+  /// In en, this message translates to:
+  /// **'Add server'**
+  String get deliveryAddServerTitle;
+
+  /// Dialog title when editing an existing delivery server.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit server'**
+  String get deliveryEditServerTitle;
+
+  /// Hint text for the delivery server display name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (e.g. AP wire)'**
+  String get deliveryNameHint;
+
+  /// Dropdown option for explicit FTP over TLS.
+  ///
+  /// In en, this message translates to:
+  /// **'FTPS (explicit TLS)'**
+  String get deliveryProtocolFtps;
+
+  /// Security note shown when plain FTP is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain FTP sends the password unencrypted — fine on a LAN/VPN, avoid on the open internet.'**
+  String get deliveryPlainFtpWarning;
+
+  /// Hint text for the delivery server hostname field.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get deliveryHostHint;
+
+  /// Hint text for the delivery server port field.
+  ///
+  /// In en, this message translates to:
+  /// **'Port'**
+  String get deliveryPortHint;
+
+  /// Checkbox to allow self-signed TLS certificates on FTPS servers.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept self-signed certificate'**
+  String get deliveryAcceptSelfSigned;
+
+  /// Hint text for the delivery server username field.
+  ///
+  /// In en, this message translates to:
+  /// **'Username (empty = anonymous)'**
+  String get deliveryUsernameHint;
+
+  /// Hint text for the SFTP private key file path.
+  ///
+  /// In en, this message translates to:
+  /// **'Private key file (empty = password auth)'**
+  String get deliveryKeyFileHint;
+
+  /// Tooltip on the folder icon button to choose an SFTP private key file.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose key file'**
+  String get deliveryChooseKeyFileTooltip;
+
+  /// Hint text for the password field when an SFTP key file is set.
+  ///
+  /// In en, this message translates to:
+  /// **'Key passphrase (empty = unencrypted key)'**
+  String get deliveryKeyPassphraseHint;
+
+  /// Hint text for the delivery server password field.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get deliveryPasswordHint;
+
+  /// Hint text for the delivery server remote directory field.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote folder (e.g. incoming/photos)'**
+  String get deliveryRemoteFolderHint;
+
+  /// Button to verify delivery server login and remote folder.
+  ///
+  /// In en, this message translates to:
+  /// **'Test connection'**
+  String get deliveryTestConnectionButton;
+
+  /// Success message after Test connection succeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection OK — logged in, folder reachable.'**
+  String get deliveryConnectionOk;
+
+  /// darktable status when the sidecar shows no development edits.
+  ///
+  /// In en, this message translates to:
+  /// **'No edits detected'**
+  String get darktableStatusNoEdits;
+
+  /// darktable status when the sidecar contains development edits.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited in darktable'**
+  String get darktableStatusEdited;
+
+  /// darktable status when the sidecar could not be inspected.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit status unknown'**
+  String get darktableStatusUnknown;
+
+  /// Badge line showing the number of darktable duplicate sidecars.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{darktable · 1 duplicate} other{darktable · {count} duplicates}}'**
+  String darktableBadgeDuplicates(int count);
+
+  /// Tooltip on the darktable badge when there are no duplicates.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}\nPreview excludes darktable edits.'**
+  String darktableTooltip(String title);
+
+  /// Tooltip on the darktable badge when duplicates can be opened by clicking.
+  ///
+  /// In en, this message translates to:
+  /// **'{title}\nPreview excludes darktable edits.\nClick to manage duplicates.'**
+  String darktableTooltipWithDuplicates(String title);
+
+  /// Title of the dialog listing darktable duplicate sidecars.
+  ///
+  /// In en, this message translates to:
+  /// **'darktable duplicates'**
+  String get darktableDialogTitle;
+
+  /// Error shown in the darktable duplicates dialog when saving a sidecar fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save {filename}. Refresh the folder and check file permissions.'**
+  String darktableSaveError(String filename);
+
+  /// Heading for the original version in the darktable duplicates dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Original · {status}'**
+  String darktableOriginalStatus(String status);
+
+  /// Explanation of how darktable versions share a preview.
+  ///
+  /// In en, this message translates to:
+  /// **'All versions share one preview. Edit the original in the grid. Open darktable to view edits or delete a duplicate.'**
+  String get darktableOriginalNote;
+
+  /// Heading for a numbered duplicate in the darktable duplicates dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate {number} · {status}'**
+  String darktableDuplicateStatus(int number, String status);
+
+  /// Notice when a darktable duplicate XMP is not writable.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only. Check the XMP and its original.'**
+  String get darktableReadOnly;
+
+  /// Footer instructions in the darktable duplicates dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks save directly to each XMP. In darktable, enable checking for updated XMP files at startup and reload them. Picks are only visible in Cullimingo.'**
+  String get darktableFooterNote;
+
+  /// Title of the Keywords dialog and label for the Keywords template field.
+  ///
+  /// In en, this message translates to:
+  /// **'Keywords'**
+  String get keywordsDialogTitle;
+
+  /// Example keywords placeholder in the Keywords dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'sunset, beach, portrait'**
+  String get keywordsDialogHint;
+
+  /// Subtitle in the Keywords dialog when editing multiple photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to {count} photos (replaces their keywords)'**
+  String keywordsAppliesToPhotos(int count);
+
+  /// Subtitle in the Keywords dialog when editing one photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Comma-separated'**
+  String get keywordsCommaSeparated;
+
+  /// Tooltip on the remove-row icon button in structured IPTC tables.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove row'**
+  String get iptcTableRemoveRowTooltip;
+
+  /// Button to append a row to a structured IPTC table.
+  ///
+  /// In en, this message translates to:
+  /// **'Add row'**
+  String get iptcTableAddRow;
+
+  /// Heading for the IPTC Locations Shown structured table.
+  ///
+  /// In en, this message translates to:
+  /// **'Locations shown'**
+  String get iptcTableLocationsShown;
+
+  /// Heading for the IPTC Artwork or Object structured table.
+  ///
+  /// In en, this message translates to:
+  /// **'Artwork or object'**
+  String get iptcTableArtworkOrObject;
+
+  /// Heading for the PLUS Image Creators structured table.
+  ///
+  /// In en, this message translates to:
+  /// **'Image creators'**
+  String get iptcTableImageCreators;
+
+  /// Heading for the PLUS Copyright Owners structured table.
+  ///
+  /// In en, this message translates to:
+  /// **'Copyright owners'**
+  String get iptcTableCopyrightOwners;
+
+  /// Heading for the PLUS Licensors structured table.
+  ///
+  /// In en, this message translates to:
+  /// **'Licensors'**
+  String get iptcTableLicensors;
+
+  /// Heading for the IPTC Registry Entries structured table.
+  ///
+  /// In en, this message translates to:
+  /// **'Registry entries'**
+  String get iptcTableRegistryEntries;
+
+  /// Column header in the Locations shown IPTC table.
+  ///
+  /// In en, this message translates to:
+  /// **'Sublocation'**
+  String get iptcColSublocation;
+
+  /// Column header in the Locations shown IPTC table.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get iptcColCity;
+
+  /// Column header in the Locations shown IPTC table.
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get iptcColState;
+
+  /// Column header in the Locations shown IPTC table.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get iptcColCountry;
+
+  /// Column header for ISO country code in the Locations shown IPTC table.
+  ///
+  /// In en, this message translates to:
+  /// **'ISO'**
+  String get iptcColIso;
+
+  /// Column header in the Locations shown IPTC table.
+  ///
+  /// In en, this message translates to:
+  /// **'World region'**
+  String get iptcColWorldRegion;
+
+  /// Column header in the Locations shown IPTC table.
+  ///
+  /// In en, this message translates to:
+  /// **'Location ID'**
+  String get iptcColLocationId;
+
+  /// Column header in the Artwork or object IPTC table.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get iptcColTitle;
+
+  /// Column header in the Artwork or object IPTC table.
+  ///
+  /// In en, this message translates to:
+  /// **'Creator'**
+  String get iptcColCreator;
+
+  /// Column header in the Artwork or object IPTC table.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get iptcColSource;
+
+  /// Column header in the Artwork or object IPTC table.
+  ///
+  /// In en, this message translates to:
+  /// **'Copyright'**
+  String get iptcColCopyright;
+
+  /// Column header in entity and licensor IPTC tables.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get iptcColName;
+
+  /// Column header in entity IPTC tables.
+  ///
+  /// In en, this message translates to:
+  /// **'Identifier'**
+  String get iptcColIdentifier;
+
+  /// Column header in the Licensors IPTC table.
+  ///
+  /// In en, this message translates to:
+  /// **'ID'**
+  String get iptcColId;
+
+  /// Column header in the Licensors IPTC table.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get iptcColPhone;
+
+  /// Column header in the Licensors IPTC table.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get iptcColEmail;
+
+  /// Column header in the Licensors IPTC table.
+  ///
+  /// In en, this message translates to:
+  /// **'URL'**
+  String get iptcColUrl;
+
+  /// Column header in the Registry entries IPTC table.
+  ///
+  /// In en, this message translates to:
+  /// **'Item ID'**
+  String get iptcColItemId;
+
+  /// Column header in the Registry entries IPTC table.
+  ///
+  /// In en, this message translates to:
+  /// **'Org ID'**
+  String get iptcColOrgId;
+
+  /// Left navigation tab in the Metadata and Metadata template editors.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get iptcTabContent;
+
+  /// Left navigation tab in the Metadata and Metadata template editors.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get iptcTabLocation;
+
+  /// Left navigation tab in the Metadata and Metadata template editors.
+  ///
+  /// In en, this message translates to:
+  /// **'Rights'**
+  String get iptcTabRights;
+
+  /// Left navigation tab in the Metadata and Metadata template editors.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get iptcTabStatus;
+
+  /// Left navigation tab in the Metadata and Metadata template editors.
+  ///
+  /// In en, this message translates to:
+  /// **'AI'**
+  String get iptcTabAi;
+
+  /// Left navigation tab for repeatable structured IPTC tables.
+  ///
+  /// In en, this message translates to:
+  /// **'Tables'**
+  String get iptcTabTables;
+
+  /// Left navigation tab for keywords in the Metadata template editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Keywords'**
+  String get iptcTabKeywords;
+
+  /// File picker filter label for .xmp metadata template files.
+  ///
+  /// In en, this message translates to:
+  /// **'XMP templates'**
+  String get xmpTemplatesFileTypeLabel;
+
+  /// Error dialog title when loading an XMP template file fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the template'**
+  String get iptcLoadTemplateErrorTitle;
+
+  /// Error dialog title when saving an XMP template file fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the template'**
+  String get iptcSaveTemplateErrorTitle;
+
+  /// Error message when an XMP template file cannot be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be opened. Check that it still exists and is readable.'**
+  String get templateFileErrorOpenFailed;
+
+  /// Error message when a selected file is not valid XMP.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not an XMP template. Choose a .xmp file saved from a metadata template — by Photo Mechanic, Adobe Bridge, or Cullimingo.'**
+  String get templateFileErrorNotXmp;
+
+  /// Error message when an XMP file has no IPTC fields or keywords.
+  ///
+  /// In en, this message translates to:
+  /// **'This XMP file contains no template fields — nothing to load.'**
+  String get templateFileErrorEmpty;
+
+  /// Error message when saving an XMP template file fails.
+  ///
+  /// In en, this message translates to:
+  /// **'The file could not be written. Check that the folder exists and is writable.'**
+  String get templateFileErrorWriteFailed;
+
+  /// Template apply mode that overwrites the existing field value.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get iptcTextModeReplace;
+
+  /// Template apply mode that prepends text before the existing field value.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefix'**
+  String get iptcTextModePrefix;
+
+  /// Template apply mode that appends text after the existing field value.
+  ///
+  /// In en, this message translates to:
+  /// **'Append'**
+  String get iptcTextModeAppend;
+
+  /// Template keyword mode that merges template keywords into existing ones.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to existing'**
+  String get iptcKeywordModeAdd;
+
+  /// Title of the Metadata template editor dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Metadata template'**
+  String get iptcTemplateDialogTitle;
+
+  /// Explanatory hint at the top of the Metadata template dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the fields to stamp onto photos. Unticked fields are left untouched. Use {exampleVars} variables and =code= replacements — they expand per photo when applied.'**
+  String iptcTemplateHint(String exampleVars);
+
+  /// Tooltip on Clear in the Metadata template dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty every field, keyword and table'**
+  String get iptcTemplateClearTooltip;
+
+  /// Utility button to load a Photo Mechanic or Bridge XMP template.
+  ///
+  /// In en, this message translates to:
+  /// **'Load XMP…'**
+  String get iptcTemplateLoadXmp;
+
+  /// Tooltip on Load XMP… in the Metadata template dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Load an XMP template file (Photo Mechanic / Bridge)'**
+  String get iptcTemplateLoadXmpTooltip;
+
+  /// Utility button to save an XMP template file.
+  ///
+  /// In en, this message translates to:
+  /// **'Save XMP…'**
+  String get iptcTemplateSaveXmp;
+
+  /// Tooltip on Save XMP… in the Metadata template dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Save these values as an XMP template file'**
+  String get iptcTemplateSaveXmpTooltip;
+
+  /// Tooltip on the per-field recent values dropdown in the Metadata template dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent values'**
+  String get iptcTemplateRecentValuesTooltip;
+
+  /// Example keywords placeholder in the Metadata template dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'sport, munich, final'**
+  String get iptcTemplateKeywordsHint;
+
+  /// Title of the IPTC metadata editor dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Metadata'**
+  String get iptcEditorDialogTitle;
+
+  /// Title of the prompt when saving current IPTC fields as a named template.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as template'**
+  String get iptcEditorSaveAsTemplateTitle;
+
+  /// Tooltip on Clear in the Metadata editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty every field and table'**
+  String get iptcEditorClearTooltip;
+
+  /// Utility menu button to stamp a template onto the Metadata editor fields.
+  ///
+  /// In en, this message translates to:
+  /// **'Load'**
+  String get iptcEditorLoadButton;
+
+  /// Tooltip on the Load template menu in the Metadata editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamp a metadata template onto the fields'**
+  String get iptcEditorLoadTooltip;
+
+  /// Menu item under Load to open a Photo Mechanic or Bridge XMP template file.
+  ///
+  /// In en, this message translates to:
+  /// **'From XMP file…'**
+  String get iptcEditorLoadFromXmpFile;
+
+  /// Utility button to save current Metadata editor fields as a named template.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as…'**
+  String get iptcEditorSaveAsButton;
+
+  /// Tooltip on Save as… in the Metadata editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Save these fields as a named metadata template'**
+  String get iptcEditorSaveAsTooltip;
+
+  /// Utility button to copy all IPTC fields in the Metadata editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get iptcEditorCopyButton;
+
+  /// Tooltip on Copy in the Metadata editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy all IPTC fields ({shortcut})'**
+  String iptcEditorCopyTooltip(String shortcut);
+
+  /// Utility button to paste copied IPTC fields in the Metadata editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get iptcEditorPasteButton;
+
+  /// Tooltip on Paste in the Metadata editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste copied IPTC fields ({shortcut})'**
+  String iptcEditorPasteTooltip(String shortcut);
+
+  /// Button to reverse-geocode location fields from the photo's GPS coordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'From GPS'**
+  String get iptcEditorFromGps;
+
+  /// Disabled tooltip on From GPS when the photo lacks coordinates.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo has no GPS position'**
+  String get iptcEditorNoGpsTooltip;
+
+  /// Tooltip on From GPS when coordinates are available.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill city/state/country from the photo’s GPS position'**
+  String get iptcEditorFromGpsTooltip;
+
+  /// Position indicator in serial-captioning mode of the Metadata editor.
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String iptcEditorSerialCounter(int current, int total);
+
+  /// Tooltip on the previous-photo chevron in serial-captioning mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous photo — saves edits ({pgUp} or {shiftEnter})'**
+  String iptcEditorPrevPhotoTooltip(String pgUp, String shiftEnter);
+
+  /// Tooltip on the next-photo chevron in serial-captioning mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Next photo — saves edits ({pgDn} or {enter})'**
+  String iptcEditorNextPhotoTooltip(String pgDn, String enter);
+
+  /// Banner shown at the top of the Metadata editor when editing multiple photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Editing {count} photos — only fields you change are applied.'**
+  String iptcEditorBatchBanner(int count);
+
+  /// Field placeholder when selected photos have different values in batch mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed — leave to keep each photo’s value'**
+  String get iptcEditorMixedHint;
+
+  /// Placeholder in the Media topics autocomplete field.
+  ///
+  /// In en, this message translates to:
+  /// **'Type to search the IPTC vocabulary…'**
+  String get iptcEditorSearchTopicsHint;
+
+  /// Button label when Date created is unset and no capture time is known.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get iptcEditorDateNotSet;
+
+  /// Tooltip on the button that clears an explicit Date created value.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear (use capture time)'**
+  String get iptcEditorClearDateTooltip;
+
+  /// Footnote showing Date created currently falls back to the photo's EXIF capture time.
+  ///
+  /// In en, this message translates to:
+  /// **'From capture time'**
+  String get iptcEditorFromCaptureTime;
+
+  /// Title of the Hot codes editor dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Hot codes'**
+  String get hotCodesDialogTitle;
+
+  /// Explanatory paragraph at the top of the Hot codes editor.
+  ///
+  /// In en, this message translates to:
+  /// **'A hot code fills several metadata fields at once: type its =code= in any Metadata-editor field and every field below is stamped (the field you typed in keeps its other text). Values may use =text codes= and {variablesToken}. Uses the same delimiter as the code replacements.'**
+  String hotCodesHelp(String variablesToken);
+
+  /// Button to add a new hot code card.
+  ///
+  /// In en, this message translates to:
+  /// **'Add hot code'**
+  String get hotCodesAddButton;
+
+  /// Field label for the hot code name.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get hotCodesCodeLabel;
+
+  /// Placeholder for a hot code name.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. arena'**
+  String get hotCodesCodeHint;
+
+  /// Tooltip on the delete button for a hot code card.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove hot code'**
+  String get hotCodesRemoveCodeTooltip;
+
+  /// Button to add another IPTC field mapping to a hot code.
+  ///
+  /// In en, this message translates to:
+  /// **'Add field'**
+  String get hotCodesAddFieldButton;
+
+  /// Placeholder for the stamped field value in a hot code.
+  ///
+  /// In en, this message translates to:
+  /// **'value'**
+  String get hotCodesValueHint;
+
+  /// Tooltip on the remove button for one field row of a hot code.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove field'**
+  String get hotCodesRemoveFieldTooltip;
+
+  /// Title of the Code replacements editor dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Code replacements'**
+  String get codeTableDialogTitle;
+
+  /// Explanatory paragraph at the top of the Code replacements editor.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a code between the delimiter (e.g. =ff=) in any template field and it expands to its text. Separate alternates with “ | ” — =ff#2= picks the second.'**
+  String get codeTableHelp;
+
+  /// Label for the single-character code delimiter field.
+  ///
+  /// In en, this message translates to:
+  /// **'Delimiter'**
+  String get codeTableDelimiterLabel;
+
+  /// Section heading above the code-to-replacement rows.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes'**
+  String get codeTableCodesSection;
+
+  /// Button to append a code replacement row.
+  ///
+  /// In en, this message translates to:
+  /// **'Add code'**
+  String get codeTableAddCodeButton;
+
+  /// Section heading above the live expansion preview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get codeTablePreviewSection;
+
+  /// Placeholder in the live preview input of the Code replacements dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Type text with a =code= to preview…'**
+  String get codeTablePreviewHint;
+
+  /// Placeholder for the short code column.
+  ///
+  /// In en, this message translates to:
+  /// **'code'**
+  String get codeTableCodeHint;
+
+  /// Placeholder for the replacement text column.
+  ///
+  /// In en, this message translates to:
+  /// **'replacement  (alt1 | alt2)'**
+  String get codeTableReplacementHint;
 }
 
 class _AppLocalizationsDelegate

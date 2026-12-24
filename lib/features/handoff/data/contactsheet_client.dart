@@ -11,17 +11,92 @@ final contactSheetHttpClientProvider = Provider<http.Client Function()>(
   (ref) => http.Client.new,
 );
 
+/// Structured error detail for [ContactSheetException] so the UI can render
+/// localized messages while API/automation callers keep the English message.
+sealed class ContactSheetErrorDetail {
+  const ContactSheetErrorDetail();
+}
+
+/// Could not reach the ContactSheet server over the network.
+final class ContactSheetUnreachable extends ContactSheetErrorDetail {
+  /// Wraps the underlying error text.
+  const ContactSheetUnreachable(this.error);
+
+  /// Underlying network error string.
+  final String error;
+}
+
+/// HTTP 401 or 403.
+final class ContactSheetNotAuthorised extends ContactSheetErrorDetail {
+  /// Creates the detail.
+  const ContactSheetNotAuthorised();
+}
+
+/// HTTP 404.
+final class ContactSheetNotFound extends ContactSheetErrorDetail {
+  /// Creates the detail.
+  const ContactSheetNotFound();
+}
+
+/// Unexpected non-2xx HTTP status.
+final class ContactSheetServerStatus extends ContactSheetErrorDetail {
+  /// Wraps [statusCode].
+  const ContactSheetServerStatus(this.statusCode);
+
+  /// The HTTP status returned by the server.
+  final int statusCode;
+}
+
+/// The selected parent gallery no longer exists on the server.
+final class ContactSheetParentGone extends ContactSheetErrorDetail {
+  /// Creates the detail.
+  const ContactSheetParentGone();
+}
+
+/// Multiple galleries share the same name at one level.
+final class ContactSheetAmbiguousName extends ContactSheetErrorDetail {
+  /// Wraps [count] and [name].
+  const ContactSheetAmbiguousName({required this.count, required this.name});
+
+  /// How many sibling galleries matched.
+  final int count;
+
+  /// The ambiguous gallery name.
+  final String name;
+}
+
+/// No destination gallery was resolved before uploading.
+final class ContactSheetNoGallery extends ContactSheetErrorDetail {
+  /// Creates the detail.
+  const ContactSheetNoGallery();
+}
+
+/// No rendered JPEGs were produced to upload.
+final class ContactSheetNothingRendered extends ContactSheetErrorDetail {
+  /// Creates the detail.
+  const ContactSheetNothingRendered();
+}
+
+/// Pull started with no folder open.
+final class ContactSheetNoFolderOpen extends ContactSheetErrorDetail {
+  /// Creates the detail.
+  const ContactSheetNoFolderOpen();
+}
+
 /// A ContactSheet API error (network failure or a non-success HTTP status),
 /// with a message safe to surface to the user.
 class ContactSheetException implements Exception {
   /// Creates an exception.
-  const ContactSheetException(this.message, {this.statusCode});
+  const ContactSheetException(this.message, {this.statusCode, this.detail});
 
   /// Human-readable reason.
   final String message;
 
   /// The HTTP status, when the failure was a response (else null).
   final int? statusCode;
+
+  /// Optional structured error detail for UI localization.
+  final ContactSheetErrorDetail? detail;
 
   @override
   String toString() => 'ContactSheetException: $message';
@@ -148,17 +223,33 @@ class ContactSheetClient {
     } on ContactSheetException {
       rethrow;
     } on Object catch (e) {
-      throw ContactSheetException('Could not reach ContactSheet ($e)');
+      throw ContactSheetException(
+        'Could not reach ContactSheet ($e)',
+        detail: ContactSheetUnreachable('$e'),
+      );
     }
   }
 
   void _ensureStatus(http.Response res, int expected) {
     if (res.statusCode == expected) return;
-    final reason = switch (res.statusCode) {
-      401 || 403 => 'Not authorised — check the token and its scopes',
-      404 => 'Not found — check the URL or gallery',
-      _ => 'Server returned ${res.statusCode}',
+    final (reason, detail) = switch (res.statusCode) {
+      401 || 403 => (
+        'Not authorised — check the token and its scopes',
+        const ContactSheetNotAuthorised(),
+      ),
+      404 => (
+        'Not found — check the URL or gallery',
+        const ContactSheetNotFound(),
+      ),
+      _ => (
+        'Server returned ${res.statusCode}',
+        ContactSheetServerStatus(res.statusCode),
+      ),
     };
-    throw ContactSheetException(reason, statusCode: res.statusCode);
+    throw ContactSheetException(
+      reason,
+      statusCode: res.statusCode,
+      detail: detail,
+    );
   }
 }

@@ -5,17 +5,13 @@ import 'package:cullimingo/features/cull/presentation/widgets/cull_toolbar.dart'
 import 'package:cullimingo/features/metadata/data/darktable_versions.dart';
 import 'package:cullimingo/features/metadata/domain/xmp_data.dart';
 import 'package:cullimingo/features/metadata/presentation/darktable_index.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:cullimingo/shared/widgets/file_path.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
-
-String _status(DarktableEdit edit) => switch (edit) {
-  DarktableEdit.none => 'No edits detected',
-  DarktableEdit.edited => 'Edited in darktable',
-  DarktableEdit.unknown => 'Edit status unknown',
-};
 
 /// Compact filename indicator in the grid/loupe, with a longer inspector form.
 class DarktableBadge extends ConsumerWidget {
@@ -30,15 +26,15 @@ class DarktableBadge extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final info = ref.watch(darktableIndexProvider.select((all) => all[path]));
     if (info == null) return const SizedBox.shrink();
     final count = info.variants.length;
     final edited = info.edit == DarktableEdit.edited;
-    final status = _status(info.edit);
-    final copies = '$count ${count == 1 ? 'duplicate' : 'duplicates'}';
+    final status = info.edit.localizedStatus(l10n);
     final title = [
       if (info.edit != DarktableEdit.none) status,
-      if (count > 0) 'darktable · $copies',
+      if (count > 0) l10n.darktableBadgeDuplicates(count),
     ].join('\n');
     final label = switch (info.edit) {
       DarktableEdit.edited => 'dt ✓',
@@ -50,9 +46,9 @@ class DarktableBadge extends ConsumerWidget {
           ? const EdgeInsets.only(top: AppSpacing.sm)
           : const EdgeInsets.only(left: AppSpacing.xs),
       child: Tooltip(
-        message:
-            '$title\nPreview excludes darktable edits.'
-            '${count > 0 ? '\nClick to manage duplicates.' : ''}',
+        message: count > 0
+            ? l10n.darktableTooltipWithDuplicates(title)
+            : l10n.darktableTooltip(title),
         child: Material(
           color: AppColors.surfaceElevated,
           borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -144,9 +140,9 @@ class _VersionDialogState extends ConsumerState<_VersionDialog> {
     } on Object {
       if (mounted) {
         setState(
-          () => _error =
-              'Could not save ${p.basename(version.path)}. '
-              'Refresh the folder and check file permissions.',
+          () => _error = context.l10n.darktableSaveError(
+            p.basename(version.path),
+          ),
         );
       }
     } finally {
@@ -154,29 +150,32 @@ class _VersionDialogState extends ConsumerState<_VersionDialog> {
     }
   }
 
-  Widget _original(DarktableEdit edit) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      CopyableFilePath(widget.path),
-      const SizedBox(height: AppSpacing.sm),
-      Text('Original · ${_status(edit)}'),
-      const SizedBox(height: AppSpacing.sm),
-      const Text(
-        'All versions share one preview. Edit the original in the grid. '
-        'Open darktable to view edits or delete a duplicate.',
-        style: TextStyle(fontSize: 13),
-      ),
-    ],
-  );
+  Widget _original(DarktableEdit edit) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CopyableFilePath(widget.path),
+        const SizedBox(height: AppSpacing.sm),
+        Text(l10n.darktableOriginalStatus(edit.localizedStatus(l10n))),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          l10n.darktableOriginalNote,
+          style: const TextStyle(fontSize: 13),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final info = ref.watch(
       darktableIndexProvider.select((all) => all[widget.path]),
     );
     final versions = info?.variants ?? const <DarktableVariant>[];
     return AlertDialog(
-      title: const Text('darktable duplicates'),
+      title: Text(l10n.darktableDialogTitle),
       content: SizedBox(
         width: 480,
         child: Column(
@@ -198,7 +197,10 @@ class _VersionDialogState extends ConsumerState<_VersionDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Duplicate ${v.number} · ${_status(v.edit)}',
+                        l10n.darktableDuplicateStatus(
+                          v.number,
+                          v.edit.localizedStatus(l10n),
+                        ),
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -212,9 +214,9 @@ class _VersionDialogState extends ConsumerState<_VersionDialog> {
                         ),
                       ),
                       if (!v.writable)
-                        const Text(
-                          'Read only. Check the XMP and its original.',
-                          style: TextStyle(fontSize: 12),
+                        Text(
+                          l10n.darktableReadOnly,
+                          style: const TextStyle(fontSize: 12),
                         )
                       else
                         IgnorePointer(
@@ -241,11 +243,12 @@ class _VersionDialogState extends ConsumerState<_VersionDialog> {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            const Text(
-              'Marks save directly to each XMP. In darktable, enable checking '
-              'for updated XMP files at startup and reload them. '
-              'Picks are only visible in Cullimingo.',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+            Text(
+              l10n.darktableFooterNote,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.textSecondary,
+              ),
             ),
             if (_error != null)
               Text(_error!, style: const TextStyle(color: AppColors.labelRed)),
@@ -255,7 +258,7 @@ class _VersionDialogState extends ConsumerState<_VersionDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Done'),
+          child: Text(l10n.commonDone),
         ),
       ],
     );

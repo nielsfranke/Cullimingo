@@ -23,6 +23,8 @@ import 'package:cullimingo/features/metadata/presentation/apply_template.dart';
 import 'package:cullimingo/features/metadata/presentation/geocoding_providers.dart';
 import 'package:cullimingo/features/metadata/presentation/iptc_clipboard.dart';
 import 'package:cullimingo/features/metadata/presentation/iptc_table_field.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
@@ -87,8 +89,9 @@ Future<void> showIptcEditor(BuildContext context, WidgetRef ref) async {
     );
   }
 
+  final xmpTypeLabel = context.l10n.xmpTemplatesFileTypeLabel;
   Future<String?> pickTemplatePath() async {
-    const group = XTypeGroup(label: 'XMP templates', extensions: ['xmp']);
+    final group = XTypeGroup(label: xmpTypeLabel, extensions: const ['xmp']);
     return (await openFile(acceptedTypeGroups: [group]))?.path;
   }
 
@@ -675,10 +678,11 @@ class _IptcEditorDialogState extends State<IptcEditorDialog> {
       template = await readTemplateXmpFile(path);
     } on Exception catch (e) {
       if (mounted) {
+        final l10n = context.l10n;
         await showErrorNotice(
           context,
-          title: 'Could not load the template',
-          message: e is TemplateFileException ? e.message : '$e',
+          title: l10n.iptcLoadTemplateErrorTitle,
+          message: e is TemplateFileException ? e.localizedMessage(l10n) : '$e',
         );
       }
       return;
@@ -689,13 +693,17 @@ class _IptcEditorDialogState extends State<IptcEditorDialog> {
   /// "Save as template…": the current non-empty fields + tables become a named
   /// snapshot (Settings → Metadata templates). An existing name is updated.
   Future<void> _saveAsTemplate() async {
-    final name = await promptForName(context, title: 'Save as template');
+    final name = await promptForName(
+      context,
+      title: context.l10n.iptcEditorSaveAsTemplateTitle,
+    );
     if (name == null || name.isEmpty || !mounted) return;
     await widget.onSaveTemplate!(name, templateFromIptc(_currentIptc()));
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final batch = widget.count > 1;
     final serial = widget.serial;
     // Scale the dialog to the window, like the metadata-template editor, so the
@@ -708,7 +716,7 @@ class _IptcEditorDialogState extends State<IptcEditorDialog> {
     );
     final dialog = AlertDialog(
       backgroundColor: AppColors.surfaceElevated,
-      title: const Text('Metadata'),
+      title: Text(l10n.iptcEditorDialogTitle),
       content: SizedBox(
         width: w,
         height: h,
@@ -776,8 +784,8 @@ class _IptcEditorDialogState extends State<IptcEditorDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             DialogUtilityButton(
-              label: 'Clear',
-              tooltip: 'Empty every field and table',
+              label: l10n.commonClear,
+              tooltip: l10n.iptcEditorClearTooltip,
               onPressed: _clearFields,
             ),
             if (widget.templates.snapshots.isNotEmpty ||
@@ -790,24 +798,25 @@ class _IptcEditorDialogState extends State<IptcEditorDialog> {
               ),
             if (widget.onSaveTemplate != null)
               DialogUtilityButton(
-                label: 'Save as…',
-                tooltip: 'Save these fields as a named metadata template',
+                label: l10n.iptcEditorSaveAsButton,
+                tooltip: l10n.iptcEditorSaveAsTooltip,
                 onPressed: () => unawaited(_saveAsTemplate()),
               ),
             const DialogActionsRule(),
             DialogUtilityButton(
-              label: 'Copy',
-              tooltip:
-                  'Copy all IPTC fields (${modShortcut('C', shift: true)})',
+              label: l10n.iptcEditorCopyButton,
+              tooltip: l10n.iptcEditorCopyTooltip(
+                modShortcut('C', shift: true),
+              ),
               onPressed: _copy,
             ),
             ValueListenableBuilder<Map<IptcField, String>?>(
               valueListenable: iptcClipboard,
               builder: (_, clip, _) => DialogUtilityButton(
-                label: 'Paste',
-                tooltip:
-                    'Paste copied IPTC fields '
-                    '(${modShortcut('V', shift: true)})',
+                label: l10n.iptcEditorPasteButton,
+                tooltip: l10n.iptcEditorPasteTooltip(
+                  modShortcut('V', shift: true),
+                ),
                 onPressed: clip == null ? null : _paste,
               ),
             ),
@@ -818,10 +827,10 @@ class _IptcEditorDialogState extends State<IptcEditorDialog> {
           children: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
+              child: Text(l10n.commonCancel),
             ),
             const SizedBox(width: AppSpacing.sm),
-            FilledButton(onPressed: _save, child: const Text('Save')),
+            FilledButton(onPressed: _save, child: Text(l10n.commonSave)),
           ],
         ),
       ],
@@ -883,64 +892,40 @@ class _IptcEditorDialogState extends State<IptcEditorDialog> {
   }
 
   /// The left-hand list of editor sections (scrolls if the dialog is short).
-  Widget _navRail() => SingleChildScrollView(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final section in _EditorSection.values)
-          // Tables are per-photo, so only in serial mode (batch/single-flat
-          // editing has no clean "only-changed table" semantics).
-          if (section != _EditorSection.tables || widget.serial != null)
-            DialogNavItem(
-              icon: section.icon,
-              label: section.label,
-              selected: section == _section,
-              onSelected: () => setState(() => _section = section),
-            ),
-      ],
-    ),
-  );
-
-  /// The right-pane fields for `section`. Multi-group sections (Status) keep a
-  /// per-group header; single-group sections don't repeat the nav label. The
-  /// Location group grows a "From GPS" action when the serial wiring can
-  /// reverse-geocode.
-  static const List<String> _locationColumns = [
-    'Sublocation',
-    'City',
-    'State',
-    'Country',
-    'ISO',
-    'World region',
-    'Location ID',
-  ];
-  static const List<String> _artworkColumns = [
-    'Title',
-    'Creator',
-    'Source',
-    'Copyright',
-  ];
-  static const List<String> _entityColumns = ['Name', 'Identifier'];
-  static const List<String> _licensorColumns = [
-    'Name',
-    'ID',
-    'Phone',
-    'Email',
-    'URL',
-  ];
-  static const List<String> _registryColumns = ['Item ID', 'Org ID'];
+  Widget _navRail() {
+    final l10n = context.l10n;
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final section in _EditorSection.values)
+            // Tables are per-photo, so only in serial mode (batch/single-flat
+            // editing has no clean "only-changed table" semantics).
+            if (section != _EditorSection.tables || widget.serial != null)
+              DialogNavItem(
+                icon: section.icon,
+                label: section.localizedLabel(l10n),
+                selected: section == _section,
+                onSelected: () => setState(() => _section = section),
+              ),
+        ],
+      ),
+    );
+  }
 
   /// The six structured-table editors for the current photo (serial mode only).
   /// Each reports its matrix back and marks the tables dirty so navigation/save
   /// writes them through; keyed by photo index so a walk remounts them fresh.
   List<Widget> _tableFields() {
+    final l10n = context.l10n;
     IptcTableField table(
+      String keyId,
       String title,
       List<String> columns,
       List<List<String>> rows,
       ValueChanged<List<List<String>>> assign,
     ) => IptcTableField(
-      key: ValueKey('$title-$_index-$_generation'),
+      key: ValueKey('$keyId-$_index-$_generation'),
       title: title,
       columns: columns,
       rows: rows,
@@ -951,34 +936,59 @@ class _IptcEditorDialogState extends State<IptcEditorDialog> {
     );
 
     return [
-      table('Locations shown', _locationColumns, _locationsShown, (r) {
-        _locationsShown = r;
-      }),
-      table('Artwork or object', _artworkColumns, _artwork, (r) {
-        _artwork = r;
-      }),
-      table('Image creators', _entityColumns, _imageCreators, (r) {
-        _imageCreators = r;
-      }),
-      table('Copyright owners', _entityColumns, _copyrightOwners, (r) {
-        _copyrightOwners = r;
-      }),
-      table('Licensors', _licensorColumns, _licensors, (r) {
-        _licensors = r;
-      }),
-      table('Registry entries', _registryColumns, _registryEntries, (r) {
-        _registryEntries = r;
-      }),
+      table(
+        'locations',
+        l10n.iptcTableLocationsShown,
+        iptcLocationColumns(l10n),
+        _locationsShown,
+        (r) => _locationsShown = r,
+      ),
+      table(
+        'artwork',
+        l10n.iptcTableArtworkOrObject,
+        iptcArtworkColumns(l10n),
+        _artwork,
+        (r) => _artwork = r,
+      ),
+      table(
+        'creators',
+        l10n.iptcTableImageCreators,
+        iptcEntityColumns(l10n),
+        _imageCreators,
+        (r) => _imageCreators = r,
+      ),
+      table(
+        'owners',
+        l10n.iptcTableCopyrightOwners,
+        iptcEntityColumns(l10n),
+        _copyrightOwners,
+        (r) => _copyrightOwners = r,
+      ),
+      table(
+        'licensors',
+        l10n.iptcTableLicensors,
+        iptcLicensorColumns(l10n),
+        _licensors,
+        (r) => _licensors = r,
+      ),
+      table(
+        'registry',
+        l10n.iptcTableRegistryEntries,
+        iptcRegistryColumns(l10n),
+        _registryEntries,
+        (r) => _registryEntries = r,
+      ),
     ];
   }
 
   List<Widget> _paneFor(_EditorSection section) {
     if (section == _EditorSection.tables) return _tableFields();
+    final l10n = context.l10n;
     final serial = widget.serial;
     final labelled = section.groups.length > 1;
     return [
       for (final group in section.groups) ...[
-        if (labelled) DialogSection(group.label),
+        if (labelled) DialogSection(group.localizedLabel(l10n)),
         if (group == IptcFieldGroup.location && serial?.onGeocode != null)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -1032,29 +1042,35 @@ class _IptcEditorDialogState extends State<IptcEditorDialog> {
 /// to one or more [IptcFieldGroup]s; the layout mirrors the metadata-template
 /// editor's rail so the two dialogs feel like one family.
 enum _EditorSection {
-  content('Content', Icons.subject, [IptcFieldGroup.description]),
-  location('Location', Icons.place_outlined, [IptcFieldGroup.location]),
-  rights('Rights', Icons.copyright_outlined, [IptcFieldGroup.credit]),
-  status('Status', Icons.assignment_outlined, [
+  content(Icons.subject, [IptcFieldGroup.description]),
+  location(Icons.place_outlined, [IptcFieldGroup.location]),
+  rights(Icons.copyright_outlined, [IptcFieldGroup.credit]),
+  status(Icons.assignment_outlined, [
     IptcFieldGroup.status,
     IptcFieldGroup.releases,
   ]),
-  ai('AI', Icons.auto_awesome_outlined, [IptcFieldGroup.ai]),
+  ai(Icons.auto_awesome_outlined, [IptcFieldGroup.ai]),
 
   /// The repeatable structured tables — not tied to a flat field group. Shown
   /// only in serial (per-photo) mode.
-  tables('Tables', Icons.table_rows_outlined, []);
+  tables(Icons.table_rows_outlined, []);
 
-  const _EditorSection(this.label, this.icon, this.groups);
-
-  /// Nav-rail label.
-  final String label;
+  const _EditorSection(this.icon, this.groups);
 
   /// Nav-rail icon.
   final IconData icon;
 
   /// The field groups shown in this section's pane.
   final List<IptcFieldGroup> groups;
+
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    _EditorSection.content => l10n.iptcTabContent,
+    _EditorSection.location => l10n.iptcTabLocation,
+    _EditorSection.rights => l10n.iptcTabRights,
+    _EditorSection.status => l10n.iptcTabStatus,
+    _EditorSection.ai => l10n.iptcTabAi,
+    _EditorSection.tables => l10n.iptcTabTables,
+  };
 }
 
 /// The "Load" action: a menu of the saved template snapshots plus (when a file
@@ -1077,67 +1093,79 @@ class _LoadTemplateMenu extends StatelessWidget {
   static const _fileEntry = '';
 
   @override
-  Widget build(BuildContext context) => PopupMenuButton<String>(
-    tooltip: 'Stamp a metadata template onto the fields',
-    color: AppColors.surfaceElevated,
-    onSelected: (value) {
-      if (value == _fileEntry) {
-        onPickFile();
-        return;
-      }
-      for (final s in snapshots) {
-        if (s.name == value) {
-          onPickSnapshot(s.template);
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return PopupMenuButton<String>(
+      tooltip: l10n.iptcEditorLoadTooltip,
+      color: AppColors.surfaceElevated,
+      onSelected: (value) {
+        if (value == _fileEntry) {
+          onPickFile();
           return;
         }
-      }
-    },
-    itemBuilder: (_) => [
-      for (final s in snapshots)
-        PopupMenuItem<String>(
-          value: s.name,
-          height: 32,
-          child: Text(
-            s.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+        for (final s in snapshots) {
+          if (s.name == value) {
+            onPickSnapshot(s.template);
+            return;
+          }
+        }
+      },
+      itemBuilder: (_) => [
+        for (final s in snapshots)
+          PopupMenuItem<String>(
+            value: s.name,
+            height: 32,
+            child: Text(
+              s.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textPrimary,
+              ),
+            ),
           ),
+        if (snapshots.isNotEmpty && withFileEntry) const PopupMenuDivider(),
+        if (withFileEntry)
+          PopupMenuItem<String>(
+            value: _fileEntry,
+            height: 32,
+            child: Text(
+              l10n.iptcEditorLoadFromXmpFile,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+      ],
+      // Styled like a DialogUtilityButton so the whole utility group reads as
+      // one muted family next to the pink Cancel/Save pair.
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
         ),
-      if (snapshots.isNotEmpty && withFileEntry) const PopupMenuDivider(),
-      if (withFileEntry)
-        const PopupMenuItem<String>(
-          value: _fileEntry,
-          height: 32,
-          child: Text(
-            'From XMP file…',
-            style: TextStyle(fontSize: 13, color: AppColors.textPrimary),
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.iptcEditorLoadButton,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const Icon(
+              Icons.arrow_drop_down,
+              size: 18,
+              color: AppColors.textSecondary,
+            ),
+          ],
         ),
-    ],
-    // Styled like a DialogUtilityButton so the whole utility group reads as
-    // one muted family next to the pink Cancel/Save pair.
-    child: const Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            'Load',
-            style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
-          ),
-          Icon(
-            Icons.arrow_drop_down,
-            size: 18,
-            color: AppColors.textSecondary,
-          ),
-        ],
-      ),
-    ),
-  );
+    );
+  }
 }
 
 /// The "fill location from GPS" button in the Location section header.
@@ -1148,20 +1176,23 @@ class _FromGpsButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: onPressed == null
-        ? 'This photo has no GPS position'
-        : 'Fill city/state/country from the photo’s GPS position',
-    child: TextButton.icon(
-      onPressed: onPressed,
-      style: TextButton.styleFrom(
-        visualDensity: VisualDensity.compact,
-        textStyle: const TextStyle(fontSize: 12),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Tooltip(
+      message: onPressed == null
+          ? l10n.iptcEditorNoGpsTooltip
+          : l10n.iptcEditorFromGpsTooltip,
+      child: TextButton.icon(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          visualDensity: VisualDensity.compact,
+          textStyle: const TextStyle(fontSize: 12),
+        ),
+        icon: const Icon(Icons.place_outlined, size: 14),
+        label: Text(l10n.iptcEditorFromGps),
       ),
-      icon: const Icon(Icons.place_outlined, size: 14),
-      label: const Text('From GPS'),
-    ),
-  );
+    );
+  }
 }
 
 /// The serial-walk header: filename, position, prev/next. The frame itself is
@@ -1183,59 +1214,63 @@ class _SerialHeader extends StatelessWidget {
   final VoidCallback? onNext;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-    padding: const EdgeInsets.all(AppSpacing.sm),
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-      border: Border.all(color: AppColors.border),
-    ),
-    child: Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                filename,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  filename,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '${index + 1} of $total',
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 11,
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  l10n.iptcEditorSerialCounter(index + 1, total),
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        IconButton(
-          onPressed: onPrev,
-          tooltip:
-              'Previous photo — saves edits '
-              '(${modShortcut('PgUp')} or '
-              '${modShortcut('Enter', shift: true)})',
-          icon: const Icon(Icons.chevron_left, size: 20),
-        ),
-        IconButton(
-          onPressed: onNext,
-          tooltip:
-              'Next photo — saves edits '
-              '(${modShortcut('PgDn')} or ${modShortcut('Enter')})',
-          icon: const Icon(Icons.chevron_right, size: 20),
-        ),
-      ],
-    ),
-  );
+          IconButton(
+            onPressed: onPrev,
+            tooltip: l10n.iptcEditorPrevPhotoTooltip(
+              modShortcut('PgUp'),
+              modShortcut('Enter', shift: true),
+            ),
+            icon: const Icon(Icons.chevron_left, size: 20),
+          ),
+          IconButton(
+            onPressed: onNext,
+            tooltip: l10n.iptcEditorNextPhotoTooltip(
+              modShortcut('PgDn'),
+              modShortcut('Enter'),
+            ),
+            icon: const Icon(Icons.chevron_right, size: 20),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// The large provider-backed photo preview for the right-hand pane, injected
@@ -1380,7 +1415,7 @@ class _BatchBanner extends StatelessWidget {
       border: Border.all(color: AppColors.border),
     ),
     child: Text(
-      'Editing $count photos — only fields you change are applied.',
+      context.l10n.iptcEditorBatchBanner(count),
       style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
     ),
   );
@@ -1464,6 +1499,7 @@ class _SubjectCodesFieldState extends State<_SubjectCodesField> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final suggestions = _suggestions;
     final labels = _labels;
     return Padding(
@@ -1471,9 +1507,12 @@ class _SubjectCodesFieldState extends State<_SubjectCodesField> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Media topics',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          Text(
+            l10n.iptcFieldSubjectCodes,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+            ),
           ),
           const SizedBox(height: AppSpacing.xs),
           TextField(
@@ -1483,8 +1522,8 @@ class _SubjectCodesFieldState extends State<_SubjectCodesField> {
             decoration: InputDecoration(
               isDense: true,
               hintText: widget.mixed
-                  ? 'Mixed — leave to keep each photo’s value'
-                  : 'Type to search the IPTC vocabulary…',
+                  ? l10n.iptcEditorMixedHint
+                  : l10n.iptcEditorSearchTopicsHint,
               hintStyle: const TextStyle(
                 color: AppColors.textSecondary,
                 fontStyle: FontStyle.italic,
@@ -1593,6 +1632,7 @@ class _DateCreatedFieldState extends State<_DateCreatedField> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final current = _current;
     final fromCapture = !_isSet && widget.fallback != null;
     return Padding(
@@ -1600,9 +1640,12 @@ class _DateCreatedFieldState extends State<_DateCreatedField> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Date created',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          Text(
+            l10n.iptcFieldDateCreated,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+            ),
           ),
           const SizedBox(height: AppSpacing.xs),
           Row(
@@ -1614,7 +1657,9 @@ class _DateCreatedFieldState extends State<_DateCreatedField> {
                   label: Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      current == null ? 'Not set' : displayDateTime(current),
+                      current == null
+                          ? l10n.iptcEditorDateNotSet
+                          : displayDateTime(current),
                       style: const TextStyle(fontSize: 13),
                     ),
                   ),
@@ -1622,18 +1667,21 @@ class _DateCreatedFieldState extends State<_DateCreatedField> {
               ),
               if (_isSet)
                 IconButton(
-                  tooltip: 'Clear (use capture time)',
+                  tooltip: l10n.iptcEditorClearDateTooltip,
                   onPressed: _clear,
                   icon: const Icon(Icons.clear, size: 16),
                 ),
             ],
           ),
           if (fromCapture)
-            const Padding(
-              padding: EdgeInsets.only(top: 2),
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
               child: Text(
-                'From capture time',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
+                l10n.iptcEditorFromCaptureTime,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 11,
+                ),
               ),
             ),
         ],
@@ -1661,38 +1709,41 @@ class _Field extends StatelessWidget {
   final FocusNode? focusNode;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          field.label,
-          style: const TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 12,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        TextField(
-          controller: controller,
-          focusNode: focusNode,
-          autofocus: autofocus,
-          minLines: field.multiline ? 2 : 1,
-          maxLines: field.multiline ? 4 : 1,
-          style: const TextStyle(fontSize: 13),
-          decoration: InputDecoration(
-            isDense: true,
-            hintText: mixed ? 'Mixed — leave to keep each photo’s value' : null,
-            hintStyle: const TextStyle(
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            field.localizedLabel(l10n),
+            style: const TextStyle(
               color: AppColors.textSecondary,
-              fontStyle: FontStyle.italic,
               fontSize: 12,
             ),
-            border: const OutlineInputBorder(),
           ),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(height: AppSpacing.xs),
+          TextField(
+            controller: controller,
+            focusNode: focusNode,
+            autofocus: autofocus,
+            minLines: field.multiline ? 2 : 1,
+            maxLines: field.multiline ? 4 : 1,
+            style: const TextStyle(fontSize: 13),
+            decoration: InputDecoration(
+              isDense: true,
+              hintText: mixed ? l10n.iptcEditorMixedHint : null,
+              hintStyle: const TextStyle(
+                color: AppColors.textSecondary,
+                fontStyle: FontStyle.italic,
+                fontSize: 12,
+              ),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

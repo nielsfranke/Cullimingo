@@ -4174,5 +4174,1085 @@
   "namePresetTimestamped": "Timestamped",
   "@namePresetTimestamped": {
     "description": "Display name for the built-in Timestamped naming preset."
+  },
+  "sendToTooltip": "Send the selection to {editor} ({shortcut})",
+  "@sendToTooltip": {
+    "description": "Tooltip on the Send to external editor toolbar button.",
+    "placeholders": {
+      "editor": {
+        "type": "String"
+      },
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "sendToEditorLabel": "Send to {editor}",
+  "@sendToEditorLabel": {
+    "description": "Button and menu label for sending photos to an external editor.",
+    "placeholders": {
+      "editor": {
+        "type": "String"
+      }
+    }
+  },
+  "sendToAnotherEditorTooltip": "Send to another editor",
+  "@sendToAnotherEditorTooltip": {
+    "description": "Tooltip on the dropdown arrow next to the Send to toolbar button."
+  },
+  "transferMoveTitle": "{count, plural, =1{Move 1 photo} other{Move {count} photos}}",
+  "@transferMoveTitle": {
+    "description": "Title of the transfer dialog when moving photos.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferCopyTitle": "{count, plural, =1{Copy 1 photo} other{Copy {count} photos}}",
+  "@transferCopyTitle": {
+    "description": "Title of the transfer dialog when copying photos.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferDestinationSection": "Destination",
+  "@transferDestinationSection": {
+    "description": "Section heading in the Copy/Move dialog."
+  },
+  "transferChooseFolderHint": "Choose a folder…",
+  "@transferChooseFolderHint": {
+    "description": "Placeholder when no destination folder has been chosen in the Copy/Move dialog."
+  },
+  "transferSubfolderHint": "Subfolder (optional, e.g. selects)",
+  "@transferSubfolderHint": {
+    "description": "Hint text for the optional subfolder input in the Copy/Move dialog."
+  },
+  "transferIncludeSidecars": "Include XMP sidecars",
+  "@transferIncludeSidecars": {
+    "description": "Checkbox label in the Copy/Move dialog."
+  },
+  "transferOpenFolderWhenDone": "Open folder when done",
+  "@transferOpenFolderWhenDone": {
+    "description": "Checkbox label in the Copy/Move dialog."
+  },
+  "transferMoveHelp": "Move copies the originals to the destination and removes them from their current folder — only after each copy is verified.",
+  "@transferMoveHelp": {
+    "description": "Explanatory footnote in the Move dialog."
+  },
+  "transferCopyHelp": "Copy duplicates the originals; the files stay where they are.",
+  "@transferCopyHelp": {
+    "description": "Explanatory footnote in the Copy dialog."
+  },
+  "transferMoveButton": "Move {count}",
+  "@transferMoveButton": {
+    "description": "Primary submit button in the Move dialog.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferCopyButton": "Copy {count}",
+  "@transferCopyButton": {
+    "description": "Primary submit button in the Copy dialog.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csDialogTitle": "ContactSheet",
+  "@csDialogTitle": {
+    "description": "Title of the ContactSheet upload/pull dialog."
+  },
+  "csModeSend": "Send",
+  "@csModeSend": {
+    "description": "Segmented button option to send photos to ContactSheet."
+  },
+  "csPullMarksButton": "Pull marks",
+  "@csPullMarksButton": {
+    "description": "Segmented button option and submit button to pull client marks from ContactSheet."
+  },
+  "csSendAllButton": "Send all {count}",
+  "@csSendAllButton": {
+    "description": "Submit button when sending all visible photos because nothing is selected.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csSendCountButton": "Send {count}",
+  "@csSendCountButton": {
+    "description": "Submit button when sending selected photos to ContactSheet.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csSectionServer": "Server",
+  "@csSectionServer": {
+    "description": "Section heading for the ContactSheet server settings."
+  },
+  "csChangeButton": "Change",
+  "@csChangeButton": {
+    "description": "Button to expand collapsed ContactSheet server or layout settings."
+  },
+  "csServerUrlHint": "https://contactsheet.example.com",
+  "@csServerUrlHint": {
+    "description": "Placeholder URL for the ContactSheet server field."
+  },
+  "csAccessTokenHint": "Access token (cs_pat_…)",
+  "@csAccessTokenHint": {
+    "description": "Placeholder for the ContactSheet personal access token field."
+  },
+  "csNothingSelectedWarning": "Nothing is selected — this sends all {count} visible photos. Select photos first to send only those.",
+  "@csNothingSelectedWarning": {
+    "description": "Warning banner in ContactSheet dialog when sending all visible photos.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csSectionGallery": "Gallery",
+  "@csSectionGallery": {
+    "description": "Section heading for choosing a ContactSheet gallery."
+  },
+  "csPickGallery": "Pick gallery",
+  "@csPickGallery": {
+    "description": "Segmented button option to pick an existing gallery or create a manual chain."
+  },
+  "csNewShoot": "New shoot",
+  "@csNewShoot": {
+    "description": "Segmented button option to create/reuse a structured shoot gallery hierarchy."
+  },
+  "csLoadingGalleries": "Loading galleries…",
+  "@csLoadingGalleries": {
+    "description": "Status line while fetching the gallery tree from ContactSheet."
+  },
+  "csLoadGalleriesForShootHint": "Load the galleries to choose where the shoot goes.",
+  "@csLoadGalleriesForShootHint": {
+    "description": "Prompt in New shoot mode before galleries have been loaded."
+  },
+  "csLoadButton": "Load",
+  "@csLoadButton": {
+    "description": "Button to load galleries in New shoot mode."
+  },
+  "csJobParentLabel": "Parent",
+  "@csJobParentLabel": {
+    "description": "Field label for the parent gallery in New shoot mode."
+  },
+  "csTopLevel": "(Top level)",
+  "@csTopLevel": {
+    "description": "Dropdown option meaning the root level of ContactSheet (no parent gallery)."
+  },
+  "csJobYearLabel": "Year",
+  "@csJobYearLabel": {
+    "description": "Field label and layout summary token for the year level in New shoot mode."
+  },
+  "csJobShootLabel": "Shoot",
+  "@csJobShootLabel": {
+    "description": "Field label and layout summary token for the shoot gallery name."
+  },
+  "csJobShootHint": "e.g. Smith Wedding",
+  "@csJobShootHint": {
+    "description": "Example shoot name placeholder in New shoot mode."
+  },
+  "csJobGroupByYear": "Group shoots by year",
+  "@csJobGroupByYear": {
+    "description": "Checkbox to place shoots inside a year parent gallery."
+  },
+  "csJobUploadIntoLabel": "Upload into",
+  "@csJobUploadIntoLabel": {
+    "description": "Field label for the upload sub-gallery name in New shoot mode."
+  },
+  "csJobUploadIntoHint": "Blank = straight into the shoot",
+  "@csJobUploadIntoHint": {
+    "description": "Hint text for the upload sub-gallery field in New shoot mode."
+  },
+  "csJobAlsoCreateLabel": "Also create",
+  "@csJobAlsoCreateLabel": {
+    "description": "Field label for sibling sub-galleries to create alongside the upload gallery."
+  },
+  "csJobAlsoCreateHint": "Optional, comma-separated, e.g. Final",
+  "@csJobAlsoCreateHint": {
+    "description": "Hint text for the sibling sub-galleries field in New shoot mode."
+  },
+  "csJobCreateReviewMode": "Create the upload gallery in Review mode",
+  "@csJobCreateReviewMode": {
+    "description": "Checkbox to create the upload gallery in ContactSheet Review mode."
+  },
+  "csJobLayoutSummary": "Layout: {summary}",
+  "@csJobLayoutSummary": {
+    "description": "Collapsed summary of the shoot gallery layout without Review mode.",
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "csJobLayoutSummaryReview": "Layout: {summary} (Review)",
+  "@csJobLayoutSummaryReview": {
+    "description": "Collapsed summary of the shoot gallery layout with Review mode enabled.",
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "csJobLayoutWithSiblings": "{base} + {siblings}",
+  "@csJobLayoutWithSiblings": {
+    "description": "Appends sibling gallery names to the collapsed layout summary.",
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "siblings": {
+        "type": "String"
+      }
+    }
+  },
+  "csJobFillYearAndShoot": "Fill in year and shoot.",
+  "@csJobFillYearAndShoot": {
+    "description": "Hint when year or shoot name is missing in New shoot mode."
+  },
+  "csJobFillShoot": "Fill in the shoot.",
+  "@csJobFillShoot": {
+    "description": "Hint when shoot name is missing in New shoot mode without year grouping."
+  },
+  "csJobStatusExistsPhotos": "exists · {count} photos",
+  "@csJobStatusExistsPhotos": {
+    "description": "Preview status for an existing gallery that already contains photos.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csJobStatusExists": "exists",
+  "@csJobStatusExists": {
+    "description": "Preview status for an existing empty gallery or parent level."
+  },
+  "csJobStatusNew": "new",
+  "@csJobStatusNew": {
+    "description": "Preview status for a gallery that will be created."
+  },
+  "csJobStatusAmbiguous": "{count} with this name — rename one on ContactSheet",
+  "@csJobStatusAmbiguous": {
+    "description": "Preview warning when multiple sibling galleries share the same name.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csJobNoteUploadHereReview": "upload here · Review",
+  "@csJobNoteUploadHereReview": {
+    "description": "Preview note on the target gallery when it will be created in Review mode."
+  },
+  "csJobNoteUploadHere": "upload here",
+  "@csJobNoteUploadHere": {
+    "description": "Preview note on the target gallery receiving uploads."
+  },
+  "csPullLoadGalleryHint": "Load the gallery the client reviewed.",
+  "@csPullLoadGalleryHint": {
+    "description": "Prompt in Pull mode before galleries have been loaded."
+  },
+  "csSendLoadGalleryHint": "Create a new gallery, or load existing ones.",
+  "@csSendLoadGalleryHint": {
+    "description": "Prompt in Send mode before galleries have been loaded."
+  },
+  "csGalleryCount": "{count, plural, =1{1 gallery} other{{count} galleries}}",
+  "@csGalleryCount": {
+    "description": "Count of loaded ContactSheet galleries.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "csLoading": "Loading…",
+  "@csLoading": {
+    "description": "Button label while loading galleries from ContactSheet."
+  },
+  "csLoadExisting": "Load existing",
+  "@csLoadExisting": {
+    "description": "Button to fetch existing galleries from ContactSheet."
+  },
+  "csReload": "Reload",
+  "@csReload": {
+    "description": "Button to refresh the loaded gallery list from ContactSheet."
+  },
+  "csSelectedFrom": "From: {path}",
+  "@csSelectedFrom": {
+    "description": "Shows the selected gallery path in Pull mode.",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "csSelectedInto": "Into: {path}",
+  "@csSelectedInto": {
+    "description": "Shows the selected destination gallery path in Send mode.",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "csNewGalleryNameHint": "New gallery name",
+  "@csNewGalleryNameHint": {
+    "description": "Placeholder for the top-level new gallery name before loading existing galleries."
+  },
+  "csSectionPull": "Pull",
+  "@csSectionPull": {
+    "description": "Section heading for Pull options in the ContactSheet dialog."
+  },
+  "csPullDescription": "Fetches client ratings + colours and applies them to the matching photos by filename (selecting the ones the client marked).",
+  "@csPullDescription": {
+    "description": "Explanatory text under the Pull section in the ContactSheet dialog."
+  },
+  "csPullApplyLabel": "Apply",
+  "@csPullApplyLabel": {
+    "description": "Field label for choosing which client marks to pull."
+  },
+  "csPullFilterAll": "All marked",
+  "@csPullFilterAll": {
+    "description": "Pull filter option to apply every photo the client rated, coloured, or liked."
+  },
+  "csPullFilterLiked": "Liked",
+  "@csPullFilterLiked": {
+    "description": "Pull filter option for liked photos only."
+  },
+  "csPullFilterRated": "Rated",
+  "@csPullFilterRated": {
+    "description": "Pull filter option for rated photos only."
+  },
+  "csPullImportCollections": "Import collections as saved selections",
+  "@csPullImportCollections": {
+    "description": "Checkbox to import client-made collections as saved selections."
+  },
+  "csSectionSizeQuality": "Size & quality",
+  "@csSectionSizeQuality": {
+    "description": "Section heading for JPEG size and quality in the ContactSheet dialog."
+  },
+  "csLongEdgeLabel": "Long edge",
+  "@csLongEdgeLabel": {
+    "description": "Field label for the exported JPEG long-edge size in ContactSheet."
+  },
+  "csSizePixels": "{pixels} px",
+  "@csSizePixels": {
+    "description": "Pixel size choice in the ContactSheet long-edge dropdown.",
+    "placeholders": {
+      "pixels": {
+        "type": "int"
+      }
+    }
+  },
+  "csQualityLabel": "Quality",
+  "@csQualityLabel": {
+    "description": "Field label for JPEG quality slider in ContactSheet."
+  },
+  "csSendDescription": "Renders JPEGs (in-camera look) and uploads them to the gallery.",
+  "@csSendDescription": {
+    "description": "Explanatory footnote in Send mode of the ContactSheet dialog."
+  },
+  "csSearchGalleriesHint": "Search galleries…",
+  "@csSearchGalleriesHint": {
+    "description": "Search field placeholder in the ContactSheet gallery picker."
+  },
+  "csNoGalleriesMatch": "No galleries match.",
+  "@csNoGalleriesMatch": {
+    "description": "Empty state in the ContactSheet gallery picker when search matches nothing."
+  },
+  "csNewGalleryRow": "New gallery…",
+  "@csNewGalleryRow": {
+    "description": "Row in the ContactSheet gallery picker to create a new top-level gallery."
+  },
+  "csNewSubGalleryTooltip": "New sub-gallery",
+  "@csNewSubGalleryTooltip": {
+    "description": "Tooltip on the + button next to an existing gallery row."
+  },
+  "csNewGalleryInlineHint": "New gallery name…",
+  "@csNewGalleryInlineHint": {
+    "description": "Inline text field placeholder when naming a new gallery in the picker."
+  },
+  "csNestedSubGalleryTooltip": "Nested sub-gallery",
+  "@csNestedSubGalleryTooltip": {
+    "description": "Tooltip on the + button to nest another new gallery level."
+  },
+  "csErrorUnreachable": "Could not reach ContactSheet ({error})",
+  "@csErrorUnreachable": {
+    "description": "Error when ContactSheet cannot be reached over the network.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "csErrorNotAuthorised": "Not authorised — check the token and its scopes",
+  "@csErrorNotAuthorised": {
+    "description": "Error when ContactSheet returns HTTP 401 or 403."
+  },
+  "csErrorNotFound": "Not found — check the URL or gallery",
+  "@csErrorNotFound": {
+    "description": "Error when ContactSheet returns HTTP 404."
+  },
+  "csErrorServerStatus": "Server returned {statusCode}",
+  "@csErrorServerStatus": {
+    "description": "Error when ContactSheet returns another unexpected HTTP status.",
+    "placeholders": {
+      "statusCode": {
+        "type": "int"
+      }
+    }
+  },
+  "csErrorParentGone": "The parent gallery no longer exists on ContactSheet",
+  "@csErrorParentGone": {
+    "description": "Error when the chosen parent gallery disappeared before uploading."
+  },
+  "csErrorAmbiguousName": "{count} galleries are named “{name}” at the same level — rename one on ContactSheet or pick the gallery by hand",
+  "@csErrorAmbiguousName": {
+    "description": "Error when multiple galleries share the same name at one level.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "csErrorNoGallery": "No gallery to upload into",
+  "@csErrorNoGallery": {
+    "description": "Error when a ContactSheet send has no resolved gallery ID."
+  },
+  "csErrorNothingRendered": "Nothing was rendered to upload",
+  "@csErrorNothingRendered": {
+    "description": "Error when no JPEG files were produced for ContactSheet upload."
+  },
+  "csErrorNoFolderOpen": "No folder is open",
+  "@csErrorNoFolderOpen": {
+    "description": "Error when pulling ContactSheet marks with no folder open."
+  },
+  "noticeCsPullSkippedOtherFolder": "{count} skipped (uploaded from another folder)",
+  "@noticeCsPullSkippedOtherFolder": {
+    "description": "Suffix in the ContactSheet pull notice when some marks belonged to files uploaded from a different folder.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deliveryAddServerTitle": "Add server",
+  "@deliveryAddServerTitle": {
+    "description": "Dialog title when adding a new FTP/FTPS/SFTP delivery server."
+  },
+  "deliveryEditServerTitle": "Edit server",
+  "@deliveryEditServerTitle": {
+    "description": "Dialog title when editing an existing delivery server."
+  },
+  "deliveryNameHint": "Name (e.g. AP wire)",
+  "@deliveryNameHint": {
+    "description": "Hint text for the delivery server display name field."
+  },
+  "deliveryProtocolFtps": "FTPS (explicit TLS)",
+  "@deliveryProtocolFtps": {
+    "description": "Dropdown option for explicit FTP over TLS."
+  },
+  "deliveryPlainFtpWarning": "Plain FTP sends the password unencrypted — fine on a LAN/VPN, avoid on the open internet.",
+  "@deliveryPlainFtpWarning": {
+    "description": "Security note shown when plain FTP is selected."
+  },
+  "deliveryHostHint": "Host",
+  "@deliveryHostHint": {
+    "description": "Hint text for the delivery server hostname field."
+  },
+  "deliveryPortHint": "Port",
+  "@deliveryPortHint": {
+    "description": "Hint text for the delivery server port field."
+  },
+  "deliveryAcceptSelfSigned": "Accept self-signed certificate",
+  "@deliveryAcceptSelfSigned": {
+    "description": "Checkbox to allow self-signed TLS certificates on FTPS servers."
+  },
+  "deliveryUsernameHint": "Username (empty = anonymous)",
+  "@deliveryUsernameHint": {
+    "description": "Hint text for the delivery server username field."
+  },
+  "deliveryKeyFileHint": "Private key file (empty = password auth)",
+  "@deliveryKeyFileHint": {
+    "description": "Hint text for the SFTP private key file path."
+  },
+  "deliveryChooseKeyFileTooltip": "Choose key file",
+  "@deliveryChooseKeyFileTooltip": {
+    "description": "Tooltip on the folder icon button to choose an SFTP private key file."
+  },
+  "deliveryKeyPassphraseHint": "Key passphrase (empty = unencrypted key)",
+  "@deliveryKeyPassphraseHint": {
+    "description": "Hint text for the password field when an SFTP key file is set."
+  },
+  "deliveryPasswordHint": "Password",
+  "@deliveryPasswordHint": {
+    "description": "Hint text for the delivery server password field."
+  },
+  "deliveryRemoteFolderHint": "Remote folder (e.g. incoming/photos)",
+  "@deliveryRemoteFolderHint": {
+    "description": "Hint text for the delivery server remote directory field."
+  },
+  "deliveryTestConnectionButton": "Test connection",
+  "@deliveryTestConnectionButton": {
+    "description": "Button to verify delivery server login and remote folder."
+  },
+  "deliveryConnectionOk": "Connection OK — logged in, folder reachable.",
+  "@deliveryConnectionOk": {
+    "description": "Success message after Test connection succeeds."
+  },
+  "darktableStatusNoEdits": "No edits detected",
+  "@darktableStatusNoEdits": {
+    "description": "darktable status when the sidecar shows no development edits."
+  },
+  "darktableStatusEdited": "Edited in darktable",
+  "@darktableStatusEdited": {
+    "description": "darktable status when the sidecar contains development edits."
+  },
+  "darktableStatusUnknown": "Edit status unknown",
+  "@darktableStatusUnknown": {
+    "description": "darktable status when the sidecar could not be inspected."
+  },
+  "darktableBadgeDuplicates": "{count, plural, =1{darktable · 1 duplicate} other{darktable · {count} duplicates}}",
+  "@darktableBadgeDuplicates": {
+    "description": "Badge line showing the number of darktable duplicate sidecars.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "darktableTooltip": "{title}\nPreview excludes darktable edits.",
+  "@darktableTooltip": {
+    "description": "Tooltip on the darktable badge when there are no duplicates.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "darktableTooltipWithDuplicates": "{title}\nPreview excludes darktable edits.\nClick to manage duplicates.",
+  "@darktableTooltipWithDuplicates": {
+    "description": "Tooltip on the darktable badge when duplicates can be opened by clicking.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "darktableDialogTitle": "darktable duplicates",
+  "@darktableDialogTitle": {
+    "description": "Title of the dialog listing darktable duplicate sidecars."
+  },
+  "darktableSaveError": "Could not save {filename}. Refresh the folder and check file permissions.",
+  "@darktableSaveError": {
+    "description": "Error shown in the darktable duplicates dialog when saving a sidecar fails.",
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "darktableOriginalStatus": "Original · {status}",
+  "@darktableOriginalStatus": {
+    "description": "Heading for the original version in the darktable duplicates dialog.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "darktableOriginalNote": "All versions share one preview. Edit the original in the grid. Open darktable to view edits or delete a duplicate.",
+  "@darktableOriginalNote": {
+    "description": "Explanation of how darktable versions share a preview."
+  },
+  "darktableDuplicateStatus": "Duplicate {number} · {status}",
+  "@darktableDuplicateStatus": {
+    "description": "Heading for a numbered duplicate in the darktable duplicates dialog.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "darktableReadOnly": "Read only. Check the XMP and its original.",
+  "@darktableReadOnly": {
+    "description": "Notice when a darktable duplicate XMP is not writable."
+  },
+  "darktableFooterNote": "Marks save directly to each XMP. In darktable, enable checking for updated XMP files at startup and reload them. Picks are only visible in Cullimingo.",
+  "@darktableFooterNote": {
+    "description": "Footer instructions in the darktable duplicates dialog."
+  },
+  "keywordsDialogTitle": "Keywords",
+  "@keywordsDialogTitle": {
+    "description": "Title of the Keywords dialog and label for the Keywords template field."
+  },
+  "keywordsDialogHint": "sunset, beach, portrait",
+  "@keywordsDialogHint": {
+    "description": "Example keywords placeholder in the Keywords dialog."
+  },
+  "keywordsAppliesToPhotos": "Applies to {count} photos (replaces their keywords)",
+  "@keywordsAppliesToPhotos": {
+    "description": "Subtitle in the Keywords dialog when editing multiple photos.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "keywordsCommaSeparated": "Comma-separated",
+  "@keywordsCommaSeparated": {
+    "description": "Subtitle in the Keywords dialog when editing one photo."
+  },
+  "iptcTableRemoveRowTooltip": "Remove row",
+  "@iptcTableRemoveRowTooltip": {
+    "description": "Tooltip on the remove-row icon button in structured IPTC tables."
+  },
+  "iptcTableAddRow": "Add row",
+  "@iptcTableAddRow": {
+    "description": "Button to append a row to a structured IPTC table."
+  },
+  "iptcTableLocationsShown": "Locations shown",
+  "@iptcTableLocationsShown": {
+    "description": "Heading for the IPTC Locations Shown structured table."
+  },
+  "iptcTableArtworkOrObject": "Artwork or object",
+  "@iptcTableArtworkOrObject": {
+    "description": "Heading for the IPTC Artwork or Object structured table."
+  },
+  "iptcTableImageCreators": "Image creators",
+  "@iptcTableImageCreators": {
+    "description": "Heading for the PLUS Image Creators structured table."
+  },
+  "iptcTableCopyrightOwners": "Copyright owners",
+  "@iptcTableCopyrightOwners": {
+    "description": "Heading for the PLUS Copyright Owners structured table."
+  },
+  "iptcTableLicensors": "Licensors",
+  "@iptcTableLicensors": {
+    "description": "Heading for the PLUS Licensors structured table."
+  },
+  "iptcTableRegistryEntries": "Registry entries",
+  "@iptcTableRegistryEntries": {
+    "description": "Heading for the IPTC Registry Entries structured table."
+  },
+  "iptcColSublocation": "Sublocation",
+  "@iptcColSublocation": {
+    "description": "Column header in the Locations shown IPTC table."
+  },
+  "iptcColCity": "City",
+  "@iptcColCity": {
+    "description": "Column header in the Locations shown IPTC table."
+  },
+  "iptcColState": "State",
+  "@iptcColState": {
+    "description": "Column header in the Locations shown IPTC table."
+  },
+  "iptcColCountry": "Country",
+  "@iptcColCountry": {
+    "description": "Column header in the Locations shown IPTC table."
+  },
+  "iptcColIso": "ISO",
+  "@iptcColIso": {
+    "description": "Column header for ISO country code in the Locations shown IPTC table."
+  },
+  "iptcColWorldRegion": "World region",
+  "@iptcColWorldRegion": {
+    "description": "Column header in the Locations shown IPTC table."
+  },
+  "iptcColLocationId": "Location ID",
+  "@iptcColLocationId": {
+    "description": "Column header in the Locations shown IPTC table."
+  },
+  "iptcColTitle": "Title",
+  "@iptcColTitle": {
+    "description": "Column header in the Artwork or object IPTC table."
+  },
+  "iptcColCreator": "Creator",
+  "@iptcColCreator": {
+    "description": "Column header in the Artwork or object IPTC table."
+  },
+  "iptcColSource": "Source",
+  "@iptcColSource": {
+    "description": "Column header in the Artwork or object IPTC table."
+  },
+  "iptcColCopyright": "Copyright",
+  "@iptcColCopyright": {
+    "description": "Column header in the Artwork or object IPTC table."
+  },
+  "iptcColName": "Name",
+  "@iptcColName": {
+    "description": "Column header in entity and licensor IPTC tables."
+  },
+  "iptcColIdentifier": "Identifier",
+  "@iptcColIdentifier": {
+    "description": "Column header in entity IPTC tables."
+  },
+  "iptcColId": "ID",
+  "@iptcColId": {
+    "description": "Column header in the Licensors IPTC table."
+  },
+  "iptcColPhone": "Phone",
+  "@iptcColPhone": {
+    "description": "Column header in the Licensors IPTC table."
+  },
+  "iptcColEmail": "Email",
+  "@iptcColEmail": {
+    "description": "Column header in the Licensors IPTC table."
+  },
+  "iptcColUrl": "URL",
+  "@iptcColUrl": {
+    "description": "Column header in the Licensors IPTC table."
+  },
+  "iptcColItemId": "Item ID",
+  "@iptcColItemId": {
+    "description": "Column header in the Registry entries IPTC table."
+  },
+  "iptcColOrgId": "Org ID",
+  "@iptcColOrgId": {
+    "description": "Column header in the Registry entries IPTC table."
+  },
+  "iptcTabContent": "Content",
+  "@iptcTabContent": {
+    "description": "Left navigation tab in the Metadata and Metadata template editors."
+  },
+  "iptcTabLocation": "Location",
+  "@iptcTabLocation": {
+    "description": "Left navigation tab in the Metadata and Metadata template editors."
+  },
+  "iptcTabRights": "Rights",
+  "@iptcTabRights": {
+    "description": "Left navigation tab in the Metadata and Metadata template editors."
+  },
+  "iptcTabStatus": "Status",
+  "@iptcTabStatus": {
+    "description": "Left navigation tab in the Metadata and Metadata template editors."
+  },
+  "iptcTabAi": "AI",
+  "@iptcTabAi": {
+    "description": "Left navigation tab in the Metadata and Metadata template editors."
+  },
+  "iptcTabTables": "Tables",
+  "@iptcTabTables": {
+    "description": "Left navigation tab for repeatable structured IPTC tables."
+  },
+  "iptcTabKeywords": "Keywords",
+  "@iptcTabKeywords": {
+    "description": "Left navigation tab for keywords in the Metadata template editor."
+  },
+  "xmpTemplatesFileTypeLabel": "XMP templates",
+  "@xmpTemplatesFileTypeLabel": {
+    "description": "File picker filter label for .xmp metadata template files."
+  },
+  "iptcLoadTemplateErrorTitle": "Could not load the template",
+  "@iptcLoadTemplateErrorTitle": {
+    "description": "Error dialog title when loading an XMP template file fails."
+  },
+  "iptcSaveTemplateErrorTitle": "Could not save the template",
+  "@iptcSaveTemplateErrorTitle": {
+    "description": "Error dialog title when saving an XMP template file fails."
+  },
+  "templateFileErrorOpenFailed": "The file could not be opened. Check that it still exists and is readable.",
+  "@templateFileErrorOpenFailed": {
+    "description": "Error message when an XMP template file cannot be opened."
+  },
+  "templateFileErrorNotXmp": "This is not an XMP template. Choose a .xmp file saved from a metadata template — by Photo Mechanic, Adobe Bridge, or Cullimingo.",
+  "@templateFileErrorNotXmp": {
+    "description": "Error message when a selected file is not valid XMP."
+  },
+  "templateFileErrorEmpty": "This XMP file contains no template fields — nothing to load.",
+  "@templateFileErrorEmpty": {
+    "description": "Error message when an XMP file has no IPTC fields or keywords."
+  },
+  "templateFileErrorWriteFailed": "The file could not be written. Check that the folder exists and is writable.",
+  "@templateFileErrorWriteFailed": {
+    "description": "Error message when saving an XMP template file fails."
+  },
+  "iptcTextModeReplace": "Replace",
+  "@iptcTextModeReplace": {
+    "description": "Template apply mode that overwrites the existing field value."
+  },
+  "iptcTextModePrefix": "Prefix",
+  "@iptcTextModePrefix": {
+    "description": "Template apply mode that prepends text before the existing field value."
+  },
+  "iptcTextModeAppend": "Append",
+  "@iptcTextModeAppend": {
+    "description": "Template apply mode that appends text after the existing field value."
+  },
+  "iptcKeywordModeAdd": "Add to existing",
+  "@iptcKeywordModeAdd": {
+    "description": "Template keyword mode that merges template keywords into existing ones."
+  },
+  "iptcTemplateDialogTitle": "Metadata template",
+  "@iptcTemplateDialogTitle": {
+    "description": "Title of the Metadata template editor dialog."
+  },
+  "iptcTemplateHint": "Tick the fields to stamp onto photos. Unticked fields are left untouched. Use {exampleVars} variables and =code= replacements — they expand per photo when applied.",
+  "@iptcTemplateHint": {
+    "description": "Explanatory hint at the top of the Metadata template dialog.",
+    "placeholders": {
+      "exampleVars": {
+        "type": "String",
+        "example": "{year} {date} {name} {camera}"
+      }
+    }
+  },
+  "iptcTemplateClearTooltip": "Empty every field, keyword and table",
+  "@iptcTemplateClearTooltip": {
+    "description": "Tooltip on Clear in the Metadata template dialog."
+  },
+  "iptcTemplateLoadXmp": "Load XMP…",
+  "@iptcTemplateLoadXmp": {
+    "description": "Utility button to load a Photo Mechanic or Bridge XMP template."
+  },
+  "iptcTemplateLoadXmpTooltip": "Load an XMP template file (Photo Mechanic / Bridge)",
+  "@iptcTemplateLoadXmpTooltip": {
+    "description": "Tooltip on Load XMP… in the Metadata template dialog."
+  },
+  "iptcTemplateSaveXmp": "Save XMP…",
+  "@iptcTemplateSaveXmp": {
+    "description": "Utility button to save an XMP template file."
+  },
+  "iptcTemplateSaveXmpTooltip": "Save these values as an XMP template file",
+  "@iptcTemplateSaveXmpTooltip": {
+    "description": "Tooltip on Save XMP… in the Metadata template dialog."
+  },
+  "iptcTemplateRecentValuesTooltip": "Recent values",
+  "@iptcTemplateRecentValuesTooltip": {
+    "description": "Tooltip on the per-field recent values dropdown in the Metadata template dialog."
+  },
+  "iptcTemplateKeywordsHint": "sport, munich, final",
+  "@iptcTemplateKeywordsHint": {
+    "description": "Example keywords placeholder in the Metadata template dialog."
+  },
+  "iptcEditorDialogTitle": "Metadata",
+  "@iptcEditorDialogTitle": {
+    "description": "Title of the IPTC metadata editor dialog."
+  },
+  "iptcEditorSaveAsTemplateTitle": "Save as template",
+  "@iptcEditorSaveAsTemplateTitle": {
+    "description": "Title of the prompt when saving current IPTC fields as a named template."
+  },
+  "iptcEditorClearTooltip": "Empty every field and table",
+  "@iptcEditorClearTooltip": {
+    "description": "Tooltip on Clear in the Metadata editor."
+  },
+  "iptcEditorLoadButton": "Load",
+  "@iptcEditorLoadButton": {
+    "description": "Utility menu button to stamp a template onto the Metadata editor fields."
+  },
+  "iptcEditorLoadTooltip": "Stamp a metadata template onto the fields",
+  "@iptcEditorLoadTooltip": {
+    "description": "Tooltip on the Load template menu in the Metadata editor."
+  },
+  "iptcEditorLoadFromXmpFile": "From XMP file…",
+  "@iptcEditorLoadFromXmpFile": {
+    "description": "Menu item under Load to open a Photo Mechanic or Bridge XMP template file."
+  },
+  "iptcEditorSaveAsButton": "Save as…",
+  "@iptcEditorSaveAsButton": {
+    "description": "Utility button to save current Metadata editor fields as a named template."
+  },
+  "iptcEditorSaveAsTooltip": "Save these fields as a named metadata template",
+  "@iptcEditorSaveAsTooltip": {
+    "description": "Tooltip on Save as… in the Metadata editor."
+  },
+  "iptcEditorCopyButton": "Copy",
+  "@iptcEditorCopyButton": {
+    "description": "Utility button to copy all IPTC fields in the Metadata editor."
+  },
+  "iptcEditorCopyTooltip": "Copy all IPTC fields ({shortcut})",
+  "@iptcEditorCopyTooltip": {
+    "description": "Tooltip on Copy in the Metadata editor.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "iptcEditorPasteButton": "Paste",
+  "@iptcEditorPasteButton": {
+    "description": "Utility button to paste copied IPTC fields in the Metadata editor."
+  },
+  "iptcEditorPasteTooltip": "Paste copied IPTC fields ({shortcut})",
+  "@iptcEditorPasteTooltip": {
+    "description": "Tooltip on Paste in the Metadata editor.",
+    "placeholders": {
+      "shortcut": {
+        "type": "String"
+      }
+    }
+  },
+  "iptcEditorFromGps": "From GPS",
+  "@iptcEditorFromGps": {
+    "description": "Button to reverse-geocode location fields from the photo's GPS coordinates."
+  },
+  "iptcEditorNoGpsTooltip": "This photo has no GPS position",
+  "@iptcEditorNoGpsTooltip": {
+    "description": "Disabled tooltip on From GPS when the photo lacks coordinates."
+  },
+  "iptcEditorFromGpsTooltip": "Fill city/state/country from the photo’s GPS position",
+  "@iptcEditorFromGpsTooltip": {
+    "description": "Tooltip on From GPS when coordinates are available."
+  },
+  "iptcEditorSerialCounter": "{current} of {total}",
+  "@iptcEditorSerialCounter": {
+    "description": "Position indicator in serial-captioning mode of the Metadata editor.",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "iptcEditorPrevPhotoTooltip": "Previous photo — saves edits ({pgUp} or {shiftEnter})",
+  "@iptcEditorPrevPhotoTooltip": {
+    "description": "Tooltip on the previous-photo chevron in serial-captioning mode.",
+    "placeholders": {
+      "pgUp": {
+        "type": "String"
+      },
+      "shiftEnter": {
+        "type": "String"
+      }
+    }
+  },
+  "iptcEditorNextPhotoTooltip": "Next photo — saves edits ({pgDn} or {enter})",
+  "@iptcEditorNextPhotoTooltip": {
+    "description": "Tooltip on the next-photo chevron in serial-captioning mode.",
+    "placeholders": {
+      "pgDn": {
+        "type": "String"
+      },
+      "enter": {
+        "type": "String"
+      }
+    }
+  },
+  "iptcEditorBatchBanner": "Editing {count} photos — only fields you change are applied.",
+  "@iptcEditorBatchBanner": {
+    "description": "Banner shown at the top of the Metadata editor when editing multiple photos.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "iptcEditorMixedHint": "Mixed — leave to keep each photo’s value",
+  "@iptcEditorMixedHint": {
+    "description": "Field placeholder when selected photos have different values in batch mode."
+  },
+  "iptcEditorSearchTopicsHint": "Type to search the IPTC vocabulary…",
+  "@iptcEditorSearchTopicsHint": {
+    "description": "Placeholder in the Media topics autocomplete field."
+  },
+  "iptcEditorDateNotSet": "Not set",
+  "@iptcEditorDateNotSet": {
+    "description": "Button label when Date created is unset and no capture time is known."
+  },
+  "iptcEditorClearDateTooltip": "Clear (use capture time)",
+  "@iptcEditorClearDateTooltip": {
+    "description": "Tooltip on the button that clears an explicit Date created value."
+  },
+  "iptcEditorFromCaptureTime": "From capture time",
+  "@iptcEditorFromCaptureTime": {
+    "description": "Footnote showing Date created currently falls back to the photo's EXIF capture time."
+  },
+  "hotCodesDialogTitle": "Hot codes",
+  "@hotCodesDialogTitle": {
+    "description": "Title of the Hot codes editor dialog."
+  },
+  "hotCodesHelp": "A hot code fills several metadata fields at once: type its =code= in any Metadata-editor field and every field below is stamped (the field you typed in keeps its other text). Values may use =text codes= and {variablesToken}. Uses the same delimiter as the code replacements.",
+  "@hotCodesHelp": {
+    "description": "Explanatory paragraph at the top of the Hot codes editor.",
+    "placeholders": {
+      "variablesToken": {
+        "type": "String",
+        "example": "{variables}"
+      }
+    }
+  },
+  "hotCodesAddButton": "Add hot code",
+  "@hotCodesAddButton": {
+    "description": "Button to add a new hot code card."
+  },
+  "hotCodesCodeLabel": "Code",
+  "@hotCodesCodeLabel": {
+    "description": "Field label for the hot code name."
+  },
+  "hotCodesCodeHint": "e.g. arena",
+  "@hotCodesCodeHint": {
+    "description": "Placeholder for a hot code name."
+  },
+  "hotCodesRemoveCodeTooltip": "Remove hot code",
+  "@hotCodesRemoveCodeTooltip": {
+    "description": "Tooltip on the delete button for a hot code card."
+  },
+  "hotCodesAddFieldButton": "Add field",
+  "@hotCodesAddFieldButton": {
+    "description": "Button to add another IPTC field mapping to a hot code."
+  },
+  "hotCodesValueHint": "value",
+  "@hotCodesValueHint": {
+    "description": "Placeholder for the stamped field value in a hot code."
+  },
+  "hotCodesRemoveFieldTooltip": "Remove field",
+  "@hotCodesRemoveFieldTooltip": {
+    "description": "Tooltip on the remove button for one field row of a hot code."
+  },
+  "codeTableDialogTitle": "Code replacements",
+  "@codeTableDialogTitle": {
+    "description": "Title of the Code replacements editor dialog."
+  },
+  "codeTableHelp": "Type a code between the delimiter (e.g. =ff=) in any template field and it expands to its text. Separate alternates with “ | ” — =ff#2= picks the second.",
+  "@codeTableHelp": {
+    "description": "Explanatory paragraph at the top of the Code replacements editor."
+  },
+  "codeTableDelimiterLabel": "Delimiter",
+  "@codeTableDelimiterLabel": {
+    "description": "Label for the single-character code delimiter field."
+  },
+  "codeTableCodesSection": "Codes",
+  "@codeTableCodesSection": {
+    "description": "Section heading above the code-to-replacement rows."
+  },
+  "codeTableAddCodeButton": "Add code",
+  "@codeTableAddCodeButton": {
+    "description": "Button to append a code replacement row."
+  },
+  "codeTablePreviewSection": "Preview",
+  "@codeTablePreviewSection": {
+    "description": "Section heading above the live expansion preview."
+  },
+  "codeTablePreviewHint": "Type text with a =code= to preview…",
+  "@codeTablePreviewHint": {
+    "description": "Placeholder in the live preview input of the Code replacements dialog."
+  },
+  "codeTableCodeHint": "code",
+  "@codeTableCodeHint": {
+    "description": "Placeholder for the short code column."
+  },
+  "codeTableReplacementHint": "replacement  (alt1 | alt2)",
+  "@codeTableReplacementHint": {
+    "description": "Placeholder for the replacement text column."
   }
 }

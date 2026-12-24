@@ -5,6 +5,7 @@ import 'package:cullimingo/core/files/destination_check.dart';
 import 'package:cullimingo/core/files/directory_picker.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/features/handoff/data/transfer_service.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
@@ -121,28 +122,28 @@ class _TransferDialogState extends State<_TransferDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final count = widget.sources.length;
-    final verb = _isMove ? 'Move' : 'Copy';
     return AlertDialog(
-      title: Text('$verb $count photo${count == 1 ? '' : 's'}'),
+      title: Text(
+        _isMove ? l10n.transferMoveTitle(count) : l10n.transferCopyTitle(count),
+      ),
       content: SizedBox(
         width: 460,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const DialogSection('Destination'),
+            DialogSection(l10n.transferDestinationSection),
             DialogPathRow(
               path: _destination,
               onPick: _pickDestination,
-              hint: 'Choose a folder…',
+              hint: l10n.transferChooseFolderHint,
             ),
             const SizedBox(height: AppSpacing.sm),
             TextField(
               controller: _subfolder,
-              decoration: dialogInputDecoration(
-                'Subfolder (optional, e.g. selects)',
-              ),
+              decoration: dialogInputDecoration(l10n.transferSubfolderHint),
               style: const TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 14,
@@ -152,21 +153,16 @@ class _TransferDialogState extends State<_TransferDialog> {
             DialogCheckbox(
               value: _includeSidecars,
               onChanged: (v) => setState(() => _includeSidecars = v ?? true),
-              label: 'Include XMP sidecars',
+              label: l10n.transferIncludeSidecars,
             ),
             DialogCheckbox(
               value: _openWhenDone,
               onChanged: (v) => setState(() => _openWhenDone = v ?? false),
-              label: 'Open folder when done',
+              label: l10n.transferOpenFolderWhenDone,
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              _isMove
-                  ? 'Move copies the originals to the destination and removes '
-                        'them from their current folder — only after each copy '
-                        'is verified.'
-                  : 'Copy duplicates the originals; the files stay where they '
-                        'are.',
+              _isMove ? l10n.transferMoveHelp : l10n.transferCopyHelp,
               style: const TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11,
@@ -178,11 +174,15 @@ class _TransferDialogState extends State<_TransferDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n.commonCancel),
         ),
         FilledButton(
           onPressed: _destination == null ? null : _submit,
-          child: Text('$verb ${widget.sources.length}'),
+          child: Text(
+            _isMove
+                ? l10n.transferMoveButton(count)
+                : l10n.transferCopyButton(count),
+          ),
         ),
       ],
     );

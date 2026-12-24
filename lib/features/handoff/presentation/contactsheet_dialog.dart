@@ -13,6 +13,8 @@ import 'package:cullimingo/features/handoff/domain/cs_models.dart';
 import 'package:cullimingo/features/handoff/domain/gallery_path.dart';
 import 'package:cullimingo/features/handoff/domain/gallery_tree.dart';
 import 'package:cullimingo/features/handoff/domain/pull_marks.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -176,11 +178,7 @@ const String defaultJobUploadInto = 'Proofs';
 // that differs from "nothing chosen").
 const String _topLevel = '';
 
-const List<({String label, int value})> _sizeChoices = [
-  (label: '1024 px', value: 1024),
-  (label: '2048 px', value: 2048),
-  (label: '3072 px', value: 3072),
-];
+const List<int> _sizeChoices = [1024, 2048, 3072];
 
 class _ContactSheetDialog extends ConsumerStatefulWidget {
   const _ContactSheetDialog({
@@ -317,7 +315,7 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
       _linkedGalleryId = link?.galleryId;
       if (last != null) {
         final size = (last['size'] as num?)?.toInt();
-        if (_sizeChoices.any((c) => c.value == size)) _sizeValue = size!;
+        if (_sizeChoices.contains(size)) _sizeValue = size!;
         final quality = (last['quality'] as num?)?.toInt();
         if (quality != null) _quality = quality.clamp(50, 100);
         _importCollections =
@@ -490,7 +488,7 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
         }
       });
     } on ContactSheetException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+      if (mounted) setState(() => _error = e.localizedMessage(context.l10n));
     } finally {
       client.close();
       if (mounted) setState(() => _loading = false);
@@ -583,9 +581,10 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final count = widget.sources.length;
     return AlertDialog(
-      title: const Text('ContactSheet'),
+      title: Text(l10n.csDialogTitle),
       content: SizedBox(
         width: 460,
         child: SingleChildScrollView(child: _form()),
@@ -593,14 +592,16 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n.commonCancel),
         ),
         FilledButton(
           onPressed: _canSubmit ? _submit : null,
           child: Text(
             _pullMode
-                ? 'Pull marks'
-                : (widget.nothingSelected ? 'Send all $count' : 'Send $count'),
+                ? l10n.csPullMarksButton
+                : (widget.nothingSelected
+                      ? l10n.csSendAllButton(count)
+                      : l10n.csSendCountButton(count)),
           ),
         ),
       ],
@@ -611,6 +612,7 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
   /// year (when grouped by year) and shoot name, a folded layout line for the
   /// sub-galleries, and a preview of what exists and what will be created.
   List<Widget> _jobForm() {
+    final l10n = context.l10n;
     final tree = _galleries;
     if (tree == null) {
       return [
@@ -619,8 +621,8 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
             Expanded(
               child: Text(
                 _loading
-                    ? 'Loading galleries…'
-                    : 'Load the galleries to choose where the shoot goes.',
+                    ? l10n.csLoadingGalleries
+                    : l10n.csLoadGalleriesForShootHint,
                 style: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 13,
@@ -629,37 +631,41 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
             ),
             TextButton(
               onPressed: _canConnect && !_loading ? _loadGalleries : null,
-              child: const Text('Load'),
+              child: Text(l10n.csLoadButton),
             ),
           ],
         ),
       ];
     }
-    // Keyed by label: fields come and go (Year, the layout), and an unkeyed
-    // field would inherit a neighbour's state.
-    Widget field(String label, TextEditingController c, String hint) =>
-        DialogField(
-          key: ValueKey('job-$label'),
-          label: label,
-          child: TextField(
-            controller: c,
-            decoration: dialogInputDecoration(hint),
-            style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
-            onChanged: (_) => setState(() {}),
-          ),
-        );
+    // Keyed by stable id: fields come and go (Year, the layout), and an
+    // unkeyed field would inherit a neighbour's state.
+    Widget field(
+      String keyId,
+      String label,
+      TextEditingController c,
+      String hint,
+    ) => DialogField(
+      key: ValueKey('job-$keyId'),
+      label: label,
+      child: TextField(
+        controller: c,
+        decoration: dialogInputDecoration(hint),
+        style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+        onChanged: (_) => setState(() {}),
+      ),
+    );
     return [
       DialogField(
-        label: 'Parent',
+        label: l10n.csJobParentLabel,
         child: DialogDropdown<String>(
           value: _jobParentId ?? _topLevel,
           onChanged: (v) => setState(
             () => _jobParentId = (v == null || v == _topLevel) ? null : v,
           ),
           items: [
-            const DropdownMenuItem(
+            DropdownMenuItem(
               value: _topLevel,
-              child: Text('(Top level)'),
+              child: Text(l10n.csTopLevel),
             ),
             for (final row in flattenGalleryTree(tree))
               DropdownMenuItem(
@@ -672,25 +678,31 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
           ],
         ),
       ),
-      if (_jobYearLevel) field('Year', _jobYear, '2026'),
-      field('Shoot', _jobName, 'e.g. Smith Wedding'),
+      if (_jobYearLevel) field('year', l10n.csJobYearLabel, _jobYear, '2026'),
+      field('shoot', l10n.csJobShootLabel, _jobName, l10n.csJobShootHint),
       _layoutRow(),
       if (_editLayout) ...[
         DialogCheckbox(
           value: _jobYearLevel,
           onChanged: (v) => setState(() => _jobYearLevel = v ?? false),
-          label: 'Group shoots by year',
+          label: l10n.csJobGroupByYear,
         ),
-        field('Upload into', _jobUploadInto, 'Blank = straight into the shoot'),
         field(
-          'Also create',
+          'upload-into',
+          l10n.csJobUploadIntoLabel,
+          _jobUploadInto,
+          l10n.csJobUploadIntoHint,
+        ),
+        field(
+          'also-create',
+          l10n.csJobAlsoCreateLabel,
           _jobSiblings,
-          'Optional, comma-separated, e.g. Final',
+          l10n.csJobAlsoCreateHint,
         ),
         DialogCheckbox(
           value: _jobReview,
           onChanged: (v) => setState(() => _jobReview = v ?? false),
-          label: 'Create the upload gallery in Review mode',
+          label: l10n.csJobCreateReviewMode,
         ),
       ],
       const SizedBox(height: AppSpacing.xs),
@@ -700,16 +712,20 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
 
   /// The folded layout: "Year · Proofs (Review) + Final" with Change/Done.
   Widget _layoutRow() {
+    final l10n = context.l10n;
     final into = _jobUploadInto.text.trim();
     final siblings = _siblingNames(into);
     final summary = [
-      if (_jobYearLevel) 'Year',
-      'Shoot',
+      if (_jobYearLevel) l10n.csJobYearLabel,
+      l10n.csJobShootLabel,
       if (into.isNotEmpty) into,
     ].join(' / ');
-    final text =
-        'Layout: $summary${_jobReview ? ' (Review)' : ''}'
-        '${siblings.isEmpty ? '' : ' + ${siblings.join(', ')}'}';
+    final base = _jobReview
+        ? l10n.csJobLayoutSummaryReview(summary)
+        : l10n.csJobLayoutSummary(summary);
+    final text = siblings.isEmpty
+        ? base
+        : l10n.csJobLayoutWithSiblings(base, siblings.join(', '));
     return Row(
       children: [
         Expanded(
@@ -725,7 +741,7 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
         ),
         TextButton(
           onPressed: () => setState(() => _editLayout = !_editLayout),
-          child: Text(_editLayout ? 'Done' : 'Change'),
+          child: Text(_editLayout ? l10n.commonDone : l10n.csChangeButton),
         ),
       ],
     );
@@ -733,12 +749,13 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
 
   /// One line per level of the shoot: ✓ exists / + new / ⚠ ambiguous.
   List<Widget> _jobPreviewRows(List<CsGallery> tree) {
+    final l10n = context.l10n;
     final preview = _jobPreview;
     final plan = _jobPlan;
     if (preview == null || plan == null) {
       return [
         Text(
-          _jobYearLevel ? 'Fill in year and shoot.' : 'Fill in the shoot.',
+          _jobYearLevel ? l10n.csJobFillYearAndShoot : l10n.csJobFillShoot,
           style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
         ),
       ];
@@ -749,14 +766,14 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
           Icons.check,
           AppColors.textSecondary,
           step is ExistingStep && step.gallery.imageCount > 0
-              ? 'exists · ${step.gallery.imageCount} photos'
-              : 'exists',
+              ? l10n.csJobStatusExistsPhotos(step.gallery.imageCount)
+              : l10n.csJobStatusExists,
         ),
-        MissingStep() => (Icons.add, AppColors.labelGreen, 'new'),
+        MissingStep() => (Icons.add, AppColors.labelGreen, l10n.csJobStatusNew),
         AmbiguousStep(:final matches) => (
           Icons.warning_amber_rounded,
           AppColors.labelYellow,
-          '${matches.length} with this name — rename one on ContactSheet',
+          l10n.csJobStatusAmbiguous(matches.length),
         ),
       };
       return Padding(
@@ -781,8 +798,8 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
     // "upload here", plus "Review" when the target is created in that mode.
     String targetNote(GalleryPathStep? step) =>
         plan.reviewMode && step is MissingStep
-        ? 'upload here · Review'
-        : 'upload here';
+        ? l10n.csJobNoteUploadHereReview
+        : l10n.csJobNoteUploadHere;
     final names = plan.shootPath;
     final parentId = plan.parentId;
     final intoShoot = plan.uploadInto == null;
@@ -790,7 +807,7 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
       line(
         0,
         parentId == null
-            ? '(Top level)'
+            ? l10n.csTopLevel
             : (galleryPathNames(tree, parentId) ?? const []).join(' / '),
         null,
       ),
@@ -814,245 +831,267 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
     ];
   }
 
-  Widget _form() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      SegmentedButton<bool>(
-        segments: const [
-          ButtonSegment(value: false, label: Text('Send')),
-          ButtonSegment(value: true, label: Text('Pull marks')),
-        ],
-        selected: {_pullMode},
-        onSelectionChanged: (s) => setState(() => _pullMode = s.first),
-      ),
-      const SizedBox(height: AppSpacing.md),
-      const DialogSection('Server'),
-      if (!_editServer && _canConnect)
-        // Configured — one calm line instead of URL + token fields.
-        Row(
-          children: [
-            const Icon(
-              Icons.check_circle_outline,
-              size: 16,
-              color: AppColors.labelGreen,
-            ),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(
-              child: Text(
-                _serverSummary(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 13,
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: () => setState(() => _editServer = true),
-              child: const Text('Change'),
-            ),
+  Widget _form() {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SegmentedButton<bool>(
+          segments: [
+            ButtonSegment(value: false, label: Text(l10n.csModeSend)),
+            ButtonSegment(value: true, label: Text(l10n.csPullMarksButton)),
           ],
-        )
-      else ...[
-        TextField(
-          controller: _baseUrl,
-          decoration: dialogInputDecoration('https://contactsheet.example.com'),
-          style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        TextField(
-          controller: _token,
-          obscureText: true,
-          decoration: dialogInputDecoration('Access token (cs_pat_…)'),
-          style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
-          onChanged: (_) => setState(() {}),
-        ),
-      ],
-      const SizedBox(height: AppSpacing.lg),
-      if (!_pullMode && widget.nothingSelected) ...[
-        Text(
-          'Nothing is selected — this sends all ${widget.sources.length} '
-          'visible photos. Select photos first to send only those.',
-          style: const TextStyle(color: AppColors.labelYellow, fontSize: 12),
+          selected: {_pullMode},
+          onSelectionChanged: (s) => setState(() => _pullMode = s.first),
         ),
         const SizedBox(height: AppSpacing.md),
-      ],
-      const DialogSection('Gallery'),
-      if (!_pullMode) ...[
-        SegmentedButton<bool>(
-          segments: const [
-            ButtonSegment(value: false, label: Text('Pick gallery')),
-            ButtonSegment(value: true, label: Text('New shoot')),
-          ],
-          selected: {_jobMode},
-          onSelectionChanged: (s) =>
-              setState(() => _jobMode = _jobModePreferred = s.first),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-      ],
-      if (!_pullMode && _jobMode)
-        ..._jobForm()
-      else ...[
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                _galleries == null
-                    ? (_pullMode
-                          ? 'Load the gallery the client reviewed.'
-                          : 'Create a new gallery, or load existing ones.')
-                    : '${flattenGalleryTree(_galleries!).length} galleries',
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 13,
+        DialogSection(l10n.csSectionServer),
+        if (!_editServer && _canConnect)
+          // Configured — one calm line instead of URL + token fields.
+          Row(
+            children: [
+              const Icon(
+                Icons.check_circle_outline,
+                size: 16,
+                color: AppColors.labelGreen,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  _serverSummary(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            TextButton(
-              onPressed: _canConnect && !_loading ? _loadGalleries : null,
-              child: Text(
-                _loading
-                    ? 'Loading…'
-                    : (_galleries == null ? 'Load existing' : 'Reload'),
+              TextButton(
+                onPressed: () => setState(() => _editServer = true),
+                child: Text(l10n.csChangeButton),
               ),
-            ),
-          ],
-        ),
-        if (_galleries != null) ...[
-          if (_selectedPath case final path?) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              '${_pullMode ? 'From' : 'Into'}: ${path.join(' / ')}',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 13,
-              ),
-            ),
-          ],
-          const SizedBox(height: AppSpacing.sm),
-          _GalleryPicker(
-            tree: _galleries!,
-            baseUrl: _baseUrl.text.trim(),
-            selectedId: _selectedGalleryId,
-            newRootParentId: _newRootParentId,
-            newNames: _newNames,
-            allowNew: !_pullMode,
-            onSelectExisting: (id) => setState(() => _selectedGalleryId = id),
-            onStartNewUnder: (parentId) => setState(() {
-              _selectedGalleryId = null;
-              _newRootParentId = parentId;
-              _newNames = ['']; // fresh single-level chain
-            }),
-            onAddNestedLevel: () =>
-                setState(() => _newNames = [..._newNames, '']),
-            onRemoveLevel: () => setState(() {
-              if (_newNames.length > 1) {
-                _newNames = _newNames.sublist(0, _newNames.length - 1);
-              } else {
-                // Removing the only new level cancels new-creation: fall
-                // back to the parent gallery (upload straight into it) if
-                // there is one.
-                _selectedGalleryId = _newRootParentId;
-                _newNames = const [];
-              }
-            }),
-            onNameChanged: (i, v) => setState(() => _newNames[i] = v),
+            ],
+          )
+        else ...[
+          TextField(
+            controller: _baseUrl,
+            decoration: dialogInputDecoration(l10n.csServerUrlHint),
+            style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+            onChanged: (_) => setState(() {}),
           ),
-        ] else if (!_pullMode) ...[
-          // Galleries not loaded yet — a plain top-level name field so you
-          // can send to a new gallery without browsing the tree first. Load
-          // existing to nest it under another gallery inline.
           const SizedBox(height: AppSpacing.sm),
           TextField(
-            controller: _fallbackName,
-            decoration: dialogInputDecoration('New gallery name'),
+            controller: _token,
+            obscureText: true,
+            decoration: dialogInputDecoration(l10n.csAccessTokenHint),
             style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
             onChanged: (_) => setState(() {}),
           ),
         ],
-      ],
-      if (_error != null) ...[
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          _error!,
-          style: const TextStyle(color: AppColors.labelYellow, fontSize: 12),
-        ),
-      ],
-      const SizedBox(height: AppSpacing.lg),
-      if (_pullMode) ...[
-        const DialogSection('Pull'),
-        const Text(
-          'Fetches client ratings + colours and applies them to the matching '
-          'photos by filename (selecting the ones the client marked).',
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        DialogField(
-          label: 'Apply',
-          child: DialogDropdown<PullFilter>(
-            value: _pullFilter,
-            onChanged: (v) => setState(() => _pullFilter = v ?? _pullFilter),
-            items: [
-              for (final f in PullFilter.values)
-                DropdownMenuItem(value: f, child: Text(f.label)),
-            ],
+        const SizedBox(height: AppSpacing.lg),
+        if (!_pullMode && widget.nothingSelected) ...[
+          Text(
+            l10n.csNothingSelectedWarning(widget.sources.length),
+            style: const TextStyle(color: AppColors.labelYellow, fontSize: 12),
           ),
-        ),
-        DialogCheckbox(
-          value: _importCollections,
-          onChanged: (v) => setState(() => _importCollections = v ?? false),
-          label: 'Import collections as saved selections',
-        ),
-      ] else ...[
-        const DialogSection('Size & quality'),
-        DialogField(
-          label: 'Long edge',
-          child: DialogDropdown<int>(
-            value: _sizeValue,
-            onChanged: (v) => setState(() => _sizeValue = v!),
-            items: [
-              for (final s in _sizeChoices)
-                DropdownMenuItem(value: s.value, child: Text(s.label)),
+          const SizedBox(height: AppSpacing.md),
+        ],
+        DialogSection(l10n.csSectionGallery),
+        if (!_pullMode) ...[
+          SegmentedButton<bool>(
+            segments: [
+              ButtonSegment(value: false, label: Text(l10n.csPickGallery)),
+              ButtonSegment(value: true, label: Text(l10n.csNewShoot)),
             ],
+            selected: {_jobMode},
+            onSelectionChanged: (s) =>
+                setState(() => _jobMode = _jobModePreferred = s.first),
           ),
-        ),
-        DialogField(
-          label: 'Quality',
-          child: Row(
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        if (!_pullMode && _jobMode)
+          ..._jobForm()
+        else ...[
+          Row(
             children: [
               Expanded(
-                child: Slider(
-                  value: _quality.toDouble(),
-                  min: 50,
-                  max: 100,
-                  divisions: 50,
-                  label: '$_quality',
-                  onChanged: (v) => setState(() => _quality = v.round()),
+                child: Text(
+                  _galleries == null
+                      ? (_pullMode
+                            ? l10n.csPullLoadGalleryHint
+                            : l10n.csSendLoadGalleryHint)
+                      : l10n.csGalleryCount(
+                          flattenGalleryTree(_galleries!).length,
+                        ),
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                  ),
                 ),
               ),
-              SizedBox(
-                width: 28,
+              const SizedBox(width: AppSpacing.sm),
+              TextButton(
+                onPressed: _canConnect && !_loading ? _loadGalleries : null,
                 child: Text(
-                  '$_quality',
-                  style: const TextStyle(color: AppColors.textPrimary),
+                  _loading
+                      ? l10n.csLoading
+                      : (_galleries == null
+                            ? l10n.csLoadExisting
+                            : l10n.csReload),
                 ),
               ),
             ],
           ),
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        const Text(
-          'Renders JPEGs (in-camera look) and uploads them to the gallery.',
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
-        ),
+          if (_galleries != null) ...[
+            if (_selectedPath case final path?) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                _pullMode
+                    ? l10n.csSelectedFrom(path.join(' / '))
+                    : l10n.csSelectedInto(path.join(' / ')),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 13,
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.sm),
+            _GalleryPicker(
+              tree: _galleries!,
+              baseUrl: _baseUrl.text.trim(),
+              selectedId: _selectedGalleryId,
+              newRootParentId: _newRootParentId,
+              newNames: _newNames,
+              allowNew: !_pullMode,
+              onSelectExisting: (id) => setState(() => _selectedGalleryId = id),
+              onStartNewUnder: (parentId) => setState(() {
+                _selectedGalleryId = null;
+                _newRootParentId = parentId;
+                _newNames = ['']; // fresh single-level chain
+              }),
+              onAddNestedLevel: () =>
+                  setState(() => _newNames = [..._newNames, '']),
+              onRemoveLevel: () => setState(() {
+                if (_newNames.length > 1) {
+                  _newNames = _newNames.sublist(0, _newNames.length - 1);
+                } else {
+                  // Removing the only new level cancels new-creation: fall
+                  // back to the parent gallery (upload straight into it) if
+                  // there is one.
+                  _selectedGalleryId = _newRootParentId;
+                  _newNames = const [];
+                }
+              }),
+              onNameChanged: (i, v) => setState(() => _newNames[i] = v),
+            ),
+          ] else if (!_pullMode) ...[
+            // Galleries not loaded yet — a plain top-level name field so you
+            // can send to a new gallery without browsing the tree first. Load
+            // existing to nest it under another gallery inline.
+            const SizedBox(height: AppSpacing.sm),
+            TextField(
+              controller: _fallbackName,
+              decoration: dialogInputDecoration(l10n.csNewGalleryNameHint),
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 14,
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
+        ],
+        if (_error != null) ...[
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            _error!,
+            style: const TextStyle(color: AppColors.labelYellow, fontSize: 12),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.lg),
+        if (_pullMode) ...[
+          DialogSection(l10n.csSectionPull),
+          Text(
+            l10n.csPullDescription,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          DialogField(
+            label: l10n.csPullApplyLabel,
+            child: DialogDropdown<PullFilter>(
+              value: _pullFilter,
+              onChanged: (v) => setState(() => _pullFilter = v ?? _pullFilter),
+              items: [
+                for (final f in PullFilter.values)
+                  DropdownMenuItem(
+                    value: f,
+                    child: Text(f.localizedLabel(l10n)),
+                  ),
+              ],
+            ),
+          ),
+          DialogCheckbox(
+            value: _importCollections,
+            onChanged: (v) => setState(() => _importCollections = v ?? false),
+            label: l10n.csPullImportCollections,
+          ),
+        ] else ...[
+          DialogSection(l10n.csSectionSizeQuality),
+          DialogField(
+            label: l10n.csLongEdgeLabel,
+            child: DialogDropdown<int>(
+              value: _sizeValue,
+              onChanged: (v) => setState(() => _sizeValue = v!),
+              items: [
+                for (final pixels in _sizeChoices)
+                  DropdownMenuItem(
+                    value: pixels,
+                    child: Text(l10n.csSizePixels(pixels)),
+                  ),
+              ],
+            ),
+          ),
+          DialogField(
+            label: l10n.csQualityLabel,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Slider(
+                    value: _quality.toDouble(),
+                    min: 50,
+                    max: 100,
+                    divisions: 50,
+                    label: '$_quality',
+                    onChanged: (v) => setState(() => _quality = v.round()),
+                  ),
+                ),
+                SizedBox(
+                  width: 28,
+                  child: Text(
+                    '$_quality',
+                    style: const TextStyle(color: AppColors.textPrimary),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            l10n.csSendDescription,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11,
+            ),
+          ),
+        ],
       ],
-    ],
-  );
+    );
+  }
 }
 
 /// A hierarchical gallery list with cover thumbnails, image counts and indented
@@ -1159,6 +1198,7 @@ class _GalleryPickerState extends State<_GalleryPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final searching = _query.trim().isNotEmpty;
     // Creating a NEW chain (vs. an existing gallery chosen).
     final creatingNew =
@@ -1175,10 +1215,11 @@ class _GalleryPickerState extends State<_GalleryPicker> {
       children: [
         TextField(
           controller: _search,
-          decoration: dialogInputDecoration('Search galleries…').copyWith(
-            prefixIcon: const Icon(Icons.search, size: 18),
-            isDense: true,
-          ),
+          decoration: dialogInputDecoration(l10n.csSearchGalleriesHint)
+              .copyWith(
+                prefixIcon: const Icon(Icons.search, size: 18),
+                isDense: true,
+              ),
           style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
           onChanged: (v) => setState(() => _query = v),
         ),
@@ -1192,11 +1233,11 @@ class _GalleryPickerState extends State<_GalleryPicker> {
           ),
           clipBehavior: Clip.antiAlias,
           child: rows.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.all(AppSpacing.md),
+              ? Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
                   child: Text(
-                    'No galleries match.',
-                    style: TextStyle(
+                    l10n.csNoGalleriesMatch,
+                    style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 13,
                     ),
@@ -1215,7 +1256,7 @@ class _GalleryPickerState extends State<_GalleryPicker> {
                       else
                         _PickerRow(
                           depth: 0,
-                          label: 'New gallery…',
+                          label: l10n.csNewGalleryRow,
                           leading: const _CoverBox(
                             child: Icon(Icons.add, size: 18),
                           ),
@@ -1343,7 +1384,7 @@ class _PickerRow extends StatelessWidget {
             const SizedBox(width: AppSpacing.xs),
             _RowIconButton(
               icon: Icons.add,
-              tooltip: 'New sub-gallery',
+              tooltip: context.l10n.csNewSubGalleryTooltip,
               onTap: onAddChild!,
             ),
           ],
@@ -1396,51 +1437,60 @@ class _NewGalleryRowState extends State<_NewGalleryRow> {
   }
 
   @override
-  Widget build(BuildContext context) => Container(
-    color: AppColors.accent.withValues(alpha: 0.18),
-    padding: const EdgeInsets.symmetric(vertical: 5, horizontal: AppSpacing.sm),
-    child: Row(
-      children: [
-        SizedBox(width: widget.depth * 18.0),
-        // Align with the chevron column of the other rows.
-        const SizedBox(width: 20),
-        const _CoverBox(
-          child: Icon(Icons.create_new_folder_outlined, size: 18),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: TextField(
-            controller: _c,
-            autofocus: widget.autofocus,
-            onChanged: widget.onChanged,
-            style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
-            decoration: const InputDecoration(
-              isDense: true,
-              border: InputBorder.none,
-              contentPadding: EdgeInsets.zero,
-              hintText: 'New gallery name…',
-              hintStyle: TextStyle(
-                color: AppColors.textSecondary,
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Container(
+      color: AppColors.accent.withValues(alpha: 0.18),
+      padding: const EdgeInsets.symmetric(
+        vertical: 5,
+        horizontal: AppSpacing.sm,
+      ),
+      child: Row(
+        children: [
+          SizedBox(width: widget.depth * 18.0),
+          // Align with the chevron column of the other rows.
+          const SizedBox(width: 20),
+          const _CoverBox(
+            child: Icon(Icons.create_new_folder_outlined, size: 18),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: TextField(
+              controller: _c,
+              autofocus: widget.autofocus,
+              onChanged: widget.onChanged,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
                 fontSize: 13,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+                hintText: l10n.csNewGalleryInlineHint,
+                hintStyle: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
               ),
             ),
           ),
-        ),
-        if (widget.onAddChild != null)
-          _RowIconButton(
-            icon: Icons.add,
-            tooltip: 'Nested sub-gallery',
-            onTap: widget.onAddChild!,
-          ),
-        if (widget.onRemove != null)
-          _RowIconButton(
-            icon: Icons.close,
-            tooltip: 'Remove',
-            onTap: widget.onRemove!,
-          ),
-      ],
-    ),
-  );
+          if (widget.onAddChild != null)
+            _RowIconButton(
+              icon: Icons.add,
+              tooltip: l10n.csNestedSubGalleryTooltip,
+              onTap: widget.onAddChild!,
+            ),
+          if (widget.onRemove != null)
+            _RowIconButton(
+              icon: Icons.close,
+              tooltip: l10n.commonRemove,
+              onTap: widget.onRemove!,
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// A compact icon tap-target for the picker rows ("+"/"×"), sized to sit inline

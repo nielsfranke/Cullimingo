@@ -17,6 +17,7 @@ Future<CsGallery> ensureJobGalleries(
   if (parentId != null && findGallery(tree, parentId) == null) {
     throw const ContactSheetException(
       'The parent gallery no longer exists on ContactSheet',
+      detail: ContactSheetParentGone(),
     );
   }
 
@@ -87,6 +88,10 @@ void _throwIfAmbiguous(List<GalleryPathStep> steps) {
       throw ContactSheetException(
         '${step.matches.length} galleries are named “${step.name}” at the '
         'same level — rename one on ContactSheet or pick the gallery by hand',
+        detail: ContactSheetAmbiguousName(
+          count: step.matches.length,
+          name: step.name,
+        ),
       );
     }
   }

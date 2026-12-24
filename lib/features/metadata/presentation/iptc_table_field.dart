@@ -1,4 +1,5 @@
 import 'package:cullimingo/app/theme/tokens.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
 import 'package:flutter/material.dart';
 
@@ -127,7 +128,7 @@ class _IptcTableFieldState extends State<IptcTableField> {
                 SizedBox(
                   width: 32,
                   child: IconButton(
-                    tooltip: 'Remove row',
+                    tooltip: context.l10n.iptcTableRemoveRowTooltip,
                     iconSize: 18,
                     padding: EdgeInsets.zero,
                     icon: const Icon(
@@ -145,7 +146,7 @@ class _IptcTableFieldState extends State<IptcTableField> {
           child: TextButton.icon(
             onPressed: _addRow,
             icon: const Icon(Icons.add, size: 16),
-            label: const Text('Add row'),
+            label: Text(context.l10n.iptcTableAddRow),
           ),
         ),
       ],

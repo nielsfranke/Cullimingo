@@ -964,7 +964,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
             children: [
               Expanded(
                 child: Text(
-                  '${server.name} — ${server.protocol.label} · '
+                  '${server.name} — ${server.protocol.localizedLabel(l10n)} · '
                   '${server.host}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/features/metadata/domain/code_replacements.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
 import 'package:cullimingo/shared/widgets/escape.dart';
 import 'package:flutter/material.dart';
@@ -115,12 +116,13 @@ class _CodeTableDialogState extends State<CodeTableDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final preview = expandCodes(_preview.text, _build());
     return EscapeCancelsForm(
       snapshot: _snapshot,
       child: AlertDialog(
         backgroundColor: AppColors.surfaceElevated,
-        title: const Text('Code replacements'),
+        title: Text(l10n.codeTableDialogTitle),
         content: SizedBox(
           width: 520,
           child: SingleChildScrollView(
@@ -128,11 +130,9 @@ class _CodeTableDialogState extends State<CodeTableDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Type a code between the delimiter (e.g. =ff=) in any '
-                  'template field and it expands to its text. Separate '
-                  'alternates with “ | ” — =ff#2= picks the second.',
-                  style: TextStyle(
+                Text(
+                  l10n.codeTableHelp,
+                  style: const TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
                   ),
@@ -140,9 +140,9 @@ class _CodeTableDialogState extends State<CodeTableDialog> {
                 const SizedBox(height: AppSpacing.md),
                 Row(
                   children: [
-                    const Text(
-                      'Delimiter',
-                      style: TextStyle(
+                    Text(
+                      l10n.codeTableDelimiterLabel,
+                      style: const TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 12,
                       ),
@@ -166,26 +166,26 @@ class _CodeTableDialogState extends State<CodeTableDialog> {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
-                const DialogSection('Codes'),
+                DialogSection(l10n.codeTableCodesSection),
                 for (var i = 0; i < _rows.length; i++) _row(i),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton.icon(
                     onPressed: _addRow,
                     icon: const Icon(Icons.add, size: 16),
-                    label: const Text('Add code'),
+                    label: Text(l10n.codeTableAddCodeButton),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                const DialogSection('Preview'),
+                DialogSection(l10n.codeTablePreviewSection),
                 TextField(
                   controller: _preview,
                   style: const TextStyle(fontSize: 13),
                   onChanged: (_) => setState(() {}),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     isDense: true,
-                    hintText: 'Type text with a =code= to preview…',
-                    border: OutlineInputBorder(),
+                    hintText: l10n.codeTablePreviewHint,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -203,55 +203,58 @@ class _CodeTableDialogState extends State<CodeTableDialog> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(_build()),
-            child: const Text('Save'),
+            child: Text(l10n.commonSave),
           ),
         ],
       ),
     );
   }
 
-  Widget _row(int index) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-    child: Row(
-      children: [
-        SizedBox(
-          width: 120,
-          child: TextField(
-            controller: _rows[index].code,
-            style: const TextStyle(fontSize: 13),
-            onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              isDense: true,
-              hintText: 'code',
-              border: OutlineInputBorder(),
+  Widget _row(int index) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 120,
+            child: TextField(
+              controller: _rows[index].code,
+              style: const TextStyle(fontSize: 13),
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: l10n.codeTableCodeHint,
+                border: const OutlineInputBorder(),
+              ),
             ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: TextField(
-            controller: _rows[index].repl,
-            style: const TextStyle(fontSize: 13),
-            onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              isDense: true,
-              hintText: 'replacement  (alt1 | alt2)',
-              border: OutlineInputBorder(),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: TextField(
+              controller: _rows[index].repl,
+              style: const TextStyle(fontSize: 13),
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                isDense: true,
+                hintText: l10n.codeTableReplacementHint,
+                border: const OutlineInputBorder(),
+              ),
             ),
           ),
-        ),
-        IconButton(
-          iconSize: 16,
-          visualDensity: VisualDensity.compact,
-          tooltip: 'Remove',
-          icon: const Icon(Icons.close_rounded),
-          onPressed: () => _removeRow(index),
-        ),
-      ],
-    ),
-  );
+          IconButton(
+            iconSize: 16,
+            visualDensity: VisualDensity.compact,
+            tooltip: l10n.commonRemove,
+            icon: const Icon(Icons.close_rounded),
+            onPressed: () => _removeRow(index),
+          ),
+        ],
+      ),
+    );
+  }
 }

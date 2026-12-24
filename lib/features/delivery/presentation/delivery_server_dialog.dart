@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/features/delivery/data/delivery_client.dart';
 import 'package:cullimingo/features/delivery/domain/delivery_server.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
@@ -141,7 +143,7 @@ class _DeliveryServerDialogState extends State<_DeliveryServerDialog> {
     setState(() {
       _testing = false;
       _testOk = message == null;
-      _testResult = message ?? 'Connection OK — logged in, folder reachable.';
+      _testResult = message ?? context.l10n.deliveryConnectionOk;
     });
   }
 
@@ -171,9 +173,14 @@ class _DeliveryServerDialogState extends State<_DeliveryServerDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final valid = _serverFromFields() != null;
     return AlertDialog(
-      title: Text(widget.initial == null ? 'Add server' : 'Edit server'),
+      title: Text(
+        widget.initial == null
+            ? l10n.deliveryAddServerTitle
+            : l10n.deliveryEditServerTitle,
+      ),
       content: SizedBox(
         width: 400,
         child: SingleChildScrollView(
@@ -181,22 +188,24 @@ class _DeliveryServerDialogState extends State<_DeliveryServerDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _field(_name, 'Name (e.g. AP wire)'),
+              _field(_name, l10n.deliveryNameHint),
               DialogDropdown<DeliveryProtocol>(
                 value: _protocol,
                 items: [
                   for (final p in DeliveryProtocol.values)
-                    DropdownMenuItem(value: p, child: Text(p.label)),
+                    DropdownMenuItem(
+                      value: p,
+                      child: Text(p.localizedLabel(l10n)),
+                    ),
                 ],
                 onChanged: _selectProtocol,
               ),
               if (_protocol == DeliveryProtocol.ftp)
-                const Padding(
-                  padding: EdgeInsets.only(top: AppSpacing.xs),
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
                   child: Text(
-                    'Plain FTP sends the password unencrypted — fine on a '
-                    'LAN/VPN, avoid on the open internet.',
-                    style: TextStyle(
+                    l10n.deliveryPlainFtpWarning,
+                    style: const TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 11,
                     ),
@@ -205,9 +214,12 @@ class _DeliveryServerDialogState extends State<_DeliveryServerDialog> {
               const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
-                  Expanded(flex: 3, child: _field(_host, 'Host')),
+                  Expanded(
+                    flex: 3,
+                    child: _field(_host, l10n.deliveryHostHint),
+                  ),
                   const SizedBox(width: AppSpacing.sm),
-                  Expanded(child: _field(_port, 'Port')),
+                  Expanded(child: _field(_port, l10n.deliveryPortHint)),
                 ],
               ),
               if (_protocol == DeliveryProtocol.ftps)
@@ -217,25 +229,22 @@ class _DeliveryServerDialogState extends State<_DeliveryServerDialog> {
                     value: _allowSelfSigned,
                     onChanged: (v) =>
                         setState(() => _allowSelfSigned = v ?? false),
-                    label: 'Accept self-signed certificate',
+                    label: l10n.deliveryAcceptSelfSigned,
                   ),
                 ),
-              _field(_username, 'Username (empty = anonymous)'),
+              _field(_username, l10n.deliveryUsernameHint),
               if (_protocol == DeliveryProtocol.sftp)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: _field(
-                        _keyFile,
-                        'Private key file (empty = password auth)',
-                      ),
+                      child: _field(_keyFile, l10n.deliveryKeyFileHint),
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     IconButton(
                       iconSize: 16,
                       visualDensity: VisualDensity.compact,
-                      tooltip: 'Choose key file',
+                      tooltip: l10n.deliveryChooseKeyFileTooltip,
                       icon: const Icon(Icons.folder_open),
                       onPressed: () => unawaited(_pickKeyFile()),
                     ),
@@ -245,11 +254,11 @@ class _DeliveryServerDialogState extends State<_DeliveryServerDialog> {
                 _password,
                 _protocol == DeliveryProtocol.sftp &&
                         _keyFile.text.trim().isNotEmpty
-                    ? 'Key passphrase (empty = unencrypted key)'
-                    : 'Password',
+                    ? l10n.deliveryKeyPassphraseHint
+                    : l10n.deliveryPasswordHint,
                 obscure: true,
               ),
-              _field(_remoteDir, 'Remote folder (e.g. incoming/photos)'),
+              _field(_remoteDir, l10n.deliveryRemoteFolderHint),
               Row(
                 children: [
                   OutlinedButton.icon(
@@ -263,7 +272,7 @@ class _DeliveryServerDialogState extends State<_DeliveryServerDialog> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Icon(Icons.network_check, size: 16),
-                    label: const Text('Test connection'),
+                    label: Text(l10n.deliveryTestConnectionButton),
                   ),
                 ],
               ),
@@ -285,9 +294,12 @@ class _DeliveryServerDialogState extends State<_DeliveryServerDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n.commonCancel),
         ),
-        FilledButton(onPressed: valid ? _save : null, child: const Text('OK')),
+        FilledButton(
+          onPressed: valid ? _save : null,
+          child: Text(l10n.commonOk),
+        ),
       ],
     );
   }

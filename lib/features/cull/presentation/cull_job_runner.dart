@@ -610,7 +610,10 @@ class CullJobRunner {
         galleryId = parentId;
       }
       if (galleryId == null) {
-        throw const ContactSheetException('No gallery to upload into');
+        throw const ContactSheetException(
+          'No gallery to upload into',
+          detail: ContactSheetNoGallery(),
+        );
       }
       // Remember the destination right away (also a freshly created one), so
       // the next open preselects it even if the upload is cancelled.
@@ -639,7 +642,10 @@ class CullJobRunner {
       final filePaths = await _listRenderedFiles(tempDir.path);
       final files = [for (final path in filePaths) File(path)];
       if (files.isEmpty) {
-        throw const ContactSheetException('Nothing was rendered to upload');
+        throw const ContactSheetException(
+          'Nothing was rendered to upload',
+          detail: ContactSheetNothingRendered(),
+        );
       }
 
       // 3. Upload in batches, reporting progress.
@@ -713,7 +719,7 @@ class CullJobRunner {
       }
     } on ContactSheetException catch (e) {
       _csResult(cancel, e.message, ok: false);
-      _notify(e.message, kind: NoticeKind.warning);
+      _notify(e.localizedMessage(_l10n), kind: NoticeKind.warning);
     } on Object catch (e) {
       _csResult(cancel, 'Send failed: $e', ok: false);
       _notify(_l10n.noticeCsSendFailed('$e'), kind: NoticeKind.warning);
@@ -811,7 +817,10 @@ class CullJobRunner {
     _jobs.startContactSheet('Pulling', 0);
     try {
       if (importId == null) {
-        throw const ContactSheetException('No folder is open');
+        throw const ContactSheetException(
+          'No folder is open',
+          detail: ContactSheetNoFolderOpen(),
+        );
       }
       // Fresh rows from the database, not the grid's stream: right after a
       // tab switch that stream may still be loading (or show the old tab).
@@ -933,18 +942,20 @@ class CullJobRunner {
       if (!cancel.cancelled) {
         final l10n = _l10n;
         final what = request.filter.adjective;
+        final uiSkippedNote = skipped.isEmpty
+            ? ''
+            : ' · ${l10n.noticeCsPullSkippedOtherFolder(skipped.length)}';
         if (resolved.isEmpty && savedCollections == 0) {
           finish(
             'No matching ${what}client marks in '
             '“${request.galleryName}”$skippedNote',
             ok: true,
           );
-          _notify(
-            l10n.noticeCsPullNoMatchingMarks(
-              request.filter.name,
-              request.galleryName,
-            ),
+          final noMatch = l10n.noticeCsPullNoMatchingMarks(
+            request.filter.name,
+            request.galleryName,
           );
+          _notify('$noMatch$uiSkippedNote');
         } else {
           final marked = {for (final m in resolved) m.photoId}.length;
           final extra = selected.length - marked;
@@ -970,18 +981,16 @@ class CullJobRunner {
             '“${request.galleryName}”$skippedNote',
             ok: true,
           );
-          _notify(
-            l10n.noticeCsPulledSummary(
-              uiParts.join(' + '),
-              request.galleryName,
-            ),
-            kind: NoticeKind.success,
+          final summary = l10n.noticeCsPulledSummary(
+            uiParts.join(' + '),
+            request.galleryName,
           );
+          _notify('$summary$uiSkippedNote', kind: NoticeKind.success);
         }
       }
     } on ContactSheetException catch (e) {
       finish(e.message, ok: false);
-      _notify(e.message, kind: NoticeKind.warning);
+      _notify(e.localizedMessage(_l10n), kind: NoticeKind.warning);
     } on Object catch (e) {
       finish('Pull failed: $e', ok: false);
       _notify(_l10n.noticeCsPullFailed('$e'), kind: NoticeKind.warning);

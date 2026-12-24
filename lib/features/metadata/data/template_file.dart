@@ -40,14 +40,33 @@ String templateToXmpSource(IptcTemplate template) => encodeXmp(
   ),
 );
 
+/// Machine-readable category for [TemplateFileException], so the UI can show
+/// localized messages without passing a `BuildContext` into isolates.
+enum TemplateFileErrorKind {
+  /// The file could not be opened or read.
+  openFailed,
+
+  /// The file did not contain valid XMP metadata.
+  notXmpTemplate,
+
+  /// The XMP file contained no template fields.
+  emptyTemplate,
+
+  /// The file could not be written.
+  writeFailed,
+}
+
 /// A problem reading or writing an XMP template file, with a [message] fit to
 /// show the user as-is — the file/parse errors underneath are developer-speak.
 class TemplateFileException implements Exception {
   /// Creates the exception with its user-presentable [message].
-  const TemplateFileException(this.message);
+  const TemplateFileException(this.message, {this.kind});
 
   /// What went wrong, in words a photographer can act on.
   final String message;
+
+  /// Optional structured error kind for UI localization.
+  final TemplateFileErrorKind? kind;
 
   @override
   String toString() => message;
@@ -65,6 +84,7 @@ Future<IptcTemplate> readTemplateXmpFile(String path) => Isolate.run(() async {
     throw const TemplateFileException(
       'The file could not be opened. Check that it still exists and is '
       'readable.',
+      kind: TemplateFileErrorKind.openFailed,
     );
   }
   final IptcTemplate template;
@@ -74,11 +94,13 @@ Future<IptcTemplate> readTemplateXmpFile(String path) => Isolate.run(() async {
     throw const TemplateFileException(
       'This is not an XMP template. Choose a .xmp file saved from a metadata '
       'template — by Photo Mechanic, Adobe Bridge, or Cullimingo.',
+      kind: TemplateFileErrorKind.notXmpTemplate,
     );
   }
   if (template.isEmpty) {
     throw const TemplateFileException(
       'This XMP file contains no template fields — nothing to load.',
+      kind: TemplateFileErrorKind.emptyTemplate,
     );
   }
   return template;
@@ -96,6 +118,7 @@ Future<void> writeTemplateXmpFile(String path, IptcTemplate template) {
       throw const TemplateFileException(
         'The file could not be written. Check that the folder exists and is '
         'writable.',
+        kind: TemplateFileErrorKind.writeFailed,
       );
     }
   });

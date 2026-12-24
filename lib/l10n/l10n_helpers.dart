@@ -7,8 +7,14 @@ import 'package:cullimingo/core/update/update_installer.dart';
 import 'package:cullimingo/features/cull/domain/cull_shortcuts.dart';
 import 'package:cullimingo/features/cull/domain/mark_undo.dart';
 import 'package:cullimingo/features/cull/domain/similarity_sensitivity.dart';
+import 'package:cullimingo/features/delivery/domain/delivery_server.dart';
 import 'package:cullimingo/features/filter/domain/photo_sort.dart';
+import 'package:cullimingo/features/handoff/data/contactsheet_client.dart';
+import 'package:cullimingo/features/handoff/domain/pull_marks.dart';
+import 'package:cullimingo/features/metadata/data/darktable_versions.dart';
+import 'package:cullimingo/features/metadata/data/template_file.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
+import 'package:cullimingo/features/metadata/domain/iptc_template.dart';
 import 'package:cullimingo/features/naming/domain/name_preset.dart';
 import 'package:cullimingo/l10n/app_localizations.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
@@ -362,3 +368,128 @@ String localizedNameGroupTitle(AppLocalizations l10n, String title) =>
       'File' => l10n.nameBuilderGroupFile,
       _ => title,
     };
+
+/// Localization helpers for [PullFilter].
+extension PullFilterL10n on PullFilter {
+  /// Localized menu label in the ContactSheet pull filter dropdown.
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    PullFilter.all => l10n.csPullFilterAll,
+    PullFilter.liked => l10n.csPullFilterLiked,
+    PullFilter.rated => l10n.csPullFilterRated,
+    PullFilter.red => l10n.colorLabelRed,
+    PullFilter.yellow => l10n.colorLabelYellow,
+    PullFilter.green => l10n.colorLabelGreen,
+    PullFilter.blue => l10n.colorLabelBlue,
+  };
+}
+
+/// Localization helpers for [ContactSheetException].
+extension ContactSheetExceptionL10n on ContactSheetException {
+  /// Localized error text for UI notices and dialogs.
+  String localizedMessage(AppLocalizations l10n) => switch (detail) {
+    ContactSheetUnreachable(:final error) => l10n.csErrorUnreachable(error),
+    ContactSheetNotAuthorised() => l10n.csErrorNotAuthorised,
+    ContactSheetNotFound() => l10n.csErrorNotFound,
+    ContactSheetServerStatus(:final statusCode) => l10n.csErrorServerStatus(
+      statusCode,
+    ),
+    ContactSheetParentGone() => l10n.csErrorParentGone,
+    ContactSheetAmbiguousName(:final count, :final name) =>
+      l10n.csErrorAmbiguousName(count, name),
+    ContactSheetNoGallery() => l10n.csErrorNoGallery,
+    ContactSheetNothingRendered() => l10n.csErrorNothingRendered,
+    ContactSheetNoFolderOpen() => l10n.csErrorNoFolderOpen,
+    null => message,
+  };
+}
+
+/// Localization helpers for [DeliveryProtocol].
+extension DeliveryProtocolL10n on DeliveryProtocol {
+  /// Localized dropdown label.
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    DeliveryProtocol.ftp => 'FTP',
+    DeliveryProtocol.ftps => l10n.deliveryProtocolFtps,
+    DeliveryProtocol.sftp => 'SFTP',
+  };
+}
+
+/// Localization helpers for [DarktableEdit].
+extension DarktableEditL10n on DarktableEdit {
+  /// Localized edit-status description.
+  String localizedStatus(AppLocalizations l10n) => switch (this) {
+    DarktableEdit.none => l10n.darktableStatusNoEdits,
+    DarktableEdit.edited => l10n.darktableStatusEdited,
+    DarktableEdit.unknown => l10n.darktableStatusUnknown,
+  };
+}
+
+/// Localization helpers for [TextApplyMode].
+extension TextApplyModeL10n on TextApplyMode {
+  /// Localized merge-mode picker label.
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    TextApplyMode.replace => l10n.iptcTextModeReplace,
+    TextApplyMode.prefix => l10n.iptcTextModePrefix,
+    TextApplyMode.append => l10n.iptcTextModeAppend,
+  };
+}
+
+/// Localization helpers for [KeywordApplyMode].
+extension KeywordApplyModeL10n on KeywordApplyMode {
+  /// Localized keyword merge-mode picker label.
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    KeywordApplyMode.replace => l10n.iptcTextModeReplace,
+    KeywordApplyMode.append => l10n.iptcKeywordModeAdd,
+  };
+}
+
+/// Localization helpers for [TemplateFileException].
+extension TemplateFileExceptionL10n on TemplateFileException {
+  /// Localized error text for XMP template file errors.
+  String localizedMessage(AppLocalizations l10n) => switch (kind) {
+    TemplateFileErrorKind.openFailed => l10n.templateFileErrorOpenFailed,
+    TemplateFileErrorKind.notXmpTemplate => l10n.templateFileErrorNotXmp,
+    TemplateFileErrorKind.emptyTemplate => l10n.templateFileErrorEmpty,
+    TemplateFileErrorKind.writeFailed => l10n.templateFileErrorWriteFailed,
+    null => message,
+  };
+}
+
+/// Localized column headers for the IPTC Locations shown table.
+List<String> iptcLocationColumns(AppLocalizations l10n) => [
+  l10n.iptcColSublocation,
+  l10n.iptcColCity,
+  l10n.iptcColState,
+  l10n.iptcColCountry,
+  l10n.iptcColIso,
+  l10n.iptcColWorldRegion,
+  l10n.iptcColLocationId,
+];
+
+/// Localized column headers for the IPTC Artwork or object table.
+List<String> iptcArtworkColumns(AppLocalizations l10n) => [
+  l10n.iptcColTitle,
+  l10n.iptcColCreator,
+  l10n.iptcColSource,
+  l10n.iptcColCopyright,
+];
+
+/// Localized column headers for PLUS Image creators / Copyright owners tables.
+List<String> iptcEntityColumns(AppLocalizations l10n) => [
+  l10n.iptcColName,
+  l10n.iptcColIdentifier,
+];
+
+/// Localized column headers for the PLUS Licensors table.
+List<String> iptcLicensorColumns(AppLocalizations l10n) => [
+  l10n.iptcColName,
+  l10n.iptcColId,
+  l10n.iptcColPhone,
+  l10n.iptcColEmail,
+  l10n.iptcColUrl,
+];
+
+/// Localized column headers for the IPTC Registry entries table.
+List<String> iptcRegistryColumns(AppLocalizations l10n) => [
+  l10n.iptcColItemId,
+  l10n.iptcColOrgId,
+];

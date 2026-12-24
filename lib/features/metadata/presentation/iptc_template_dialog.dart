@@ -9,6 +9,8 @@ import 'package:cullimingo/features/metadata/domain/iptc_template.dart';
 import 'package:cullimingo/features/metadata/domain/keyword_text.dart';
 import 'package:cullimingo/features/metadata/domain/recent_field_values.dart';
 import 'package:cullimingo/features/metadata/presentation/iptc_table_field.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
 import 'package:cullimingo/shared/widgets/escape.dart';
 import 'package:file_selector/file_selector.dart';
@@ -236,17 +238,23 @@ class _IptcTemplateDialogState extends State<IptcTemplateDialog> {
   /// Loads an XMP template file (Photo Mechanic / Bridge interop) into the
   /// pad, replacing its contents — the PM "Load…" semantics.
   Future<void> _loadXmp() async {
-    final path = await (widget.pickLoadPath ?? _pickXmpOpen)();
+    final l10n = context.l10n;
+    final path = await (widget.pickLoadPath != null
+        ? widget.pickLoadPath!()
+        : _pickXmpOpen(l10n.xmpTemplatesFileTypeLabel));
     if (path == null) return;
     final IptcTemplate template;
     try {
       template = await readTemplateXmpFile(path);
     } on Exception catch (e) {
       if (mounted) {
+        final msgL10n = context.l10n;
         await showErrorNotice(
           context,
-          title: 'Could not load the template',
-          message: e is TemplateFileException ? e.message : '$e',
+          title: msgL10n.iptcLoadTemplateErrorTitle,
+          message: e is TemplateFileException
+              ? e.localizedMessage(msgL10n)
+              : '$e',
         );
       }
       return;
@@ -257,33 +265,40 @@ class _IptcTemplateDialogState extends State<IptcTemplateDialog> {
   /// Saves the pad's current values as an XMP template file that Photo
   /// Mechanic and Bridge can load. Merge modes don't travel (no XMP form).
   Future<void> _saveXmp() async {
-    final path = await (widget.pickSavePath ?? _pickXmpSave)();
+    final l10n = context.l10n;
+    final path = await (widget.pickSavePath != null
+        ? widget.pickSavePath!()
+        : _pickXmpSave(l10n.xmpTemplatesFileTypeLabel));
     if (path == null) return;
     try {
       await writeTemplateXmpFile(path, _current());
     } on Exception catch (e) {
       if (mounted) {
+        final msgL10n = context.l10n;
         await showErrorNotice(
           context,
-          title: 'Could not save the template',
-          message: e is TemplateFileException ? e.message : '$e',
+          title: msgL10n.iptcSaveTemplateErrorTitle,
+          message: e is TemplateFileException
+              ? e.localizedMessage(msgL10n)
+              : '$e',
         );
       }
     }
   }
 
-  static const XTypeGroup _xmpGroup = XTypeGroup(
-    label: 'XMP templates',
-    extensions: ['xmp', 'XMP'],
-  );
-
-  static Future<String?> _pickXmpOpen() async =>
-      (await openFile(acceptedTypeGroups: [_xmpGroup]))?.path;
-
-  static Future<String?> _pickXmpSave() async => (await getSaveLocation(
-    acceptedTypeGroups: [_xmpGroup],
-    suggestedName: 'metadata-template.xmp',
+  static Future<String?> _pickXmpOpen(String label) async => (await openFile(
+    acceptedTypeGroups: [
+      XTypeGroup(label: label, extensions: const ['xmp', 'XMP']),
+    ],
   ))?.path;
+
+  static Future<String?> _pickXmpSave(String label) async =>
+      (await getSaveLocation(
+        acceptedTypeGroups: [
+          XTypeGroup(label: label, extensions: const ['xmp', 'XMP']),
+        ],
+        suggestedName: 'metadata-template.xmp',
+      ))?.path;
 
   /// Bumped whenever the form is re-seeded wholesale (Clear / Load XMP), so
   /// the table editors — which copy their seed — remount with fresh rows.
@@ -295,31 +310,6 @@ class _IptcTemplateDialogState extends State<IptcTemplateDialog> {
 
   /// Which section the left nav-rail has selected.
   _TemplateTab _tab = _TemplateTab.content;
-
-  static const List<String> _locationColumns = [
-    'Sublocation',
-    'City',
-    'State',
-    'Country',
-    'ISO',
-    'World region',
-    'Location ID',
-  ];
-  static const List<String> _artworkColumns = [
-    'Title',
-    'Creator',
-    'Source',
-    'Copyright',
-  ];
-  static const List<String> _entityColumns = ['Name', 'Identifier'];
-  static const List<String> _licensorColumns = [
-    'Name',
-    'ID',
-    'Phone',
-    'Email',
-    'URL',
-  ];
-  static const List<String> _registryColumns = ['Item ID', 'Org ID'];
 
   /// The `_TemplateField` rows for every field in [groups], in enum order.
   /// Date Created is skipped: stamping one fixed capture date onto a batch of
@@ -344,72 +334,76 @@ class _IptcTemplateDialogState extends State<IptcTemplateDialog> {
   ];
 
   /// The right-pane content for [tab].
-  List<Widget> _sectionFor(_TemplateTab tab) => switch (tab) {
-    _TemplateTab.content => _groupFields([IptcFieldGroup.description]),
-    _TemplateTab.location => _groupFields([IptcFieldGroup.location]),
-    _TemplateTab.rights => _groupFields([IptcFieldGroup.credit]),
-    _TemplateTab.status => _groupFields([
-      IptcFieldGroup.status,
-      IptcFieldGroup.releases,
-    ]),
-    _TemplateTab.ai => _groupFields([IptcFieldGroup.ai]),
-    _TemplateTab.keywords => [
-      _KeywordsField(
-        active: _keywordsActive,
-        controller: _keywords,
-        mode: _keywordMode,
-        onActiveChanged: (v) => setState(() => _keywordsActive = v),
-        onModeChanged: (m) => setState(() => _keywordMode = m),
-      ),
-    ],
-    _TemplateTab.tables => [
-      IptcTableField(
-        key: ValueKey('locations-$_generation'),
-        title: 'Locations shown',
-        columns: _locationColumns,
-        rows: _locationsShown,
-        onChanged: (r) => _locationsShown = r,
-      ),
-      IptcTableField(
-        key: ValueKey('artwork-$_generation'),
-        title: 'Artwork or object',
-        columns: _artworkColumns,
-        rows: _artwork,
-        onChanged: (r) => _artwork = r,
-      ),
-      IptcTableField(
-        key: ValueKey('creators-$_generation'),
-        title: 'Image creators',
-        columns: _entityColumns,
-        rows: _imageCreators,
-        onChanged: (r) => _imageCreators = r,
-      ),
-      IptcTableField(
-        key: ValueKey('owners-$_generation'),
-        title: 'Copyright owners',
-        columns: _entityColumns,
-        rows: _copyrightOwners,
-        onChanged: (r) => _copyrightOwners = r,
-      ),
-      IptcTableField(
-        key: ValueKey('licensors-$_generation'),
-        title: 'Licensors',
-        columns: _licensorColumns,
-        rows: _licensors,
-        onChanged: (r) => _licensors = r,
-      ),
-      IptcTableField(
-        key: ValueKey('registry-$_generation'),
-        title: 'Registry entries',
-        columns: _registryColumns,
-        rows: _registryEntries,
-        onChanged: (r) => _registryEntries = r,
-      ),
-    ],
-  };
+  List<Widget> _sectionFor(_TemplateTab tab) {
+    final l10n = context.l10n;
+    return switch (tab) {
+      _TemplateTab.content => _groupFields([IptcFieldGroup.description]),
+      _TemplateTab.location => _groupFields([IptcFieldGroup.location]),
+      _TemplateTab.rights => _groupFields([IptcFieldGroup.credit]),
+      _TemplateTab.status => _groupFields([
+        IptcFieldGroup.status,
+        IptcFieldGroup.releases,
+      ]),
+      _TemplateTab.ai => _groupFields([IptcFieldGroup.ai]),
+      _TemplateTab.keywords => [
+        _KeywordsField(
+          active: _keywordsActive,
+          controller: _keywords,
+          mode: _keywordMode,
+          onActiveChanged: (v) => setState(() => _keywordsActive = v),
+          onModeChanged: (m) => setState(() => _keywordMode = m),
+        ),
+      ],
+      _TemplateTab.tables => [
+        IptcTableField(
+          key: ValueKey('locations-$_generation'),
+          title: l10n.iptcTableLocationsShown,
+          columns: iptcLocationColumns(l10n),
+          rows: _locationsShown,
+          onChanged: (r) => _locationsShown = r,
+        ),
+        IptcTableField(
+          key: ValueKey('artwork-$_generation'),
+          title: l10n.iptcTableArtworkOrObject,
+          columns: iptcArtworkColumns(l10n),
+          rows: _artwork,
+          onChanged: (r) => _artwork = r,
+        ),
+        IptcTableField(
+          key: ValueKey('creators-$_generation'),
+          title: l10n.iptcTableImageCreators,
+          columns: iptcEntityColumns(l10n),
+          rows: _imageCreators,
+          onChanged: (r) => _imageCreators = r,
+        ),
+        IptcTableField(
+          key: ValueKey('owners-$_generation'),
+          title: l10n.iptcTableCopyrightOwners,
+          columns: iptcEntityColumns(l10n),
+          rows: _copyrightOwners,
+          onChanged: (r) => _copyrightOwners = r,
+        ),
+        IptcTableField(
+          key: ValueKey('licensors-$_generation'),
+          title: l10n.iptcTableLicensors,
+          columns: iptcLicensorColumns(l10n),
+          rows: _licensors,
+          onChanged: (r) => _licensors = r,
+        ),
+        IptcTableField(
+          key: ValueKey('registry-$_generation'),
+          title: l10n.iptcTableRegistryEntries,
+          columns: iptcRegistryColumns(l10n),
+          rows: _registryEntries,
+          onChanged: (r) => _registryEntries = r,
+        ),
+      ],
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     // Scale the dialog to the window: big enough to show a section without
     // scrolling, but clamped so it never exceeds (or underflows) the window.
     // The window itself is OS-resizable, so this is how the dialog "resizes".
@@ -423,17 +417,15 @@ class _IptcTemplateDialogState extends State<IptcTemplateDialog> {
       snapshot: () => jsonEncode(_current().toJson()),
       child: AlertDialog(
         backgroundColor: AppColors.surfaceElevated,
-        title: const Text('Metadata template'),
+        title: Text(l10n.iptcTemplateDialogTitle),
         content: SizedBox(
           width: w,
           height: h,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const _Hint(
-                'Tick the fields to stamp onto photos. Unticked fields are '
-                'left untouched. Use {year} {date} {name} {camera} variables '
-                'and =code= replacements — they expand per photo when applied.',
+              _Hint(
+                l10n.iptcTemplateHint('{year} {date} {name} {camera}'),
               ),
               Expanded(
                 child: Row(
@@ -471,18 +463,18 @@ class _IptcTemplateDialogState extends State<IptcTemplateDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               DialogUtilityButton(
-                label: 'Clear',
-                tooltip: 'Empty every field, keyword and table',
+                label: l10n.commonClear,
+                tooltip: l10n.iptcTemplateClearTooltip,
                 onPressed: _clear,
               ),
               DialogUtilityButton(
-                label: 'Load XMP…',
-                tooltip: 'Load an XMP template file (Photo Mechanic / Bridge)',
+                label: l10n.iptcTemplateLoadXmp,
+                tooltip: l10n.iptcTemplateLoadXmpTooltip,
                 onPressed: () => unawaited(_loadXmp()),
               ),
               DialogUtilityButton(
-                label: 'Save XMP…',
-                tooltip: 'Save these values as an XMP template file',
+                label: l10n.iptcTemplateSaveXmp,
+                tooltip: l10n.iptcTemplateSaveXmpTooltip,
                 onPressed: () => unawaited(_saveXmp()),
               ),
             ],
@@ -492,10 +484,10 @@ class _IptcTemplateDialogState extends State<IptcTemplateDialog> {
             children: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Cancel'),
+                child: Text(l10n.commonCancel),
               ),
               const SizedBox(width: AppSpacing.sm),
-              FilledButton(onPressed: _save, child: const Text('Save')),
+              FilledButton(onPressed: _save, child: Text(l10n.commonSave)),
             ],
           ),
         ],
@@ -504,36 +496,48 @@ class _IptcTemplateDialogState extends State<IptcTemplateDialog> {
   }
 
   /// The left-hand list of template sections (scrolls if the dialog is short).
-  Widget _navRail() => SingleChildScrollView(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final tab in _TemplateTab.values)
-          DialogNavItem(
-            icon: tab.icon,
-            label: tab.label,
-            selected: tab == _tab,
-            onSelected: () => setState(() => _tab = tab),
-          ),
-      ],
-    ),
-  );
+  Widget _navRail() {
+    final l10n = context.l10n;
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final tab in _TemplateTab.values)
+            DialogNavItem(
+              icon: tab.icon,
+              label: tab.localizedLabel(l10n),
+              selected: tab == _tab,
+              onSelected: () => setState(() => _tab = tab),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// The sections of the metadata-template editor, shown in the left nav-rail.
 enum _TemplateTab {
-  content('Content', Icons.subject),
-  location('Location', Icons.place_outlined),
-  rights('Rights', Icons.copyright_outlined),
-  status('Status', Icons.assignment_outlined),
-  ai('AI', Icons.auto_awesome_outlined),
-  tables('Tables', Icons.table_rows_outlined),
-  keywords('Keywords', Icons.tag);
+  content(Icons.subject),
+  location(Icons.place_outlined),
+  rights(Icons.copyright_outlined),
+  status(Icons.assignment_outlined),
+  ai(Icons.auto_awesome_outlined),
+  tables(Icons.table_rows_outlined),
+  keywords(Icons.tag);
 
-  const _TemplateTab(this.label, this.icon);
+  const _TemplateTab(this.icon);
 
-  final String label;
   final IconData icon;
+
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    _TemplateTab.content => l10n.iptcTabContent,
+    _TemplateTab.location => l10n.iptcTabLocation,
+    _TemplateTab.rights => l10n.iptcTabRights,
+    _TemplateTab.status => l10n.iptcTabStatus,
+    _TemplateTab.ai => l10n.iptcTabAi,
+    _TemplateTab.tables => l10n.iptcTabTables,
+    _TemplateTab.keywords => l10n.iptcTabKeywords,
+  };
 }
 
 class _Hint extends StatelessWidget {
@@ -584,54 +588,57 @@ class _TemplateField extends StatelessWidget {
   final ValueChanged<String> onPickRecent;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            _ActiveBox(active: active, onChanged: onActiveChanged),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(
-              child: Text(
-                field.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12,
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _ActiveBox(active: active, onChanged: onActiveChanged),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  field.localizedLabel(l10n),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
                 ),
               ),
-            ),
-            if (mode != null)
-              _ModeDropdown<TextApplyMode>(
-                value: mode!,
-                values: TextApplyMode.values,
-                labelOf: (m) => m.label,
-                onChanged: onModeChanged,
-              ),
-            if (recent.isNotEmpty)
-              _RecentMenu(recent: recent, onPick: onPickRecent),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        TextField(
-          controller: controller,
-          minLines: field.multiline ? 2 : 1,
-          maxLines: field.multiline ? 3 : 1,
-          style: const TextStyle(fontSize: 13),
-          onChanged: (v) {
-            if (v.isNotEmpty && !active) onActiveChanged(true);
-          },
-          decoration: const InputDecoration(
-            isDense: true,
-            border: OutlineInputBorder(),
+              if (mode != null)
+                _ModeDropdown<TextApplyMode>(
+                  value: mode!,
+                  values: TextApplyMode.values,
+                  labelOf: (m) => m.localizedLabel(l10n),
+                  onChanged: onModeChanged,
+                ),
+              if (recent.isNotEmpty)
+                _RecentMenu(recent: recent, onPick: onPickRecent),
+            ],
           ),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(height: AppSpacing.xs),
+          TextField(
+            controller: controller,
+            minLines: field.multiline ? 2 : 1,
+            maxLines: field.multiline ? 3 : 1,
+            style: const TextStyle(fontSize: 13),
+            onChanged: (v) {
+              if (v.isNotEmpty && !active) onActiveChanged(true);
+            },
+            decoration: const InputDecoration(
+              isDense: true,
+              border: OutlineInputBorder(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// The ▼ "recent values" menu for a field: picking an entry fills and ticks it.
@@ -643,7 +650,7 @@ class _RecentMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PopupMenuButton<String>(
-    tooltip: 'Recent values',
+    tooltip: context.l10n.iptcTemplateRecentValuesTooltip,
     icon: const Icon(
       Icons.arrow_drop_down,
       size: 20,
@@ -685,41 +692,47 @@ class _KeywordsField extends StatelessWidget {
   final ValueChanged<KeywordApplyMode> onModeChanged;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
-        children: [
-          _ActiveBox(active: active, onChanged: onActiveChanged),
-          const SizedBox(width: AppSpacing.xs),
-          const Text(
-            'Keywords',
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-          ),
-          const Spacer(),
-          _ModeDropdown<KeywordApplyMode>(
-            value: mode,
-            values: KeywordApplyMode.values,
-            labelOf: (m) => m.label,
-            onChanged: onModeChanged,
-          ),
-        ],
-      ),
-      const SizedBox(height: AppSpacing.xs),
-      TextField(
-        controller: controller,
-        style: const TextStyle(fontSize: 13),
-        onChanged: (v) {
-          if (v.isNotEmpty && !active) onActiveChanged(true);
-        },
-        decoration: const InputDecoration(
-          isDense: true,
-          hintText: 'sport, munich, final',
-          border: OutlineInputBorder(),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            _ActiveBox(active: active, onChanged: onActiveChanged),
+            const SizedBox(width: AppSpacing.xs),
+            Text(
+              l10n.keywordsDialogTitle,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 12,
+              ),
+            ),
+            const Spacer(),
+            _ModeDropdown<KeywordApplyMode>(
+              value: mode,
+              values: KeywordApplyMode.values,
+              labelOf: (m) => m.localizedLabel(l10n),
+              onChanged: onModeChanged,
+            ),
+          ],
         ),
-      ),
-    ],
-  );
+        const SizedBox(height: AppSpacing.xs),
+        TextField(
+          controller: controller,
+          style: const TextStyle(fontSize: 13),
+          onChanged: (v) {
+            if (v.isNotEmpty && !active) onActiveChanged(true);
+          },
+          decoration: InputDecoration(
+            isDense: true,
+            hintText: l10n.iptcTemplateKeywordsHint,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// The per-field "write this" checkbox, kept compact.

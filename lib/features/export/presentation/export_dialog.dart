@@ -10,6 +10,7 @@ import 'package:cullimingo/features/export/domain/export_preset.dart';
 import 'package:cullimingo/features/naming/domain/name_preset.dart';
 import 'package:cullimingo/features/naming/presentation/name_builder.dart';
 import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
 import 'package:flutter/material.dart';
 
@@ -387,7 +388,7 @@ class _ExportDialogState extends State<_ExportDialog> {
                   child: Text(
                     l10n.exportUploadToServer(
                       server.name,
-                      server.protocol.label,
+                      server.protocol.localizedLabel(l10n),
                     ),
                   ),
                 ),

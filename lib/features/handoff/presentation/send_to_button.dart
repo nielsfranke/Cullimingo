@@ -1,6 +1,7 @@
 import 'package:cullimingo/core/format/shortcut_labels.dart';
 import 'package:cullimingo/features/handoff/domain/external_editor.dart';
 import 'package:cullimingo/features/handoff/presentation/send_to_providers.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,20 +25,21 @@ class SendToButton extends ConsumerWidget {
     final editors =
         ref.watch(sendToEditorsProvider).value ?? const <ExternalEditor>[];
     if (editors.isEmpty) return const SizedBox.shrink();
+    final l10n = context.l10n;
     final primary = editors.first;
     final shortcut = modShortcut('E');
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Tooltip(
-          message: 'Send the selection to ${primary.label} ($shortcut)',
+          message: l10n.sendToTooltip(primary.label, shortcut),
           child: TextButton.icon(
             onPressed: () => onSendTo(primary),
             icon: EditorIcon(editor: primary),
             label: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 180),
               child: Text(
-                'Send to ${primary.label}',
+                l10n.sendToEditorLabel(primary.label),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -52,11 +54,11 @@ class SendToButton extends ConsumerWidget {
                   leadingIcon: EditorIcon(editor: editor),
                   trailingIcon: i == 0 ? Text(shortcut) : null,
                   onPressed: () => onSendTo(editor),
-                  child: Text('Send to ${editor.label}'),
+                  child: Text(l10n.sendToEditorLabel(editor.label)),
                 ),
             ],
             builder: (context, controller, child) => IconButton(
-              tooltip: 'Send to another editor',
+              tooltip: l10n.sendToAnotherEditorTooltip,
               visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.arrow_drop_down, size: 18),
               onPressed: () =>

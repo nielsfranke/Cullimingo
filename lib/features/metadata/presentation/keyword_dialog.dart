@@ -2,6 +2,7 @@ import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:cullimingo/features/metadata/domain/keyword_text.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:cullimingo/shared/widgets/escape.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,14 +75,15 @@ class _KeywordDialogState extends State<_KeywordDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final subtitle = widget.count > 1
-        ? 'Applies to ${widget.count} photos (replaces their keywords)'
-        : 'Comma-separated';
+        ? l10n.keywordsAppliesToPhotos(widget.count)
+        : l10n.keywordsCommaSeparated;
     return EscapeCancelsForm(
       snapshot: () => _text.text,
       child: AlertDialog(
         backgroundColor: AppColors.surfaceElevated,
-        title: const Text('Keywords'),
+        title: Text(l10n.keywordsDialogTitle),
         content: SizedBox(
           width: 360,
           child: Column(
@@ -92,9 +94,9 @@ class _KeywordDialogState extends State<_KeywordDialog> {
                 controller: _text,
                 autofocus: true,
                 onSubmitted: (_) => _save(),
-                decoration: const InputDecoration(
-                  hintText: 'sunset, beach, portrait',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  hintText: l10n.keywordsDialogHint,
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
@@ -111,9 +113,9 @@ class _KeywordDialogState extends State<_KeywordDialog> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.commonCancel),
           ),
-          FilledButton(onPressed: _save, child: const Text('Save')),
+          FilledButton(onPressed: _save, child: Text(l10n.commonSave)),
         ],
       ),
     );

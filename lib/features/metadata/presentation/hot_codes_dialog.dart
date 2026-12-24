@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/features/metadata/domain/hot_codes.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
+import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/widgets/escape.dart';
 import 'package:flutter/material.dart';
 
@@ -126,54 +128,57 @@ class _HotCodesDialogState extends State<HotCodesDialog> {
   ]);
 
   @override
-  Widget build(BuildContext context) => EscapeCancelsForm(
-    snapshot: _snapshot,
-    child: AlertDialog(
-      backgroundColor: AppColors.surfaceElevated,
-      title: const Text('Hot codes'),
-      content: SizedBox(
-        width: 560,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'A hot code fills several metadata fields at once: type its '
-                '=code= in any Metadata-editor field and every field below is '
-                'stamped (the field you typed in keeps its other text). Values '
-                'may use =text codes= and {variables}. Uses the same delimiter '
-                'as the code replacements.',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              for (var i = 0; i < _entries.length; i++) _codeCard(i),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: _addCode,
-                  icon: const Icon(Icons.add, size: 16),
-                  label: const Text('Add hot code'),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return EscapeCancelsForm(
+      snapshot: _snapshot,
+      child: AlertDialog(
+        backgroundColor: AppColors.surfaceElevated,
+        title: Text(l10n.hotCodesDialogTitle),
+        content: SizedBox(
+          width: 560,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.hotCodesHelp('{variables}'),
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: AppSpacing.md),
+                for (var i = 0; i < _entries.length; i++) _codeCard(i),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: _addCode,
+                    icon: const Icon(Icons.add, size: 16),
+                    label: Text(l10n.hotCodesAddButton),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(_build()),
+            child: Text(l10n.commonSave),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(_build()),
-          child: const Text('Save'),
-        ),
-      ],
-    ),
-  );
+    );
+  }
 
   Widget _codeCard(int index) {
+    final l10n = context.l10n;
     final entry = _entries[index];
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -188,9 +193,12 @@ class _HotCodesDialogState extends State<HotCodesDialog> {
         children: [
           Row(
             children: [
-              const Text(
-                'Code',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+              Text(
+                l10n.hotCodesCodeLabel,
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12,
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
               SizedBox(
@@ -198,10 +206,10 @@ class _HotCodesDialogState extends State<HotCodesDialog> {
                 child: TextField(
                   controller: entry.name,
                   style: const TextStyle(fontSize: 13),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     isDense: true,
-                    hintText: 'e.g. arena',
-                    border: OutlineInputBorder(),
+                    hintText: l10n.hotCodesCodeHint,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
               ),
@@ -209,7 +217,7 @@ class _HotCodesDialogState extends State<HotCodesDialog> {
               IconButton(
                 iconSize: 16,
                 visualDensity: VisualDensity.compact,
-                tooltip: 'Remove hot code',
+                tooltip: l10n.hotCodesRemoveCodeTooltip,
                 icon: const Icon(Icons.delete_outline),
                 onPressed: () => _removeCode(index),
               ),
@@ -222,9 +230,9 @@ class _HotCodesDialogState extends State<HotCodesDialog> {
             child: TextButton.icon(
               onPressed: () => _addField(entry),
               icon: const Icon(Icons.add, size: 14),
-              label: const Text(
-                'Add field',
-                style: TextStyle(fontSize: 12),
+              label: Text(
+                l10n.hotCodesAddFieldButton,
+                style: const TextStyle(fontSize: 12),
               ),
             ),
           ),
@@ -234,6 +242,7 @@ class _HotCodesDialogState extends State<HotCodesDialog> {
   }
 
   Widget _fieldRow(_CodeEntry entry, int index) {
+    final l10n = context.l10n;
     final row = entry.rows[index];
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.xs),
@@ -254,7 +263,10 @@ class _HotCodesDialogState extends State<HotCodesDialog> {
               ),
               items: [
                 for (final field in IptcField.values)
-                  DropdownMenuItem(value: field, child: Text(field.label)),
+                  DropdownMenuItem(
+                    value: field,
+                    child: Text(field.localizedLabel(l10n)),
+                  ),
               ],
               onChanged: (field) {
                 if (field != null) setState(() => row.field = field);
@@ -266,17 +278,17 @@ class _HotCodesDialogState extends State<HotCodesDialog> {
             child: TextField(
               controller: row.value,
               style: const TextStyle(fontSize: 13),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 isDense: true,
-                hintText: 'value',
-                border: OutlineInputBorder(),
+                hintText: l10n.hotCodesValueHint,
+                border: const OutlineInputBorder(),
               ),
             ),
           ),
           IconButton(
             iconSize: 16,
             visualDensity: VisualDensity.compact,
-            tooltip: 'Remove field',
+            tooltip: l10n.hotCodesRemoveFieldTooltip,
             icon: const Icon(Icons.close_rounded),
             onPressed: () => _removeField(entry, index),
           ),
