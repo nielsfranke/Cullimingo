@@ -3,7 +3,7 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
-## Unreleased
+## 1.24.0 — 2026-12-24
 
 ### Added
 - **Camera serial** element for file and folder names in Import, Rename and
