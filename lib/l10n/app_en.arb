@@ -1930,8 +1930,7 @@
   },
   "noticeUpdateReady": "Cullimingo {version} is ready to install.",
   "@noticeUpdateReady": {
-    "description": "Notice shown once an update download has been verified."
-    ,
+    "description": "Notice shown once an update download has been verified.",
     "placeholders": {
       "version": {
         "type": "String",
@@ -5254,5 +5253,373 @@
   "codeTableReplacementHint": "replacement  (alt1 | alt2)",
   "@codeTableReplacementHint": {
     "description": "Placeholder for the replacement text column."
+  },
+  "copyIssueSourceMissing": "Source not found",
+  "@copyIssueSourceMissing": {
+    "description": "Import problem line: the source file is gone."
+  },
+  "copyIssueSourceBusy": "Changed seconds ago (still being written?) — not copied, import again in a moment",
+  "@copyIssueSourceBusy": {
+    "description": "Import problem line: the source file changed seconds ago."
+  },
+  "copyIssueNotPlainFile": "Destination exists and isn't a plain file: {path}",
+  "@copyIssueNotPlainFile": {
+    "description": "Import problem line: a folder or link has the destination name.",
+    "placeholders": {
+      "path": {
+        "type": "String",
+        "example": "/Volumes/SSD/a.jpg"
+      }
+    }
+  },
+  "copyIssueDiffers": "Destination exists and differs: {path}",
+  "@copyIssueDiffers": {
+    "description": "Import problem line: a different file has the destination name.",
+    "placeholders": {
+      "path": {
+        "type": "String",
+        "example": "/Volumes/SSD/a.jpg"
+      }
+    }
+  },
+  "copyIssueHashMismatch": "Hash mismatch after copy: {path}",
+  "@copyIssueHashMismatch": {
+    "description": "Import problem line: the copy failed its checksum check.",
+    "placeholders": {
+      "path": {
+        "type": "String",
+        "example": "/Volumes/SSD/a.jpg"
+      }
+    }
+  },
+  "copyIssueSourceChanged": "Source changed while copying (still being written?)",
+  "@copyIssueSourceChanged": {
+    "description": "Import problem line: the source file changed during the copy."
+  },
+  "copyIssueAppeared": "Destination appeared during the copy and differs: {path}",
+  "@copyIssueAppeared": {
+    "description": "Import problem line: another file took the destination name during the copy.",
+    "placeholders": {
+      "path": {
+        "type": "String",
+        "example": "/Volumes/SSD/a.jpg"
+      }
+    }
+  },
+  "copyIssueDriveGone": "Destination drive isn't connected any more ({path})",
+  "@copyIssueDriveGone": {
+    "description": "Import problem line: the destination drive was disconnected.",
+    "placeholders": {
+      "path": {
+        "type": "String",
+        "example": "/Volumes/SSD"
+      }
+    }
+  },
+  "copyIssueStalled": "Stopped responding (drive disconnected or network share hung?)",
+  "@copyIssueStalled": {
+    "description": "Import problem line: a copy made no progress for too long."
+  },
+  "copyIssueAbandoned": "Cancelled mid-copy — check this file before relying on it",
+  "@copyIssueAbandoned": {
+    "description": "Import problem line: the import was cancelled while this file was being copied."
+  },
+  "copyIssueStopped": "Copy stopped unexpectedly",
+  "@copyIssueStopped": {
+    "description": "Import problem line: the copy ended without a result."
+  },
+  "copyIssueDarktableClash": "A darktable version would attach to {path}.",
+  "@copyIssueDarktableClash": {
+    "description": "Import problem line: the photo's darktable version would belong to another photo at the destination.",
+    "placeholders": {
+      "path": {
+        "type": "String",
+        "example": "IMG_01.CR2"
+      }
+    }
+  },
+  "scanProblemStalled": "stalled (device unresponsive)",
+  "@scanProblemStalled": {
+    "description": "Reason after a path that a folder scan could not read because the device stopped answering."
+  },
+  "scanProblemEmpty": "No files to check. Make sure the drive is connected.",
+  "@scanProblemEmpty": {
+    "description": "Reason in the orphaned XMP dialog when the folder is empty."
+  },
+  "trashErrorGioMissing": "`gio` was not found — install glib2 (gvfs) to enable Move to Trash.",
+  "@trashErrorGioMissing": {
+    "description": "Linux error when the gio command is missing. Keep the package names."
+  },
+  "trashErrorToolFailed": "Could not run {tool}: {error}",
+  "@trashErrorToolFailed": {
+    "description": "Error when the OS tool that moves files to the Trash cannot be started.",
+    "placeholders": {
+      "tool": {
+        "type": "String",
+        "example": "PowerShell"
+      },
+      "error": {
+        "type": "String",
+        "example": "Access denied"
+      }
+    }
+  },
+  "deliveryErrorConnect": "Could not connect to {address} — {error}",
+  "@deliveryErrorConnect": {
+    "description": "Delivery error: no connection to the server.",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "ftp.example.com:21"
+      },
+      "error": {
+        "type": "String",
+        "example": "Connection refused"
+      }
+    }
+  },
+  "deliveryErrorTls": "TLS handshake with {host} failed — {error}",
+  "@deliveryErrorTls": {
+    "description": "Delivery error: the encrypted connection could not be set up.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "ftp.example.com"
+      },
+      "error": {
+        "type": "String",
+        "example": "CERTIFICATE_VERIFY_FAILED"
+      }
+    }
+  },
+  "deliveryErrorLogin": "{host} refused the login",
+  "@deliveryErrorLogin": {
+    "description": "Delivery error: wrong username, password or key.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "ftp.example.com"
+      }
+    }
+  },
+  "deliveryErrorRefused": "{host} refused {step}",
+  "@deliveryErrorRefused": {
+    "description": "Delivery error: the server refused a protocol command.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "ftp.example.com"
+      },
+      "step": {
+        "type": "String",
+        "example": "TYPE I"
+      }
+    }
+  },
+  "deliveryErrorCreateFolder": "Could not create “{folder}” on {host}",
+  "@deliveryErrorCreateFolder": {
+    "description": "Delivery error: the remote folder could not be created.",
+    "placeholders": {
+      "folder": {
+        "type": "String",
+        "example": "incoming"
+      },
+      "host": {
+        "type": "String",
+        "example": "ftp.example.com"
+      }
+    }
+  },
+  "deliveryErrorUpload": "Upload of “{file}” to {host} failed — {error}",
+  "@deliveryErrorUpload": {
+    "description": "Delivery error: one file could not be uploaded.",
+    "placeholders": {
+      "file": {
+        "type": "String",
+        "example": "a.jpg"
+      },
+      "host": {
+        "type": "String",
+        "example": "ftp.example.com"
+      },
+      "error": {
+        "type": "String",
+        "example": "550 Permission denied"
+      }
+    }
+  },
+  "deliveryErrorKeyFile": "Could not read the key “{path}” — {error}",
+  "@deliveryErrorKeyFile": {
+    "description": "Delivery error: the private key file could not be read.",
+    "placeholders": {
+      "path": {
+        "type": "String",
+        "example": "~/.ssh/id_ed25519"
+      },
+      "error": {
+        "type": "String",
+        "example": "No such file"
+      }
+    }
+  },
+  "deliveryErrorConnectionLost": "Lost the connection to {host}",
+  "@deliveryErrorConnectionLost": {
+    "description": "Delivery error: the server closed the connection or it broke.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "ftp.example.com"
+      }
+    }
+  },
+  "deliveryErrorTimeout": "{host} did not answer in time",
+  "@deliveryErrorTimeout": {
+    "description": "Delivery error: the server did not reply within the timeout.",
+    "placeholders": {
+      "host": {
+        "type": "String",
+        "example": "ftp.example.com"
+      }
+    }
+  },
+  "approvalExportTitle": "Export photos?",
+  "@approvalExportTitle": {
+    "description": "Title of the approval dialog when an AI assistant wants to export."
+  },
+  "approvalMoveTitle": "Move photos?",
+  "@approvalMoveTitle": {
+    "description": "Title of the approval dialog when an AI assistant wants to move photos."
+  },
+  "approvalCopyTitle": "Copy photos?",
+  "@approvalCopyTitle": {
+    "description": "Title of the approval dialog when an AI assistant wants to copy photos."
+  },
+  "approvalUploadTitle": "Upload to ContactSheet?",
+  "@approvalUploadTitle": {
+    "description": "Title of the approval dialog when an AI assistant wants to upload."
+  },
+  "approvalFrom": "From: {folder}, {count} photo(s)",
+  "@approvalFrom": {
+    "description": "Approval dialog line: source folder and photo count.",
+    "placeholders": {
+      "folder": {
+        "type": "String",
+        "example": "shoot"
+      },
+      "count": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "approvalFromWithSidecars": "From: {folder}, {count} photo(s) with sidecars",
+  "@approvalFromWithSidecars": {
+    "description": "Approval dialog line: source folder and photo count, sidecars included.",
+    "placeholders": {
+      "folder": {
+        "type": "String",
+        "example": "shoot"
+      },
+      "count": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "approvalTo": "To: {destination}",
+  "@approvalTo": {
+    "description": "Approval dialog line: destination folder or gallery.",
+    "placeholders": {
+      "destination": {
+        "type": "String",
+        "example": "/exports/out"
+      }
+    }
+  },
+  "approvalExportAsOriginalSize": "As: {format}, original size, quality {quality}",
+  "@approvalExportAsOriginalSize": {
+    "description": "Approval dialog line: export settings at the original resolution.",
+    "placeholders": {
+      "format": {
+        "type": "String",
+        "example": "JPEG"
+      },
+      "quality": {
+        "type": "int",
+        "example": "85"
+      }
+    }
+  },
+  "approvalExportAsLongEdge": "As: {format}, {pixels} px long edge, quality {quality}",
+  "@approvalExportAsLongEdge": {
+    "description": "Approval dialog line: export settings with a long-edge limit.",
+    "placeholders": {
+      "format": {
+        "type": "String",
+        "example": "JPEG"
+      },
+      "pixels": {
+        "type": "int",
+        "example": "2048"
+      },
+      "quality": {
+        "type": "int",
+        "example": "85"
+      }
+    }
+  },
+  "approvalReplacesFiles": "Replaces {count} file(s) there: {names}",
+  "@approvalReplacesFiles": {
+    "description": "Approval dialog line: existing files the export overwrites.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "names": {
+        "type": "String",
+        "example": "a.jpg, b.jpg"
+      }
+    }
+  },
+  "approvalOriginalsLeave": "The originals leave {folder}.",
+  "@approvalOriginalsLeave": {
+    "description": "Approval dialog line: a move removes the originals from this folder.",
+    "placeholders": {
+      "folder": {
+        "type": "String",
+        "example": "shoot"
+      }
+    }
+  },
+  "approvalUploadButton": "Upload {count}",
+  "@approvalUploadButton": {
+    "description": "Confirm button of the approval dialog for an upload.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "approvalNewGalleries": "New: {path}",
+  "@approvalNewGalleries": {
+    "description": "Approval dialog line: galleries that will be created.",
+    "placeholders": {
+      "path": {
+        "type": "String",
+        "example": "Smith / Proofs"
+      }
+    }
+  },
+  "approvalNewGalleriesReview": "New: {path} (Review)",
+  "@approvalNewGalleriesReview": {
+    "description": "Approval dialog line: galleries that will be created, in ContactSheet Review mode.",
+    "placeholders": {
+      "path": {
+        "type": "String",
+        "example": "Smith / Proofs"
+      }
+    }
   }
 }

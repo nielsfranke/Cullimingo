@@ -91,3 +91,6 @@ docker run --rm --tmpfs /shoots:exec,size=200m \
   the shoot on the container's overlay fs instead to exercise the real trash.
 - Screenshots land in `build/e2e-shots/` on the Mac; a dialog may be caught
   mid fade-in.
+- Testing a system language: the image sets `LANGUAGE=en_US:en`, which beats
+  `LANG`/`LC_ALL`; export `LANGUAGE=de` too. The harness skips `main()`, so a
+  language saved in settings.json only applies when you start the built bundle.

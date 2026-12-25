@@ -1,16 +1,20 @@
 import 'dart:io';
 
 import 'package:cullimingo/core/files/destination_check.dart';
+import 'package:cullimingo/core/files/move_to_trash.dart';
+import 'package:cullimingo/core/files/verified_copy.dart';
 import 'package:cullimingo/core/settings/filmstrip_position.dart';
 import 'package:cullimingo/core/settings/performance_preset.dart';
 import 'package:cullimingo/core/update/update_installer.dart';
 import 'package:cullimingo/features/cull/domain/cull_shortcuts.dart';
 import 'package:cullimingo/features/cull/domain/mark_undo.dart';
 import 'package:cullimingo/features/cull/domain/similarity_sensitivity.dart';
+import 'package:cullimingo/features/delivery/data/delivery_client.dart';
 import 'package:cullimingo/features/delivery/domain/delivery_server.dart';
 import 'package:cullimingo/features/filter/domain/photo_sort.dart';
 import 'package:cullimingo/features/handoff/data/contactsheet_client.dart';
 import 'package:cullimingo/features/handoff/domain/pull_marks.dart';
+import 'package:cullimingo/features/library/data/folder_scanner.dart';
 import 'package:cullimingo/features/metadata/data/darktable_versions.dart';
 import 'package:cullimingo/features/metadata/data/template_file.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
@@ -493,3 +497,73 @@ List<String> iptcRegistryColumns(AppLocalizations l10n) => [
   l10n.iptcColItemId,
   l10n.iptcColOrgId,
 ];
+
+/// Localization helpers for [CopyResult].
+extension CopyResultL10n on CopyResult {
+  /// Why the copy didn't happen; a raw OS error stays as the OS worded it.
+  String localizedReason(AppLocalizations l10n) {
+    final path = issuePath ?? '';
+    return switch (issue) {
+      CopyIssue.sourceMissing => l10n.copyIssueSourceMissing,
+      CopyIssue.sourceBusy => l10n.copyIssueSourceBusy,
+      CopyIssue.notPlainFile => l10n.copyIssueNotPlainFile(path),
+      CopyIssue.differs => l10n.copyIssueDiffers(path),
+      CopyIssue.hashMismatch => l10n.copyIssueHashMismatch(path),
+      CopyIssue.sourceChanged => l10n.copyIssueSourceChanged,
+      CopyIssue.appeared => l10n.copyIssueAppeared(path),
+      CopyIssue.driveGone => l10n.copyIssueDriveGone(path),
+      CopyIssue.stalled => l10n.copyIssueStalled,
+      CopyIssue.abandoned => l10n.copyIssueAbandoned,
+      CopyIssue.stopped => l10n.copyIssueStopped,
+      CopyIssue.darktableClash => l10n.copyIssueDarktableClash(path),
+      null => message ?? outcome.name,
+    };
+  }
+}
+
+/// Localization helpers for [ScanProblem].
+extension ScanProblemL10n on ScanProblem {
+  /// Why the entry couldn't be read; an OS error stays as the OS worded it.
+  String localizedReason(AppLocalizations l10n) => switch (kind) {
+    ScanProblemKind.stalled => l10n.scanProblemStalled,
+    ScanProblemKind.empty => l10n.scanProblemEmpty,
+    null => reason,
+  };
+}
+
+/// Localization helpers for [TrashResult].
+extension TrashResultL10n on TrashResult {
+  /// The run-level problem, or null when there was none.
+  String? localizedError(AppLocalizations l10n) => switch (missingTool) {
+    null => error,
+    'gio' => l10n.trashErrorGioMissing,
+    final tool => l10n.trashErrorToolFailed(tool, toolError ?? ''),
+  };
+}
+
+/// Localization helpers for [DeliveryException].
+extension DeliveryExceptionL10n on DeliveryException {
+  /// Localized error text for the delivery notice and the connection test.
+  String localizedMessage(AppLocalizations l10n) {
+    final issue = this.issue;
+    if (issue == null) return message;
+    final DeliveryIssue(:host, :target) = issue;
+    final cause = issue.cause ?? '';
+    return switch (issue.kind) {
+      DeliveryIssueKind.connect => l10n.deliveryErrorConnect(target, cause),
+      DeliveryIssueKind.tls => l10n.deliveryErrorTls(host, cause),
+      DeliveryIssueKind.login => l10n.deliveryErrorLogin(host),
+      DeliveryIssueKind.refused => l10n.deliveryErrorRefused(host, target),
+      DeliveryIssueKind.createFolder => l10n.deliveryErrorCreateFolder(
+        target,
+        host,
+      ),
+      DeliveryIssueKind.upload => l10n.deliveryErrorUpload(target, host, cause),
+      DeliveryIssueKind.keyFile => l10n.deliveryErrorKeyFile(target, cause),
+      DeliveryIssueKind.connectionLost => l10n.deliveryErrorConnectionLost(
+        host,
+      ),
+      DeliveryIssueKind.timeout => l10n.deliveryErrorTimeout(host),
+    };
+  }
+}

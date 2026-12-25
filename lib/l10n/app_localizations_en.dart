@@ -3758,4 +3758,179 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get codeTableReplacementHint => 'replacement  (alt1 | alt2)';
+
+  @override
+  String get copyIssueSourceMissing => 'Source not found';
+
+  @override
+  String get copyIssueSourceBusy =>
+      'Changed seconds ago (still being written?) — not copied, import again in a moment';
+
+  @override
+  String copyIssueNotPlainFile(String path) {
+    return 'Destination exists and isn\'t a plain file: $path';
+  }
+
+  @override
+  String copyIssueDiffers(String path) {
+    return 'Destination exists and differs: $path';
+  }
+
+  @override
+  String copyIssueHashMismatch(String path) {
+    return 'Hash mismatch after copy: $path';
+  }
+
+  @override
+  String get copyIssueSourceChanged =>
+      'Source changed while copying (still being written?)';
+
+  @override
+  String copyIssueAppeared(String path) {
+    return 'Destination appeared during the copy and differs: $path';
+  }
+
+  @override
+  String copyIssueDriveGone(String path) {
+    return 'Destination drive isn\'t connected any more ($path)';
+  }
+
+  @override
+  String get copyIssueStalled =>
+      'Stopped responding (drive disconnected or network share hung?)';
+
+  @override
+  String get copyIssueAbandoned =>
+      'Cancelled mid-copy — check this file before relying on it';
+
+  @override
+  String get copyIssueStopped => 'Copy stopped unexpectedly';
+
+  @override
+  String copyIssueDarktableClash(String path) {
+    return 'A darktable version would attach to $path.';
+  }
+
+  @override
+  String get scanProblemStalled => 'stalled (device unresponsive)';
+
+  @override
+  String get scanProblemEmpty =>
+      'No files to check. Make sure the drive is connected.';
+
+  @override
+  String get trashErrorGioMissing =>
+      '`gio` was not found — install glib2 (gvfs) to enable Move to Trash.';
+
+  @override
+  String trashErrorToolFailed(String tool, String error) {
+    return 'Could not run $tool: $error';
+  }
+
+  @override
+  String deliveryErrorConnect(String address, String error) {
+    return 'Could not connect to $address — $error';
+  }
+
+  @override
+  String deliveryErrorTls(String host, String error) {
+    return 'TLS handshake with $host failed — $error';
+  }
+
+  @override
+  String deliveryErrorLogin(String host) {
+    return '$host refused the login';
+  }
+
+  @override
+  String deliveryErrorRefused(String host, String step) {
+    return '$host refused $step';
+  }
+
+  @override
+  String deliveryErrorCreateFolder(String folder, String host) {
+    return 'Could not create “$folder” on $host';
+  }
+
+  @override
+  String deliveryErrorUpload(String file, String host, String error) {
+    return 'Upload of “$file” to $host failed — $error';
+  }
+
+  @override
+  String deliveryErrorKeyFile(String path, String error) {
+    return 'Could not read the key “$path” — $error';
+  }
+
+  @override
+  String deliveryErrorConnectionLost(String host) {
+    return 'Lost the connection to $host';
+  }
+
+  @override
+  String deliveryErrorTimeout(String host) {
+    return '$host did not answer in time';
+  }
+
+  @override
+  String get approvalExportTitle => 'Export photos?';
+
+  @override
+  String get approvalMoveTitle => 'Move photos?';
+
+  @override
+  String get approvalCopyTitle => 'Copy photos?';
+
+  @override
+  String get approvalUploadTitle => 'Upload to ContactSheet?';
+
+  @override
+  String approvalFrom(String folder, int count) {
+    return 'From: $folder, $count photo(s)';
+  }
+
+  @override
+  String approvalFromWithSidecars(String folder, int count) {
+    return 'From: $folder, $count photo(s) with sidecars';
+  }
+
+  @override
+  String approvalTo(String destination) {
+    return 'To: $destination';
+  }
+
+  @override
+  String approvalExportAsOriginalSize(String format, int quality) {
+    return 'As: $format, original size, quality $quality';
+  }
+
+  @override
+  String approvalExportAsLongEdge(String format, int pixels, int quality) {
+    return 'As: $format, $pixels px long edge, quality $quality';
+  }
+
+  @override
+  String approvalReplacesFiles(int count, String names) {
+    return 'Replaces $count file(s) there: $names';
+  }
+
+  @override
+  String approvalOriginalsLeave(String folder) {
+    return 'The originals leave $folder.';
+  }
+
+  @override
+  String approvalUploadButton(int count) {
+    return 'Upload $count';
+  }
+
+  @override
+  String approvalNewGalleries(String path) {
+    return 'New: $path';
+  }
+
+  @override
+  String approvalNewGalleriesReview(String path) {
+    return 'New: $path (Review)';
+  }
 }

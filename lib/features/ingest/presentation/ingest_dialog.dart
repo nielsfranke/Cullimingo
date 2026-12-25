@@ -1029,7 +1029,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
     return [
       for (final u in problems.take(5))
         Text(
-          '• ${shown(u.path)}: ${u.reason}',
+          '• ${shown(u.path)}: ${u.localizedReason(context.l10n)}',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
@@ -1139,7 +1139,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
           const SizedBox(height: AppSpacing.sm),
           for (final r in s.results.where((r) => !r.ok).take(8))
             Text(
-              '• ${p.basename(r.source)}: ${r.message ?? r.outcome.name}',
+              '• ${p.basename(r.source)}: ${r.localizedReason(l10n)}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(

@@ -51,15 +51,19 @@ Future<CopyResult> watchedCopy({
     done.complete(result);
   }
 
-  CopyResult failed(String message) => CopyResult(
+  CopyResult failed(String message, [CopyIssue? issue]) => CopyResult(
     source: source,
     outcome: CopyOutcome.error,
     message: message,
+    issue: issue,
   );
 
   void arm() {
     watchdog?.cancel();
-    watchdog = Timer(stallTimeout, () => finish(failed(kCopyStalledMessage)));
+    watchdog = Timer(
+      stallTimeout,
+      () => finish(failed(kCopyStalledMessage, CopyIssue.stalled)),
+    );
   }
 
   port.listen((message) {
@@ -69,12 +73,16 @@ Future<CopyResult> watchedCopy({
       case List<Object?>(): // onError: [error, stack]
         finish(failed('${message.firstOrNull}'));
       case null: // onExit without a result
-        finish(failed('Copy stopped unexpectedly'));
+        finish(failed('Copy stopped unexpectedly', CopyIssue.stopped));
       default: // heartbeat
         arm();
     }
   });
-  unawaited(abandon?.then((_) => finish(failed(kCopyAbandonedMessage))));
+  unawaited(
+    abandon?.then(
+      (_) => finish(failed(kCopyAbandonedMessage, CopyIssue.abandoned)),
+    ),
+  );
 
   arm();
   try {

@@ -14,6 +14,8 @@ class TrashResult {
     required this.trashed,
     required this.failed,
     this.error,
+    this.missingTool,
+    this.toolError,
   });
 
   /// Paths now gone from their folder — freshly trashed, or already missing
@@ -25,6 +27,13 @@ class TrashResult {
 
   /// A run-level problem (unsupported platform, `gio` missing, …), or null.
   final String? error;
+
+  /// The OS tool that could not be started (`gio`, `PowerShell`,
+  /// `osascript`), so the UI can explain it in the user's language.
+  final String? missingTool;
+
+  /// What the OS said when [missingTool] failed to start.
+  final String? toolError;
 }
 
 /// Moves [paths] to the OS trash — never a hard delete, so the user can always
@@ -87,6 +96,8 @@ Future<TrashResult> moveToTrash(
 
   final failed = <String>[];
   String? error;
+  String? missingTool;
+  String? toolError;
   var processed = paths.length - pending.length;
   onProgress?.call(processed, paths.length);
 
@@ -114,6 +125,12 @@ Future<TrashResult> moveToTrash(
       }
     } on ProcessException catch (e) {
       // The tool itself is unavailable — no point trying further chunks.
+      missingTool = switch (platform) {
+        'linux' => 'gio',
+        'windows' => 'PowerShell',
+        _ => 'osascript',
+      };
+      toolError = e.message;
       error = switch (platform) {
         'linux' =>
           '`gio` was not found — install glib2 (gvfs) to enable Move to '
@@ -132,6 +149,8 @@ Future<TrashResult> moveToTrash(
     trashed: paths.length - failed.length,
     failed: failed,
     error: error,
+    missingTool: missingTool,
+    toolError: toolError,
   );
 }
 

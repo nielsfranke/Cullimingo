@@ -51,7 +51,15 @@ class SftpDeliveryClient implements DeliveryClient {
           password.isEmpty ? null : password,
         );
       } on Object catch (e) {
-        throw DeliveryException('Could not read the key "$keyFilePath" — $e');
+        throw DeliveryException(
+          'Could not read the key "$keyFilePath" — $e',
+          issue: DeliveryIssue(
+            DeliveryIssueKind.keyFile,
+            host,
+            target: keyFilePath,
+            cause: '$e',
+          ),
+        );
       }
     }
     try {
@@ -66,11 +74,22 @@ class SftpDeliveryClient implements DeliveryClient {
       await ssh.authenticated.timeout(timeout);
       _sftp = await ssh.sftp();
     } on SSHAuthFailError {
-      throw DeliveryException('$host refused the login for "$username"');
+      throw DeliveryException(
+        '$host refused the login for "$username"',
+        issue: DeliveryIssue(DeliveryIssueKind.login, host),
+      );
     } on DeliveryException {
       rethrow;
     } on Object catch (e) {
-      throw DeliveryException('Could not connect to $host:$port — $e');
+      throw DeliveryException(
+        'Could not connect to $host:$port — $e',
+        issue: DeliveryIssue(
+          DeliveryIssueKind.connect,
+          host,
+          target: '$host:$port',
+          cause: '$e',
+        ),
+      );
     }
   }
 
@@ -90,7 +109,14 @@ class SftpDeliveryClient implements DeliveryClient {
       try {
         await sftp.stat(path);
       } on Object {
-        throw DeliveryException('Could not create "$path" on $host');
+        throw DeliveryException(
+          'Could not create "$path" on $host',
+          issue: DeliveryIssue(
+            DeliveryIssueKind.createFolder,
+            host,
+            target: path,
+          ),
+        );
       }
     }
     _remoteDir = parts.isEmpty ? '.' : './${parts.join('/')}';
@@ -115,7 +141,15 @@ class SftpDeliveryClient implements DeliveryClient {
     } on DeliveryException {
       rethrow;
     } on Object catch (e) {
-      throw DeliveryException('Upload of "$remoteName" to $host failed — $e');
+      throw DeliveryException(
+        'Upload of "$remoteName" to $host failed — $e',
+        issue: DeliveryIssue(
+          DeliveryIssueKind.upload,
+          host,
+          target: remoteName,
+          cause: '$e',
+        ),
+      );
     }
   }
 

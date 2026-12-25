@@ -131,6 +131,7 @@ class _DeliveryServerDialogState extends State<_DeliveryServerDialog> {
   Future<void> _testConnection() async {
     final server = _serverFromFields();
     if (server == null) return;
+    final l10n = context.l10n;
     setState(() {
       _testing = true;
       _testResult = null;
@@ -138,12 +139,13 @@ class _DeliveryServerDialogState extends State<_DeliveryServerDialog> {
     final message = await testDeliveryConnection(
       createDeliveryClient(server, _password.text),
       server.remoteDir,
+      describe: (e) => e.localizedMessage(l10n),
     );
     if (!mounted) return;
     setState(() {
       _testing = false;
       _testOk = message == null;
-      _testResult = message ?? context.l10n.deliveryConnectionOk;
+      _testResult = message ?? l10n.deliveryConnectionOk;
     });
   }
 

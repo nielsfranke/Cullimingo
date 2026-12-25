@@ -17,6 +17,7 @@ class RejectDeleteResult {
     required this.deleted,
     required this.failedPaths,
     this.error,
+    this.trash,
   });
 
   /// Photos whose file went to the trash — their rows are gone from the read
@@ -28,6 +29,9 @@ class RejectDeleteResult {
 
   /// A run-level trash problem (tool missing, unsupported platform), or null.
   final String? error;
+
+  /// The underlying trash run, for a localized [error].
+  final TrashResult? trash;
 }
 
 /// Moves every photo in [rejects] to the OS trash together with its `.xmp`
@@ -88,6 +92,7 @@ Future<RejectDeleteResult> deleteRejectedPhotos({
     deleted: deletable.length,
     failedPaths: kept,
     error: result.error,
+    trash: result,
   );
 }
 

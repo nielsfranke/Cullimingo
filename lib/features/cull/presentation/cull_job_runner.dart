@@ -334,6 +334,7 @@ class CullJobRunner {
       items: items,
       connectClient: () => createDeliveryClient(server, password),
       remoteDir: server.remoteDir,
+      describe: (e) => e.localizedMessage(_l10n),
     )) {
       if (cancel.cancelled) return null;
       results.add(tick.last);

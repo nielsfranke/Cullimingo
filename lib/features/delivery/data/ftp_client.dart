@@ -26,7 +26,7 @@ class FtpReply {
 /// connection breaks. [reply] carries the server's answer when there was one.
 class FtpException extends DeliveryException {
   /// Creates an exception with a human-readable [message].
-  const FtpException(super.message, [this.reply]);
+  const FtpException(super.message, {this.reply, super.issue});
 
   /// The offending server reply, if the server answered at all.
   final FtpReply? reply;
@@ -100,7 +100,15 @@ class FtpClient implements DeliveryClient {
     try {
       socket = await Socket.connect(host, port, timeout: timeout);
     } on Object catch (e) {
-      throw FtpException('Could not connect to $host:$port — $e');
+      throw FtpException(
+        'Could not connect to $host:$port — $e',
+        issue: DeliveryIssue(
+          DeliveryIssueKind.connect,
+          host,
+          target: '$host:$port',
+          cause: '$e',
+        ),
+      );
     }
     _attach(socket);
     _expect(await _readReply(), const {220}, 'greeting');
@@ -118,7 +126,10 @@ class FtpClient implements DeliveryClient {
           onBadCertificate: onBadCertificate,
         ).timeout(timeout);
       } on Object catch (e) {
-        throw FtpException('TLS handshake with $host failed — $e');
+        throw FtpException(
+          'TLS handshake with $host failed — $e',
+          issue: DeliveryIssue(DeliveryIssueKind.tls, host, cause: '$e'),
+        );
       }
       _pending.clear();
       _lines.clear();
@@ -150,7 +161,15 @@ class FtpClient implements DeliveryClient {
       if (cwd.code == 250) continue;
       final mkd = await _command('MKD $segment');
       if (mkd.code != 257) {
-        throw FtpException('Could not create "$segment" on $host', mkd);
+        throw FtpException(
+          'Could not create "$segment" on $host',
+          reply: mkd,
+          issue: DeliveryIssue(
+            DeliveryIssueKind.createFolder,
+            host,
+            target: segment,
+          ),
+        );
       }
       _expect(await _command('CWD $segment'), const {250}, 'CWD $segment');
     }
@@ -163,7 +182,16 @@ class FtpClient implements DeliveryClient {
     try {
       final stor = await _command('STOR $remoteName');
       if (stor.code != 150 && stor.code != 125) {
-        throw FtpException('Server refused upload of "$remoteName"', stor);
+        throw FtpException(
+          'Server refused upload of "$remoteName"',
+          reply: stor,
+          issue: DeliveryIssue(
+            DeliveryIssueKind.upload,
+            host,
+            target: remoteName,
+            cause: '$stor',
+          ),
+        );
       }
       if (secure) {
         // PROT P: the data channel gets its own TLS handshake (after STOR is
@@ -230,7 +258,15 @@ class FtpClient implements DeliveryClient {
     try {
       return await Socket.connect(host, dataPort, timeout: timeout);
     } on Object catch (e) {
-      throw FtpException('Data connection to $host:$dataPort failed — $e');
+      throw FtpException(
+        'Data connection to $host:$dataPort failed — $e',
+        issue: DeliveryIssue(
+          DeliveryIssueKind.connect,
+          host,
+          target: '$host:$dataPort',
+          cause: '$e',
+        ),
+      );
     }
   }
 
@@ -244,7 +280,13 @@ class FtpClient implements DeliveryClient {
 
   void _expect(FtpReply reply, Set<int> allowed, String step) {
     if (!allowed.contains(reply.code)) {
-      throw FtpException('$host refused $step', reply);
+      throw FtpException(
+        '$host refused $step',
+        reply: reply,
+        issue: step == 'login'
+            ? DeliveryIssue(DeliveryIssueKind.login, host)
+            : DeliveryIssue(DeliveryIssueKind.refused, host, target: step),
+      );
     }
   }
 
@@ -272,13 +314,26 @@ class FtpClient implements DeliveryClient {
   Future<String> _readLine() async {
     while (_lines.isEmpty) {
       final error = _socketError;
-      if (error != null) throw FtpException('Connection to $host — $error');
-      if (_closed) throw FtpException('$host closed the connection');
+      if (error != null) {
+        throw FtpException(
+          'Connection to $host — $error',
+          issue: DeliveryIssue(DeliveryIssueKind.connectionLost, host),
+        );
+      }
+      if (_closed) {
+        throw FtpException(
+          '$host closed the connection',
+          issue: DeliveryIssue(DeliveryIssueKind.connectionLost, host),
+        );
+      }
       final wakeup = _wakeup = Completer<void>();
       try {
         await wakeup.future.timeout(timeout);
       } on TimeoutException {
-        throw FtpException('$host did not answer within ${timeout.inSeconds}s');
+        throw FtpException(
+          '$host did not answer within ${timeout.inSeconds}s',
+          issue: DeliveryIssue(DeliveryIssueKind.timeout, host),
+        );
       }
     }
     return _lines.removeFirst();

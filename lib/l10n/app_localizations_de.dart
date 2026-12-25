@@ -12,148 +12,151 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appTitle => 'Cullimingo';
 
   @override
-  String get commonCancel => 'Cancel';
+  String get commonCancel => 'Abbrechen';
 
   @override
-  String get commonApply => 'Apply';
+  String get commonApply => 'Anwenden';
 
   @override
   String get commonOk => 'OK';
 
   @override
-  String get commonClose => 'Close';
+  String get commonClose => 'Schließen';
 
   @override
-  String get commonChooseEllipsis => 'Choose…';
+  String get commonChooseEllipsis => 'Wählen…';
 
   @override
-  String get commonRemove => 'Remove';
+  String get commonRemove => 'Entfernen';
 
   @override
-  String get commonAdd => 'Add';
+  String get commonAdd => 'Hinzufügen';
 
   @override
-  String get filePickerApplications => 'Applications';
+  String get filePickerApplications => 'Programme';
 
   @override
-  String get filePickerPrograms => 'Programs';
+  String get filePickerPrograms => 'Programme';
 
   @override
-  String get promptNameDefaultHint => 'Customer / assignment name';
+  String get promptNameDefaultHint => 'Name des Kunden oder Auftrags';
 
   @override
-  String get discardChangesTitle => 'Discard changes?';
+  String get discardChangesTitle => 'Änderungen verwerfen?';
 
   @override
-  String get discardChangesBody => 'Your changes have not been saved.';
+  String get discardChangesBody =>
+      'Deine Änderungen sind noch nicht gespeichert.';
 
   @override
-  String get discardChangesDiscard => 'Discard';
+  String get discardChangesDiscard => 'Verwerfen';
 
   @override
-  String get discardChangesKeepEditing => 'Keep editing';
+  String get discardChangesKeepEditing => 'Weiter bearbeiten';
 
   @override
-  String get copyFilePathTooltip => 'Copy file path';
+  String get copyFilePathTooltip => 'Dateipfad kopieren';
 
   @override
-  String get colorLabelNone => 'None';
+  String get colorLabelNone => 'Keine';
 
   @override
-  String get colorLabelRed => 'Red';
+  String get colorLabelRed => 'Rot';
 
   @override
-  String get colorLabelYellow => 'Yellow';
+  String get colorLabelYellow => 'Gelb';
 
   @override
-  String get colorLabelGreen => 'Green';
+  String get colorLabelGreen => 'Grün';
 
   @override
-  String get colorLabelBlue => 'Blue';
+  String get colorLabelBlue => 'Blau';
 
   @override
-  String get colorLabelPurple => 'Purple';
+  String get colorLabelPurple => 'Lila';
 
   @override
-  String get filmstripPositionBottom => 'Bottom';
+  String get filmstripPositionBottom => 'Unten';
 
   @override
-  String get filmstripPositionLeft => 'Left';
+  String get filmstripPositionLeft => 'Links';
 
   @override
-  String get filmstripPositionRight => 'Right';
+  String get filmstripPositionRight => 'Rechts';
 
   @override
-  String get perfPresetLeanLabel => 'Lean';
+  String get perfPresetLeanLabel => 'Sparsam';
 
   @override
-  String get perfPresetLeanBlurb => 'Lighter on memory, less sharp thumbnails';
+  String get perfPresetLeanBlurb =>
+      'Braucht weniger Speicher, Miniaturen weniger scharf';
 
   @override
-  String get perfPresetBalancedLabel => 'Balanced';
+  String get perfPresetBalancedLabel => 'Ausgewogen';
 
   @override
   String get perfPresetBalancedBlurb =>
-      'Sharp thumbnails, memory scaled to RAM';
+      'Scharfe Miniaturen, Speicher passend zum RAM';
 
   @override
-  String get perfPresetMaxLabel => 'Max';
+  String get perfPresetMaxLabel => 'Maximal';
 
   @override
   String get perfPresetMaxBlurb =>
-      'Keeps the most resident — fastest scroll-back';
+      'Hält am meisten im Speicher, scrollt am schnellsten zurück';
 
   @override
-  String get perfPresetRecommended => 'Recommended';
+  String get perfPresetRecommended => 'Empfohlen';
 
   @override
   String perfPresetDetails(String blurb, int thumbPx, int ramMb) {
-    return '$blurb  ·  ${thumbPx}px · ${ramMb}MB';
+    return '$blurb  ·  $thumbPx px · $ramMb MB';
   }
 
   @override
   String get updateFailureNetwork =>
-      'The update could not be downloaded — check the connection.';
+      'Das Update konnte nicht geladen werden. Prüfe die Verbindung.';
 
   @override
-  String get updateFailureManifest => 'The release has no update information.';
+  String get updateFailureManifest =>
+      'Diese Version enthält keine Update-Informationen.';
 
   @override
   String get updateFailureNoPackage =>
-      'The release has no update package for this installation.';
+      'Für diese Installation gibt es kein Update-Paket.';
 
   @override
   String get updateFailureSignature =>
-      'The downloaded update failed its signature check — not installed.';
+      'Die Signatur des Updates ist ungültig. Es wurde nicht installiert.';
 
   @override
   String get updateFailureDisk =>
-      'The update could not be saved — is the disk full?';
+      'Das Update konnte nicht gespeichert werden. Ist die Festplatte voll?';
 
   @override
   String get updateFailurePermission =>
-      'Cullimingo is not allowed to replace itself in its folder.';
+      'Cullimingo darf sich in seinem Ordner nicht selbst ersetzen.';
 
   @override
   String get destCheckNotResponding =>
-      'The destination isn\'t responding (drive disconnected or network share hung?).';
+      'Das Ziel antwortet nicht (Laufwerk getrennt oder Netzlaufwerk hängt?).';
 
   @override
   String destCheckDriveDisconnectedRechoose(
     String folderName,
     String mountPoint,
   ) {
-    return '$folderName: its drive isn\'t connected (expected at $mountPoint). Connect it — or choose the folder again if it moved.';
+    return '$folderName: Das Laufwerk ist nicht verbunden (erwartet unter $mountPoint). Verbinde es, oder wähle den Ordner neu, falls er verschoben wurde.';
   }
 
   @override
   String destCheckDriveDisconnectedRetry(String folderName, String mountPoint) {
-    return '$folderName: its drive isn\'t connected (expected at $mountPoint). Connect it and try again.';
+    return '$folderName: Das Laufwerk ist nicht verbunden (erwartet unter $mountPoint). Verbinde es und versuche es noch einmal.';
   }
 
   @override
   String destCheckFolderNotFound(String folderName, String fullPath) {
-    return '$folderName: folder not found ($fullPath). Is its drive connected?';
+    return '$folderName: Ordner nicht gefunden ($fullPath). Ist das Laufwerk verbunden?';
   }
 
   @override
@@ -162,179 +165,187 @@ class AppLocalizationsDe extends AppLocalizations {
     String needed,
     String available,
   ) {
-    return 'Not enough space on $mountPoint: needs $needed, $available free.';
+    return 'Zu wenig Platz auf $mountPoint: $needed nötig, $available frei.';
   }
 
   @override
-  String get logsScreenTitle => 'Cullimingo Logs';
+  String get logsScreenTitle => 'Cullimingo-Protokoll';
 
   @override
-  String get aboutLegalese => 'Open-source · github.com/nielsfranke/Cullimingo';
+  String get aboutLegalese => 'Open Source · github.com/nielsfranke/Cullimingo';
 
   @override
   String get aboutDescription =>
-      'A fast, cross-platform photo culling app. Ingest, cull, filter, export, hand off — speed is the product.';
+      'Eine schnelle App zum Sichten von Fotos, für alle Systeme. Importieren, sichten, filtern, exportieren, übergeben: Tempo steht an erster Stelle.';
 
   @override
-  String get settingsTitle => 'Settings';
+  String get settingsTitle => 'Einstellungen';
 
   @override
-  String get settingsTabGeneral => 'General';
+  String get settingsTabGeneral => 'Allgemein';
 
   @override
-  String get settingsTabMetadata => 'Metadata';
+  String get settingsTabMetadata => 'Metadaten';
 
   @override
-  String get settingsTabDelivery => 'Delivery';
+  String get settingsTabDelivery => 'Lieferung';
 
   @override
-  String get settingsTabAi => 'AI access';
+  String get settingsTabAi => 'KI-Zugriff';
 
   @override
-  String get settingsTabAbout => 'About';
+  String get settingsTabAbout => 'Über';
 
   @override
-  String get settingsSectionPerformance => 'Performance';
+  String get settingsSectionPerformance => 'Leistung';
 
   @override
   String get settingsPerformanceRestartNote =>
-      'Applies the next time you start Cullimingo.';
+      'Gilt ab dem nächsten Start von Cullimingo.';
 
   @override
-  String get settingsSectionInterface => 'Interface';
+  String get settingsSectionInterface => 'Oberfläche';
 
   @override
-  String get settingsLanguageLabel => 'Language';
+  String get settingsLanguageLabel => 'Sprache';
 
   @override
   String get settingsLanguageSystem => 'System';
 
   @override
-  String get settingsShowTooltips => 'Show button tooltips';
+  String get settingsShowTooltips => 'Tooltips für Schaltflächen zeigen';
 
   @override
   String get settingsAutoAdvance =>
-      'Auto-advance to the next photo after rating or flagging';
+      'Nach dem Bewerten oder Flaggen automatisch zum nächsten Foto';
 
   @override
   String get settingsMarkConfirmation =>
-      'Flash a confirmation over the loupe when you mark a photo';
+      'Beim Markieren kurz eine Bestätigung über der Lupe zeigen';
 
   @override
-  String get settingsLoupeFilmstripPosition => 'Loupe filmstrip position';
+  String get settingsLoupeFilmstripPosition =>
+      'Position des Filmstreifens in der Lupe';
 
   @override
-  String get settingsSectionRawJpegPairs => 'RAW+JPEG pairs';
+  String get settingsSectionRawJpegPairs => 'RAW+JPEG-Paare';
 
   @override
   String get settingsPropagateMarksToPair =>
-      'Apply ratings, flags and colours to both files of a pair';
+      'Bewertungen, Flaggen und Farben auf beide Dateien eines Paars anwenden';
 
   @override
-  String get settingsSectionJpegMetadata => 'JPEG metadata';
+  String get settingsSectionJpegMetadata => 'JPEG-Metadaten';
 
   @override
   String get settingsEmbedXmpInJpeg =>
-      'Also write ratings, labels and keywords into JPEG files (for Lightroom Classic)';
+      'Bewertungen, Farbmarkierungen und Stichwörter auch in JPEG-Dateien schreiben (für Lightroom Classic)';
 
   @override
   String get settingsEmbedXmpInJpegNote =>
-      'Lightroom Classic ignores .xmp sidecars for JPEGs. With this on, Cullimingo also updates the XMP inside each JPEG you mark. The image data is never re-compressed, and the sidecar is still written.';
+      'Lightroom Classic ignoriert .xmp-Sidecars bei JPEGs. Ist die Option an, aktualisiert Cullimingo auch das XMP in jedem JPEG, das du markierst. Die Bilddaten werden nie neu komprimiert, und das Sidecar wird weiterhin geschrieben.';
 
   @override
   String get settingsSectionDarktable => 'darktable';
 
   @override
   String get settingsDarktableSidecars =>
-      'Write sidecars the way darktable reads them';
+      'Sidecars so schreiben, wie darktable sie liest';
 
   @override
   String get settingsDarktableSidecarsNote =>
-      'Marks go to IMG_0001.CR2.xmp instead of IMG_0001.xmp, a reject is saved as rating -1 and colour labels as darktable labels. darktable reads sidecars when it imports a folder, so cull first, then import (or turn on \"look for updated XMP files on startup\" in darktable). Lightroom and Capture One will no longer see new marks on RAW files.';
+      'Markierungen landen in IMG_0001.CR2.xmp statt in IMG_0001.xmp, abgelehnte Fotos erhalten die Bewertung -1 und Farbmarkierungen werden zu darktable-Farbmarkierungen. darktable liest Sidecars beim Import eines Ordners: Sichte also zuerst und importiere danach (oder schalte in darktable die Suche nach aktualisierten XMP-Dateien beim Start ein). Lightroom und Capture One sehen neue Markierungen an RAW-Dateien dann nicht mehr.';
 
   @override
-  String get settingsSectionExposureBrackets => 'Exposure brackets';
+  String get settingsSectionExposureBrackets => 'Belichtungsreihen';
 
   @override
   String get settingsPropagateMarksToStack =>
-      'Apply ratings, flags and colours to the whole bracket';
+      'Bewertungen, Flaggen und Farben auf die ganze Belichtungsreihe anwenden';
 
   @override
   String get settingsAutoExpandBrackets =>
-      'Expand pulled-in client picks (Find / ContactSheet) to their brackets automatically';
+      'Übernommene Kundenauswahl (Suchen / ContactSheet) automatisch auf ganze Belichtungsreihen erweitern';
 
   @override
-  String get settingsSectionIngest => 'Ingest';
+  String get settingsSectionIngest => 'Import';
 
   @override
   String get settingsAutoOpenImportOnCard =>
-      'Open Import automatically when a memory card is inserted';
+      'Import automatisch öffnen, wenn eine Speicherkarte eingelegt wird';
 
   @override
-  String get settingsSectionStartup => 'Startup';
+  String get settingsSectionStartup => 'Start';
 
   @override
-  String get settingsReopenLastFolders => 'Reopen last folders on startup';
+  String get settingsReopenLastFolders =>
+      'Letzte Ordner beim Start wieder öffnen';
 
   @override
-  String get settingsCheckForUpdates => 'Check for updates on startup';
+  String get settingsCheckForUpdates => 'Beim Start nach Updates suchen';
 
   @override
   String get settingsSectionCache => 'Cache';
 
   @override
-  String get settingsClearCache => 'Clear thumbnail cache';
+  String get settingsClearCache => 'Miniaturen-Cache leeren';
 
   @override
-  String get settingsCacheCleared => 'Thumbnail cache cleared';
+  String get settingsCacheCleared => 'Miniaturen-Cache geleert';
 
   @override
-  String get settingsSectionMetadataTemplates => 'Metadata templates';
+  String get settingsSectionMetadataTemplates => 'Metadatenvorlagen';
 
   @override
   String settingsMetadataTemplatesNote(String exampleVars) {
-    return 'Caption, credit, location… to stamp onto photos, saved as named templates you can switch per customer or assignment. Use $exampleVars… variables and =code= replacements; the active template applies with the ⋮ menu, T, or automatically on ingest.';
+    return 'Bildunterschrift, Bildnachweis, Ort… zum Eintragen in Fotos, gespeichert als benannte Vorlagen, die du je Kunde oder Auftrag wechselst. Möglich sind Variablen wie $exampleVars… und =code=-Ersetzungen. Die aktive Vorlage wendest du mit dem Menü ⋮, mit T oder automatisch beim Import an.';
   }
 
   @override
-  String get settingsNoSavedTemplates => 'No saved templates';
+  String get settingsNoSavedTemplates => 'Keine Vorlagen gespeichert';
 
   @override
-  String get settingsNewTemplate => 'New template';
+  String get settingsNewTemplate => 'Neue Vorlage';
 
   @override
-  String get settingsRenameTemplate => 'Rename template';
+  String get settingsRenameTemplate => 'Vorlage umbenennen';
 
   @override
-  String get settingsDeleteTemplate => 'Delete template';
+  String get settingsDeleteTemplate => 'Vorlage löschen';
 
   @override
-  String get settingsSetUpTemplate => 'Set up template…';
+  String get settingsSetUpTemplate => 'Vorlage einrichten…';
 
   @override
   String settingsEditTemplateWithCount(String name, int count) {
-    return 'Edit \"$name\" ($count fields)…';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Felder',
+      one: 'Feld',
+    );
+    return '„$name“ bearbeiten ($count $_temp0)…';
   }
 
   @override
-  String get settingsCodeReplacements => 'Code replacements…';
+  String get settingsCodeReplacements => 'Code-Ersetzungen…';
 
   @override
   String settingsCodeReplacementsCount(int count) {
-    return 'Code replacements ($count)…';
+    return 'Code-Ersetzungen ($count)…';
   }
 
   @override
-  String get settingsHotCodes => 'Hot codes…';
+  String get settingsHotCodes => 'Hot Codes…';
 
   @override
   String settingsHotCodesCount(int count) {
-    return 'Hot codes ($count)…';
+    return 'Hot Codes ($count)…';
   }
 
   @override
   String get settingsApplyTemplateOnIngest =>
-      'Apply to photos as they are ingested';
+      'Beim Import auf die Fotos anwenden';
 
   @override
   String get settingsSectionContactSheet => 'ContactSheet';
@@ -343,44 +354,44 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsContactSheetUrlHint => 'https://contactsheet.example.com';
 
   @override
-  String get settingsContactSheetTokenHint => 'Access token (cs_pat_…)';
+  String get settingsContactSheetTokenHint => 'Zugriffstoken (cs_pat_…)';
 
   @override
-  String get settingsSectionSendToEditors => 'Send to editors';
+  String get settingsSectionSendToEditors => 'An Editoren senden';
 
   @override
   String settingsSendToEditorsNote(String shortcut) {
-    return 'Hand the selected photos to another app from the right-click menu; the first editor is $shortcut.';
+    return 'Übergib die ausgewählten Fotos per Rechtsklick an eine andere App. Den ersten Editor erreichst du mit $shortcut.';
   }
 
   @override
-  String get settingsAddEditor => 'Add editor…';
+  String get settingsAddEditor => 'Editor hinzufügen…';
 
   @override
-  String get settingsAddStoreApp => 'Add Store app…';
+  String get settingsAddStoreApp => 'Store-App hinzufügen…';
 
   @override
-  String get settingsAddStoreAppTitle => 'Add Store app';
+  String get settingsAddStoreAppTitle => 'Store-App hinzufügen';
 
   @override
   String get settingsNoStoreAppsFound =>
-      'No Store apps with a command-line alias found.';
+      'Keine Store-Apps mit Befehlszeilen-Alias gefunden.';
 
   @override
-  String get settingsSectionDeliveryServers => 'Delivery servers';
+  String get settingsSectionDeliveryServers => 'Server für die Lieferung';
 
   @override
   String get settingsDeliveryServersNote =>
-      'FTP/FTPS/SFTP destinations the export dialog can upload to (wire/agency delivery). Passwords are stored in the system keychain, not in the settings file.';
+      'FTP-, FTPS- und SFTP-Ziele, zu denen der Export hochladen kann (Lieferung an Agenturen). Passwörter liegen im Schlüsselbund des Systems, nicht in der Einstellungsdatei.';
 
   @override
-  String get settingsEditServer => 'Edit server';
+  String get settingsEditServer => 'Server bearbeiten';
 
   @override
-  String get settingsRemoveServer => 'Remove server';
+  String get settingsRemoveServer => 'Server entfernen';
 
   @override
-  String get settingsAddServer => 'Add server…';
+  String get settingsAddServer => 'Server hinzufügen…';
 
   @override
   String settingsVersionLine(String version) {
@@ -388,262 +399,272 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get settingsViewLogs => 'View logs';
+  String get settingsViewLogs => 'Protokoll ansehen';
 
   @override
-  String get settingsShowLogFile => 'Show log file';
+  String get settingsShowLogFile => 'Protokolldatei zeigen';
 
   @override
-  String get settingsAboutAndLicenses => 'About & licenses';
+  String get settingsAboutAndLicenses => 'Über & Lizenzen';
 
   @override
-  String get mcpSectionTitle => 'AI access (MCP)';
+  String get mcpSectionTitle => 'KI-Zugriff (MCP)';
 
   @override
   String get mcpSectionDescription =>
-      'Lets an AI assistant on this computer (Claude Code, Codex, …) use Cullimingo through MCP: open folders, list photos, select and mark them, and send to or pull from ContactSheet. Only reachable from this computer, and only with the key below. Uploads always ask you here first.';
+      'Lässt einen KI-Assistenten auf diesem Computer (Claude Code, Codex, …) Cullimingo über MCP bedienen: Ordner öffnen, Fotos auflisten, auswählen und markieren sowie an ContactSheet senden oder von dort holen. Nur von diesem Computer aus erreichbar und nur mit dem Schlüssel unten. Vor jedem Hochladen wirst du hier gefragt.';
 
   @override
-  String get mcpEnableCheckbox => 'Allow AI assistants to control Cullimingo';
+  String get mcpEnableCheckbox => 'KI-Assistenten dürfen Cullimingo steuern';
 
   @override
   String get mcpPortLabel => 'Port';
 
   @override
   String mcpStatusListening(String url) {
-    return 'Listening on $url';
+    return 'Erreichbar unter $url';
   }
 
   @override
-  String get mcpStatusStarting => 'Starting…';
+  String get mcpStatusStarting => 'Startet…';
 
   @override
   String mcpPortInUse(int port) {
-    return 'Port $port is in use — is another Cullimingo window open? Pick another port.';
+    return 'Port $port ist belegt. Ist noch ein Cullimingo-Fenster offen? Wähle einen anderen Port.';
   }
 
   @override
-  String get mcpCopyClaudeCodeCommand => 'Copy Claude Code command';
+  String get mcpCopyClaudeCodeCommand => 'Claude-Code-Befehl kopieren';
 
   @override
-  String get mcpCopyJsonConfig => 'Copy JSON config';
+  String get mcpCopyJsonConfig => 'JSON-Konfiguration kopieren';
 
   @override
-  String get mcpNewKey => 'New key';
+  String get mcpNewKey => 'Neuer Schlüssel';
 
   @override
   String get mcpCopiedClaudeCode =>
-      'Claude Code command copied — it contains the key, keep it private.';
+      'Claude-Code-Befehl kopiert. Er enthält den Schlüssel, gib ihn nicht weiter.';
 
   @override
   String get mcpCopiedJsonConfig =>
-      'JSON config copied — it contains the key, keep it private.';
+      'JSON-Konfiguration kopiert. Sie enthält den Schlüssel, gib sie nicht weiter.';
 
   @override
   String get mcpNewKeyNote =>
-      'New key: connected assistants stop working until you copy the setup again.';
+      'Neuer Schlüssel: Verbundene Assistenten funktionieren erst wieder, wenn du die Einrichtung neu kopierst.';
 
   @override
   String get approvalIntro =>
-      'An AI assistant connected to Cullimingo asks for this:';
+      'Ein mit Cullimingo verbundener KI-Assistent bittet um Folgendes:';
 
   @override
   String approvalTimeoutNote(int seconds) {
-    return 'Declined automatically after $seconds s.';
+    return 'Wird nach $seconds s automatisch abgelehnt.';
   }
 
   @override
-  String get approvalDecline => 'Decline';
+  String get approvalDecline => 'Ablehnen';
 
   @override
-  String get commonDelete => 'Delete';
+  String get commonDelete => 'Löschen';
 
   @override
-  String get commonSave => 'Save';
+  String get commonSave => 'Speichern';
 
   @override
-  String get commonDone => 'Done';
+  String get commonDone => 'Fertig';
 
   @override
-  String get commonDismiss => 'Dismiss';
+  String get commonDismiss => 'Ausblenden';
 
   @override
-  String get commonOpen => 'Open';
+  String get commonOpen => 'Öffnen';
 
   @override
-  String get commonImport => 'Import';
+  String get commonImport => 'Importieren';
 
   @override
-  String get commonFind => 'Find';
+  String get commonFind => 'Suchen';
 
   @override
-  String get commonGotIt => 'Got it';
+  String get commonGotIt => 'Verstanden';
 
   @override
-  String get revealInFinder => 'Reveal in Finder';
+  String get revealInFinder => 'Im Finder zeigen';
 
   @override
-  String get showInExplorer => 'Show in Explorer';
+  String get showInExplorer => 'Im Explorer zeigen';
 
   @override
-  String get showInFileManager => 'Show in File Manager';
+  String get showInFileManager => 'Im Dateimanager zeigen';
 
   @override
-  String get sortCaptureTime => 'Capture Time';
+  String get sortCaptureTime => 'Aufnahmezeit';
 
   @override
-  String get sortModificationTime => 'Modification Time';
+  String get sortModificationTime => 'Änderungszeit';
 
   @override
-  String get sortFilename => 'Filename';
+  String get sortFilename => 'Dateiname';
 
   @override
-  String get sortRating => 'Rating';
+  String get sortRating => 'Bewertung';
 
   @override
-  String get sortColorClass => 'Color Class';
+  String get sortColorClass => 'Farbmarkierung';
 
   @override
-  String get sortCamera => 'Camera';
+  String get sortCamera => 'Kamera';
 
   @override
-  String get sortLens => 'Lens';
+  String get sortLens => 'Objektiv';
 
   @override
-  String get sortWidth => 'Width';
+  String get sortWidth => 'Breite';
 
   @override
-  String get sortHeight => 'Height';
+  String get sortHeight => 'Höhe';
 
   @override
-  String get sortByTooltip => 'Sort by';
+  String get sortByTooltip => 'Sortieren nach';
 
   @override
-  String get sortAscendingTooltip => 'Ascending';
+  String get sortAscendingTooltip => 'Aufsteigend';
 
   @override
-  String get sortDescendingTooltip => 'Descending';
+  String get sortDescendingTooltip => 'Absteigend';
 
   @override
-  String get topBarLibrary => 'Library';
+  String get topBarLibrary => 'Bibliothek';
 
   @override
   String topBarPhotoCount(int count) {
-    return '$count photos';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return '$count $_temp0';
   }
 
   @override
   String topBarFindByFilenameTooltip(String shortcut) {
-    return 'Find by filename ($shortcut)';
+    return 'Nach Dateinamen suchen ($shortcut)';
   }
 
   @override
-  String get topBarHideInfoTooltip => 'Hide info (I)';
+  String get topBarHideInfoTooltip => 'Info ausblenden (I)';
 
   @override
-  String get topBarShowInfoTooltip => 'Show info (I)';
+  String get topBarShowInfoTooltip => 'Info einblenden (I)';
 
   @override
   String get topBarSubfoldersIncludedTooltip =>
-      'Open folder: including sub-folders';
+      'Ordner öffnen: mit Unterordnern';
 
   @override
-  String get topBarSubfoldersTopOnlyTooltip => 'Open folder: top level only';
+  String get topBarSubfoldersTopOnlyTooltip =>
+      'Ordner öffnen: nur oberste Ebene';
 
   @override
-  String get topBarOpenFolder => 'Open folder';
+  String get topBarOpenFolder => 'Ordner öffnen';
 
   @override
   String topBarOpenFolderTooltip(String shortcut) {
-    return 'Open folder ($shortcut)';
+    return 'Ordner öffnen ($shortcut)';
   }
 
   @override
-  String get topBarShortcutsTooltip => 'Keyboard shortcuts (?)';
+  String get topBarShortcutsTooltip => 'Tastenkürzel (?)';
 
   @override
-  String get topBarMoreTooltip => 'More';
+  String get topBarMoreTooltip => 'Mehr';
 
   @override
-  String get moreCompareSelected => 'Compare selected (C)';
+  String get moreCompareSelected => 'Auswahl vergleichen (C)';
 
   @override
-  String get moreExpandBrackets => 'Expand selection to bracket (G)';
+  String get moreExpandBrackets => 'Auswahl auf Belichtungsreihe erweitern (G)';
 
   @override
-  String get moreApplyMarksToBracket => 'Apply marks to whole bracket';
+  String get moreApplyMarksToBracket =>
+      'Markierungen auf ganze Belichtungsreihe anwenden';
 
   @override
-  String get moreApplyMarksToPair => 'Apply marks to RAW+JPEG pair';
+  String get moreApplyMarksToPair => 'Markierungen auf RAW+JPEG-Paar anwenden';
 
   @override
-  String get moreFindSimilar => 'Find similar photos';
+  String get moreFindSimilar => 'Ähnliche Fotos finden';
 
   @override
-  String get moreClearSimilar => 'Clear similar grouping';
+  String get moreClearSimilar => 'Ähnlichkeitsgruppen aufheben';
 
   @override
-  String get moreEditKeywords => 'Edit keywords (K)';
+  String get moreEditKeywords => 'Stichwörter bearbeiten (K)';
 
   @override
-  String get moreEditMetadata => 'Edit metadata (M)';
+  String get moreEditMetadata => 'Metadaten bearbeiten (M)';
 
   @override
-  String get moreApplyTemplate => 'Apply metadata template (T)';
+  String get moreApplyTemplate => 'Metadatenvorlage anwenden (T)';
 
   @override
-  String get moreFillLocationFromGps => 'Fill location from GPS';
+  String get moreFillLocationFromGps => 'Ort aus GPS eintragen';
 
   @override
-  String get moreImportSelectionList => 'Import selection list…';
+  String get moreImportSelectionList => 'Auswahlliste importieren…';
 
   @override
   String get moreContactSheet => 'ContactSheet…';
 
   @override
   String moreRefreshFolder(String shortcut) {
-    return 'Refresh folder ($shortcut)';
+    return 'Ordner aktualisieren ($shortcut)';
   }
 
   @override
-  String get moreResyncSidecars => 'Re-sync sidecars from disk';
+  String get moreResyncSidecars => 'Sidecars neu einlesen';
 
   @override
-  String get moreFindOrphanedXmps => 'Find orphaned XMP files…';
+  String get moreFindOrphanedXmps => 'Verwaiste XMP-Dateien suchen…';
 
   @override
-  String get moreWriteMarksIntoJpegs => 'Write marks into JPEG files…';
+  String get moreWriteMarksIntoJpegs =>
+      'Markierungen in JPEG-Dateien schreiben…';
 
   @override
   String moreDeleteRejected(String shortcut) {
-    return 'Delete rejected photos… ($shortcut)';
+    return 'Abgelehnte Fotos löschen… ($shortcut)';
   }
 
   @override
-  String get syncIndicatorTooltip => 'Writing marks to XMP sidecars';
+  String get syncIndicatorTooltip => 'Schreibt Markierungen in XMP-Sidecars';
 
   @override
   String syncIndicatorText(int count) {
-    return 'Syncing $count…';
+    return 'Schreibt $count…';
   }
 
   @override
-  String get savedSelectionsTooltip => 'Saved selections';
+  String get savedSelectionsTooltip => 'Gespeicherte Auswahlen';
 
   @override
-  String get savedSelectionsSaveCurrent => 'Save current selection…';
+  String get savedSelectionsSaveCurrent => 'Aktuelle Auswahl speichern…';
 
   @override
-  String get tabBarOpenAnotherTooltip => 'Open another folder';
+  String get tabBarOpenAnotherTooltip => 'Weiteren Ordner öffnen';
 
   @override
-  String get tabBarOpenOrRecentTooltip => 'Open folder / recent';
+  String get tabBarOpenOrRecentTooltip => 'Ordner öffnen / zuletzt geöffnet';
 
   @override
-  String get tabBarOpenFolderEllipsis => 'Open folder…';
+  String get tabBarOpenFolderEllipsis => 'Ordner öffnen…';
 
   @override
-  String get emptyTagline => 'Open a folder of RAWs or JPEGs to start culling';
+  String get emptyTagline =>
+      'Öffne einen Ordner mit RAWs oder JPEGs und leg los';
 
   @override
   String emptyVersion(String version) {
@@ -651,50 +672,50 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get noMatchesMessage => 'No photos match the current filter';
+  String get noMatchesMessage => 'Kein Foto passt zum aktuellen Filter';
 
   @override
-  String get noMatchesClearFilters => 'Clear filters';
+  String get noMatchesClearFilters => 'Filter zurücksetzen';
 
   @override
   String statusBarTotalPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count photos',
-      one: '1 photo',
+      other: '$count Fotos',
+      one: '1 Foto',
     );
     return '$_temp0';
   }
 
   @override
   String statusBarFilteredOfTotal(int filtered, int total) {
-    return '$filtered of $total photos';
+    return '$filtered von $total Fotos';
   }
 
   @override
   String statusBarSelected(int count) {
-    return '$count selected';
+    return '$count ausgewählt';
   }
 
   @override
   String statusBarSelectedHidden(int count, int hidden) {
-    return '$count selected ($hidden hidden by filter)';
+    return '$count ausgewählt ($hidden durch Filter verborgen)';
   }
 
   @override
   String statusBarSelectedBatch(int count) {
-    return '$count selected · Esc clears';
+    return '$count ausgewählt · Esc hebt auf';
   }
 
   @override
   String statusBarSelectedBatchHidden(int count, int hidden) {
-    return '$count selected ($hidden hidden by filter) · Esc clears';
+    return '$count ausgewählt ($hidden durch Filter verborgen) · Esc hebt auf';
   }
 
   @override
   String statusBarExportSelected(int count) {
-    return 'Export $count selected';
+    return 'Auswahl exportieren ($count)';
   }
 
   @override
@@ -702,66 +723,72 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Export $count photos',
-      one: 'Export 1 photo',
+      other: '$count Fotos exportieren',
+      one: '1 Foto exportieren',
     );
     return '$_temp0';
   }
 
   @override
   String statusBarExportTooltip(String shortcut) {
-    return 'Export ($shortcut)';
+    return 'Exportieren ($shortcut)';
   }
 
   @override
-  String get jobVerbExporting => 'Exporting';
+  String get jobVerbExporting => 'Export';
 
   @override
-  String get jobVerbUploading => 'Uploading';
+  String get jobVerbUploading => 'Hochladen';
 
   @override
-  String get jobVerbPreparing => 'Preparing';
+  String get jobVerbPreparing => 'Vorbereiten';
 
   @override
-  String get jobVerbRendering => 'Rendering';
+  String get jobVerbRendering => 'Rendern';
 
   @override
-  String get jobVerbPulling => 'Pulling';
+  String get jobVerbPulling => 'Holen';
 
   @override
-  String get jobVerbApplying => 'Applying';
+  String get jobVerbApplying => 'Anwenden';
 
   @override
-  String get jobVerbFindingSimilar => 'Finding similar';
+  String get jobVerbFindingSimilar => 'Ähnliche suchen';
 
   @override
-  String get jobVerbCopying => 'Copying';
+  String get jobVerbCopying => 'Kopieren';
 
   @override
-  String get jobVerbMoving => 'Moving';
+  String get jobVerbMoving => 'Verschieben';
 
   @override
   String jobProgressLabel(String verb, int done, int total) {
-    return '$verb $done of $total…';
+    return '$verb: $done von $total…';
   }
 
   @override
-  String get cullToolbarKeywordsTooltip => 'Keywords (K)';
+  String get cullToolbarKeywordsTooltip => 'Stichwörter (K)';
 
   @override
   String cullToolbarKeywordsListTooltip(String keywords) {
-    return 'Keywords: $keywords';
+    return 'Stichwörter: $keywords';
   }
 
   @override
-  String get cullToolbarRotateLeft => 'Rotate left';
+  String get cullToolbarRotateLeft => 'Nach links drehen';
 
   @override
-  String get cullToolbarRotateRight => 'Rotate right';
+  String get cullToolbarRotateRight => 'Nach rechts drehen';
 
   @override
   String cullToolbarRateN(int stars) {
-    return 'Rate $stars';
+    String _temp0 = intl.Intl.pluralLogic(
+      stars,
+      locale: localeName,
+      other: 'Sterne',
+      one: 'Stern',
+    );
+    return '$stars $_temp0';
   }
 
   @override
@@ -771,10 +798,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cullToolbarPickShortcut => 'Pick (P)';
 
   @override
-  String get cullToolbarReject => 'Reject';
+  String get cullToolbarReject => 'Abgelehnt';
 
   @override
-  String get cullToolbarRejectShortcut => 'Reject (X)';
+  String get cullToolbarRejectShortcut => 'Abgelehnt (X)';
 
   @override
   String cullToolbarColorWithKey(String color, String key) {
@@ -783,174 +810,184 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get photoCellXmpConflictTooltip =>
-      'Sidecar changed outside Cullimingo (resolved newest-wins)';
+      'Sidecar wurde außerhalb von Cullimingo geändert (die neuere Fassung gilt)';
 
   @override
-  String get photoCellCroppedTooltip => 'Cropped in Lightroom / Camera Raw';
+  String get photoCellCroppedTooltip =>
+      'In Lightroom / Camera Raw zugeschnitten';
 
   @override
-  String get photoCellEditMetadataTooltip => 'Edit metadata';
+  String get photoCellEditMetadataTooltip => 'Metadaten bearbeiten';
 
   @override
   String contextMenuPhotoCount(int count) {
-    return '$count photos';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return '$count $_temp0';
   }
 
   @override
-  String get contextMenuEditMetadata => 'Edit metadata…';
+  String get contextMenuEditMetadata => 'Metadaten bearbeiten…';
 
   @override
-  String get contextMenuEditKeywords => 'Edit keywords…';
+  String get contextMenuEditKeywords => 'Stichwörter bearbeiten…';
 
   @override
-  String get contextMenuApplyTemplate => 'Apply metadata template';
+  String get contextMenuApplyTemplate => 'Metadatenvorlage anwenden';
 
   @override
-  String get contextMenuExpandBrackets => 'Expand selection to bracket';
+  String get contextMenuExpandBrackets =>
+      'Auswahl auf Belichtungsreihe erweitern';
 
   @override
-  String get contextMenuApplyMarksToBracket => 'Apply marks to bracket';
+  String get contextMenuApplyMarksToBracket =>
+      'Markierungen auf Belichtungsreihe anwenden';
 
   @override
-  String get contextMenuStackAsBracket => 'Stack as bracket';
+  String get contextMenuStackAsBracket => 'Als Belichtungsreihe stapeln';
 
   @override
-  String get contextMenuRemoveFromBracket => 'Remove from bracket';
+  String get contextMenuRemoveFromBracket => 'Aus Belichtungsreihe entfernen';
 
   @override
-  String get contextMenuRename => 'Rename…';
+  String get contextMenuRename => 'Umbenennen…';
 
   @override
-  String get contextMenuCopyToFolder => 'Copy to folder…';
+  String get contextMenuCopyToFolder => 'In Ordner kopieren…';
 
   @override
-  String get contextMenuMoveToFolder => 'Move to folder…';
+  String get contextMenuMoveToFolder => 'In Ordner verschieben…';
 
   @override
-  String get contextMenuExport => 'Export…';
+  String get contextMenuExport => 'Exportieren…';
 
   @override
-  String get contextMenuSendToContactSheet => 'Send to ContactSheet…';
+  String get contextMenuSendToContactSheet => 'An ContactSheet senden…';
 
   @override
-  String get contextMenuPullFromContactSheet => 'Pull marks from ContactSheet…';
+  String get contextMenuPullFromContactSheet =>
+      'Markierungen von ContactSheet holen…';
 
   @override
-  String get contextMenuOpenInDefaultApp => 'Open in default app';
+  String get contextMenuOpenInDefaultApp => 'In Standard-App öffnen';
 
   @override
   String contextMenuOpenInEditor(String editor) {
-    return 'Open in $editor';
+    return 'In $editor öffnen';
   }
 
   @override
-  String get contextMenuDelete => 'Delete…';
+  String get contextMenuDelete => 'Löschen…';
 
   @override
-  String get loupeCantDisplayFile => 'Can’t display this file';
+  String get loupeCantDisplayFile => 'Diese Datei lässt sich nicht anzeigen';
 
   @override
-  String get loupeOpenInSystemPlayer => 'Open in system player';
+  String get loupeOpenInSystemPlayer => 'Im Player des Systems öffnen';
 
   @override
-  String get loupeHideCropOutline => 'Hide crop outline';
+  String get loupeHideCropOutline => 'Zuschnittrahmen ausblenden';
 
   @override
-  String get loupeShowCropOutline => 'Show crop outline';
+  String get loupeShowCropOutline => 'Zuschnittrahmen einblenden';
 
   @override
-  String get loupeCloseTooltip => 'Close loupe (Esc)';
+  String get loupeCloseTooltip => 'Lupe schließen (Esc)';
 
   @override
-  String get loupeHideFilmstrip => 'Hide filmstrip';
+  String get loupeHideFilmstrip => 'Filmstreifen ausblenden';
 
   @override
-  String get loupeShowFilmstrip => 'Show filmstrip';
+  String get loupeShowFilmstrip => 'Filmstreifen einblenden';
 
   @override
-  String get loupeAnalysisOverlaysTooltip => 'Analysis overlays';
+  String get loupeAnalysisOverlaysTooltip => 'Analyse-Overlays';
 
   @override
-  String get loupeOverlayHistogram => 'Histogram';
+  String get loupeOverlayHistogram => 'Histogramm';
 
   @override
-  String get loupeOverlayClipping => 'Clipping warnings';
+  String get loupeOverlayClipping => 'Beschneidungswarnung';
 
   @override
-  String get loupeOverlayFocusPeaking => 'Focus peaking';
+  String get loupeOverlayFocusPeaking => 'Fokus-Peaking';
 
   @override
-  String get loupeZoomFit => 'Fit';
+  String get loupeZoomFit => 'Einpassen';
 
   @override
-  String get loupeFlashNoRating => 'No rating';
+  String get loupeFlashNoRating => 'Keine Bewertung';
 
   @override
-  String get loupeFlashRejected => 'Rejected';
+  String get loupeFlashRejected => 'Abgelehnt';
 
   @override
-  String get loupeFlashFlagCleared => 'Flag cleared';
+  String get loupeFlashFlagCleared => 'Flagge entfernt';
 
   @override
-  String get loupeFlashColorCleared => 'Colour cleared';
+  String get loupeFlashColorCleared => 'Farbe entfernt';
 
   @override
   String compareTitle(int count) {
-    return 'Compare $count photos';
+    return '$count Fotos vergleichen';
   }
 
   @override
   String get compareZoomLinkedTooltip =>
-      'Zoom linked across tiles — click to zoom tiles separately';
+      'Zoom gilt für alle Bilder. Klicken, um einzeln zu zoomen';
 
   @override
   String get compareZoomSeparateTooltip =>
-      'Zoom separate per tile — click to link';
+      'Zoom gilt für jedes Bild einzeln. Klicken, um zu verbinden';
 
   @override
   String get compareHints =>
-      'Wheel zooms · Z fit/100% · drag pans · arrows focus · Esc closes';
+      'Mausrad zoomt · Z Einpassen/100 % · Ziehen verschiebt · Pfeile wechseln Bild · Esc schließt';
 
   @override
-  String get compareCloseTooltip => 'Close compare (Esc)';
+  String get compareCloseTooltip => 'Vergleich schließen (Esc)';
 
   @override
-  String get compareRemoveTileTooltip => 'Remove from compare';
+  String get compareRemoveTileTooltip => 'Aus Vergleich entfernen';
 
   @override
-  String get similarityStrictLabel => 'Strict';
+  String get similarityStrictLabel => 'Streng';
 
   @override
-  String get similarityStrictBlurb => 'Near-duplicates only';
+  String get similarityStrictBlurb => 'Nur fast gleiche Fotos';
 
   @override
-  String get similarityBalancedLabel => 'Balanced';
+  String get similarityBalancedLabel => 'Ausgewogen';
 
   @override
-  String get similarityBalancedBlurb => 'Same subject / burst';
+  String get similarityBalancedBlurb => 'Gleiches Motiv / Serie';
 
   @override
-  String get similarityLooseLabel => 'Loose';
+  String get similarityLooseLabel => 'Locker';
 
   @override
-  String get similarityLooseBlurb => 'Similar scenes';
+  String get similarityLooseBlurb => 'Ähnliche Szenen';
 
   @override
-  String get findSimilarSensitivityLabel => 'Sensitivity';
+  String get findSimilarSensitivityLabel => 'Empfindlichkeit';
 
   @override
-  String get findSimilarConfirmButton => 'Find similar';
+  String get findSimilarConfirmButton => 'Ähnliche finden';
 
   @override
-  String get deleteRejectsTitle => 'Delete rejected photos';
+  String get deleteRejectsTitle => 'Abgelehnte Fotos löschen';
 
   @override
   String deleteSelectedTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Delete $count photos',
-      one: 'Delete photo',
+      other: '$count Fotos löschen',
+      one: 'Foto löschen',
     );
     return '$_temp0';
   }
@@ -961,9 +998,9 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Move $count rejected photos to the Trash?\n\nYou can restore the originals and their main XMP files from the Trash.',
+          '$count abgelehnte Fotos in den Papierkorb legen?\n\nDu kannst die Originale und ihre Haupt-XMP-Dateien aus dem Papierkorb zurückholen.',
       one:
-          'Move 1 rejected photo to the Trash?\n\nYou can restore the originals and their main XMP files from the Trash.',
+          '1 abgelehntes Foto in den Papierkorb legen?\n\nDu kannst das Original und seine Haupt-XMP-Datei aus dem Papierkorb zurückholen.',
     );
     return '$_temp0';
   }
@@ -974,9 +1011,9 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Move $count photos to the Trash?\n\nYou can restore the originals and their main XMP files from the Trash.',
+          '$count Fotos in den Papierkorb legen?\n\nDu kannst die Originale und ihre Haupt-XMP-Dateien aus dem Papierkorb zurückholen.',
       one:
-          'Move 1 photo to the Trash?\n\nYou can restore the originals and their main XMP files from the Trash.',
+          '1 Foto in den Papierkorb legen?\n\nDu kannst das Original und seine Haupt-XMP-Datei aus dem Papierkorb zurückholen.',
     );
     return '$_temp0';
   }
@@ -987,18 +1024,18 @@ class AppLocalizationsDe extends AppLocalizations {
       duplicates,
       locale: localeName,
       other:
-          'Removing the original affects all its darktable versions ($duplicates duplicates). The numbered XMP files stay in the folder. To remove a single duplicate, use darktable.',
+          'Ohne das Original sind alle seine darktable-Versionen betroffen ($duplicates Duplikate). Die nummerierten XMP-Dateien bleiben im Ordner. Ein einzelnes Duplikat entfernst du in darktable.',
       one:
-          'Removing the original affects all its darktable versions (1 duplicate). The numbered XMP files stay in the folder. To remove a single duplicate, use darktable.',
+          'Ohne das Original sind alle seine darktable-Versionen betroffen (1 Duplikat). Die nummerierten XMP-Dateien bleiben im Ordner. Ein einzelnes Duplikat entfernst du in darktable.',
     );
     return '$_temp0';
   }
 
   @override
-  String get deleteMoveToTrashButton => 'Move to Trash';
+  String get deleteMoveToTrashButton => 'In den Papierkorb';
 
   @override
-  String get trashUnavailableTitle => 'Trash not available';
+  String get trashUnavailableTitle => 'Papierkorb nicht verfügbar';
 
   @override
   String trashUnavailableDefaultReason(int count) {
@@ -1006,9 +1043,9 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count photos couldn\'t be moved to the Trash — the file may be open in another app, or its drive or network share has no Trash.',
+          '$count Fotos konnten nicht in den Papierkorb gelegt werden. Vielleicht sind die Dateien in einer anderen App offen, oder das Laufwerk hat keinen Papierkorb.',
       one:
-          '1 photo couldn\'t be moved to the Trash — the file may be open in another app, or its drive or network share has no Trash.',
+          '1 Foto konnte nicht in den Papierkorb gelegt werden. Vielleicht ist die Datei in einer anderen App offen, oder das Laufwerk hat keinen Papierkorb.',
     );
     return '$_temp0';
   }
@@ -1019,19 +1056,19 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Move them into a \"$folder\" folder next to the photos instead? Nothing is deleted: Cullimingo skips that folder, and you can empty it or move photos back whenever you like.',
+          'Stattdessen in den Ordner „$folder“ neben den Fotos verschieben? Es wird nichts gelöscht: Cullimingo überspringt diesen Ordner, und du kannst ihn jederzeit leeren oder Fotos zurücklegen.',
       one:
-          'Move it into a \"$folder\" folder next to the photo instead? Nothing is deleted: Cullimingo skips that folder, and you can empty it or move photos back whenever you like.',
+          'Stattdessen in den Ordner „$folder“ neben dem Foto verschieben? Es wird nichts gelöscht: Cullimingo überspringt diesen Ordner, und du kannst ihn jederzeit leeren oder Fotos zurücklegen.',
     );
     return '$_temp0';
   }
 
   @override
-  String get trashUnavailableDeletePermanentlyEllipsis => 'Delete permanently…';
+  String get trashUnavailableDeletePermanentlyEllipsis => 'Endgültig löschen…';
 
   @override
   String trashUnavailableMoveToFolder(String folder) {
-    return 'Move to $folder';
+    return 'In $folder verschieben';
   }
 
   @override
@@ -1039,8 +1076,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Delete $count photos permanently?',
-      one: 'Delete 1 photo permanently?',
+      other: '$count Fotos endgültig löschen?',
+      one: '1 Foto endgültig löschen?',
     );
     return '$_temp0';
   }
@@ -1051,156 +1088,160 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'The photos and their .xmp sidecars are deleted right away. This cannot be undone.',
+          'Die Fotos und ihre .xmp-Sidecars werden sofort gelöscht. Das lässt sich nicht rückgängig machen.',
       one:
-          'The photo and its .xmp sidecar are deleted right away. This cannot be undone.',
+          'Das Foto und sein .xmp-Sidecar werden sofort gelöscht. Das lässt sich nicht rückgängig machen.',
     );
     return '$_temp0';
   }
 
   @override
-  String get deletePermanentlyButton => 'Delete permanently';
+  String get deletePermanentlyButton => 'Endgültig löschen';
 
   @override
-  String get orphanXmpTitle => 'Orphaned XMP files';
+  String get orphanXmpTitle => 'Verwaiste XMP-Dateien';
 
   @override
-  String get orphanXmpScopeRecursive => 'Folder and subfolders';
+  String get orphanXmpScopeRecursive => 'Ordner und Unterordner';
 
   @override
-  String get orphanXmpScopeTopOnly => 'This folder only';
+  String get orphanXmpScopeTopOnly => 'Nur dieser Ordner';
 
   @override
-  String get orphanXmpScanIncomplete => 'Scan incomplete. No results shown.';
+  String get orphanXmpScanIncomplete =>
+      'Suche unvollständig. Es werden keine Ergebnisse gezeigt.';
 
   @override
   String orphanXmpResultCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count files have no matching photo in their folders.',
-      one: '1 file has no matching photo in its folder.',
-      zero: 'No orphaned XMP files found.',
+      other: '$count Dateien haben kein passendes Foto in ihrem Ordner.',
+      one: '1 Datei hat kein passendes Foto in ihrem Ordner.',
+      zero: 'Keine verwaisten XMP-Dateien gefunden.',
     );
     return '$_temp0';
   }
 
   @override
   String get orphanXmpHintMoved =>
-      'The photo may have been moved, renamed or sent to the Trash. Check the _Rejected folder too.';
+      'Vielleicht wurde das Foto verschoben, umbenannt oder in den Papierkorb gelegt. Sieh auch im Ordner _Rejected nach.';
 
   @override
   String get orphanXmpMethodNote =>
-      'Checks sidecars such as IMG.CR2.xmp and IMG_01.CR2.xmp. Plain IMG.xmp files are skipped. No files are changed.';
+      'Geprüft werden Sidecars wie IMG.CR2.xmp und IMG_01.CR2.xmp. Einfache IMG.xmp-Dateien werden übersprungen. Es wird nichts geändert.';
 
   @override
-  String get orphanXmpCouldNotCheck => 'Could not check the folder. Try again.';
+  String get orphanXmpCouldNotCheck =>
+      'Der Ordner konnte nicht geprüft werden. Versuche es noch einmal.';
 
   @override
-  String get orphanXmpChecking => 'Checking XMP files…';
+  String get orphanXmpChecking => 'XMP-Dateien werden geprüft…';
 
   @override
   String orphanXmpNoMatchOne(String filename) {
-    return 'No match for $filename';
+    return '$filename fehlt';
   }
 
   @override
   String orphanXmpNoMatchTwo(String filename, String originalFilename) {
-    return 'No match for $filename or $originalFilename';
+    return '$filename und $originalFilename fehlen';
   }
 
   @override
-  String get shortcutGroupRateFlagLabel => 'Rate, flag & label';
+  String get shortcutGroupRateFlagLabel => 'Bewerten, Flagge & Farbe';
 
   @override
-  String get shortcutGroupViewSelect => 'View & select';
+  String get shortcutGroupViewSelect => 'Ansicht & Auswahl';
 
   @override
-  String get shortcutGroupLoupeOverlays => 'Loupe overlays';
+  String get shortcutGroupLoupeOverlays => 'Overlays in der Lupe';
 
   @override
-  String get shortcutGroupNavigationApp => 'Navigation & app';
+  String get shortcutGroupNavigationApp => 'Navigation & App';
 
   @override
-  String get shortcutActionClearRating => 'Clear rating';
+  String get shortcutActionClearRating => 'Bewertung entfernen';
 
   @override
-  String get shortcutActionColorRed => 'Colour: red';
+  String get shortcutActionColorRed => 'Farbe: Rot';
 
   @override
-  String get shortcutActionColorYellow => 'Colour: yellow';
+  String get shortcutActionColorYellow => 'Farbe: Gelb';
 
   @override
-  String get shortcutActionColorGreen => 'Colour: green';
+  String get shortcutActionColorGreen => 'Farbe: Grün';
 
   @override
-  String get shortcutActionColorBlue => 'Colour: blue';
+  String get shortcutActionColorBlue => 'Farbe: Blau';
 
   @override
-  String get shortcutActionColorPurple => 'Colour: purple';
+  String get shortcutActionColorPurple => 'Farbe: Lila';
 
   @override
-  String get shortcutActionSelect => 'Select';
+  String get shortcutActionSelect => 'Auswählen';
 
   @override
-  String get shortcutActionLoupe => 'Loupe';
+  String get shortcutActionLoupe => 'Lupe';
 
   @override
-  String get shortcutActionCompare => 'Compare selected';
+  String get shortcutActionCompare => 'Auswahl vergleichen';
 
   @override
-  String get shortcutActionCompareBurst => 'Compare focused photo\'s group';
+  String get shortcutActionCompareBurst =>
+      'Gruppe des aktiven Fotos vergleichen';
 
   @override
-  String get shortcutActionInspector => 'Info inspector';
+  String get shortcutActionInspector => 'Info-Bereich';
 
   @override
-  String get shortcutActionKeywords => 'Edit keywords';
+  String get shortcutActionKeywords => 'Stichwörter bearbeiten';
 
   @override
-  String get shortcutActionZoomToggle => 'Loupe zoom: Fit / 100%';
+  String get shortcutActionZoomToggle => 'Lupenzoom: Einpassen / 100 %';
 
   @override
-  String get shortcutActionToggleHistogram => 'Loupe: histogram';
+  String get shortcutActionToggleHistogram => 'Lupe: Histogramm';
 
   @override
-  String get shortcutActionToggleClipping => 'Loupe: clipping warning';
+  String get shortcutActionToggleClipping => 'Lupe: Beschneidungswarnung';
 
   @override
-  String get shortcutActionToggleFocusPeaking => 'Loupe: focus peaking';
+  String get shortcutActionToggleFocusPeaking => 'Lupe: Fokus-Peaking';
 
   @override
-  String get shortcutActionZoomFit => 'Loupe zoom: Fit';
+  String get shortcutActionZoomFit => 'Lupenzoom: Einpassen';
 
   @override
-  String get shortcutActionZoom50 => 'Loupe zoom: 50%';
+  String get shortcutActionZoom50 => 'Lupenzoom: 50 %';
 
   @override
-  String get shortcutActionZoom100 => 'Loupe zoom: 100%';
+  String get shortcutActionZoom100 => 'Lupenzoom: 100 %';
 
   @override
-  String get shortcutActionZoom200 => 'Loupe zoom: 200%';
+  String get shortcutActionZoom200 => 'Lupenzoom: 200 %';
 
   @override
-  String get shortcutActionCycleFileType => 'Show: all / RAW / JPEG';
+  String get shortcutActionCycleFileType => 'Zeigen: alle / RAW / JPEG';
 
   @override
-  String get shortcutActionShowRawOnly => 'Show: RAW only';
+  String get shortcutActionShowRawOnly => 'Zeigen: nur RAW';
 
   @override
-  String get shortcutActionShowJpegOnly => 'Show: JPEG only';
+  String get shortcutActionShowJpegOnly => 'Zeigen: nur JPEG';
 
   @override
-  String get shortcutActionStackBrackets => 'Stack brackets (one per bracket)';
+  String get shortcutActionStackBrackets =>
+      'Belichtungsreihen stapeln (ein Foto je Reihe)';
 
   @override
-  String get shortcutKeySpace => 'Space';
+  String get shortcutKeySpace => 'Leertaste';
 
   @override
-  String get shortcutKeyBackspace => 'Backspace';
+  String get shortcutKeyBackspace => 'Rücktaste';
 
   @override
-  String get shortcutKeyDelete => 'Delete';
+  String get shortcutKeyDelete => 'Entf';
 
   @override
   String get shortcutKeyEnter => 'Enter';
@@ -1209,152 +1250,153 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shortcutKeyTab => 'Tab';
 
   @override
-  String get shortcutKeyHome => 'Home';
+  String get shortcutKeyHome => 'Pos1';
 
   @override
-  String get shortcutKeyEnd => 'End';
+  String get shortcutKeyEnd => 'Ende';
 
   @override
-  String get shortcutKeyPageUp => 'Page Up';
+  String get shortcutKeyPageUp => 'Bild auf';
 
   @override
-  String get shortcutKeyPageDown => 'Page Down';
+  String get shortcutKeyPageDown => 'Bild ab';
 
   @override
-  String get shortcutKeyDoubleClick => 'Double-click';
+  String get shortcutKeyDoubleClick => 'Doppelklick';
 
   @override
-  String get shortcutKeyHomeEnd => 'Home / End';
+  String get shortcutKeyHomeEnd => 'Pos1 / Ende';
 
   @override
-  String get shortcutKeyPageUpDown => 'Page Up / Down';
+  String get shortcutKeyPageUpDown => 'Bild auf / ab';
 
   @override
-  String get shortcutFixedMoveFocus => 'Move focus';
+  String get shortcutFixedMoveFocus => 'Fokus bewegen';
 
   @override
-  String get shortcutFixedFirstLastPhoto => 'First / last photo';
+  String get shortcutFixedFirstLastPhoto => 'Erstes / letztes Foto';
 
   @override
-  String get shortcutFixedPageUpDown => 'One screen up / down';
+  String get shortcutFixedPageUpDown => 'Eine Seite nach oben / unten';
 
   @override
-  String get shortcutFixedDoubleClick => 'Open loupe / play video';
+  String get shortcutFixedDoubleClick => 'Lupe öffnen / Video abspielen';
 
   @override
-  String get shortcutFixedEnterLoupe => 'Loupe (also opens it)';
+  String get shortcutFixedEnterLoupe => 'Lupe (öffnet sie auch)';
 
   @override
-  String get shortcutFixedPrevNextLoupe => 'Previous / next photo in loupe';
+  String get shortcutFixedPrevNextLoupe =>
+      'Voriges / nächstes Foto in der Lupe';
 
   @override
   String get shortcutFixedEsc =>
-      'Close loupe / compare, cancel search or dialog';
+      'Lupe / Vergleich schließen, Suche oder Dialog abbrechen';
 
   @override
-  String get shortcutFixedNewTab => 'New tab';
+  String get shortcutFixedNewTab => 'Neuer Tab';
 
   @override
-  String get shortcutFixedCloseTab => 'Close tab';
+  String get shortcutFixedCloseTab => 'Tab schließen';
 
   @override
-  String get shortcutFixedSelectAll => 'Select all (filtered)';
+  String get shortcutFixedSelectAll => 'Alle auswählen (gefilterte)';
 
   @override
-  String get shortcutFixedRefreshFolder => 'Refresh folder';
+  String get shortcutFixedRefreshFolder => 'Ordner aktualisieren';
 
   @override
-  String get shortcutFixedFindByFilename => 'Find by filename';
+  String get shortcutFixedFindByFilename => 'Nach Dateinamen suchen';
 
   @override
-  String get shortcutFixedExport => 'Export';
+  String get shortcutFixedExport => 'Exportieren';
 
   @override
-  String get shortcutFixedUndoMark => 'Undo mark change';
+  String get shortcutFixedUndoMark => 'Markierung rückgängig machen';
 
   @override
-  String get shortcutFixedRedoMark => 'Redo mark change';
+  String get shortcutFixedRedoMark => 'Markierung wiederherstellen';
 
   @override
-  String get shortcutFixedDeleteRejected => 'Delete rejected photos…';
+  String get shortcutFixedDeleteRejected => 'Abgelehnte Fotos löschen…';
 
   @override
   String get shortcutFixedMetadataSaveNext =>
-      'Metadata editor: save & next photo';
+      'Metadaten: speichern & nächstes Foto';
 
   @override
-  String get shortcutFixedMetadataPrev => 'Metadata editor: previous photo';
+  String get shortcutFixedMetadataPrev => 'Metadaten: voriges Foto';
 
   @override
-  String get shortcutFixedShowThisList => 'Show this list';
+  String get shortcutFixedShowThisList => 'Diese Liste zeigen';
 
   @override
-  String get shortcutsWelcomeTitle => 'Welcome to Cullimingo';
+  String get shortcutsWelcomeTitle => 'Willkommen bei Cullimingo';
 
   @override
-  String get shortcutsDialogTitle => 'Keyboard shortcuts';
+  String get shortcutsDialogTitle => 'Tastenkürzel';
 
   @override
-  String get shortcutsCustomizeButton => 'Customize…';
+  String get shortcutsCustomizeButton => 'Anpassen…';
 
   @override
   String get shortcutsWelcomeIntro =>
-      'Culling here is keyboard-first. The essentials to get going:';
+      'Gesichtet wird hier vor allem mit der Tastatur. Das Wichtigste für den Anfang:';
 
   @override
-  String get shortcutsWelcomeMove => 'Move between photos';
+  String get shortcutsWelcomeMove => 'Zwischen Fotos wechseln';
 
   @override
-  String get shortcutsWelcomeRate => 'Rate 1–5 stars';
+  String get shortcutsWelcomeRate => '1 bis 5 Sterne vergeben';
 
   @override
-  String get shortcutsWelcomePickReject => 'Pick / reject';
+  String get shortcutsWelcomePickReject => 'Pick / Abgelehnt';
 
   @override
-  String get shortcutsWelcomeColors => 'Colour labels';
+  String get shortcutsWelcomeColors => 'Farbmarkierungen';
 
   @override
-  String get shortcutsWelcomeSelect => 'Add to selection';
+  String get shortcutsWelcomeSelect => 'Zur Auswahl hinzufügen';
 
   @override
-  String get shortcutsWelcomeLoupe => 'Open the loupe';
+  String get shortcutsWelcomeLoupe => 'Lupe öffnen';
 
   @override
   String get shortcutsWelcomeFooter =>
-      'Press ? any time for the full list — and rebind anything under Settings.';
+      'Mit ? siehst du jederzeit die ganze Liste. Über „Anpassen…“ belegst du die Tasten neu.';
 
   @override
-  String get shortcutEditorTitle => 'Customize shortcuts';
+  String get shortcutEditorTitle => 'Tastenkürzel anpassen';
 
   @override
   String shortcutEditorArmedPrompt(String action) {
-    return 'Press a key for “$action” (Esc to cancel)';
+    return 'Drücke eine Taste für „$action“ (Esc bricht ab)';
   }
 
   @override
   String shortcutEditorIntro(String modifier) {
-    return 'Click a key to rebind it. Arrows, Home, End, Page Up, Page Down, Esc, Enter and the $modifier combos stay fixed.';
+    return 'Klicke auf eine Taste, um sie neu zu belegen. Pfeile, Pos1, Ende, Bild auf, Bild ab, Esc, Enter und die Kombinationen mit $modifier sind fest.';
   }
 
   @override
   String shortcutEditorReservedError(String key) {
-    return '“$key” is reserved for navigation and can’t be assigned.';
+    return '„$key“ ist für die Navigation reserviert und kann nicht belegt werden.';
   }
 
   @override
   String shortcutEditorConflictError(String key, String action) {
-    return '“$key” is already used by “$action”.';
+    return '„$key“ ist schon mit „$action“ belegt.';
   }
 
   @override
-  String get shortcutEditorResetDefaults => 'Reset to defaults';
+  String get shortcutEditorResetDefaults => 'Auf Standard zurücksetzen';
 
   @override
-  String get shortcutEditorPressKey => 'Press a key…';
+  String get shortcutEditorPressKey => 'Taste drücken…';
 
   @override
   String cullErrorPrefix(String error) {
-    return 'Error: $error';
+    return 'Fehler: $error';
   }
 
   @override
@@ -1363,75 +1405,99 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count marks saved, but the .xmp sidecar couldn\'t be written — check the folder is writable.',
+          '$count Markierungen gespeichert, aber das .xmp-Sidecar konnte nicht geschrieben werden. Prüfe, ob der Ordner beschreibbar ist.',
       one:
-          '1 mark saved, but the .xmp sidecar couldn\'t be written — check the folder is writable.',
+          '1 Markierung gespeichert, aber das .xmp-Sidecar konnte nicht geschrieben werden. Prüfe, ob der Ordner beschreibbar ist.',
     );
     return '$_temp0';
   }
 
   @override
   String noticeUpdateAvailable(String version) {
-    return 'Cullimingo $version is available.';
+    return 'Cullimingo $version ist verfügbar.';
   }
 
   @override
-  String get noticeInstallUpdate => 'Install update';
+  String get noticeInstallUpdate => 'Update installieren';
 
   @override
-  String get noticeDownloadUpdate => 'Download';
+  String get noticeDownloadUpdate => 'Herunterladen';
 
   @override
-  String get noticeWhatsNew => 'What\'s new';
+  String get noticeWhatsNew => 'Was ist neu';
 
   @override
-  String get noticeDownloadPage => 'Download page';
+  String get noticeDownloadPage => 'Download-Seite';
 
   @override
   String noticeDownloadingUpdate(String version, int percent) {
-    return 'Downloading Cullimingo $version… $percent %';
+    return 'Cullimingo $version wird geladen… $percent %';
   }
 
   @override
   String noticeUpdateReady(String version) {
-    return 'Cullimingo $version is ready to install.';
+    return 'Cullimingo $version ist bereit zur Installation.';
   }
 
   @override
-  String get noticeRestartNow => 'Restart now';
+  String get noticeRestartNow => 'Jetzt neu starten';
 
   @override
   String get noticeFolderUnavailable =>
-      'The folder is no longer available (ejected or deleted)';
+      'Der Ordner ist nicht mehr verfügbar (ausgeworfen oder gelöscht)';
 
   @override
   String noticeCardDetected(String name) {
-    return 'Card \'$name\' detected';
+    return 'Karte „$name“ erkannt';
   }
 
   @override
   String noticeIngestTemplateStamped(int count) {
-    return 'Stamped the metadata template onto $count ingested photo(s)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'importierte Fotos',
+      one: 'importiertes Foto',
+    );
+    return 'Metadatenvorlage auf $count $_temp0 angewendet';
   }
 
   @override
-  String get noticeSidecarsUpToDate => 'Sidecars already up to date';
+  String get noticeSidecarsUpToDate => 'Sidecars sind schon aktuell';
 
   @override
   String noticeSidecarsUpdated(int count) {
-    return 'Updated $count photo(s) from disk';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return '$count $_temp0 neu eingelesen';
   }
 
   @override
   String noticeSidecarsUpdatedWithConflicts(int count, int conflicts) {
-    return 'Updated $count photo(s) from disk · $conflicts conflict(s)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      conflicts,
+      locale: localeName,
+      other: 'Konflikte',
+      one: 'Konflikt',
+    );
+    return '$count $_temp0 neu eingelesen · $conflicts $_temp1';
   }
 
   @override
-  String get noticeNoMarkedJpegs => 'No marked JPEGs in this folder';
+  String get noticeNoMarkedJpegs => 'Keine markierten JPEGs in diesem Ordner';
 
   @override
-  String get embedJpegsDialogTitle => 'Write marks into JPEG files';
+  String get embedJpegsDialogTitle => 'Markierungen in JPEG-Dateien schreiben';
 
   @override
   String embedJpegsDialogBody(int count) {
@@ -1439,131 +1505,185 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Write the rating, colour label, pick/reject and keywords into $count JPEG files, so Lightroom Classic can read them?\n\nThis changes the original files. Only those fields are updated: the image data is not re-compressed and other metadata stays as it is. The .xmp sidecars are kept.',
+          'Bewertung, Farbmarkierung, Pick/Abgelehnt und Stichwörter in $count JPEG-Dateien schreiben, damit Lightroom Classic sie lesen kann?\n\nDas ändert die Originaldateien. Nur diese Felder werden aktualisiert: Die Bilddaten werden nicht neu komprimiert, andere Metadaten bleiben, wie sie sind. Die .xmp-Sidecars bleiben erhalten.',
       one:
-          'Write the rating, colour label, pick/reject and keywords into 1 JPEG file, so Lightroom Classic can read them?\n\nThis changes the original files. Only those fields are updated: the image data is not re-compressed and other metadata stays as it is. The .xmp sidecars are kept.',
+          'Bewertung, Farbmarkierung, Pick/Abgelehnt und Stichwörter in 1 JPEG-Datei schreiben, damit Lightroom Classic sie lesen kann?\n\nDas ändert die Originaldatei. Nur diese Felder werden aktualisiert: Die Bilddaten werden nicht neu komprimiert, andere Metadaten bleiben, wie sie sind. Das .xmp-Sidecar bleibt erhalten.',
     );
     return '$_temp0';
   }
 
   @override
-  String get embedJpegsConfirmButton => 'Write marks';
+  String get embedJpegsConfirmButton => 'Markierungen schreiben';
 
   @override
   String noticeEmbeddedJpegs(int written) {
-    return 'Wrote marks into $written JPEG(s)';
+    String _temp0 = intl.Intl.pluralLogic(
+      written,
+      locale: localeName,
+      other: 'JPEGs',
+      one: 'JPEG',
+    );
+    return 'Markierungen in $written $_temp0 geschrieben';
   }
 
   @override
   String noticeUnchangedCount(int count) {
-    return '$count unchanged';
+    return '$count unverändert';
   }
 
   @override
   String noticeFailedCount(int count) {
-    return '$count failed';
+    return '$count fehlgeschlagen';
   }
 
   @override
   String get noticeNoMetadataTemplate =>
-      'No metadata template set up — add one in Settings';
+      'Keine Metadatenvorlage eingerichtet. Lege eine in den Einstellungen an';
 
   @override
   String get noticeSelectPhotosForTemplate =>
-      'Select photos to apply the template to';
+      'Wähle Fotos aus, auf die die Vorlage angewendet werden soll';
 
   @override
   String noticeAppliedTemplate(int count) {
-    return 'Applied the metadata template to $count photo(s)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return 'Metadatenvorlage auf $count $_temp0 angewendet';
   }
 
   @override
   String get noticeGeocodeNoTargets =>
-      'Select photos to fill their location from GPS';
+      'Wähle Fotos aus, um ihren Ort aus GPS einzutragen';
 
   @override
   String noticeGeocodeWithoutGps(int count) {
-    return '$count without GPS';
+    return '$count ohne GPS';
   }
 
   @override
   String noticeGeocodeNoPlaceNearby(int count) {
-    return '$count with no place nearby';
+    return '$count ohne Ort in der Nähe';
   }
 
   @override
   String noticeGeocodeNoneFilled(String details) {
-    return 'No location filled — $details';
+    return 'Kein Ort eingetragen: $details';
   }
 
   @override
   String noticeGeocodeFilled(int count) {
-    return 'Filled location on $count photo(s)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return 'Ort bei $count $_temp0 eingetragen';
   }
 
   @override
   String noticeSavedFoldersMissing(int count) {
-    return '$count saved folder(s) no longer available';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'gespeicherte Ordner sind',
+      one: 'gespeicherter Ordner ist',
+    );
+    return '$count $_temp0 nicht mehr verfügbar';
   }
 
   @override
   String get noticeRefreshUnavailable =>
-      'Can\'t refresh: the folder is missing or empty — is the card or drive connected? Nothing was removed.';
+      'Aktualisieren nicht möglich: Der Ordner fehlt oder ist leer. Ist die Karte oder das Laufwerk verbunden? Es wurde nichts entfernt.';
 
   @override
   String noticeRefreshUnreadable(int added, int unreadable) {
-    return 'Refreshed: +$added photo(s), but $unreadable item(s) in the folder couldn\'t be read — nothing was removed. Check the card or drive and its permissions.';
+    String _temp0 = intl.Intl.pluralLogic(
+      added,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      unreadable,
+      locale: localeName,
+      other: 'Elemente',
+      one: 'Element',
+    );
+    return 'Aktualisiert: +$added $_temp0, aber $unreadable $_temp1 im Ordner nicht lesbar. Es wurde nichts entfernt. Prüfe die Karte oder das Laufwerk und die Zugriffsrechte.';
   }
 
   @override
-  String get noticeFolderUpToDate => 'Folder up to date';
+  String get noticeFolderUpToDate => 'Ordner ist aktuell';
 
   @override
   String noticeRefreshedSummary(String details) {
-    return 'Refreshed: $details';
+    return 'Aktualisiert: $details';
   }
 
   @override
   String noticeRefreshAddedRemovedPhotos(int added, int removed) {
-    return '+$added / −$removed photo(s)';
+    return '+$added / −$removed Fotos';
   }
 
   @override
   String noticeRefreshChangedFiles(int count) {
-    return '$count changed';
+    return '$count geändert';
   }
 
   @override
   String noticeRefreshMarksFromDisk(int count) {
-    return '$count mark(s) from disk';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Markierungen',
+      one: 'Markierung',
+    );
+    return '$count $_temp0 eingelesen';
   }
 
   @override
   String noticeRefreshConflicts(int count) {
-    return '$count conflict(s)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Konflikte',
+      one: 'Konflikt',
+    );
+    return '$count $_temp0';
   }
 
   @override
   String noticeSyncedSummary(String details) {
-    return 'Synced $details';
+    return 'Abgeglichen: $details';
   }
 
   @override
   String noticeSyncAddedRemovedFiles(int added, int removed) {
-    return '+$added / −$removed file(s)';
+    return '+$added / −$removed Dateien';
   }
 
   @override
   String noticeSyncUnreadableItems(int count) {
-    return '$count item(s) couldn\'t be read';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Elemente',
+      one: 'Element',
+    );
+    return '$count $_temp0 nicht lesbar';
   }
 
   @override
-  String get filePickerLists => 'Lists';
+  String get filePickerLists => 'Listen';
 
   @override
   String noticeSelectedFromFile(int matched, int total, String fileName) {
-    return 'Selected $matched of $total from $fileName';
+    return '$matched von $total aus $fileName ausgewählt';
   }
 
   @override
@@ -1573,114 +1693,155 @@ class AppLocalizationsDe extends AppLocalizations {
     String fileName,
     int extra,
   ) {
-    return 'Selected $matched of $total from $fileName (+$extra bracket frames)';
+    String _temp0 = intl.Intl.pluralLogic(
+      extra,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return '$matched von $total aus $fileName ausgewählt (+$extra $_temp0 aus Belichtungsreihen)';
   }
 
   @override
   String noticeSelectedByNames(int matched, int total) {
-    return 'Selected $matched of $total name(s)';
+    return '$matched von $total Namen ausgewählt';
   }
 
   @override
   String noticeSelectedByNamesWithBrackets(int matched, int total, int extra) {
-    return 'Selected $matched of $total name(s) (+$extra bracket frames)';
+    String _temp0 = intl.Intl.pluralLogic(
+      extra,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return '$matched von $total Namen ausgewählt (+$extra $_temp0 aus Belichtungsreihen)';
   }
 
   @override
-  String get noticeSelectPhotosFirst => 'Select photos first';
+  String get noticeSelectPhotosFirst => 'Wähle zuerst Fotos aus';
 
   @override
-  String get noticeNoBracketMembersToAdd => 'No bracket members to add';
+  String get noticeNoBracketMembersToAdd =>
+      'Keine weiteren Fotos aus Belichtungsreihen';
 
   @override
   String noticeExpandedBrackets(int before, int after) {
-    return 'Expanded $before → $after photos';
+    return 'Auswahl erweitert: $before → $after Fotos';
   }
 
   @override
-  String get noticeNoBracketSiblings => 'No bracket siblings to update';
+  String get noticeNoBracketSiblings =>
+      'Keine anderen Fotos in der Belichtungsreihe';
 
   @override
   String noticeAppliedMarksToBracket(int count) {
-    return 'Applied marks to $count bracket frame(s)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return 'Markierungen auf $count $_temp0 der Belichtungsreihe angewendet';
   }
 
   @override
-  String get noticeSelectTwoToStack => 'Select 2+ photos to stack';
+  String get noticeSelectTwoToStack =>
+      'Wähle mindestens 2 Fotos zum Stapeln aus';
 
   @override
   String noticeStackedPhotos(int count) {
-    return 'Stacked $count photos';
+    return '$count Fotos gestapelt';
   }
 
   @override
-  String get noticeSelectPhotosToUnstack => 'Select photos to unstack';
+  String get noticeSelectPhotosToUnstack =>
+      'Wähle Fotos aus, um sie aus dem Stapel zu lösen';
 
   @override
   String noticeUnstackedPhotos(int count) {
-    return 'Unstacked $count photos';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return '$count $_temp0 aus dem Stapel gelöst';
   }
 
   @override
-  String get findOnlyRawsTitle => 'Only RAWs (skip JPEG twins)';
+  String get findOnlyRawsTitle => 'Nur RAWs (JPEG-Zwillinge überspringen)';
 
   @override
   String get findOnlyRawsSubtitle =>
-      'When a name has both a RAW and a JPEG, select just the RAW. A JPEG with no RAW twin is still selected.';
+      'Gibt es zu einem Namen RAW und JPEG, wird nur das RAW ausgewählt. Ein JPEG ohne RAW wird trotzdem ausgewählt.';
 
   @override
-  String get findByListTitle => 'Find photos by filename';
+  String get findByListTitle => 'Fotos nach Dateinamen suchen';
 
   @override
   String get findByListDescription =>
-      'Paste a list of filenames (from Capture One, Lightroom or ContactSheet). Any separator works, and the extension is optional — a JPEG list still selects your RAWs.';
+      'Füge eine Liste mit Dateinamen ein (aus Capture One, Lightroom oder ContactSheet). Jedes Trennzeichen geht, und die Endung ist freiwillig: Auch eine JPEG-Liste wählt deine RAWs aus.';
 
   @override
   String get findByListHint => '_AIV9551 _AIV9555 _AIV9562 …';
 
   @override
-  String get importListTitle => 'Import selection list';
+  String get importListTitle => 'Auswahlliste importieren';
 
   @override
   String importListSummary(int count, String fileName) {
-    return '$count name(s) from $fileName.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Namen',
+      one: 'Name',
+    );
+    return '$count $_temp0 aus $fileName.';
   }
 
   @override
   String get noticeSelectPhotosToSave =>
-      'Select photos first to save a selection';
+      'Wähle zuerst Fotos aus, um eine Auswahl zu speichern';
 
   @override
-  String get saveSelectionTitle => 'Save selection';
+  String get saveSelectionTitle => 'Auswahl speichern';
 
   @override
-  String get saveSelectionHint => 'Selection name';
+  String get saveSelectionHint => 'Name der Auswahl';
 
   @override
   String noticeSavedSelection(String name, int count) {
-    return 'Saved \"$name\" ($count photo(s))';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return '„$name“ gespeichert ($count $_temp0)';
   }
 
   @override
   String noticeLoadedSelection(String name, int count) {
-    return 'Loaded \"$name\" ($count)';
+    return '„$name“ geladen ($count)';
   }
 
   @override
   String noticeDeletedSelection(String name) {
-    return 'Deleted \"$name\"';
+    return '„$name“ gelöscht';
   }
 
   @override
-  String get noticeNoRejectedPhotos => 'No rejected photos in this folder';
+  String get noticeNoRejectedPhotos =>
+      'Keine abgelehnten Fotos in diesem Ordner';
 
   @override
   String noticeMovedToTrash(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Moved $count photos to the Trash',
-      one: 'Moved 1 photo to the Trash',
+      other: '$count Fotos in den Papierkorb gelegt',
+      one: '1 Foto in den Papierkorb gelegt',
     );
     return '$_temp0';
   }
@@ -1690,8 +1851,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Moved $count photos to $folder',
-      one: 'Moved 1 photo to $folder',
+      other: '$count Fotos nach $folder verschoben',
+      one: '1 Foto nach $folder verschoben',
     );
     return '$_temp0';
   }
@@ -1701,19 +1862,25 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Deleted $count photos permanently',
-      one: 'Deleted 1 photo permanently',
+      other: '$count Fotos endgültig gelöscht',
+      one: '1 Foto endgültig gelöscht',
     );
     return '$_temp0';
   }
 
   @override
   String get noticeRenameCannotCheckSidecars =>
-      'Cannot check all sidecars. Check folder access before renaming.';
+      'Nicht alle Sidecars lassen sich prüfen. Prüfe vor dem Umbenennen den Zugriff auf den Ordner.';
 
   @override
   String noticeRenamedPhotos(int count) {
-    return 'Renamed $count photo(s)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return '$count $_temp0 umbenannt';
   }
 
   @override
@@ -1721,46 +1888,46 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Opening $count photos in $editor',
-      one: 'Opening 1 photo in $editor',
+      other: '$count Fotos werden in $editor geöffnet',
+      one: '1 Foto wird in $editor geöffnet',
     );
     return '$_temp0';
   }
 
   @override
   String noticeCouldNotOpenEditor(String editor, String error) {
-    return 'Couldn’t open $editor: $error';
+    return '$editor ließ sich nicht öffnen: $error';
   }
 
   @override
   String get noticeNoEditorsConfigured =>
-      'No editors configured yet — add one in Settings';
+      'Noch kein Editor eingerichtet. Füge einen in den Einstellungen hinzu';
 
   @override
   String noticePerformanceChanged(String preset) {
-    return 'Performance set to $preset — restart Cullimingo to apply';
+    return 'Leistung auf „$preset“ gestellt. Starte Cullimingo neu, damit es gilt';
   }
 
   @override
   String get noticeOpenFolderWithPhotosFirst =>
-      'Open a folder with photos first';
+      'Öffne zuerst einen Ordner mit Fotos';
 
   @override
-  String get noticeClearedSimilar => 'Cleared similar grouping';
+  String get noticeClearedSimilar => 'Ähnlichkeitsgruppen aufgehoben';
 
   @override
-  String get noticeNothingToUndo => 'Nothing to undo';
+  String get noticeNothingToUndo => 'Nichts rückgängig zu machen';
 
   @override
-  String get noticeNothingToRedo => 'Nothing to redo';
+  String get noticeNothingToRedo => 'Nichts wiederherzustellen';
 
   @override
   String noticeUndidRating(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Undid rating ($count photos)',
-      one: 'Undid rating',
+      other: 'Bewertung rückgängig gemacht ($count Fotos)',
+      one: 'Bewertung rückgängig gemacht',
     );
     return '$_temp0';
   }
@@ -1770,8 +1937,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Redid rating ($count photos)',
-      one: 'Redid rating',
+      other: 'Bewertung wiederhergestellt ($count Fotos)',
+      one: 'Bewertung wiederhergestellt',
     );
     return '$_temp0';
   }
@@ -1781,8 +1948,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Undid flag ($count photos)',
-      one: 'Undid flag',
+      other: 'Flagge rückgängig gemacht ($count Fotos)',
+      one: 'Flagge rückgängig gemacht',
     );
     return '$_temp0';
   }
@@ -1792,8 +1959,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Redid flag ($count photos)',
-      one: 'Redid flag',
+      other: 'Flagge wiederhergestellt ($count Fotos)',
+      one: 'Flagge wiederhergestellt',
     );
     return '$_temp0';
   }
@@ -1803,8 +1970,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Undid colour label ($count photos)',
-      one: 'Undid colour label',
+      other: 'Farbmarkierung rückgängig gemacht ($count Fotos)',
+      one: 'Farbmarkierung rückgängig gemacht',
     );
     return '$_temp0';
   }
@@ -1814,8 +1981,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Redid colour label ($count photos)',
-      one: 'Redid colour label',
+      other: 'Farbmarkierung wiederhergestellt ($count Fotos)',
+      one: 'Farbmarkierung wiederhergestellt',
     );
     return '$_temp0';
   }
@@ -1825,8 +1992,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Undid rotation ($count photos)',
-      one: 'Undid rotation',
+      other: 'Drehung rückgängig gemacht ($count Fotos)',
+      one: 'Drehung rückgängig gemacht',
     );
     return '$_temp0';
   }
@@ -1836,8 +2003,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Redid rotation ($count photos)',
-      one: 'Redid rotation',
+      other: 'Drehung wiederhergestellt ($count Fotos)',
+      one: 'Drehung wiederhergestellt',
     );
     return '$_temp0';
   }
@@ -1847,8 +2014,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Undid stack ($count photos)',
-      one: 'Undid stack',
+      other: 'Stapeln rückgängig gemacht ($count Fotos)',
+      one: 'Stapeln rückgängig gemacht',
     );
     return '$_temp0';
   }
@@ -1858,8 +2025,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Redid stack ($count photos)',
-      one: 'Redid stack',
+      other: 'Stapeln wiederhergestellt ($count Fotos)',
+      one: 'Stapeln wiederhergestellt',
     );
     return '$_temp0';
   }
@@ -1869,8 +2036,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Undid unstack ($count photos)',
-      one: 'Undid unstack',
+      other: 'Lösen aus dem Stapel rückgängig gemacht ($count Fotos)',
+      one: 'Lösen aus dem Stapel rückgängig gemacht',
     );
     return '$_temp0';
   }
@@ -1880,151 +2047,198 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Redid unstack ($count photos)',
-      one: 'Redid unstack',
+      other: 'Lösen aus dem Stapel wiederhergestellt ($count Fotos)',
+      one: 'Lösen aus dem Stapel wiederhergestellt',
     );
     return '$_temp0';
   }
 
   @override
-  String get noticeShowingAllFiles => 'Showing all files';
+  String get noticeShowingAllFiles => 'Alle Dateien sichtbar';
 
   @override
-  String get noticeShowingRawOnly => 'Showing RAW only';
+  String get noticeShowingRawOnly => 'Nur RAW sichtbar';
 
   @override
-  String get noticeShowingJpegOnly => 'Showing JPEG only';
+  String get noticeShowingJpegOnly => 'Nur JPEG sichtbar';
 
   @override
-  String get noticeNoExposureBrackets => 'No exposure brackets in this folder';
+  String get noticeNoExposureBrackets =>
+      'Keine Belichtungsreihen in diesem Ordner';
 
   @override
-  String get noticeBracketsStacked => 'Brackets stacked: one photo per bracket';
+  String get noticeBracketsStacked =>
+      'Belichtungsreihen gestapelt: ein Foto je Reihe';
 
   @override
-  String get noticeShowingEveryBracketFrame => 'Showing every bracket frame';
+  String get noticeShowingEveryBracketFrame =>
+      'Alle Fotos der Belichtungsreihen sichtbar';
 
   @override
-  String get noticeSelectTwoToCompare => 'Select 2+ photos to compare';
+  String get noticeSelectTwoToCompare =>
+      'Wähle mindestens 2 Fotos zum Vergleichen aus';
 
   @override
-  String get noticePhotoNotInGroup => 'This photo isn’t part of a group';
+  String get noticePhotoNotInGroup => 'Dieses Foto gehört zu keiner Gruppe';
 
   @override
   String noticeExportedPhotos(int count) {
-    return 'Exported $count photo(s)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return '$count $_temp0 exportiert';
   }
 
   @override
   String noticeExportedPhotosWithFailed(int count, int failed) {
-    return 'Exported $count photo(s) · $failed failed';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return '$count $_temp0 exportiert · $failed fehlgeschlagen';
   }
 
   @override
-  String get noticeExportCancelled => 'Export cancelled';
+  String get noticeExportCancelled => 'Export abgebrochen';
 
   @override
-  String get noticeNothingRenderedToUpload => 'Nothing was rendered to upload';
+  String get noticeNothingRenderedToUpload =>
+      'Es wurde nichts zum Hochladen gerendert';
 
   @override
   String noticeDeliveryFailed(String error) {
-    return 'Delivery failed: $error';
+    return 'Lieferung fehlgeschlagen: $error';
   }
 
   @override
   String noticeDeliveredPhotos(int count, String server) {
-    return 'Delivered $count photo(s) to $server';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return '$count $_temp0 an $server geliefert';
   }
 
   @override
   String noticeFailedToRender(int count) {
-    return '$count failed to render';
+    return '$count nicht gerendert';
   }
 
   @override
   String noticeFailedToUpload(int count, String error) {
-    return '$count failed to upload ($error)';
+    return '$count nicht hochgeladen ($error)';
   }
 
   @override
-  String get noticeRetryFailed => 'Retry failed';
+  String get noticeRetryFailed => 'Fehlgeschlagene wiederholen';
 
   @override
   String get noticeTransferAlreadyStarting =>
-      'A copy or move is already starting';
+      'Es startet schon ein Kopier- oder Verschiebevorgang';
 
   @override
   String noticeMoveNotStarted(String problems) {
-    return 'Move not started: $problems';
+    return 'Verschieben nicht gestartet: $problems';
   }
 
   @override
   String noticeCopyNotStarted(String problems) {
-    return 'Copy not started: $problems';
+    return 'Kopieren nicht gestartet: $problems';
   }
 
   @override
   String noticeMovedPhotos(int count) {
-    return 'Moved $count photo(s)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return '$count $_temp0 verschoben';
   }
 
   @override
   String noticeCopiedPhotos(int count) {
-    return 'Copied $count photo(s)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return '$count $_temp0 kopiert';
   }
 
   @override
   String noticeTransferSkippedNameInUse(int count) {
-    return '$count skipped (name in use)';
+    return '$count übersprungen (Name schon vergeben)';
   }
 
   @override
   String noticeTransferStillBeingWritten(int count) {
-    return '$count still being written (retry)';
+    return '$count noch in Arbeit (später wiederholen)';
   }
 
   @override
-  String get noticeTransferCancelled => 'Transfer cancelled';
+  String get noticeTransferCancelled => 'Übertragung abgebrochen';
 
   @override
   String noticeCsSentPhotos(int count) {
-    return 'Sent $count photo(s) to ContactSheet';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return '$count $_temp0 an ContactSheet gesendet';
   }
 
   @override
   String noticeCsSentPhotosNamed(int count, String gallery) {
-    return 'Sent $count photo(s) to ContactSheet · “$gallery”';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return '$count $_temp0 an ContactSheet gesendet · „$gallery“';
   }
 
   @override
-  String get noticeCsCopyLink => 'Copy link';
+  String get noticeCsCopyLink => 'Link kopieren';
 
   @override
-  String get noticeCsGalleryLinkCopied => 'Gallery link copied';
+  String get noticeCsGalleryLinkCopied => 'Galerie-Link kopiert';
 
   @override
   String noticeCsSendFailed(String error) {
-    return 'Send failed: $error';
+    return 'Senden fehlgeschlagen: $error';
   }
 
   @override
-  String get noticeCsBusy => 'A ContactSheet upload or pull is already running';
+  String get noticeCsBusy => 'Es läuft schon eine Übertragung mit ContactSheet';
 
   @override
-  String get noticeCsSendCancelled => 'Send cancelled';
+  String get noticeCsSendCancelled => 'Übertragung abgebrochen';
 
   @override
   String noticeCsPullNoMatchingMarks(String filter, String gallery) {
     String _temp0 = intl.Intl.selectLogic(
       filter,
       {
-        'liked': 'No matching liked client marks in “$gallery”',
-        'rated': 'No matching rated client marks in “$gallery”',
-        'red': 'No matching red client marks in “$gallery”',
-        'yellow': 'No matching yellow client marks in “$gallery”',
-        'green': 'No matching green client marks in “$gallery”',
-        'blue': 'No matching blue client marks in “$gallery”',
-        'other': 'No matching client marks in “$gallery”',
+        'liked': 'Keine passenden Kunden-Likes in „$gallery“',
+        'rated': 'Keine passenden Kundenbewertungen in „$gallery“',
+        'red': 'Keine passenden roten Kundenmarkierungen in „$gallery“',
+        'yellow': 'Keine passenden gelben Kundenmarkierungen in „$gallery“',
+        'green': 'Keine passenden grünen Kundenmarkierungen in „$gallery“',
+        'blue': 'Keine passenden blauen Kundenmarkierungen in „$gallery“',
+        'other': 'Keine passenden Kundenmarkierungen in „$gallery“',
       },
     );
     return '$_temp0';
@@ -2032,19 +2246,61 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String noticeCsPulledPhotosPart(String filter, int count) {
-    String _temp0 = intl.Intl.selectLogic(
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'gelikte Fotos',
+      one: 'geliktes Foto',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'bewertete Fotos',
+      one: 'bewertetes Foto',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'rote Fotos',
+      one: 'rotes Foto',
+    );
+    String _temp3 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'gelbe Fotos',
+      one: 'gelbes Foto',
+    );
+    String _temp4 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'grüne Fotos',
+      one: 'grünes Foto',
+    );
+    String _temp5 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'blaue Fotos',
+      one: 'blaues Foto',
+    );
+    String _temp6 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    String _temp7 = intl.Intl.selectLogic(
       filter,
       {
-        'liked': '$count liked photo(s)',
-        'rated': '$count rated photo(s)',
-        'red': '$count red photo(s)',
-        'yellow': '$count yellow photo(s)',
-        'green': '$count green photo(s)',
-        'blue': '$count blue photo(s)',
-        'other': '$count photo(s)',
+        'liked': '$count $_temp0',
+        'rated': '$count $_temp1',
+        'red': '$count $_temp2',
+        'yellow': '$count $_temp3',
+        'green': '$count $_temp4',
+        'blue': '$count $_temp5',
+        'other': '$count $_temp6',
       },
     );
-    return '$_temp0';
+    return '$_temp7';
   }
 
   @override
@@ -2053,74 +2309,128 @@ class AppLocalizationsDe extends AppLocalizations {
     int count,
     int extra,
   ) {
-    String _temp0 = intl.Intl.selectLogic(
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'gelikte Fotos',
+      one: 'geliktes Foto',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'bewertete Fotos',
+      one: 'bewertetes Foto',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'rote Fotos',
+      one: 'rotes Foto',
+    );
+    String _temp3 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'gelbe Fotos',
+      one: 'gelbes Foto',
+    );
+    String _temp4 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'grüne Fotos',
+      one: 'grünes Foto',
+    );
+    String _temp5 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'blaue Fotos',
+      one: 'blaues Foto',
+    );
+    String _temp6 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    String _temp7 = intl.Intl.selectLogic(
       filter,
       {
-        'liked': '$count liked photo(s) (+$extra bracket frames selected)',
-        'rated': '$count rated photo(s) (+$extra bracket frames selected)',
-        'red': '$count red photo(s) (+$extra bracket frames selected)',
-        'yellow': '$count yellow photo(s) (+$extra bracket frames selected)',
-        'green': '$count green photo(s) (+$extra bracket frames selected)',
-        'blue': '$count blue photo(s) (+$extra bracket frames selected)',
-        'other': '$count photo(s) (+$extra bracket frames selected)',
+        'liked': '$count $_temp0 (+$extra aus Belichtungsreihen ausgewählt)',
+        'rated': '$count $_temp1 (+$extra aus Belichtungsreihen ausgewählt)',
+        'red': '$count $_temp2 (+$extra aus Belichtungsreihen ausgewählt)',
+        'yellow': '$count $_temp3 (+$extra aus Belichtungsreihen ausgewählt)',
+        'green': '$count $_temp4 (+$extra aus Belichtungsreihen ausgewählt)',
+        'blue': '$count $_temp5 (+$extra aus Belichtungsreihen ausgewählt)',
+        'other': '$count $_temp6 (+$extra aus Belichtungsreihen ausgewählt)',
       },
     );
-    return '$_temp0';
+    return '$_temp7';
   }
 
   @override
   String noticeCsPulledCollectionsPart(int count) {
-    return '$count collection(s)';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sammlungen',
+      one: 'Sammlung',
+    );
+    return '$count $_temp0';
   }
 
   @override
   String noticeCsPulledSummary(String details, String gallery) {
-    return 'Pulled $details from “$gallery”';
+    return '$details aus „$gallery“ geholt';
   }
 
   @override
   String noticeCsPullFailed(String error) {
-    return 'Pull failed: $error';
+    return 'Holen fehlgeschlagen: $error';
   }
 
   @override
   String noticeFindSimilarNone(String sensitivity) {
-    return 'No similar photos found ($sensitivity sensitivity)';
+    return 'Keine ähnlichen Fotos gefunden (Empfindlichkeit: $sensitivity)';
   }
 
   @override
   String noticeFindSimilarFound(int groups, int photos, String sensitivity) {
-    return 'Found $groups similar group(s), $photos photos · $sensitivity (Similar filter)';
+    String _temp0 = intl.Intl.pluralLogic(
+      groups,
+      locale: localeName,
+      other: 'ähnliche Gruppen',
+      one: 'ähnliche Gruppe',
+    );
+    return '$groups $_temp0 mit $photos Fotos gefunden · $sensitivity (Filter „Ähnliche“)';
   }
 
   @override
   String noticeFindSimilarFailed(String error) {
-    return 'Find similar failed: $error';
+    return 'Suche nach ähnlichen Fotos fehlgeschlagen: $error';
   }
 
   @override
-  String get commonClear => 'Clear';
+  String get commonClear => 'Leeren';
 
   @override
-  String get commonEdit => 'Edit';
+  String get commonEdit => 'Bearbeiten';
 
   @override
-  String get commonBrowseEllipsis => 'Browse…';
+  String get commonBrowseEllipsis => 'Durchsuchen…';
 
   @override
-  String get filterSimilar => 'Similar';
+  String get filterSimilar => 'Ähnliche';
 
   @override
-  String get filterBursts => 'Bursts';
+  String get filterBursts => 'Serien';
 
   @override
   String filterAllCount(int count) {
-    return 'All ($count)';
+    return 'Alle ($count)';
   }
 
   @override
   String filterSelectedCount(int count) {
-    return 'Selected ($count)';
+    return 'Ausgewählt ($count)';
   }
 
   @override
@@ -2130,34 +2440,34 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String filterRejectedCount(int count) {
-    return 'Rejected ($count)';
+    return 'Abgelehnt ($count)';
   }
 
   @override
   String filterUnflaggedCount(int count) {
-    return 'Unflagged ($count)';
+    return 'Ohne Flagge ($count)';
   }
 
   @override
   String filterUnratedCount(int count) {
-    return 'Unrated ($count)';
+    return 'Unbewertet ($count)';
   }
 
   @override
-  String get filterMetadataMenu => 'Metadata';
+  String get filterMetadataMenu => 'Metadaten';
 
   @override
   String filterKeywordedCount(int count) {
-    return 'Keyworded ($count)';
+    return 'Mit Stichwörtern ($count)';
   }
 
   @override
   String filterNeedsCaptionCount(int count) {
-    return 'Needs caption ($count)';
+    return 'Ohne Bildunterschrift ($count)';
   }
 
   @override
-  String get filterGroupingMenu => 'Grouping';
+  String get filterGroupingMenu => 'Gruppen';
 
   @override
   String filterGroupWithCount(String label, int count) {
@@ -2166,465 +2476,468 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String filterStackBracketsCount(int count) {
-    return 'Stack brackets ($count)';
+    return 'Belichtungsreihen stapeln ($count)';
   }
 
   @override
   String filterHideJpegCount(int count) {
-    return 'Hide JPEG ($count)';
+    return 'JPEG ausblenden ($count)';
   }
 
   @override
-  String get filterAllFileTypes => 'All file types';
+  String get filterAllFileTypes => 'Alle Dateitypen';
 
   @override
   String filterRawOnlyCount(int count) {
-    return 'RAW only ($count)';
+    return 'Nur RAW ($count)';
   }
 
   @override
   String filterJpegOnlyCount(int count) {
-    return 'JPEG only ($count)';
+    return 'Nur JPEG ($count)';
   }
 
   @override
-  String get filterSearchHint => 'Search filename…';
+  String get filterSearchHint => 'Dateiname suchen…';
 
   @override
   String filterRatingAtLeastTooltip(int star) {
-    return 'Rating ≥ $star';
+    return 'Bewertung ≥ $star';
   }
 
   @override
   String filterColorActiveTooltip(String color) {
-    return '$color label — showing only these';
+    return 'Farbe $color: nur diese sichtbar';
   }
 
   @override
   String filterColorInactiveTooltip(String color) {
-    return 'Filter: $color label';
+    return 'Nach Farbe filtern: $color';
   }
 
   @override
-  String get filterPresetsTooltip => 'Filter presets';
+  String get filterPresetsTooltip => 'Filtervorgaben';
 
   @override
-  String get filterSaveCurrent => 'Save current filter…';
+  String get filterSaveCurrent => 'Aktuellen Filter speichern…';
 
   @override
-  String get filterSavePresetTitle => 'Save filter preset';
+  String get filterSavePresetTitle => 'Filtervorgabe speichern';
 
   @override
-  String get filterPresetNameHint => 'Preset name';
+  String get filterPresetNameHint => 'Name der Vorgabe';
 
   @override
   String get inspectorTitle => 'Info';
 
   @override
-  String get inspectorHideTooltip => 'Hide inspector (I)';
+  String get inspectorHideTooltip => 'Info-Bereich ausblenden (I)';
 
   @override
-  String get inspectorSectionMarks => 'Marks';
+  String get inspectorSectionMarks => 'Markierungen';
 
   @override
-  String get inspectorNoMarks => 'No marks';
+  String get inspectorNoMarks => 'Keine Markierungen';
 
   @override
   String get inspectorSectionIptc => 'IPTC';
 
   @override
-  String get inspectorNoCaptionOrCredit => 'No caption or credit';
+  String get inspectorNoCaptionOrCredit =>
+      'Keine Bildunterschrift, kein Bildnachweis';
 
   @override
-  String get inspectorAddFieldTooltip => 'Add a metadata field';
+  String get inspectorAddFieldTooltip => 'Metadatenfeld hinzufügen';
 
   @override
-  String get inspectorAddFieldButton => '+ Add field';
+  String get inspectorAddFieldButton => '+ Feld hinzufügen';
 
   @override
-  String get inspectorTableLocationsShown => 'Locations shown';
+  String get inspectorTableLocationsShown => 'Gezeigte Orte';
 
   @override
-  String get inspectorTableArtwork => 'Artwork or object';
+  String get inspectorTableArtwork => 'Kunstwerk oder Objekt';
 
   @override
-  String get inspectorTableImageCreators => 'Image creators';
+  String get inspectorTableImageCreators => 'Bildurheber';
 
   @override
-  String get inspectorTableCopyrightOwners => 'Copyright owners';
+  String get inspectorTableCopyrightOwners => 'Copyright-Inhaber';
 
   @override
-  String get inspectorTableLicensors => 'Licensors';
+  String get inspectorTableLicensors => 'Lizenzgeber';
 
   @override
-  String get inspectorTableRegistryEntries => 'Registry entries';
+  String get inspectorTableRegistryEntries => 'Registereinträge';
 
   @override
-  String get inspectorSectionCamera => 'Camera';
+  String get inspectorSectionCamera => 'Kamera';
 
   @override
-  String get inspectorFieldCamera => 'Camera';
+  String get inspectorFieldCamera => 'Kamera';
 
   @override
-  String get inspectorFieldLens => 'Lens';
+  String get inspectorFieldLens => 'Objektiv';
 
   @override
-  String get inspectorFieldExposure => 'Exposure';
+  String get inspectorFieldExposure => 'Belichtung';
 
   @override
-  String get inspectorFieldAperture => 'Aperture';
+  String get inspectorFieldAperture => 'Blende';
 
   @override
   String get inspectorFieldIso => 'ISO';
 
   @override
-  String get inspectorFieldFocalLength => 'Focal length';
+  String get inspectorFieldFocalLength => 'Brennweite';
 
   @override
-  String get inspectorFieldExpComp => 'Exp. comp.';
+  String get inspectorFieldExpComp => 'Korrektur';
 
   @override
-  String get inspectorSectionImage => 'Image';
+  String get inspectorSectionImage => 'Bild';
 
   @override
-  String get inspectorFieldDimensions => 'Dimensions';
+  String get inspectorFieldDimensions => 'Maße';
 
   @override
-  String get inspectorFieldResolution => 'Resolution';
+  String get inspectorFieldResolution => 'Auflösung';
 
   @override
-  String get inspectorFieldOrientation => 'Orientation';
+  String get inspectorFieldOrientation => 'Ausrichtung';
 
   @override
-  String get inspectorFieldCrop => 'Crop';
+  String get inspectorFieldCrop => 'Zuschnitt';
 
   @override
   String inspectorCroppedLr(String details) {
-    return 'Cropped (LR) · $details';
+    return 'Zugeschnitten (LR) · $details';
   }
 
   @override
-  String get inspectorFieldCaptured => 'Captured';
+  String get inspectorFieldCaptured => 'Aufnahme';
 
   @override
-  String get inspectorNoPhotoSelected => 'No photo selected';
+  String get inspectorNoPhotoSelected => 'Kein Foto ausgewählt';
 
   @override
   String get orientationNormal => 'Normal';
 
   @override
-  String get orientationMirrored => 'Mirrored';
+  String get orientationMirrored => 'Gespiegelt';
 
   @override
-  String get orientationRotated180 => 'Rotated 180°';
+  String get orientationRotated180 => 'Um 180° gedreht';
 
   @override
-  String get orientationMirrored180 => 'Mirrored, 180°';
+  String get orientationMirrored180 => 'Gespiegelt, 180°';
 
   @override
-  String get orientationMirrored90Ccw => 'Mirrored, 90° CCW';
+  String get orientationMirrored90Ccw => 'Gespiegelt, 90° nach links';
 
   @override
-  String get orientationRotated90Cw => 'Rotated 90° CW';
+  String get orientationRotated90Cw => '90° nach rechts gedreht';
 
   @override
-  String get orientationMirrored90Cw => 'Mirrored, 90° CW';
+  String get orientationMirrored90Cw => 'Gespiegelt, 90° nach rechts';
 
   @override
-  String get orientationRotated90Ccw => 'Rotated 90° CCW';
+  String get orientationRotated90Ccw => '90° nach links gedreht';
 
   @override
-  String get iptcGroupDescription => 'Description';
+  String get iptcGroupDescription => 'Beschreibung';
 
   @override
-  String get iptcGroupLocation => 'Location';
+  String get iptcGroupLocation => 'Ort';
 
   @override
-  String get iptcGroupCredit => 'Credit & rights';
+  String get iptcGroupCredit => 'Bildnachweis & Rechte';
 
   @override
   String get iptcGroupStatus => 'Status';
 
   @override
-  String get iptcGroupReleases => 'Models & releases';
+  String get iptcGroupReleases => 'Models & Releases';
 
   @override
-  String get iptcGroupAi => 'AI & provenance';
+  String get iptcGroupAi => 'KI & Herkunft';
 
   @override
-  String get iptcFieldCaption => 'Caption';
+  String get iptcFieldCaption => 'Bildunterschrift';
 
   @override
-  String get iptcFieldHeadline => 'Headline';
+  String get iptcFieldHeadline => 'Überschrift';
 
   @override
-  String get iptcFieldDateCreated => 'Date created';
+  String get iptcFieldDateCreated => 'Erstellungsdatum';
 
   @override
-  String get iptcFieldTitle => 'Title / Slug';
+  String get iptcFieldTitle => 'Titel / Slug';
 
   @override
-  String get iptcFieldAltText => 'Alt text';
+  String get iptcFieldAltText => 'Alternativtext';
 
   @override
-  String get iptcFieldSubjectCodes => 'Media topics';
+  String get iptcFieldSubjectCodes => 'Medienthemen';
 
   @override
-  String get iptcFieldDescriptionWriters => 'Description writers';
+  String get iptcFieldDescriptionWriters => 'Verfasser der Beschreibung';
 
   @override
-  String get iptcFieldPersonsShown => 'Persons shown';
+  String get iptcFieldPersonsShown => 'Gezeigte Personen';
 
   @override
-  String get iptcFieldFeaturedOrgName => 'Featured org';
+  String get iptcFieldFeaturedOrgName => 'Gezeigte Organisation';
 
   @override
-  String get iptcFieldFeaturedOrgCode => 'Featured org code';
+  String get iptcFieldFeaturedOrgCode => 'Code der Organisation';
 
   @override
-  String get iptcFieldIntellectualGenre => 'Intellectual genre';
+  String get iptcFieldIntellectualGenre => 'Genre';
 
   @override
-  String get iptcFieldIptcScene => 'IPTC scene';
+  String get iptcFieldIptcScene => 'IPTC-Szene';
 
   @override
-  String get iptcFieldEvent => 'Event';
+  String get iptcFieldEvent => 'Ereignis';
 
   @override
-  String get iptcFieldLocation => 'Sublocation';
+  String get iptcFieldLocation => 'Ortsdetail';
 
   @override
-  String get iptcFieldCity => 'City';
+  String get iptcFieldCity => 'Stadt';
 
   @override
-  String get iptcFieldState => 'State / Province';
+  String get iptcFieldState => 'Bundesland / Kanton';
 
   @override
-  String get iptcFieldCountry => 'Country';
+  String get iptcFieldCountry => 'Land';
 
   @override
-  String get iptcFieldCountryCode => 'ISO code';
+  String get iptcFieldCountryCode => 'ISO-Code';
 
   @override
-  String get iptcFieldWorldRegion => 'World region';
+  String get iptcFieldWorldRegion => 'Weltregion';
 
   @override
-  String get iptcFieldLocationId => 'Location ID';
+  String get iptcFieldLocationId => 'Orts-ID';
 
   @override
-  String get iptcFieldCreator => 'Creator';
+  String get iptcFieldCreator => 'Ersteller';
 
   @override
-  String get iptcFieldAuthorTitle => 'Job title';
+  String get iptcFieldAuthorTitle => 'Berufsbezeichnung';
 
   @override
-  String get iptcFieldCreatorEmail => 'Creator email';
+  String get iptcFieldCreatorEmail => 'E-Mail des Erstellers';
 
   @override
-  String get iptcFieldCreatorWebsite => 'Creator website';
+  String get iptcFieldCreatorWebsite => 'Website des Erstellers';
 
   @override
-  String get iptcFieldCreatorAddress => 'Creator address';
+  String get iptcFieldCreatorAddress => 'Adresse des Erstellers';
 
   @override
-  String get iptcFieldCreatorCity => 'Creator city';
+  String get iptcFieldCreatorCity => 'Stadt des Erstellers';
 
   @override
-  String get iptcFieldCreatorRegion => 'Creator state/region';
+  String get iptcFieldCreatorRegion => 'Region des Erstellers';
 
   @override
-  String get iptcFieldCreatorPostalCode => 'Creator postcode';
+  String get iptcFieldCreatorPostalCode => 'PLZ des Erstellers';
 
   @override
-  String get iptcFieldCreatorCountry => 'Creator country';
+  String get iptcFieldCreatorCountry => 'Land des Erstellers';
 
   @override
-  String get iptcFieldCreatorPhone => 'Creator phone';
+  String get iptcFieldCreatorPhone => 'Telefon des Erstellers';
 
   @override
-  String get iptcFieldCredit => 'Credit';
+  String get iptcFieldCredit => 'Bildnachweis';
 
   @override
-  String get iptcFieldSource => 'Source';
+  String get iptcFieldSource => 'Quelle';
 
   @override
   String get iptcFieldCopyright => 'Copyright';
 
   @override
-  String get iptcFieldCopyrightStatus => 'Copyright status';
+  String get iptcFieldCopyrightStatus => 'Copyright-Status';
 
   @override
-  String get iptcFieldUsageTerms => 'Usage terms';
+  String get iptcFieldUsageTerms => 'Nutzungsbedingungen';
 
   @override
-  String get iptcFieldWebStatement => 'Rights URL';
+  String get iptcFieldWebStatement => 'Rechte-URL';
 
   @override
-  String get iptcFieldInstructions => 'Instructions';
+  String get iptcFieldInstructions => 'Anweisungen';
 
   @override
-  String get iptcFieldJobId => 'Job ID / Transmission';
+  String get iptcFieldJobId => 'Auftrags-ID / Übertragung';
 
   @override
-  String get iptcFieldImageSupplierName => 'Image supplier';
+  String get iptcFieldImageSupplierName => 'Bildlieferant';
 
   @override
-  String get iptcFieldImageSupplierId => 'Supplier ID';
+  String get iptcFieldImageSupplierId => 'Lieferanten-ID';
 
   @override
-  String get iptcFieldImageSupplierImageId => 'Supplier image ID';
+  String get iptcFieldImageSupplierImageId => 'Bild-ID des Lieferanten';
 
   @override
-  String get iptcFieldCategory => 'Category';
+  String get iptcFieldCategory => 'Kategorie';
 
   @override
-  String get iptcFieldSupplementalCategories => 'Supplemental categories';
+  String get iptcFieldSupplementalCategories => 'Zusatzkategorien';
 
   @override
-  String get iptcFieldUrgency => 'Urgency';
+  String get iptcFieldUrgency => 'Dringlichkeit';
 
   @override
-  String get iptcFieldEditStatus => 'Edit status';
+  String get iptcFieldEditStatus => 'Bearbeitungsstatus';
 
   @override
-  String get iptcFieldDigImageGuid => 'Image GUID';
+  String get iptcFieldDigImageGuid => 'Bild-GUID';
 
   @override
-  String get iptcFieldModelReleaseStatus => 'Model release';
+  String get iptcFieldModelReleaseStatus => 'Model-Release';
 
   @override
-  String get iptcFieldModelReleaseIds => 'Model release IDs';
+  String get iptcFieldModelReleaseIds => 'Model-Release-IDs';
 
   @override
-  String get iptcFieldPropertyReleaseStatus => 'Property release';
+  String get iptcFieldPropertyReleaseStatus => 'Property-Release';
 
   @override
-  String get iptcFieldPropertyReleaseIds => 'Property release IDs';
+  String get iptcFieldPropertyReleaseIds => 'Property-Release-IDs';
 
   @override
-  String get iptcFieldAdditionalModelInfo => 'Additional model info';
+  String get iptcFieldAdditionalModelInfo => 'Weitere Angaben zum Model';
 
   @override
-  String get iptcFieldModelAge => 'Model age';
+  String get iptcFieldModelAge => 'Alter des Models';
 
   @override
-  String get iptcFieldMinorModelAgeDisclosure => 'Minor model age disclosure';
+  String get iptcFieldMinorModelAgeDisclosure =>
+      'Altersangabe bei Minderjährigen';
 
   @override
-  String get iptcFieldDigitalSourceType => 'Source type';
+  String get iptcFieldDigitalSourceType => 'Art der Quelle';
 
   @override
-  String get iptcFieldAiSystemUsed => 'AI system';
+  String get iptcFieldAiSystemUsed => 'KI-System';
 
   @override
-  String get iptcFieldAiSystemVersion => 'AI system version';
+  String get iptcFieldAiSystemVersion => 'Version des KI-Systems';
 
   @override
-  String get iptcFieldAiPromptInfo => 'AI prompt';
+  String get iptcFieldAiPromptInfo => 'KI-Prompt';
 
   @override
-  String get iptcFieldAiPromptWriter => 'AI prompt writer';
+  String get iptcFieldAiPromptWriter => 'Verfasser des KI-Prompts';
 
   @override
   String freeSpaceOnMount(String size, String mountPoint) {
-    return '$size free on $mountPoint';
+    return '$size frei auf $mountPoint';
   }
 
   @override
-  String get ingestTitle => 'Import photos';
+  String get ingestTitle => 'Fotos importieren';
 
   @override
   String get ingestStillSavingMarks =>
-      'Still saving marks. Retry when syncing finishes.';
+      'Markierungen werden noch gespeichert. Versuche es danach noch einmal.';
 
   @override
-  String get ingestSectionSource => 'Source';
+  String get ingestSectionSource => 'Quelle';
 
   @override
-  String get ingestSectionDestination => 'Destination';
+  String get ingestSectionDestination => 'Ziel';
 
   @override
-  String get ingestSectionNaming => 'Naming';
+  String get ingestSectionNaming => 'Benennung';
 
   @override
-  String get ingestOnlyImportPicks => 'Only import picks';
+  String get ingestOnlyImportPicks => 'Nur Picks importieren';
 
   @override
   String ingestPicksFromFilteredGrid(int count) {
-    return '$count from the filtered grid';
+    return '$count aus dem gefilterten Raster';
   }
 
   @override
   String ingestPicksFromOpenFolder(int count) {
-    return '$count from the open folder';
+    return '$count aus dem offenen Ordner';
   }
 
   @override
-  String get ingestIncludeJpegs => 'Include JPEGs';
+  String get ingestIncludeJpegs => 'Mit JPEGs';
 
   @override
-  String get ingestIncludeJpegsTooltip => 'Uncheck to import RAW files only';
+  String get ingestIncludeJpegsTooltip =>
+      'Ausschalten, um nur RAW-Dateien zu importieren';
 
   @override
-  String get ingestIncludeVideos => 'Include videos';
+  String get ingestIncludeVideos => 'Mit Videos';
 
   @override
   String get ingestIncludeVideosTooltip =>
-      'Videos are copied alongside the photos';
+      'Videos werden zusammen mit den Fotos kopiert';
 
   @override
-  String get ingestDestHint => 'Choose where the photos are copied…';
+  String get ingestDestHint => 'Wohin sollen die Fotos kopiert werden?';
 
   @override
   String get ingestVerifyChecksum =>
-      'Verify each copy by checksum (recommended)';
+      'Jede Kopie per Prüfsumme prüfen (empfohlen)';
 
   @override
   String get ingestBackupCheckbox =>
-      'Also copy to a backup destination (always verified)';
+      'Auch an ein Backup-Ziel kopieren (wird immer geprüft)';
 
   @override
-  String get ingestBackupHint => 'Choose backup…';
+  String get ingestBackupHint => 'Backup wählen…';
 
   @override
   String ingestCardEntry(String name) {
-    return '$name  •  card';
+    return '$name  •  Karte';
   }
 
   @override
-  String get ingestSelectCardOrFolderHint => 'Select a card or folder';
+  String get ingestSelectCardOrFolderHint => 'Karte oder Ordner wählen';
 
   @override
   String ingestDaysHeader(int included, int total) {
-    return 'Days on this card — $included of $total included';
+    return 'Tage auf dieser Karte: $included von $total dabei';
   }
 
   @override
-  String get ingestNewestDay => 'Newest day';
+  String get ingestNewestDay => 'Neuester Tag';
 
   @override
-  String get ingestDaysAll => 'All';
+  String get ingestDaysAll => 'Alle';
 
   @override
-  String get ingestDaysNone => 'None';
+  String get ingestDaysNone => 'Keine';
 
   @override
   String ingestMonthDay(String month, int day) {
     String _temp0 = intl.Intl.selectLogic(
       month,
       {
-        '1': 'Jan $day',
-        '2': 'Feb $day',
-        '3': 'Mar $day',
-        '4': 'Apr $day',
-        '5': 'May $day',
-        '6': 'Jun $day',
-        '7': 'Jul $day',
-        '8': 'Aug $day',
-        '9': 'Sep $day',
-        '10': 'Oct $day',
-        '11': 'Nov $day',
-        'other': 'Dec $day',
+        '1': '$day. Jan.',
+        '2': '$day. Feb.',
+        '3': '$day. März',
+        '4': '$day. Apr.',
+        '5': '$day. Mai',
+        '6': '$day. Juni',
+        '7': '$day. Juli',
+        '8': '$day. Aug.',
+        '9': '$day. Sept.',
+        '10': '$day. Okt.',
+        '11': '$day. Nov.',
+        'other': '$day. Dez.',
       },
     );
     return '$_temp0';
@@ -2632,39 +2945,40 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String ingestDayToday(String date) {
-    return 'Today · $date';
+    return 'Heute · $date';
   }
 
   @override
   String ingestDayYesterday(String date) {
-    return 'Yesterday · $date';
+    return 'Gestern · $date';
   }
 
   @override
   String get ingestWholeDriveNotice =>
-      'That looks like a whole drive. Choose a folder on it with Browse… (or insert a camera card) to scan.';
+      'Das sieht nach einem ganzen Laufwerk aus. Wähle mit „Durchsuchen…“ einen Ordner darauf (oder lege eine Kamerakarte ein).';
 
   @override
-  String get ingestScanning => 'Scanning…';
+  String get ingestScanning => 'Wird durchsucht…';
 
   @override
   String ingestScanError(String error) {
-    return 'Couldn\'t scan this source: $error';
+    return 'Diese Quelle konnte nicht durchsucht werden: $error';
   }
 
   @override
-  String get ingestSelectSourceToScan => 'Select a card or folder to scan.';
+  String get ingestSelectSourceToScan =>
+      'Wähle eine Karte oder einen Ordner zum Durchsuchen.';
 
   @override
   String get ingestNoMatchingPicks =>
-      'No matching picks on this source. Turn off “Only import picks” to include other files.';
+      'Keine passenden Picks auf dieser Quelle. Schalte „Nur Picks importieren“ aus, um andere Dateien einzuschließen.';
 
   @override
   String get ingestAllFilteredOut =>
-      'Everything is filtered out — re-include a day or file type.';
+      'Alles ist ausgefiltert. Schließe einen Tag oder Dateityp wieder ein.';
 
   @override
-  String get ingestNoPhotosFound => 'No photos found in the source.';
+  String get ingestNoPhotosFound => 'Keine Fotos in der Quelle gefunden.';
 
   @override
   String ingestUnreadableWarning(int count) {
@@ -2672,20 +2986,20 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count items on the source couldn\'t be read and won\'t be imported. Don\'t format the card until you\'ve checked it.',
+          '$count Elemente auf der Quelle sind nicht lesbar und werden nicht importiert. Formatiere die Karte erst, wenn du das geprüft hast.',
       one:
-          '1 item on the source couldn\'t be read and won\'t be imported. Don\'t format the card until you\'ve checked it.',
+          '1 Element auf der Quelle ist nicht lesbar und wird nicht importiert. Formatiere die Karte erst, wenn du das geprüft hast.',
     );
     return '$_temp0';
   }
 
   @override
   String ingestAndMoreBullet(int count) {
-    return '• …and $count more';
+    return '• …und $count weitere';
   }
 
   @override
-  String get ingestCheckingDestinations => 'Checking destinations…';
+  String get ingestCheckingDestinations => 'Ziele werden geprüft…';
 
   @override
   String ingestCopyingProgress(
@@ -2694,89 +3008,89 @@ class AppLocalizationsDe extends AppLocalizations {
     String speed,
     String fileName,
   ) {
-    return 'Copying $done / $total  ·  $speed  —  $fileName';
+    return 'Kopiert: $done / $total  ·  $speed  ·  $fileName';
   }
 
   @override
-  String get ingestSummaryCancelled => 'Import cancelled';
+  String get ingestSummaryCancelled => 'Import abgebrochen';
 
   @override
-  String get ingestSummaryComplete => 'Import complete';
+  String get ingestSummaryComplete => 'Import abgeschlossen';
 
   @override
-  String get ingestSummaryWithIssues => 'Import finished with issues';
+  String get ingestSummaryWithIssues => 'Import mit Problemen abgeschlossen';
 
   @override
-  String get ingestStatCopiedVerified => 'Copied & verified';
+  String get ingestStatCopiedVerified => 'Kopiert & geprüft';
 
   @override
-  String get ingestStatCopiedBackupOnly => 'Copied (only the backup verified)';
+  String get ingestStatCopiedBackupOnly => 'Kopiert (nur Backup geprüft)';
 
   @override
-  String get ingestStatCopiedNotVerified => 'Copied (not verified)';
+  String get ingestStatCopiedNotVerified => 'Kopiert (nicht geprüft)';
 
   @override
-  String get ingestStatSkipped => 'Already present (skipped)';
+  String get ingestStatSkipped => 'Schon vorhanden (übersprungen)';
 
   @override
-  String get ingestStatExcludedByFilters => 'Excluded by filters';
+  String get ingestStatExcludedByFilters => 'Durch Filter ausgeschlossen';
 
   @override
-  String get ingestStatNotCopiedCancelled => 'Not copied (cancelled)';
+  String get ingestStatNotCopiedCancelled => 'Nicht kopiert (abgebrochen)';
 
   @override
-  String get ingestStatConflicts => 'Conflicts (kept existing)';
+  String get ingestStatConflicts => 'Konflikte (vorhandene Datei behalten)';
 
   @override
   String get ingestStatStillBeingWritten =>
-      'Still being written (import again)';
+      'Noch in Arbeit (erneut importieren)';
 
   @override
-  String get ingestStatFailed => 'Failed';
+  String get ingestStatFailed => 'Fehlgeschlagen';
 
   @override
-  String get ingestStatUnreadable => 'Couldn\'t read on the source';
+  String get ingestStatUnreadable => 'Auf der Quelle nicht lesbar';
 
   @override
   String get ingestSummaryUnreadableWarning =>
-      'Part of the source couldn\'t be read, so its files weren\'t imported. Don\'t format the card until you\'ve checked it.';
+      'Ein Teil der Quelle war nicht lesbar, diese Dateien wurden nicht importiert. Formatiere die Karte erst, wenn du das geprüft hast.';
 
   @override
-  String get ingestOpenInLibrary => 'Open in library';
+  String get ingestOpenInLibrary => 'In Bibliothek öffnen';
 
   @override
-  String get ingestCancelling => 'Cancelling…';
+  String get ingestCancelling => 'Wird abgebrochen…';
 
   @override
-  String get ingestImporting => 'Importing…';
+  String get ingestImporting => 'Import läuft…';
 
   @override
   String ingestImportPhotosButton(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Import $count photos',
-      one: 'Import 1 photo',
+      other: '$count Fotos importieren',
+      one: '1 Foto importieren',
     );
     return '$_temp0';
   }
 
   @override
-  String get ingestFooterSelectSource => 'Select a source above';
+  String get ingestFooterSelectSource => 'Wähle oben eine Quelle';
 
   @override
-  String get ingestFooterChooseDest => 'Choose a destination to import';
+  String get ingestFooterChooseDest => 'Wähle ein Ziel für den Import';
 
   @override
-  String get ingestFooterChooseBackup => 'Choose the backup destination';
+  String get ingestFooterChooseBackup => 'Wähle das Backup-Ziel';
 
   @override
   String ingestFooterPlanSummary(int count, String size) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count photos · $size',
-      one: '1 photo · $size',
+      other: '$count Fotos · $size',
+      one: '1 Foto · $size',
     );
     return '$_temp0';
   }
@@ -2785,86 +3099,86 @@ class AppLocalizationsDe extends AppLocalizations {
   String get exportSizeOriginal => 'Original';
 
   @override
-  String get exportSizeCustom => 'Custom…';
+  String get exportSizeCustom => 'Eigene…';
 
   @override
   String exportTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Export $count photos',
-      one: 'Export 1 photo',
+      other: '$count Fotos exportieren',
+      one: '1 Foto exportieren',
     );
     return '$_temp0';
   }
 
   @override
-  String get exportLocalFolder => 'Local folder';
+  String get exportLocalFolder => 'Lokaler Ordner';
 
   @override
   String exportUploadToServer(String server, String protocol) {
-    return 'Upload to $server ($protocol)';
+    return 'Hochladen zu $server ($protocol)';
   }
 
   @override
-  String get exportKeepLocalCopy => 'Also keep a local copy';
+  String get exportKeepLocalCopy => 'Auch eine lokale Kopie behalten';
 
   @override
-  String get exportIntoOneFolder => 'Into one folder';
+  String get exportIntoOneFolder => 'In einen Ordner';
 
   @override
-  String get exportSameFolderAsOriginals => 'Same folder as originals';
+  String get exportSameFolderAsOriginals => 'Neben die Originale';
 
   @override
-  String get exportSubfolderLabel => 'Subfolder';
+  String get exportSubfolderLabel => 'Unterordner';
 
   @override
-  String get exportSubfolderHint => 'Exports (blank = alongside)';
+  String get exportSubfolderHint => 'Exports (leer = direkt daneben)';
 
   @override
-  String get exportChooseFolderHint => 'Choose a folder…';
+  String get exportChooseFolderHint => 'Ordner wählen…';
 
   @override
-  String get exportOpenFolderWhenDone => 'Open folder when done';
+  String get exportOpenFolderWhenDone => 'Ordner danach öffnen';
 
   @override
-  String get exportSectionSizeQuality => 'Size & quality';
+  String get exportSectionSizeQuality => 'Größe & Qualität';
 
   @override
-  String get exportLongEdgeLabel => 'Long edge';
+  String get exportLongEdgeLabel => 'Lange Kante';
 
   @override
-  String get exportQualityLabel => 'Quality';
+  String get exportQualityLabel => 'Qualität';
 
   @override
   String get exportFormatLabel => 'Format';
 
   @override
-  String get exportSharpenAfterResize => 'Sharpen after resize';
+  String get exportSharpenAfterResize => 'Nach dem Skalieren schärfen';
 
   @override
-  String get exportLimitFileSize => 'Limit file size to';
+  String get exportLimitFileSize => 'Dateigröße begrenzen auf';
 
   @override
-  String get exportSectionOutput => 'Output';
+  String get exportSectionOutput => 'Ausgabe';
 
   @override
   String exportOutputExample(String preview) {
-    return 'e.g.  $preview';
+    return 'z. B.  $preview';
   }
 
   @override
   String get exportEmbeddedPreviewNote =>
-      'Embedded-preview export — the in-camera look (great for proofs/web), not a Capture One / Lightroom render.';
+      'Exportiert wird die eingebettete Vorschau, also der Look der Kamera (gut für Abzüge zur Ansicht und fürs Web), nicht die Entwicklung aus Capture One oder Lightroom.';
 
   @override
   String exportSubmitButton(int count) {
-    return 'Export $count';
+    return '$count exportieren';
   }
 
   @override
   String exportSubmitUploadButton(int count) {
-    return 'Export & upload $count';
+    return '$count exportieren & hochladen';
   }
 
   @override
@@ -2872,135 +3186,135 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Rename $count photos',
-      one: 'Rename 1 photo',
+      other: '$count Fotos umbenennen',
+      one: '1 Foto umbenennen',
     );
     return '$_temp0';
   }
 
   @override
-  String get renameJobNameHint => 'Job name (the Job-name element)';
+  String get renameJobNameHint => 'Auftragsname (für das Element „Job name“)';
 
   @override
-  String get renameSectionPreview => 'Preview';
+  String get renameSectionPreview => 'Vorschau';
 
   @override
   String renameAndMore(int count) {
-    return '…and $count more';
+    return '…und $count weitere';
   }
 
   @override
   String get renameInPlaceNote =>
-      'Renames the files in place (with their .xmp sidecars). Name clashes get a _2, _3… suffix.';
+      'Benennt die Dateien an Ort und Stelle um (samt .xmp-Sidecars). Bei gleichen Namen wird _2, _3… angehängt.';
 
   @override
   String renameSubmitButton(int count) {
-    return 'Rename $count';
+    return '$count umbenennen';
   }
 
   @override
   String get nameBuilderCustomiseFilenameFolders =>
-      'Customise filename & folders';
+      'Dateiname & Ordner anpassen';
 
   @override
-  String get nameBuilderCustomiseFilename => 'Customise filename';
+  String get nameBuilderCustomiseFilename => 'Dateiname anpassen';
 
   @override
-  String get nameBuilderFilenameLabel => 'Filename';
+  String get nameBuilderFilenameLabel => 'Dateiname';
 
   @override
-  String get nameBuilderFilenameHint => 'Type here, or insert elements below…';
+  String get nameBuilderFilenameHint => 'Tippen oder Elemente einfügen…';
 
   @override
-  String get nameBuilderFolderLabel => 'Folder';
+  String get nameBuilderFolderLabel => 'Ordner';
 
   @override
   String nameBuilderFolderHint(String example) {
-    return 'Optional sub-folders, e.g. $example';
+    return 'Unterordner, z. B. $example';
   }
 
   @override
-  String get nameBuilderSectionElements => 'Elements';
+  String get nameBuilderSectionElements => 'Elemente';
 
   @override
-  String get nameBuilderJobNameLabel => 'Job name';
+  String get nameBuilderJobNameLabel => 'Auftrag';
 
   @override
   String get nameBuilderJobNameHint =>
-      'e.g. Wedding-Anna (used by the Job-name element)';
+      'z. B. Hochzeit-Anna (für das Element „Job name“)';
 
   @override
-  String get nameBuilderCustomPreset => 'Custom';
+  String get nameBuilderCustomPreset => 'Eigene';
 
   @override
-  String get nameBuilderPresetActionsTooltip => 'Preset actions';
+  String get nameBuilderPresetActionsTooltip => 'Aktionen für Vorgaben';
 
   @override
-  String get nameBuilderSaveAsNewPreset => 'Save as new preset…';
+  String get nameBuilderSaveAsNewPreset => 'Als neue Vorgabe speichern…';
 
   @override
   String nameBuilderDeletePreset(String name) {
-    return 'Delete \'$name\'';
+    return '„$name“ löschen';
   }
 
   @override
-  String get nameBuilderExampleLabel => 'Example';
+  String get nameBuilderExampleLabel => 'Beispiel';
 
   @override
-  String get nameBuilderGroupJob => 'Job';
+  String get nameBuilderGroupJob => 'Auftrag';
 
   @override
-  String get nameBuilderGroupDateTime => 'Date & time';
+  String get nameBuilderGroupDateTime => 'Datum & Zeit';
 
   @override
-  String get nameBuilderGroupFile => 'File';
+  String get nameBuilderGroupFile => 'Datei';
 
   @override
   String nameBuilderDigitsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count digits',
-      one: '1 digit',
+      other: '$count Stellen',
+      one: '1 Stelle',
     );
     return '$_temp0';
   }
 
   @override
-  String get nameBuilderSavePresetTitle => 'Save naming preset';
+  String get nameBuilderSavePresetTitle => 'Namensvorgabe speichern';
 
   @override
-  String get namePresetKeepFilenames => 'Keep filenames';
+  String get namePresetKeepFilenames => 'Dateinamen behalten';
 
   @override
-  String get namePresetYearDateShoot => 'Year / date_shoot / name';
+  String get namePresetYearDateShoot => 'Jahr / Datum_Auftrag / Name';
 
   @override
-  String get namePresetYearMonth => 'Year / month / name';
+  String get namePresetYearMonth => 'Jahr / Monat / Name';
 
   @override
-  String get namePresetTimestamped => 'Timestamped';
+  String get namePresetTimestamped => 'Mit Zeitstempel';
 
   @override
   String sendToTooltip(String editor, String shortcut) {
-    return 'Send the selection to $editor ($shortcut)';
+    return 'Auswahl an $editor senden ($shortcut)';
   }
 
   @override
   String sendToEditorLabel(String editor) {
-    return 'Send to $editor';
+    return 'An $editor senden';
   }
 
   @override
-  String get sendToAnotherEditorTooltip => 'Send to another editor';
+  String get sendToAnotherEditorTooltip => 'An einen anderen Editor senden';
 
   @override
   String transferMoveTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Move $count photos',
-      one: 'Move 1 photo',
+      other: '$count Fotos verschieben',
+      one: '1 Foto verschieben',
     );
     return '$_temp0';
   }
@@ -3010,142 +3324,147 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Copy $count photos',
-      one: 'Copy 1 photo',
+      other: '$count Fotos kopieren',
+      one: '1 Foto kopieren',
     );
     return '$_temp0';
   }
 
   @override
-  String get transferDestinationSection => 'Destination';
+  String get transferDestinationSection => 'Ziel';
 
   @override
-  String get transferChooseFolderHint => 'Choose a folder…';
+  String get transferChooseFolderHint => 'Ordner wählen…';
 
   @override
-  String get transferSubfolderHint => 'Subfolder (optional, e.g. selects)';
+  String get transferSubfolderHint => 'Unterordner (optional, z. B. Auswahl)';
 
   @override
-  String get transferIncludeSidecars => 'Include XMP sidecars';
+  String get transferIncludeSidecars => 'Mit XMP-Sidecars';
 
   @override
-  String get transferOpenFolderWhenDone => 'Open folder when done';
+  String get transferOpenFolderWhenDone => 'Ordner danach öffnen';
 
   @override
   String get transferMoveHelp =>
-      'Move copies the originals to the destination and removes them from their current folder — only after each copy is verified.';
+      'Die Originale werden ans Ziel kopiert und erst dann aus ihrem jetzigen Ordner entfernt, wenn jede Kopie geprüft ist.';
 
   @override
   String get transferCopyHelp =>
-      'Copy duplicates the originals; the files stay where they are.';
+      'Die Originale werden kopiert und bleiben, wo sie sind.';
 
   @override
   String transferMoveButton(int count) {
-    return 'Move $count';
+    return '$count verschieben';
   }
 
   @override
   String transferCopyButton(int count) {
-    return 'Copy $count';
+    return '$count kopieren';
   }
 
   @override
   String get csDialogTitle => 'ContactSheet';
 
   @override
-  String get csModeSend => 'Send';
+  String get csModeSend => 'Senden';
 
   @override
-  String get csPullMarksButton => 'Pull marks';
+  String get csPullMarksButton => 'Markierungen holen';
 
   @override
   String csSendAllButton(int count) {
-    return 'Send all $count';
+    return 'Alle $count senden';
   }
 
   @override
   String csSendCountButton(int count) {
-    return 'Send $count';
+    return '$count senden';
   }
 
   @override
   String get csSectionServer => 'Server';
 
   @override
-  String get csChangeButton => 'Change';
+  String get csChangeButton => 'Ändern';
 
   @override
   String get csServerUrlHint => 'https://contactsheet.example.com';
 
   @override
-  String get csAccessTokenHint => 'Access token (cs_pat_…)';
+  String get csAccessTokenHint => 'Zugriffstoken (cs_pat_…)';
 
   @override
   String csNothingSelectedWarning(int count) {
-    return 'Nothing is selected — this sends all $count visible photos. Select photos first to send only those.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'werden alle $count sichtbaren Fotos',
+      one: 'wird das eine sichtbare Foto',
+    );
+    return 'Es ist nichts ausgewählt, darum $_temp0 gesendet. Wähle zuerst Fotos aus, um nur diese zu senden.';
   }
 
   @override
-  String get csSectionGallery => 'Gallery';
+  String get csSectionGallery => 'Galerie';
 
   @override
-  String get csPickGallery => 'Pick gallery';
+  String get csPickGallery => 'Galerie wählen';
 
   @override
-  String get csNewShoot => 'New shoot';
+  String get csNewShoot => 'Neues Shooting';
 
   @override
-  String get csLoadingGalleries => 'Loading galleries…';
+  String get csLoadingGalleries => 'Galerien werden geladen…';
 
   @override
   String get csLoadGalleriesForShootHint =>
-      'Load the galleries to choose where the shoot goes.';
+      'Lade die Galerien, um den Platz für das Shooting zu wählen.';
 
   @override
-  String get csLoadButton => 'Load';
+  String get csLoadButton => 'Laden';
 
   @override
-  String get csJobParentLabel => 'Parent';
+  String get csJobParentLabel => 'Übergeordnet';
 
   @override
-  String get csTopLevel => '(Top level)';
+  String get csTopLevel => '(Oberste Ebene)';
 
   @override
-  String get csJobYearLabel => 'Year';
+  String get csJobYearLabel => 'Jahr';
 
   @override
-  String get csJobShootLabel => 'Shoot';
+  String get csJobShootLabel => 'Shooting';
 
   @override
-  String get csJobShootHint => 'e.g. Smith Wedding';
+  String get csJobShootHint => 'z. B. Hochzeit Meier';
 
   @override
-  String get csJobGroupByYear => 'Group shoots by year';
+  String get csJobGroupByYear => 'Shootings nach Jahr ordnen';
 
   @override
-  String get csJobUploadIntoLabel => 'Upload into';
+  String get csJobUploadIntoLabel => 'Hochladen in';
 
   @override
-  String get csJobUploadIntoHint => 'Blank = straight into the shoot';
+  String get csJobUploadIntoHint => 'Leer = direkt ins Shooting';
 
   @override
-  String get csJobAlsoCreateLabel => 'Also create';
+  String get csJobAlsoCreateLabel => 'Auch anlegen';
 
   @override
-  String get csJobAlsoCreateHint => 'Optional, comma-separated, e.g. Final';
+  String get csJobAlsoCreateHint => 'Optional, mit Komma getrennt, z. B. Final';
 
   @override
-  String get csJobCreateReviewMode =>
-      'Create the upload gallery in Review mode';
+  String get csJobCreateReviewMode => 'Upload-Galerie im Review-Modus anlegen';
 
   @override
   String csJobLayoutSummary(String summary) {
-    return 'Layout: $summary';
+    return 'Aufbau: $summary';
   }
 
   @override
   String csJobLayoutSummaryReview(String summary) {
-    return 'Layout: $summary (Review)';
+    return 'Aufbau: $summary (Review)';
   }
 
   @override
@@ -3154,187 +3473,196 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get csJobFillYearAndShoot => 'Fill in year and shoot.';
+  String get csJobFillYearAndShoot => 'Trage Jahr und Shooting ein.';
 
   @override
-  String get csJobFillShoot => 'Fill in the shoot.';
+  String get csJobFillShoot => 'Trage das Shooting ein.';
 
   @override
   String csJobStatusExistsPhotos(int count) {
-    return 'exists · $count photos';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return 'vorhanden · $count $_temp0';
   }
 
   @override
-  String get csJobStatusExists => 'exists';
+  String get csJobStatusExists => 'vorhanden';
 
   @override
-  String get csJobStatusNew => 'new';
+  String get csJobStatusNew => 'neu';
 
   @override
   String csJobStatusAmbiguous(int count) {
-    return '$count with this name — rename one on ContactSheet';
+    return '$count mit diesem Namen, benenne eine auf ContactSheet um';
   }
 
   @override
-  String get csJobNoteUploadHereReview => 'upload here · Review';
+  String get csJobNoteUploadHereReview => 'Upload hierhin · Review';
 
   @override
-  String get csJobNoteUploadHere => 'upload here';
+  String get csJobNoteUploadHere => 'Upload hierhin';
 
   @override
-  String get csPullLoadGalleryHint => 'Load the gallery the client reviewed.';
+  String get csPullLoadGalleryHint =>
+      'Lade die Galerie, die der Kunde gesichtet hat.';
 
   @override
   String get csSendLoadGalleryHint =>
-      'Create a new gallery, or load existing ones.';
+      'Lege eine neue Galerie an oder lade vorhandene.';
 
   @override
   String csGalleryCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count galleries',
-      one: '1 gallery',
+      other: '$count Galerien',
+      one: '1 Galerie',
     );
     return '$_temp0';
   }
 
   @override
-  String get csLoading => 'Loading…';
+  String get csLoading => 'Lädt…';
 
   @override
-  String get csLoadExisting => 'Load existing';
+  String get csLoadExisting => 'Vorhandene laden';
 
   @override
-  String get csReload => 'Reload';
+  String get csReload => 'Neu laden';
 
   @override
   String csSelectedFrom(String path) {
-    return 'From: $path';
+    return 'Aus: $path';
   }
 
   @override
   String csSelectedInto(String path) {
-    return 'Into: $path';
+    return 'Nach: $path';
   }
 
   @override
-  String get csNewGalleryNameHint => 'New gallery name';
+  String get csNewGalleryNameHint => 'Name der neuen Galerie';
 
   @override
-  String get csSectionPull => 'Pull';
+  String get csSectionPull => 'Holen';
 
   @override
   String get csPullDescription =>
-      'Fetches client ratings + colours and applies them to the matching photos by filename (selecting the ones the client marked).';
+      'Holt Bewertungen und Farben des Kunden, überträgt sie anhand des Dateinamens auf die passenden Fotos und wählt die markierten Fotos aus.';
 
   @override
-  String get csPullApplyLabel => 'Apply';
+  String get csPullApplyLabel => 'Anwenden';
 
   @override
-  String get csPullFilterAll => 'All marked';
+  String get csPullFilterAll => 'Alle markierten';
 
   @override
-  String get csPullFilterLiked => 'Liked';
+  String get csPullFilterLiked => 'Mit Like';
 
   @override
-  String get csPullFilterRated => 'Rated';
+  String get csPullFilterRated => 'Bewertete';
 
   @override
   String get csPullImportCollections =>
-      'Import collections as saved selections';
+      'Sammlungen als gespeicherte Auswahlen importieren';
 
   @override
-  String get csSectionSizeQuality => 'Size & quality';
+  String get csSectionSizeQuality => 'Größe & Qualität';
 
   @override
-  String get csLongEdgeLabel => 'Long edge';
+  String get csLongEdgeLabel => 'Lange Kante';
 
   @override
   String csSizePixels(int pixels) {
-    return '$pixels px';
+    return '$pixels px';
   }
 
   @override
-  String get csQualityLabel => 'Quality';
+  String get csQualityLabel => 'Qualität';
 
   @override
   String get csSendDescription =>
-      'Renders JPEGs (in-camera look) and uploads them to the gallery.';
+      'Rendert JPEGs (Look der Kamera) und lädt sie in die Galerie hoch.';
 
   @override
-  String get csSearchGalleriesHint => 'Search galleries…';
+  String get csSearchGalleriesHint => 'Galerien suchen…';
 
   @override
-  String get csNoGalleriesMatch => 'No galleries match.';
+  String get csNoGalleriesMatch => 'Keine passenden Galerien.';
 
   @override
-  String get csNewGalleryRow => 'New gallery…';
+  String get csNewGalleryRow => 'Neue Galerie…';
 
   @override
-  String get csNewSubGalleryTooltip => 'New sub-gallery';
+  String get csNewSubGalleryTooltip => 'Neue Untergalerie';
 
   @override
-  String get csNewGalleryInlineHint => 'New gallery name…';
+  String get csNewGalleryInlineHint => 'Name der neuen Galerie…';
 
   @override
-  String get csNestedSubGalleryTooltip => 'Nested sub-gallery';
+  String get csNestedSubGalleryTooltip => 'Untergalerie darin anlegen';
 
   @override
   String csErrorUnreachable(String error) {
-    return 'Could not reach ContactSheet ($error)';
+    return 'ContactSheet ist nicht erreichbar ($error)';
   }
 
   @override
   String get csErrorNotAuthorised =>
-      'Not authorised — check the token and its scopes';
+      'Kein Zugriff. Prüfe das Token und seine Berechtigungen';
 
   @override
-  String get csErrorNotFound => 'Not found — check the URL or gallery';
+  String get csErrorNotFound =>
+      'Nicht gefunden. Prüfe die URL oder die Galerie';
 
   @override
   String csErrorServerStatus(int statusCode) {
-    return 'Server returned $statusCode';
+    return 'Server antwortete mit $statusCode';
   }
 
   @override
   String get csErrorParentGone =>
-      'The parent gallery no longer exists on ContactSheet';
+      'Die übergeordnete Galerie gibt es auf ContactSheet nicht mehr';
 
   @override
   String csErrorAmbiguousName(int count, String name) {
-    return '$count galleries are named “$name” at the same level — rename one on ContactSheet or pick the gallery by hand';
+    return '$count Galerien heißen auf derselben Ebene „$name“. Benenne eine auf ContactSheet um oder wähle die Galerie von Hand';
   }
 
   @override
-  String get csErrorNoGallery => 'No gallery to upload into';
+  String get csErrorNoGallery => 'Keine Galerie zum Hochladen gewählt';
 
   @override
-  String get csErrorNothingRendered => 'Nothing was rendered to upload';
+  String get csErrorNothingRendered =>
+      'Es wurde nichts zum Hochladen gerendert';
 
   @override
-  String get csErrorNoFolderOpen => 'No folder is open';
+  String get csErrorNoFolderOpen => 'Kein Ordner offen';
 
   @override
   String noticeCsPullSkippedOtherFolder(int count) {
-    return '$count skipped (uploaded from another folder)';
+    return '$count übersprungen (aus einem anderen Ordner hochgeladen)';
   }
 
   @override
-  String get deliveryAddServerTitle => 'Add server';
+  String get deliveryAddServerTitle => 'Server hinzufügen';
 
   @override
-  String get deliveryEditServerTitle => 'Edit server';
+  String get deliveryEditServerTitle => 'Server bearbeiten';
 
   @override
-  String get deliveryNameHint => 'Name (e.g. AP wire)';
+  String get deliveryNameHint => 'Name (z. B. dpa Bildfunk)';
 
   @override
-  String get deliveryProtocolFtps => 'FTPS (explicit TLS)';
+  String get deliveryProtocolFtps => 'FTPS (explizites TLS)';
 
   @override
   String get deliveryPlainFtpWarning =>
-      'Plain FTP sends the password unencrypted — fine on a LAN/VPN, avoid on the open internet.';
+      'Einfaches FTP sendet das Passwort unverschlüsselt. Im LAN oder VPN ist das in Ordnung, im offenen Internet nicht.';
 
   @override
   String get deliveryHostHint => 'Host';
@@ -3343,70 +3671,72 @@ class AppLocalizationsDe extends AppLocalizations {
   String get deliveryPortHint => 'Port';
 
   @override
-  String get deliveryAcceptSelfSigned => 'Accept self-signed certificate';
+  String get deliveryAcceptSelfSigned =>
+      'Selbstsigniertes Zertifikat akzeptieren';
 
   @override
-  String get deliveryUsernameHint => 'Username (empty = anonymous)';
+  String get deliveryUsernameHint => 'Benutzername (leer = anonym)';
 
   @override
-  String get deliveryKeyFileHint => 'Private key file (empty = password auth)';
+  String get deliveryKeyFileHint => 'Privater Schlüssel (leer = mit Passwort)';
 
   @override
-  String get deliveryChooseKeyFileTooltip => 'Choose key file';
+  String get deliveryChooseKeyFileTooltip => 'Schlüsseldatei wählen';
 
   @override
   String get deliveryKeyPassphraseHint =>
-      'Key passphrase (empty = unencrypted key)';
+      'Passphrase des Schlüssels (leer = unverschlüsselt)';
 
   @override
-  String get deliveryPasswordHint => 'Password';
+  String get deliveryPasswordHint => 'Passwort';
 
   @override
-  String get deliveryRemoteFolderHint => 'Remote folder (e.g. incoming/photos)';
+  String get deliveryRemoteFolderHint =>
+      'Ordner auf dem Server (z. B. incoming/photos)';
 
   @override
-  String get deliveryTestConnectionButton => 'Test connection';
+  String get deliveryTestConnectionButton => 'Verbindung testen';
 
   @override
   String get deliveryConnectionOk =>
-      'Connection OK — logged in, folder reachable.';
+      'Verbindung in Ordnung: angemeldet, Ordner erreichbar.';
 
   @override
-  String get darktableStatusNoEdits => 'No edits detected';
+  String get darktableStatusNoEdits => 'Keine Bearbeitung erkannt';
 
   @override
-  String get darktableStatusEdited => 'Edited in darktable';
+  String get darktableStatusEdited => 'In darktable bearbeitet';
 
   @override
-  String get darktableStatusUnknown => 'Edit status unknown';
+  String get darktableStatusUnknown => 'Bearbeitungsstatus unbekannt';
 
   @override
   String darktableBadgeDuplicates(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'darktable · $count duplicates',
-      one: 'darktable · 1 duplicate',
+      other: 'darktable · $count Duplikate',
+      one: 'darktable · 1 Duplikat',
     );
     return '$_temp0';
   }
 
   @override
   String darktableTooltip(String title) {
-    return '$title\nPreview excludes darktable edits.';
+    return '$title\nDie Vorschau zeigt keine Bearbeitung aus darktable.';
   }
 
   @override
   String darktableTooltipWithDuplicates(String title) {
-    return '$title\nPreview excludes darktable edits.\nClick to manage duplicates.';
+    return '$title\nDie Vorschau zeigt keine Bearbeitung aus darktable.\nKlicken, um Duplikate zu verwalten.';
   }
 
   @override
-  String get darktableDialogTitle => 'darktable duplicates';
+  String get darktableDialogTitle => 'darktable-Duplikate';
 
   @override
   String darktableSaveError(String filename) {
-    return 'Could not save $filename. Refresh the folder and check file permissions.';
+    return '$filename konnte nicht gespeichert werden. Aktualisiere den Ordner und prüfe die Zugriffsrechte.';
   }
 
   @override
@@ -3416,87 +3746,88 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get darktableOriginalNote =>
-      'All versions share one preview. Edit the original in the grid. Open darktable to view edits or delete a duplicate.';
+      'Alle Versionen teilen sich eine Vorschau. Das Original bearbeitest du im Raster. Öffne darktable, um Bearbeitungen zu sehen oder ein Duplikat zu löschen.';
 
   @override
   String darktableDuplicateStatus(int number, String status) {
-    return 'Duplicate $number · $status';
+    return 'Duplikat $number · $status';
   }
 
   @override
-  String get darktableReadOnly => 'Read only. Check the XMP and its original.';
+  String get darktableReadOnly =>
+      'Schreibgeschützt. Prüfe die XMP-Datei und ihr Original.';
 
   @override
   String get darktableFooterNote =>
-      'Marks save directly to each XMP. In darktable, enable checking for updated XMP files at startup and reload them. Picks are only visible in Cullimingo.';
+      'Markierungen werden direkt in die jeweilige XMP-Datei gespeichert. Schalte in darktable die Suche nach aktualisierten XMP-Dateien beim Start ein und lade sie neu. Picks sind nur in Cullimingo sichtbar.';
 
   @override
-  String get keywordsDialogTitle => 'Keywords';
+  String get keywordsDialogTitle => 'Stichwörter';
 
   @override
-  String get keywordsDialogHint => 'sunset, beach, portrait';
+  String get keywordsDialogHint => 'Sonnenuntergang, Strand, Porträt';
 
   @override
   String keywordsAppliesToPhotos(int count) {
-    return 'Applies to $count photos (replaces their keywords)';
+    return 'Gilt für $count Fotos (ersetzt ihre Stichwörter)';
   }
 
   @override
-  String get keywordsCommaSeparated => 'Comma-separated';
+  String get keywordsCommaSeparated => 'Mit Komma getrennt';
 
   @override
-  String get iptcTableRemoveRowTooltip => 'Remove row';
+  String get iptcTableRemoveRowTooltip => 'Zeile entfernen';
 
   @override
-  String get iptcTableAddRow => 'Add row';
+  String get iptcTableAddRow => 'Zeile hinzufügen';
 
   @override
-  String get iptcTableLocationsShown => 'Locations shown';
+  String get iptcTableLocationsShown => 'Gezeigte Orte';
 
   @override
-  String get iptcTableArtworkOrObject => 'Artwork or object';
+  String get iptcTableArtworkOrObject => 'Kunstwerk oder Objekt';
 
   @override
-  String get iptcTableImageCreators => 'Image creators';
+  String get iptcTableImageCreators => 'Bildurheber';
 
   @override
-  String get iptcTableCopyrightOwners => 'Copyright owners';
+  String get iptcTableCopyrightOwners => 'Copyright-Inhaber';
 
   @override
-  String get iptcTableLicensors => 'Licensors';
+  String get iptcTableLicensors => 'Lizenzgeber';
 
   @override
-  String get iptcTableRegistryEntries => 'Registry entries';
+  String get iptcTableRegistryEntries => 'Registereinträge';
 
   @override
-  String get iptcColSublocation => 'Sublocation';
+  String get iptcColSublocation => 'Ortsdetail';
 
   @override
-  String get iptcColCity => 'City';
+  String get iptcColCity => 'Stadt';
 
   @override
-  String get iptcColState => 'State';
+  String get iptcColState => 'Bundesland';
 
   @override
-  String get iptcColCountry => 'Country';
+  String get iptcColCountry => 'Land';
 
   @override
   String get iptcColIso => 'ISO';
 
   @override
-  String get iptcColWorldRegion => 'World region';
+  String get iptcColWorldRegion => 'Weltregion';
 
   @override
-  String get iptcColLocationId => 'Location ID';
+  String get iptcColLocationId => 'Orts-ID';
 
   @override
-  String get iptcColTitle => 'Title';
+  String get iptcColTitle => 'Titel';
 
   @override
-  String get iptcColCreator => 'Creator';
+  String get iptcColCreator => 'Ersteller';
 
   @override
-  String get iptcColSource => 'Source';
+  String get iptcColSource => 'Quelle';
 
   @override
   String get iptcColCopyright => 'Copyright';
@@ -3505,257 +3836,455 @@ class AppLocalizationsDe extends AppLocalizations {
   String get iptcColName => 'Name';
 
   @override
-  String get iptcColIdentifier => 'Identifier';
+  String get iptcColIdentifier => 'Kennung';
 
   @override
   String get iptcColId => 'ID';
 
   @override
-  String get iptcColPhone => 'Phone';
+  String get iptcColPhone => 'Telefon';
 
   @override
-  String get iptcColEmail => 'Email';
+  String get iptcColEmail => 'E-Mail';
 
   @override
   String get iptcColUrl => 'URL';
 
   @override
-  String get iptcColItemId => 'Item ID';
+  String get iptcColItemId => 'Objekt-ID';
 
   @override
-  String get iptcColOrgId => 'Org ID';
+  String get iptcColOrgId => 'Org.-ID';
 
   @override
-  String get iptcTabContent => 'Content';
+  String get iptcTabContent => 'Inhalt';
 
   @override
-  String get iptcTabLocation => 'Location';
+  String get iptcTabLocation => 'Ort';
 
   @override
-  String get iptcTabRights => 'Rights';
+  String get iptcTabRights => 'Rechte';
 
   @override
   String get iptcTabStatus => 'Status';
 
   @override
-  String get iptcTabAi => 'AI';
+  String get iptcTabAi => 'KI';
 
   @override
-  String get iptcTabTables => 'Tables';
+  String get iptcTabTables => 'Tabellen';
 
   @override
-  String get iptcTabKeywords => 'Keywords';
+  String get iptcTabKeywords => 'Stichwörter';
 
   @override
-  String get xmpTemplatesFileTypeLabel => 'XMP templates';
+  String get xmpTemplatesFileTypeLabel => 'XMP-Vorlagen';
 
   @override
-  String get iptcLoadTemplateErrorTitle => 'Could not load the template';
+  String get iptcLoadTemplateErrorTitle =>
+      'Vorlage konnte nicht geladen werden';
 
   @override
-  String get iptcSaveTemplateErrorTitle => 'Could not save the template';
+  String get iptcSaveTemplateErrorTitle =>
+      'Vorlage konnte nicht gespeichert werden';
 
   @override
   String get templateFileErrorOpenFailed =>
-      'The file could not be opened. Check that it still exists and is readable.';
+      'Die Datei konnte nicht geöffnet werden. Prüfe, ob es sie noch gibt und ob sie lesbar ist.';
 
   @override
   String get templateFileErrorNotXmp =>
-      'This is not an XMP template. Choose a .xmp file saved from a metadata template — by Photo Mechanic, Adobe Bridge, or Cullimingo.';
+      'Das ist keine XMP-Vorlage. Wähle eine .xmp-Datei, die als Metadatenvorlage gespeichert wurde, etwa von Photo Mechanic, Adobe Bridge oder Cullimingo.';
 
   @override
   String get templateFileErrorEmpty =>
-      'This XMP file contains no template fields — nothing to load.';
+      'Diese XMP-Datei enthält keine Vorlagenfelder. Es gibt nichts zu laden.';
 
   @override
   String get templateFileErrorWriteFailed =>
-      'The file could not be written. Check that the folder exists and is writable.';
+      'Die Datei konnte nicht geschrieben werden. Prüfe, ob es den Ordner gibt und ob er beschreibbar ist.';
 
   @override
-  String get iptcTextModeReplace => 'Replace';
+  String get iptcTextModeReplace => 'Ersetzen';
 
   @override
-  String get iptcTextModePrefix => 'Prefix';
+  String get iptcTextModePrefix => 'Voranstellen';
 
   @override
-  String get iptcTextModeAppend => 'Append';
+  String get iptcTextModeAppend => 'Anhängen';
 
   @override
-  String get iptcKeywordModeAdd => 'Add to existing';
+  String get iptcKeywordModeAdd => 'Ergänzen';
 
   @override
-  String get iptcTemplateDialogTitle => 'Metadata template';
+  String get iptcTemplateDialogTitle => 'Metadatenvorlage';
 
   @override
   String iptcTemplateHint(String exampleVars) {
-    return 'Tick the fields to stamp onto photos. Unticked fields are left untouched. Use $exampleVars variables and =code= replacements — they expand per photo when applied.';
+    return 'Hake die Felder an, die in Fotos eingetragen werden sollen. Andere Felder bleiben, wie sie sind. Möglich sind Variablen wie $exampleVars und =code=-Ersetzungen. Sie werden beim Anwenden für jedes Foto ausgefüllt.';
   }
 
   @override
-  String get iptcTemplateClearTooltip => 'Empty every field, keyword and table';
+  String get iptcTemplateClearTooltip =>
+      'Alle Felder, Stichwörter und Tabellen leeren';
 
   @override
-  String get iptcTemplateLoadXmp => 'Load XMP…';
+  String get iptcTemplateLoadXmp => 'XMP laden…';
 
   @override
   String get iptcTemplateLoadXmpTooltip =>
-      'Load an XMP template file (Photo Mechanic / Bridge)';
+      'XMP-Vorlagendatei laden (Photo Mechanic / Bridge)';
 
   @override
-  String get iptcTemplateSaveXmp => 'Save XMP…';
+  String get iptcTemplateSaveXmp => 'XMP speichern…';
 
   @override
   String get iptcTemplateSaveXmpTooltip =>
-      'Save these values as an XMP template file';
+      'Diese Werte als XMP-Vorlagendatei speichern';
 
   @override
-  String get iptcTemplateRecentValuesTooltip => 'Recent values';
+  String get iptcTemplateRecentValuesTooltip => 'Letzte Werte';
 
   @override
-  String get iptcTemplateKeywordsHint => 'sport, munich, final';
+  String get iptcTemplateKeywordsHint => 'Sport, München, Finale';
 
   @override
-  String get iptcEditorDialogTitle => 'Metadata';
+  String get iptcEditorDialogTitle => 'Metadaten';
 
   @override
-  String get iptcEditorSaveAsTemplateTitle => 'Save as template';
+  String get iptcEditorSaveAsTemplateTitle => 'Als Vorlage speichern';
 
   @override
-  String get iptcEditorClearTooltip => 'Empty every field and table';
+  String get iptcEditorClearTooltip => 'Alle Felder und Tabellen leeren';
 
   @override
-  String get iptcEditorLoadButton => 'Load';
+  String get iptcEditorLoadButton => 'Laden';
 
   @override
   String get iptcEditorLoadTooltip =>
-      'Stamp a metadata template onto the fields';
+      'Metadatenvorlage in die Felder eintragen';
 
   @override
-  String get iptcEditorLoadFromXmpFile => 'From XMP file…';
+  String get iptcEditorLoadFromXmpFile => 'Aus XMP-Datei…';
 
   @override
-  String get iptcEditorSaveAsButton => 'Save as…';
+  String get iptcEditorSaveAsButton => 'Speichern als…';
 
   @override
   String get iptcEditorSaveAsTooltip =>
-      'Save these fields as a named metadata template';
+      'Diese Felder als benannte Metadatenvorlage speichern';
 
   @override
-  String get iptcEditorCopyButton => 'Copy';
+  String get iptcEditorCopyButton => 'Kopieren';
 
   @override
   String iptcEditorCopyTooltip(String shortcut) {
-    return 'Copy all IPTC fields ($shortcut)';
+    return 'Alle IPTC-Felder kopieren ($shortcut)';
   }
 
   @override
-  String get iptcEditorPasteButton => 'Paste';
+  String get iptcEditorPasteButton => 'Einfügen';
 
   @override
   String iptcEditorPasteTooltip(String shortcut) {
-    return 'Paste copied IPTC fields ($shortcut)';
+    return 'Kopierte IPTC-Felder einfügen ($shortcut)';
   }
 
   @override
-  String get iptcEditorFromGps => 'From GPS';
+  String get iptcEditorFromGps => 'Aus GPS';
 
   @override
-  String get iptcEditorNoGpsTooltip => 'This photo has no GPS position';
+  String get iptcEditorNoGpsTooltip => 'Dieses Foto hat keine GPS-Position';
 
   @override
   String get iptcEditorFromGpsTooltip =>
-      'Fill city/state/country from the photo’s GPS position';
+      'Stadt, Bundesland und Land aus der GPS-Position des Fotos eintragen';
 
   @override
   String iptcEditorSerialCounter(int current, int total) {
-    return '$current of $total';
+    return '$current von $total';
   }
 
   @override
   String iptcEditorPrevPhotoTooltip(String pgUp, String shiftEnter) {
-    return 'Previous photo — saves edits ($pgUp or $shiftEnter)';
+    return 'Voriges Foto, speichert Änderungen ($pgUp oder $shiftEnter)';
   }
 
   @override
   String iptcEditorNextPhotoTooltip(String pgDn, String enter) {
-    return 'Next photo — saves edits ($pgDn or $enter)';
+    return 'Nächstes Foto, speichert Änderungen ($pgDn oder $enter)';
   }
 
   @override
   String iptcEditorBatchBanner(int count) {
-    return 'Editing $count photos — only fields you change are applied.';
+    return 'Du bearbeitest $count Fotos. Nur geänderte Felder werden übernommen.';
   }
 
   @override
-  String get iptcEditorMixedHint => 'Mixed — leave to keep each photo’s value';
+  String get iptcEditorMixedHint =>
+      'Verschieden. Leer lassen, um die Werte zu behalten';
 
   @override
   String get iptcEditorSearchTopicsHint =>
-      'Type to search the IPTC vocabulary…';
+      'Tippen, um im IPTC-Vokabular zu suchen…';
 
   @override
-  String get iptcEditorDateNotSet => 'Not set';
+  String get iptcEditorDateNotSet => 'Nicht gesetzt';
 
   @override
-  String get iptcEditorClearDateTooltip => 'Clear (use capture time)';
+  String get iptcEditorClearDateTooltip => 'Leeren (Aufnahmezeit verwenden)';
 
   @override
-  String get iptcEditorFromCaptureTime => 'From capture time';
+  String get iptcEditorFromCaptureTime => 'Aus der Aufnahmezeit';
 
   @override
-  String get hotCodesDialogTitle => 'Hot codes';
+  String get hotCodesDialogTitle => 'Hot Codes';
 
   @override
   String hotCodesHelp(String variablesToken) {
-    return 'A hot code fills several metadata fields at once: type its =code= in any Metadata-editor field and every field below is stamped (the field you typed in keeps its other text). Values may use =text codes= and $variablesToken. Uses the same delimiter as the code replacements.';
+    return 'Ein Hot Code füllt mehrere Metadatenfelder auf einmal: Tippe seinen =code= in ein beliebiges Feld des Metadaten-Editors, und alle Felder unten werden ausgefüllt (im Feld, in dem du tippst, bleibt der übrige Text stehen). In den Werten sind =Textcodes= und $variablesToken erlaubt. Das Trennzeichen ist dasselbe wie bei den Code-Ersetzungen.';
   }
 
   @override
-  String get hotCodesAddButton => 'Add hot code';
+  String get hotCodesAddButton => 'Hot Code hinzufügen';
 
   @override
   String get hotCodesCodeLabel => 'Code';
 
   @override
-  String get hotCodesCodeHint => 'e.g. arena';
+  String get hotCodesCodeHint => 'z. B. arena';
 
   @override
-  String get hotCodesRemoveCodeTooltip => 'Remove hot code';
+  String get hotCodesRemoveCodeTooltip => 'Hot Code entfernen';
 
   @override
-  String get hotCodesAddFieldButton => 'Add field';
+  String get hotCodesAddFieldButton => 'Feld hinzufügen';
 
   @override
-  String get hotCodesValueHint => 'value';
+  String get hotCodesValueHint => 'Wert';
 
   @override
-  String get hotCodesRemoveFieldTooltip => 'Remove field';
+  String get hotCodesRemoveFieldTooltip => 'Feld entfernen';
 
   @override
-  String get codeTableDialogTitle => 'Code replacements';
+  String get codeTableDialogTitle => 'Code-Ersetzungen';
 
   @override
   String get codeTableHelp =>
-      'Type a code between the delimiter (e.g. =ff=) in any template field and it expands to its text. Separate alternates with “ | ” — =ff#2= picks the second.';
+      'Tippe einen Code zwischen den Trennzeichen (z. B. =ff=) in ein Vorlagenfeld, und er wird durch seinen Text ersetzt. Varianten trennst du mit „ | “: =ff#2= nimmt die zweite.';
 
   @override
-  String get codeTableDelimiterLabel => 'Delimiter';
+  String get codeTableDelimiterLabel => 'Trennzeichen';
 
   @override
   String get codeTableCodesSection => 'Codes';
 
   @override
-  String get codeTableAddCodeButton => 'Add code';
+  String get codeTableAddCodeButton => 'Code hinzufügen';
 
   @override
-  String get codeTablePreviewSection => 'Preview';
+  String get codeTablePreviewSection => 'Vorschau';
 
   @override
-  String get codeTablePreviewHint => 'Type text with a =code= to preview…';
+  String get codeTablePreviewHint =>
+      'Text mit einem =code= tippen, um die Vorschau zu sehen…';
 
   @override
-  String get codeTableCodeHint => 'code';
+  String get codeTableCodeHint => 'Code';
 
   @override
-  String get codeTableReplacementHint => 'replacement  (alt1 | alt2)';
+  String get codeTableReplacementHint => 'Ersetzung  (Var. 1 | Var. 2)';
+
+  @override
+  String get copyIssueSourceMissing => 'Quelldatei nicht gefunden';
+
+  @override
+  String get copyIssueSourceBusy =>
+      'Eben erst geändert (wird noch geschrieben?). Nicht kopiert, importiere gleich noch einmal';
+
+  @override
+  String copyIssueNotPlainFile(String path) {
+    return 'Am Ziel liegt schon etwas anderes als eine Datei: $path';
+  }
+
+  @override
+  String copyIssueDiffers(String path) {
+    return 'Am Ziel liegt schon eine andere Datei: $path';
+  }
+
+  @override
+  String copyIssueHashMismatch(String path) {
+    return 'Prüfsumme stimmt nach dem Kopieren nicht: $path';
+  }
+
+  @override
+  String get copyIssueSourceChanged =>
+      'Quelldatei hat sich beim Kopieren geändert (wird noch geschrieben?)';
+
+  @override
+  String copyIssueAppeared(String path) {
+    return 'Beim Kopieren ist am Ziel eine andere Datei aufgetaucht: $path';
+  }
+
+  @override
+  String copyIssueDriveGone(String path) {
+    return 'Das Ziellaufwerk ist nicht mehr verbunden ($path)';
+  }
+
+  @override
+  String get copyIssueStalled =>
+      'Keine Antwort mehr (Laufwerk getrennt oder Netzlaufwerk hängt?)';
+
+  @override
+  String get copyIssueAbandoned =>
+      'Mitten im Kopieren abgebrochen. Prüfe diese Datei, bevor du dich auf sie verlässt';
+
+  @override
+  String get copyIssueStopped => 'Kopieren unerwartet beendet';
+
+  @override
+  String copyIssueDarktableClash(String path) {
+    return 'Eine darktable-Version würde zu $path gehören.';
+  }
+
+  @override
+  String get scanProblemStalled => 'keine Antwort vom Gerät';
+
+  @override
+  String get scanProblemEmpty =>
+      'Keine Dateien zum Prüfen. Ist das Laufwerk verbunden?';
+
+  @override
+  String get trashErrorGioMissing =>
+      '`gio` wurde nicht gefunden. Installiere glib2 (gvfs), um den Papierkorb zu nutzen.';
+
+  @override
+  String trashErrorToolFailed(String tool, String error) {
+    return '$tool ließ sich nicht starten: $error';
+  }
+
+  @override
+  String deliveryErrorConnect(String address, String error) {
+    return 'Keine Verbindung zu $address: $error';
+  }
+
+  @override
+  String deliveryErrorTls(String host, String error) {
+    return 'Verschlüsselte Verbindung (TLS) zu $host fehlgeschlagen: $error';
+  }
+
+  @override
+  String deliveryErrorLogin(String host) {
+    return '$host hat die Anmeldung abgelehnt';
+  }
+
+  @override
+  String deliveryErrorRefused(String host, String step) {
+    return '$host hat $step abgelehnt';
+  }
+
+  @override
+  String deliveryErrorCreateFolder(String folder, String host) {
+    return '„$folder“ konnte auf $host nicht angelegt werden';
+  }
+
+  @override
+  String deliveryErrorUpload(String file, String host, String error) {
+    return '„$file“ konnte nicht zu $host hochgeladen werden: $error';
+  }
+
+  @override
+  String deliveryErrorKeyFile(String path, String error) {
+    return 'Schlüssel „$path“ nicht lesbar: $error';
+  }
+
+  @override
+  String deliveryErrorConnectionLost(String host) {
+    return 'Verbindung zu $host abgebrochen';
+  }
+
+  @override
+  String deliveryErrorTimeout(String host) {
+    return '$host hat nicht rechtzeitig geantwortet';
+  }
+
+  @override
+  String get approvalExportTitle => 'Fotos exportieren?';
+
+  @override
+  String get approvalMoveTitle => 'Fotos verschieben?';
+
+  @override
+  String get approvalCopyTitle => 'Fotos kopieren?';
+
+  @override
+  String get approvalUploadTitle => 'Zu ContactSheet hochladen?';
+
+  @override
+  String approvalFrom(String folder, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return 'Von: $folder, $count $_temp0';
+  }
+
+  @override
+  String approvalFromWithSidecars(String folder, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return 'Von: $folder, $count $_temp0 mit Sidecars';
+  }
+
+  @override
+  String approvalTo(String destination) {
+    return 'Nach: $destination';
+  }
+
+  @override
+  String approvalExportAsOriginalSize(String format, int quality) {
+    return 'Als: $format, Originalgröße, Qualität $quality';
+  }
+
+  @override
+  String approvalExportAsLongEdge(String format, int pixels, int quality) {
+    return 'Als: $format, lange Kante $pixels px, Qualität $quality';
+  }
+
+  @override
+  String approvalReplacesFiles(int count, String names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dateien',
+      one: 'Datei',
+    );
+    return 'Ersetzt dort $count $_temp0: $names';
+  }
+
+  @override
+  String approvalOriginalsLeave(String folder) {
+    return 'Die Originale werden aus $folder entfernt.';
+  }
+
+  @override
+  String approvalUploadButton(int count) {
+    return '$count hochladen';
+  }
+
+  @override
+  String approvalNewGalleries(String path) {
+    return 'Neu: $path';
+  }
+
+  @override
+  String approvalNewGalleriesReview(String path) {
+    return 'Neu: $path (Review)';
+  }
 }

@@ -473,6 +473,7 @@ Stream<IngestProgress> runIngest({
             source: source,
             outcome: CopyOutcome.error,
             message: kCopyAbandonedMessage,
+            issue: CopyIssue.abandoned,
           ),
         ),
       ]);
@@ -505,6 +506,8 @@ Stream<IngestProgress> runIngest({
               source: item.source,
               outcome: CopyOutcome.conflict,
               message: 'A darktable version would attach to $clash.',
+              issue: CopyIssue.darktableClash,
+              issuePath: clash,
             );
       // Carry the companions (sidecars) along once the media itself is safe.
       // The item reports its *worst* outcome: a photo that landed but lost
@@ -521,6 +524,8 @@ Stream<IngestProgress> runIngest({
               source: c.source,
               outcome: companion.outcome,
               message: companion.message,
+              issue: companion.issue,
+              issuePath: companion.issuePath,
             );
           }
         }

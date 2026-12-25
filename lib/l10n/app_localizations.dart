@@ -5928,6 +5928,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'replacement  (alt1 | alt2)'**
   String get codeTableReplacementHint;
+
+  /// Import problem line: the source file is gone.
+  ///
+  /// In en, this message translates to:
+  /// **'Source not found'**
+  String get copyIssueSourceMissing;
+
+  /// Import problem line: the source file changed seconds ago.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed seconds ago (still being written?) — not copied, import again in a moment'**
+  String get copyIssueSourceBusy;
+
+  /// Import problem line: a folder or link has the destination name.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination exists and isn\'t a plain file: {path}'**
+  String copyIssueNotPlainFile(String path);
+
+  /// Import problem line: a different file has the destination name.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination exists and differs: {path}'**
+  String copyIssueDiffers(String path);
+
+  /// Import problem line: the copy failed its checksum check.
+  ///
+  /// In en, this message translates to:
+  /// **'Hash mismatch after copy: {path}'**
+  String copyIssueHashMismatch(String path);
+
+  /// Import problem line: the source file changed during the copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Source changed while copying (still being written?)'**
+  String get copyIssueSourceChanged;
+
+  /// Import problem line: another file took the destination name during the copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination appeared during the copy and differs: {path}'**
+  String copyIssueAppeared(String path);
+
+  /// Import problem line: the destination drive was disconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination drive isn\'t connected any more ({path})'**
+  String copyIssueDriveGone(String path);
+
+  /// Import problem line: a copy made no progress for too long.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped responding (drive disconnected or network share hung?)'**
+  String get copyIssueStalled;
+
+  /// Import problem line: the import was cancelled while this file was being copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled mid-copy — check this file before relying on it'**
+  String get copyIssueAbandoned;
+
+  /// Import problem line: the copy ended without a result.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy stopped unexpectedly'**
+  String get copyIssueStopped;
+
+  /// Import problem line: the photo's darktable version would belong to another photo at the destination.
+  ///
+  /// In en, this message translates to:
+  /// **'A darktable version would attach to {path}.'**
+  String copyIssueDarktableClash(String path);
+
+  /// Reason after a path that a folder scan could not read because the device stopped answering.
+  ///
+  /// In en, this message translates to:
+  /// **'stalled (device unresponsive)'**
+  String get scanProblemStalled;
+
+  /// Reason in the orphaned XMP dialog when the folder is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No files to check. Make sure the drive is connected.'**
+  String get scanProblemEmpty;
+
+  /// Linux error when the gio command is missing. Keep the package names.
+  ///
+  /// In en, this message translates to:
+  /// **'`gio` was not found — install glib2 (gvfs) to enable Move to Trash.'**
+  String get trashErrorGioMissing;
+
+  /// Error when the OS tool that moves files to the Trash cannot be started.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not run {tool}: {error}'**
+  String trashErrorToolFailed(String tool, String error);
+
+  /// Delivery error: no connection to the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect to {address} — {error}'**
+  String deliveryErrorConnect(String address, String error);
+
+  /// Delivery error: the encrypted connection could not be set up.
+  ///
+  /// In en, this message translates to:
+  /// **'TLS handshake with {host} failed — {error}'**
+  String deliveryErrorTls(String host, String error);
+
+  /// Delivery error: wrong username, password or key.
+  ///
+  /// In en, this message translates to:
+  /// **'{host} refused the login'**
+  String deliveryErrorLogin(String host);
+
+  /// Delivery error: the server refused a protocol command.
+  ///
+  /// In en, this message translates to:
+  /// **'{host} refused {step}'**
+  String deliveryErrorRefused(String host, String step);
+
+  /// Delivery error: the remote folder could not be created.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create “{folder}” on {host}'**
+  String deliveryErrorCreateFolder(String folder, String host);
+
+  /// Delivery error: one file could not be uploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload of “{file}” to {host} failed — {error}'**
+  String deliveryErrorUpload(String file, String host, String error);
+
+  /// Delivery error: the private key file could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the key “{path}” — {error}'**
+  String deliveryErrorKeyFile(String path, String error);
+
+  /// Delivery error: the server closed the connection or it broke.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost the connection to {host}'**
+  String deliveryErrorConnectionLost(String host);
+
+  /// Delivery error: the server did not reply within the timeout.
+  ///
+  /// In en, this message translates to:
+  /// **'{host} did not answer in time'**
+  String deliveryErrorTimeout(String host);
+
+  /// Title of the approval dialog when an AI assistant wants to export.
+  ///
+  /// In en, this message translates to:
+  /// **'Export photos?'**
+  String get approvalExportTitle;
+
+  /// Title of the approval dialog when an AI assistant wants to move photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Move photos?'**
+  String get approvalMoveTitle;
+
+  /// Title of the approval dialog when an AI assistant wants to copy photos.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy photos?'**
+  String get approvalCopyTitle;
+
+  /// Title of the approval dialog when an AI assistant wants to upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload to ContactSheet?'**
+  String get approvalUploadTitle;
+
+  /// Approval dialog line: source folder and photo count.
+  ///
+  /// In en, this message translates to:
+  /// **'From: {folder}, {count} photo(s)'**
+  String approvalFrom(String folder, int count);
+
+  /// Approval dialog line: source folder and photo count, sidecars included.
+  ///
+  /// In en, this message translates to:
+  /// **'From: {folder}, {count} photo(s) with sidecars'**
+  String approvalFromWithSidecars(String folder, int count);
+
+  /// Approval dialog line: destination folder or gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'To: {destination}'**
+  String approvalTo(String destination);
+
+  /// Approval dialog line: export settings at the original resolution.
+  ///
+  /// In en, this message translates to:
+  /// **'As: {format}, original size, quality {quality}'**
+  String approvalExportAsOriginalSize(String format, int quality);
+
+  /// Approval dialog line: export settings with a long-edge limit.
+  ///
+  /// In en, this message translates to:
+  /// **'As: {format}, {pixels} px long edge, quality {quality}'**
+  String approvalExportAsLongEdge(String format, int pixels, int quality);
+
+  /// Approval dialog line: existing files the export overwrites.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces {count} file(s) there: {names}'**
+  String approvalReplacesFiles(int count, String names);
+
+  /// Approval dialog line: a move removes the originals from this folder.
+  ///
+  /// In en, this message translates to:
+  /// **'The originals leave {folder}.'**
+  String approvalOriginalsLeave(String folder);
+
+  /// Confirm button of the approval dialog for an upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload {count}'**
+  String approvalUploadButton(int count);
+
+  /// Approval dialog line: galleries that will be created.
+  ///
+  /// In en, this message translates to:
+  /// **'New: {path}'**
+  String approvalNewGalleries(String path);
+
+  /// Approval dialog line: galleries that will be created, in ContactSheet Review mode.
+  ///
+  /// In en, this message translates to:
+  /// **'New: {path} (Review)'**
+  String approvalNewGalleriesReview(String path);
 }
 
 class _AppLocalizationsDelegate

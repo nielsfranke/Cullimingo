@@ -4,15 +4,65 @@ import 'package:cullimingo/features/delivery/data/ftp_client.dart';
 import 'package:cullimingo/features/delivery/data/sftp_client.dart';
 import 'package:cullimingo/features/delivery/domain/delivery_server.dart';
 
-/// Base class for everything that can go wrong while delivering files; the
-/// export UI shows [message] verbatim. `FtpException` extends it with the
-/// server reply.
+/// The kinds of delivery failure the UI can explain in the user's language.
+enum DeliveryIssueKind {
+  /// No connection to the server ([DeliveryIssue.target] is `host:port`).
+  connect,
+
+  /// The TLS handshake failed.
+  tls,
+
+  /// The server refused the login.
+  login,
+
+  /// The server refused a protocol step ([DeliveryIssue.target]).
+  refused,
+
+  /// The remote folder ([DeliveryIssue.target]) could not be created.
+  createFolder,
+
+  /// The file ([DeliveryIssue.target]) could not be uploaded.
+  upload,
+
+  /// The private key file ([DeliveryIssue.target]) could not be read.
+  keyFile,
+
+  /// The connection broke or was closed.
+  connectionLost,
+
+  /// The server did not answer in time.
+  timeout,
+}
+
+/// What a [DeliveryException] is about, for a localized explanation.
+class DeliveryIssue {
+  /// Creates an issue.
+  const DeliveryIssue(this.kind, this.host, {this.target = '', this.cause});
+
+  /// What went wrong.
+  final DeliveryIssueKind kind;
+
+  /// The server's hostname.
+  final String host;
+
+  /// The address, folder, file or protocol step concerned.
+  final String target;
+
+  /// The underlying OS or library error, when there is one.
+  final String? cause;
+}
+
+/// Base class for everything that can go wrong while delivering files.
+/// `FtpException` extends it with the server reply.
 class DeliveryException implements Exception {
   /// Creates an exception with a human-readable [message].
-  const DeliveryException(this.message);
+  const DeliveryException(this.message, {this.issue});
 
-  /// What went wrong, phrased for the error UI.
+  /// What went wrong, in English; shown as is when [issue] is null.
   final String message;
+
+  /// The known failure behind it, for a localized message.
+  final DeliveryIssue? issue;
 
   @override
   String toString() => 'DeliveryException: $message';
@@ -69,17 +119,18 @@ DeliveryClient createDeliveryClient(
 
 /// Connects, changes into the server's remote dir and disconnects — the
 /// Settings "Test connection" button. Returns null on success, otherwise the
-/// message to show.
+/// message to show, worded by [describe] (default: the English message).
 Future<String?> testDeliveryConnection(
   DeliveryClient client,
-  String remoteDir,
-) async {
+  String remoteDir, {
+  String Function(DeliveryException error)? describe,
+}) async {
   try {
     await client.connect();
     await client.ensureRemoteDir(remoteDir);
     return null;
   } on DeliveryException catch (e) {
-    return e.message;
+    return describe?.call(e) ?? e.message;
   } on Object catch (e) {
     return '$e';
   } finally {

@@ -105,6 +105,9 @@ List<DeliveryItem> deliveryItemsFor({
 /// failed immediately with the same error instead of timing out one by one.
 /// Cancelling the subscription stops before the next file.
 ///
+/// [describe] words a failure for [DeliveryResult.error] (default: the English
+/// message).
+///
 /// Sequential on purpose: wire uploads are bandwidth-bound, and agency
 /// servers are famously grumpy about parallel logins.
 Stream<DeliveryProgress> runDelivery({
@@ -113,6 +116,7 @@ Stream<DeliveryProgress> runDelivery({
   required String remoteDir,
   int attemptsPerFile = 3,
   Duration retryDelay = const Duration(milliseconds: 500),
+  String Function(DeliveryException error)? describe,
 }) {
   final controller = StreamController<DeliveryProgress>();
   var stopped = false;
@@ -168,7 +172,7 @@ Stream<DeliveryProgress> runDelivery({
           lastError = null;
           break;
         } on DeliveryException catch (e) {
-          lastError = e.message;
+          lastError = describe?.call(e) ?? e.message;
         } on Object catch (e) {
           lastError = '$e';
         }

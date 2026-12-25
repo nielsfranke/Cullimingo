@@ -49,6 +49,8 @@ Riverpod (`@riverpod`), freezed, json_serializable and drift all use build_runne
 
 UI strings use Flutter's built-in `gen-l10n` (`l10n.yaml`, `lib/l10n/app_en.arb`, `app_fr.arb`, `app_de.arb`). Always add new visible UI strings to all three ARB files and run `flutter gen-l10n`. Keep logs, MCP tool descriptions/responses (`lib/features/automation/`), XMP values, stored keys, and naming tokens (`name_element.dart`) in English.
 
+Wording: German uses "du", no dashes as punctuation, and Pick / Abgelehnt / Flagge / Bewertung / Farbmarkierung / Markierungen (marks) / Lupe / Sidecar / Sichten (cull). French uses "vous" and Retenue / Rejetée / marqueur / note / libellé de couleur / annotations (marks) / loupe / fichier annexe / tri (cull). `test/l10n/locale_layout_*_test.dart` lay out the main pages and dialogs per language at the minimum window size and fail on overflows; add new dialogs to `locale_layout.dart`. With `CULLIMINGO_SHOTS=/some/dir` they also save a PNG per screen and print cut-off texts (`CUT`).
+
 ## Hooks & CI
 
 - lefthook pre-commit: `dart format` on staged files, `flutter analyze`, version regen. Pre-push runs `flutter test` — red code can't reach the remote; main stays green.

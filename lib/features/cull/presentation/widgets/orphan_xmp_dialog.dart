@@ -116,7 +116,10 @@ class OrphanXmpDialog extends StatelessWidget {
                 }
                 if (failed) {
                   final problem = problems[index - 1];
-                  return Text('${nativePath(problem.path)}: ${problem.reason}');
+                  return Text(
+                    '${nativePath(problem.path)}: '
+                    '${problem.localizedReason(l10n)}',
+                  );
                 }
                 final path = paths[index - 1];
                 return Column(

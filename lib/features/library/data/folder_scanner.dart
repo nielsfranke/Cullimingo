@@ -108,11 +108,20 @@ class ScannedExif {
   final double? exposureTime;
 }
 
+/// A scan problem the app itself detected, as opposed to an OS error.
+enum ScanProblemKind {
+  /// The device stopped answering.
+  stalled,
+
+  /// The folder holds no files at all; its drive may be disconnected.
+  empty,
+}
+
 /// Something a scan could not read: an unreadable folder or file, or a
 /// listing that stalled — with the OS [reason].
 class ScanProblem {
   /// Creates a scan problem for [path].
-  const ScanProblem(this.path, this.reason);
+  const ScanProblem(this.path, this.reason, {this.kind});
 
   /// The folder or file that couldn't be read (the root, for a stalled
   /// listing).
@@ -120,6 +129,9 @@ class ScanProblem {
 
   /// Why, as the OS reported it (e.g. "Permission denied").
   final String reason;
+
+  /// Set when the app detected the problem itself; null for an OS [reason].
+  final ScanProblemKind? kind;
 
   @override
   String toString() => '$path: $reason';
@@ -248,7 +260,11 @@ Future<(List<FileSystemEntity>, List<ScanProblem>)> _listFolder(
       '${entities.length} entries found so far',
     );
     unreadable.add(
-      ScanProblem(root, 'listing stalled (device unresponsive)'),
+      ScanProblem(
+        root,
+        'listing stalled (device unresponsive)',
+        kind: ScanProblemKind.stalled,
+      ),
     );
   }
 
@@ -289,7 +305,11 @@ Future<OrphanXmpScan> walkOrphanedXmps(
   if (folders.isEmpty) {
     // An empty mount point can mean a removable drive was disconnected.
     unreadable.add(
-      ScanProblem(root, 'No files to check. Make sure the drive is connected.'),
+      ScanProblem(
+        root,
+        'No files to check. Make sure the drive is connected.',
+        kind: ScanProblemKind.empty,
+      ),
     );
   }
 
@@ -384,7 +404,13 @@ Future<FolderScan> walkFolder(
       appTalker.warning(
         'Skipping ${e.path}: stat() stalled (device unresponsive)',
       );
-      unreadable.add(ScanProblem(e.path, 'stat stalled (device unresponsive)'));
+      unreadable.add(
+        ScanProblem(
+          e.path,
+          'stat stalled (device unresponsive)',
+          kind: ScanProblemKind.stalled,
+        ),
+      );
       continue;
     }
     out.add(

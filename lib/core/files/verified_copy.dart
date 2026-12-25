@@ -39,6 +39,46 @@ enum CopyOutcome {
   error,
 }
 
+/// A known reason a copy didn't happen, so the UI can explain it in the user's
+/// language ([CopyResult.message] stays English for the log file).
+enum CopyIssue {
+  /// The source file is gone.
+  sourceMissing,
+
+  /// The source changed seconds ago and may still be written.
+  sourceBusy,
+
+  /// Something other than a plain file has the destination's name.
+  notPlainFile,
+
+  /// A different file has the destination's name.
+  differs,
+
+  /// The copy doesn't match the source.
+  hashMismatch,
+
+  /// The source changed during the copy.
+  sourceChanged,
+
+  /// A different file took the destination's name during the copy.
+  appeared,
+
+  /// The destination drive went away.
+  driveGone,
+
+  /// No progress for too long.
+  stalled,
+
+  /// The run was cancelled mid-copy.
+  abandoned,
+
+  /// The copy isolate ended without a result.
+  stopped,
+
+  /// The photo would take over another photo's darktable version.
+  darktableClash,
+}
+
 /// Result of copying one source to one or more destinations.
 class CopyResult {
   /// Creates a copy result.
@@ -46,6 +86,8 @@ class CopyResult {
     required this.source,
     required this.outcome,
     this.message,
+    this.issue,
+    this.issuePath,
   });
 
   /// The source path this result is for.
@@ -56,6 +98,12 @@ class CopyResult {
 
   /// Human-readable detail for non-success outcomes (which dest, what error).
   final String? message;
+
+  /// Why, when it's one of the known reasons; null for a raw OS error.
+  final CopyIssue? issue;
+
+  /// The path [issue] is about, when it names one.
+  final String? issuePath;
 
   /// Whether the source landed safely at every destination (copied or already
   /// present and identical).
@@ -119,6 +167,7 @@ Future<CopyResult> verifiedCopy({
       source: source,
       outcome: CopyOutcome.sourceMissing,
       message: 'Source not found',
+      issue: CopyIssue.sourceMissing,
     );
   }
   // The copy and its hash come from one read of the source, so verification
@@ -134,6 +183,7 @@ Future<CopyResult> verifiedCopy({
       message:
           'Changed seconds ago (still being written?) — not copied, '
           'import again in a moment',
+      issue: CopyIssue.sourceBusy,
     );
   }
 
@@ -153,16 +203,20 @@ Future<CopyResult> verifiedCopy({
         source: source,
         outcome: CopyOutcome.conflict,
         message: "Destination exists and isn't a plain file: $dest",
+        issue: CopyIssue.notPlainFile,
+        issuePath: dest,
       );
     }
   }
   for (final dest in fresh) {
-    final problem = _volumeProblem(dest, volumeGuards);
-    if (problem != null) {
+    final goneRoot = _missingGuardedRoot(dest, volumeGuards);
+    if (goneRoot != null) {
       return CopyResult(
         source: source,
         outcome: CopyOutcome.error,
-        message: problem,
+        message: "Destination drive isn't connected any more ($goneRoot)",
+        issue: CopyIssue.driveGone,
+        issuePath: goneRoot,
       );
     }
   }
@@ -195,6 +249,8 @@ Future<CopyResult> verifiedCopy({
           source: source,
           outcome: CopyOutcome.conflict,
           message: 'Destination exists and differs: $dest',
+          issue: CopyIssue.differs,
+          issuePath: dest,
         );
       }
     }
@@ -208,6 +264,8 @@ Future<CopyResult> verifiedCopy({
           source: source,
           outcome: CopyOutcome.verifyFailed,
           message: 'Hash mismatch after copy: $dest',
+          issue: CopyIssue.hashMismatch,
+          issuePath: dest,
         );
       }
     }
@@ -219,6 +277,7 @@ Future<CopyResult> verifiedCopy({
         source: source,
         outcome: CopyOutcome.sourceChanged,
         message: 'Source changed while copying (still being written?)',
+        issue: CopyIssue.sourceChanged,
       );
     }
 
@@ -254,6 +313,8 @@ Future<CopyResult> verifiedCopy({
           source: source,
           outcome: CopyOutcome.conflict,
           message: 'Destination appeared during the copy and differs: $dest',
+          issue: CopyIssue.appeared,
+          issuePath: dest,
         );
       }
     }
@@ -274,14 +335,14 @@ Future<CopyResult> verifiedCopy({
   }
 }
 
-/// Why [dest] must not be written right now, or null: its guarded root is
-/// gone or no longer on the volume it was checked on.
-String? _volumeProblem(String dest, Map<String, String> guards) {
+/// The guarded root that makes [dest] unsafe to write right now, or null: it
+/// is gone or no longer on the volume it was checked on.
+String? _missingGuardedRoot(String dest, Map<String, String> guards) {
   for (final MapEntry(key: root, value: mount) in guards.entries) {
     if (!p.isWithin(root, dest)) continue;
     if (!Directory(root).existsSync() ||
         volumeInfo(root)?.mountPoint != mount) {
-      return "Destination drive isn't connected any more ($root)";
+      return root;
     }
   }
   return null;

@@ -119,7 +119,7 @@ mixin _CullJobs on _CullSelections {
     if (!mounted) return;
 
     var failed = trashed.failedPaths;
-    var error = trashed.error;
+    var error = trashed.trash?.localizedError(context.l10n) ?? trashed.error;
     TrashFallback? fallback;
     var fellBack = 0;
     if (failed.isNotEmpty) {

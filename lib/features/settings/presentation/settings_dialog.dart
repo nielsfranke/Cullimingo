@@ -674,11 +674,13 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
       const SizedBox(height: AppSpacing.sm),
       Row(
         children: [
-          Text(
-            l10n.settingsLoupeFilmstripPosition,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 13,
+          Flexible(
+            child: Text(
+              l10n.settingsLoupeFilmstripPosition,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
             ),
           ),
           const SizedBox(width: AppSpacing.md),

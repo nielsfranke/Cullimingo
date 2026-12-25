@@ -30,6 +30,7 @@ import 'package:cullimingo/features/handoff/domain/gallery_tree.dart';
 import 'package:cullimingo/features/handoff/domain/pull_marks.dart';
 import 'package:cullimingo/features/handoff/presentation/contactsheet_dialog.dart';
 import 'package:cullimingo/features/handoff/presentation/transfer_dialog.dart';
+import 'package:cullimingo/l10n/l10n.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -1001,6 +1002,10 @@ class _Tools {
     return normalized;
   }
 
+  /// The approval dialog speaks the user's language; tool replies stay English.
+  AppLocalizations get _l10n =>
+      resolveAppLocalizations(ref.read(appLanguageSettingProvider));
+
   Future<bool> _approve(ApprovalRequest request) async {
     final approve = _bridge.approve;
     if (approve == null) throw const McpToolError('The app is not ready yet');
@@ -1074,17 +1079,21 @@ class _Tools {
     final replacedNames =
         '${existing.take(3).map(p.basename).join(', ')}'
         '${replaced > 3 ? ', …' : ''}';
-    final size = longEdge == 0 ? 'original size' : '$longEdge px long edge';
+    final l10n = _l10n;
+    final kind = format.name.toUpperCase();
     final ok = await _approve(
       ApprovalRequest(
-        title: 'Export photos?',
+        title: l10n.approvalExportTitle,
         lines: [
-          'From: ${p.basename(snap.root)}, ${chosen.length} photo(s)',
-          'As: ${format.name.toUpperCase()}, $size, quality $quality',
-          'To: $dest',
-          if (replaced > 0) 'Replaces $replaced file(s) there: $replacedNames',
+          l10n.approvalFrom(p.basename(snap.root), chosen.length),
+          if (longEdge == 0)
+            l10n.approvalExportAsOriginalSize(kind, quality)
+          else
+            l10n.approvalExportAsLongEdge(kind, longEdge, quality),
+          l10n.approvalTo(dest),
+          if (replaced > 0) l10n.approvalReplacesFiles(replaced, replacedNames),
         ],
-        confirmLabel: 'Export ${chosen.length}',
+        confirmLabel: l10n.exportSubmitButton(chosen.length),
       ),
     );
     if (!ok) throw const McpToolError('The user declined the export');
@@ -1146,21 +1155,27 @@ class _Tools {
     if (chosen.any((ph) => _sameDir(p.dirname(ph.path), dest))) {
       throw const McpToolError('The photos are already in that folder');
     }
-    final verb = mode == TransferMode.move ? 'Move' : 'Copy';
-    final extra = sidecars ? ' with sidecars' : '';
+    final verb = mode == TransferMode.move ? 'move' : 'copy';
+    final isMove = mode == TransferMode.move;
+    final l10n = _l10n;
+    final folder = p.basename(snap.root);
     final ok = await _approve(
       ApprovalRequest(
-        title: '$verb photos?',
+        title: isMove ? l10n.approvalMoveTitle : l10n.approvalCopyTitle,
         lines: [
-          'From: ${p.basename(snap.root)}, ${chosen.length} photo(s)$extra',
-          'To: $dest',
-          if (mode == TransferMode.move)
-            'The originals leave ${p.basename(snap.root)}.',
+          if (sidecars)
+            l10n.approvalFromWithSidecars(folder, chosen.length)
+          else
+            l10n.approvalFrom(folder, chosen.length),
+          l10n.approvalTo(dest),
+          if (isMove) l10n.approvalOriginalsLeave(folder),
         ],
-        confirmLabel: '$verb ${chosen.length}',
+        confirmLabel: isMove
+            ? l10n.transferMoveButton(chosen.length)
+            : l10n.transferCopyButton(chosen.length),
       ),
     );
-    if (!ok) throw McpToolError('The user declined the ${verb.toLowerCase()}');
+    if (!ok) throw McpToolError('The user declined the $verb');
     // A move drops rows of the active tab: it must still be this folder.
     _ensureStillActive(snap);
     if (ref.read(backgroundJobsProvider).transfer != null) {
@@ -1359,17 +1374,21 @@ class _Tools {
 
       final approve = _bridge.approve;
       if (approve == null) throw const McpToolError('The app is not ready yet');
+      final l10n = _l10n;
+      final newPath = target.missing.join(' / ');
       final ok = await approve(
         ApprovalRequest(
-          title: 'Upload to ContactSheet?',
+          title: l10n.approvalUploadTitle,
           lines: [
-            'From: ${p.basename(folder)}, ${chosen.length} photo(s)',
-            'As: JPEG, $longEdge px long edge, quality $quality',
-            'To: $fullPath',
+            l10n.approvalFrom(p.basename(folder), chosen.length),
+            l10n.approvalExportAsLongEdge('JPEG', longEdge, quality),
+            l10n.approvalTo(fullPath),
             if (target.missing.isNotEmpty)
-              'New: ${target.missing.join(' / ')}${review ? ' (Review)' : ''}',
+              review
+                  ? l10n.approvalNewGalleriesReview(newPath)
+                  : l10n.approvalNewGalleries(newPath),
           ],
-          confirmLabel: 'Upload ${chosen.length}',
+          confirmLabel: l10n.approvalUploadButton(chosen.length),
         ),
       );
       if (!ok) {

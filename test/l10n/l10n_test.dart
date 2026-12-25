@@ -188,9 +188,6 @@ void main() {
           expect(placeholderMismatches, isEmpty);
         }
       },
-      skip:
-          'French and German translations are not populated yet; enable once '
-          'app_fr.arb and app_de.arb are translated.',
     );
   });
 
