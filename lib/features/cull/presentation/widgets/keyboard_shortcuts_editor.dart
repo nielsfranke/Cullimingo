@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:cullimingo/app/theme/tokens.dart';
-import 'package:cullimingo/core/format/shortcut_labels.dart';
 import 'package:cullimingo/features/cull/domain/cull_shortcuts.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/keyboard_shortcuts_dialog.dart';
@@ -106,7 +105,7 @@ class _ShortcutEditorState extends ConsumerState<_ShortcutEditorDialog> {
                       ? l10n.shortcutEditorArmedPrompt(
                           _armed!.localizedLabel(l10n),
                         )
-                      : l10n.shortcutEditorIntro(modKeyName),
+                      : l10n.shortcutEditorIntro(localizedModKeyName(l10n)),
                   style: TextStyle(
                     color: _armed != null
                         ? AppColors.accent

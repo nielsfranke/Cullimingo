@@ -275,7 +275,7 @@ class _NameBuilderState extends State<NameBuilder> {
     return Row(
       children: [
         SizedBox(
-          width: 64,
+          width: 76,
           child: Text(
             l10n.nameBuilderJobNameLabel,
             style: const TextStyle(
@@ -370,7 +370,7 @@ class _NameBuilderState extends State<NameBuilder> {
   ) => Row(
     children: [
       SizedBox(
-        width: 64,
+        width: 76,
         child: Text(
           label,
           style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
@@ -410,7 +410,7 @@ class _NameBuilderState extends State<NameBuilder> {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       SizedBox(
-        width: 64,
+        width: 76,
         child: Text(
           context.l10n.nameBuilderExampleLabel,
           style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),

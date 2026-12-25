@@ -1,6 +1,6 @@
 import 'package:cullimingo/app/theme/tokens.dart';
-import 'package:cullimingo/core/format/shortcut_labels.dart';
 import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:flutter/material.dart';
 
 /// Slim bottom status bar (`BUILD_PLAN.md` §7): photo / selection counts on
@@ -101,7 +101,7 @@ class StatusBar extends StatelessWidget {
             ),
           ),
           Tooltip(
-            message: l10n.statusBarExportTooltip(modShortcut('S')),
+            message: l10n.statusBarExportTooltip(localizedShortcut(l10n, 'S')),
             child: FilledButton.icon(
               onPressed: n == 0 ? null : onExport,
               style: FilledButton.styleFrom(

@@ -1194,6 +1194,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shortcutActionStackBrackets => 'Stack brackets (one per bracket)';
 
   @override
+  String get shortcutKeyCtrl => 'Ctrl';
+
+  @override
+  String get shortcutKeyShift => 'Shift';
+
+  @override
+  String get shortcutKeyEsc => 'Esc';
+
+  @override
+  String get byteUnit => 'B';
+
+  @override
   String get shortcutKeySpace => 'Space';
 
   @override
@@ -1321,7 +1333,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shortcutsWelcomeFooter =>
-      'Press ? any time for the full list — and rebind anything under Settings.';
+      'Press ? any time for the full list. “Customize…” there lets you rebind the keys.';
 
   @override
   String get shortcutEditorTitle => 'Customize shortcuts';

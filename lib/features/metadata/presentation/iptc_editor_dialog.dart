@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/core/db/database.dart';
 import 'package:cullimingo/core/format/dates.dart';
-import 'package:cullimingo/core/format/shortcut_labels.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
@@ -806,7 +805,7 @@ class _IptcEditorDialogState extends State<IptcEditorDialog> {
             DialogUtilityButton(
               label: l10n.iptcEditorCopyButton,
               tooltip: l10n.iptcEditorCopyTooltip(
-                modShortcut('C', shift: true),
+                localizedShortcut(l10n, 'C', shift: true),
               ),
               onPressed: _copy,
             ),
@@ -815,7 +814,7 @@ class _IptcEditorDialogState extends State<IptcEditorDialog> {
               builder: (_, clip, _) => DialogUtilityButton(
                 label: l10n.iptcEditorPasteButton,
                 tooltip: l10n.iptcEditorPasteTooltip(
-                  modShortcut('V', shift: true),
+                  localizedShortcut(l10n, 'V', shift: true),
                 ),
                 onPressed: clip == null ? null : _paste,
               ),
@@ -1254,16 +1253,16 @@ class _SerialHeader extends StatelessWidget {
           IconButton(
             onPressed: onPrev,
             tooltip: l10n.iptcEditorPrevPhotoTooltip(
-              modShortcut('PgUp'),
-              modShortcut('Enter', shift: true),
+              localizedShortcut(l10n, 'PgUp'),
+              localizedShortcut(l10n, 'Enter', shift: true),
             ),
             icon: const Icon(Icons.chevron_left, size: 20),
           ),
           IconButton(
             onPressed: onNext,
             tooltip: l10n.iptcEditorNextPhotoTooltip(
-              modShortcut('PgDn'),
-              modShortcut('Enter'),
+              localizedShortcut(l10n, 'PgDn'),
+              localizedShortcut(l10n, 'Enter'),
             ),
             icon: const Icon(Icons.chevron_right, size: 20),
           ),

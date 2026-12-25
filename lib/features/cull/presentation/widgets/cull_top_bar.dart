@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/core/db/database.dart';
-import 'package:cullimingo/core/format/shortcut_labels.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/grid_zoom_slider.dart';
 import 'package:cullimingo/features/filter/domain/photo_sort.dart';
@@ -247,7 +246,7 @@ class CullTopBar extends StatelessWidget {
                       IconButton(
                         onPressed: onFind,
                         tooltip: l10n.topBarFindByFilenameTooltip(
-                          modShortcut('F'),
+                          localizedShortcut(l10n, 'F'),
                         ),
                         icon: const Icon(Icons.search, size: 18),
                       ),
@@ -303,7 +302,9 @@ class CullTopBar extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Tooltip(
-                    message: l10n.topBarOpenFolderTooltip(modShortcut('O')),
+                    message: l10n.topBarOpenFolderTooltip(
+                      localizedShortcut(l10n, 'O'),
+                    ),
                     child: FilledButton.icon(
                       onPressed: onOpenFolder,
                       icon: const Icon(Icons.folder_open, size: 18),
@@ -402,7 +403,7 @@ class CullTopBar extends StatelessWidget {
       [
         if (onRefresh != null)
           item(
-            l10n.moreRefreshFolder(modShortcut('R')),
+            l10n.moreRefreshFolder(localizedShortcut(l10n, 'R')),
             () => unawaited(onRefresh!()),
           ),
         if (onResync != null)
@@ -422,7 +423,7 @@ class CullTopBar extends StatelessWidget {
       [
         if (onDeleteRejects != null)
           item(
-            l10n.moreDeleteRejected(modShortcut('Backspace')),
+            l10n.moreDeleteRejected(localizedShortcut(l10n, 'Backspace')),
             onDeleteRejects!,
           ),
       ],

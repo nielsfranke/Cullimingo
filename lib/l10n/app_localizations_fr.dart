@@ -737,7 +737,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other: 'sélectionnées',
       one: 'sélectionnée',
     );
-    return '$count $_temp0 · Esc désélectionne';
+    return '$count $_temp0 · Échap désélectionne';
   }
 
   @override
@@ -754,7 +754,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other: 'masquées',
       one: 'masquée',
     );
-    return '$count $_temp0 ($hidden $_temp1 par le filtre) · Esc désélectionne';
+    return '$count $_temp0 ($hidden $_temp1 par le filtre) · Échap désélectionne';
   }
 
   @override
@@ -939,7 +939,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get loupeShowCropOutline => 'Afficher le cadre de recadrage';
 
   @override
-  String get loupeCloseTooltip => 'Fermer la loupe (Esc)';
+  String get loupeCloseTooltip => 'Fermer la loupe (Échap)';
 
   @override
   String get loupeHideFilmstrip => 'Masquer le film fixe';
@@ -989,10 +989,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get compareHints =>
-      'Molette : zoom · Z : adapter/100 % · glisser : déplacer · flèches : photo active · Esc : fermer';
+      'Molette : zoom · Z : adapter/100 % · glisser : déplacer · flèches : photo active · Échap : fermer';
 
   @override
-  String get compareCloseTooltip => 'Fermer la comparaison (Esc)';
+  String get compareCloseTooltip => 'Fermer la comparaison (Échap)';
 
   @override
   String get compareRemoveTileTooltip => 'Retirer de la comparaison';
@@ -1084,9 +1084,9 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count photos n’ont pas pu être placées dans la corbeille. Les fichiers sont peut-être ouverts dans une autre application, ou leur disque n’a pas de corbeille.',
+          '$count photos n’ont pas pu être placées dans la corbeille. Les fichiers sont peut-être ouverts dans une autre application, ou leur disque ou partage réseau n’a pas de corbeille.',
       one:
-          '$count photo n’a pas pu être placée dans la corbeille. Le fichier est peut-être ouvert dans une autre application, ou son disque n’a pas de corbeille.',
+          '$count photo n’a pas pu être placée dans la corbeille. Le fichier est peut-être ouvert dans une autre application, ou son disque ou partage réseau n’a pas de corbeille.',
     );
     return '$_temp0';
   }
@@ -1278,6 +1278,18 @@ class AppLocalizationsFr extends AppLocalizations {
       'Empiler les bracketings (une photo par série)';
 
   @override
+  String get shortcutKeyCtrl => 'Ctrl';
+
+  @override
+  String get shortcutKeyShift => 'Maj';
+
+  @override
+  String get shortcutKeyEsc => 'Échap';
+
+  @override
+  String get byteUnit => 'o';
+
+  @override
   String get shortcutKeySpace => 'Espace';
 
   @override
@@ -1406,19 +1418,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shortcutsWelcomeFooter =>
-      'Appuyez sur ? à tout moment pour la liste complète. « Personnaliser… » permet d’y changer les touches.';
+      'Appuyez sur « ? » à tout moment pour la liste complète. « Personnaliser… » permet d’y changer les touches.';
 
   @override
   String get shortcutEditorTitle => 'Personnaliser les raccourcis';
 
   @override
   String shortcutEditorArmedPrompt(String action) {
-    return 'Appuyez sur une touche pour « $action » (Esc pour annuler)';
+    return 'Appuyez sur une touche pour « $action » (Échap pour annuler)';
   }
 
   @override
   String shortcutEditorIntro(String modifier) {
-    return 'Cliquez sur une touche pour la changer. Les flèches, Début, Fin, Page préc., Page suiv., Esc, Entrée et les combinaisons avec $modifier sont fixes.';
+    return 'Cliquez sur une touche pour la changer. Les flèches, Début, Fin, Page préc., Page suiv., Échap, Entrée et les combinaisons avec $modifier sont fixes.';
   }
 
   @override
@@ -1432,10 +1444,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get shortcutEditorResetDefaults => 'Rétablir les valeurs par défaut';
+  String get shortcutEditorResetDefaults => 'Réinitialiser';
 
   @override
-  String get shortcutEditorPressKey => 'Appuyez sur une touche…';
+  String get shortcutEditorPressKey => 'Touche…';
 
   @override
   String cullErrorPrefix(String error) {
@@ -2327,14 +2339,11 @@ class AppLocalizationsFr extends AppLocalizations {
         'liked':
             'Aucune photo aimée par le client ne correspond dans « $gallery »',
         'rated': 'Aucune note du client ne correspond dans « $gallery »',
-        'red':
-            'Aucune annotation rouge du client ne correspond dans « $gallery »',
+        'red': 'Aucun libellé rouge du client ne correspond dans « $gallery »',
         'yellow':
-            'Aucune annotation jaune du client ne correspond dans « $gallery »',
-        'green':
-            'Aucune annotation verte du client ne correspond dans « $gallery »',
-        'blue':
-            'Aucune annotation bleue du client ne correspond dans « $gallery »',
+            'Aucun libellé jaune du client ne correspond dans « $gallery »',
+        'green': 'Aucun libellé vert du client ne correspond dans « $gallery »',
+        'blue': 'Aucun libellé bleu du client ne correspond dans « $gallery »',
         'other': 'Aucune annotation du client ne correspond dans « $gallery »',
       },
     );
@@ -3505,6 +3514,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: 'les $count photos visibles seront envoyées',
       one: 'la seule photo visible sera envoyée',
+      zero: 'aucune photo visible à envoyer',
     );
     return 'Rien n’est sélectionné : $_temp0. Sélectionnez d’abord des photos pour n’envoyer que celles-ci.';
   }
@@ -3814,7 +3824,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get darktableStatusNoEdits => 'Aucune retouche détectée';
 
   @override
-  String get darktableStatusEdited => 'Retouchée dans darktable';
+  String get darktableStatusEdited => 'Avec retouches darktable';
 
   @override
   String get darktableStatusUnknown => 'État des retouches inconnu';
@@ -3855,7 +3865,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get darktableOriginalNote =>
-      'Toutes les versions partagent un même aperçu. Modifiez l’original dans la grille. Ouvrez darktable pour voir les retouches ou supprimer un duplicata.';
+      'Toutes les versions partagent un même aperçu. Annotez l’original dans la grille. Ouvrez darktable pour voir les retouches ou supprimer un duplicata.';
 
   @override
   String darktableDuplicateStatus(int number, String status) {
@@ -3924,7 +3934,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get iptcColIso => 'ISO';
 
   @override
-  String get iptcColWorldRegion => 'Région';
+  String get iptcColWorldRegion => 'Région du monde';
 
   @override
   String get iptcColLocationId => 'ID du lieu';
@@ -4105,7 +4115,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get iptcEditorFromGpsTooltip =>
-      'Renseigner ville, région et pays d’après la position GPS de la photo';
+      'Renseigner ville, état/province et pays d’après la position GPS de la photo';
 
   @override
   String iptcEditorSerialCounter(int current, int total) {

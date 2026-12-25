@@ -1074,7 +1074,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
     final ms = _stopwatch.elapsedMilliseconds;
     if (ms <= 0 || pr.bytesDone <= 0) return '…';
     final mbPerSec = pr.bytesDone / 1e6 / (ms / 1000);
-    return '${mbPerSec.toStringAsFixed(0)} MB/s';
+    return '${mbPerSec.toStringAsFixed(0)} M${context.l10n.byteUnit}/s';
   }
 
   Widget _summaryView() {
@@ -1245,7 +1245,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
             TextSpan(
               text: l10n.ingestFooterPlanSummary(
                 plan.items.length,
-                _formatBytes(plan.totalBytes),
+                localizedBytes(l10n, plan.totalBytes),
               ),
               style: const TextStyle(
                 color: AppColors.textPrimary,
@@ -1264,18 +1264,6 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
-  }
-
-  static String _formatBytes(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    const units = ['KB', 'MB', 'GB', 'TB'];
-    var size = bytes / 1024;
-    var unit = 0;
-    while (size >= 1024 && unit < units.length - 1) {
-      size /= 1024;
-      unit++;
-    }
-    return '${size.toStringAsFixed(size >= 10 ? 0 : 1)} ${units[unit]}';
   }
 }
 

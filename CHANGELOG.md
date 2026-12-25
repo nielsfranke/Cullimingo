@@ -8,7 +8,8 @@ All notable user-facing changes to Cullimingo. The format loosely follows
 ### Added
 - **Interface language** setting in Settings → General (System, English,
   Français, Deutsch), following the system language with English fallback,
-  backed by Flutter's `gen-l10n` ARB localization files.
+  backed by Flutter's `gen-l10n` ARB localization files. Key names and file
+  sizes follow the language too (Strg, Maj, Go).
 
 ## 1.24.0 — 2026-12-24
 

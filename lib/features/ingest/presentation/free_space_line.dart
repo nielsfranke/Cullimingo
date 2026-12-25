@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:isolate';
 
 import 'package:cullimingo/app/theme/tokens.dart';
-import 'package:cullimingo/core/files/destination_check.dart';
 import 'package:cullimingo/core/files/posix_fs.dart';
 import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:flutter/material.dart';
 
 /// Looks up the volume a path is on (blocking FFI, so off the UI isolate).
@@ -73,7 +73,10 @@ class _FreeSpaceLineState extends State<FreeSpaceLine> {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xs),
       child: Text(
-        context.l10n.freeSpaceOnMount(formatBytes(v.freeBytes), v.mountPoint),
+        context.l10n.freeSpaceOnMount(
+          localizedBytes(context.l10n, v.freeBytes),
+          v.mountPoint,
+        ),
         style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
       ),
     );

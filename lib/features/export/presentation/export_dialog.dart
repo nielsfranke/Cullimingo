@@ -560,9 +560,12 @@ class _ExportDialogState extends State<_ExportDialog> {
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
-              const Text(
-                'MB',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+              Text(
+                'M${l10n.byteUnit}',
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                ),
               ),
             ],
           ),

@@ -1645,6 +1645,22 @@
   "@shortcutActionStackBrackets": {
     "description": "Rebindable shortcut action name."
   },
+  "shortcutKeyCtrl": "Ctrl",
+  "@shortcutKeyCtrl": {
+    "description": "Display name of the Ctrl key (Windows and Linux)."
+  },
+  "shortcutKeyShift": "Shift",
+  "@shortcutKeyShift": {
+    "description": "Display name of the Shift key (Windows and Linux)."
+  },
+  "shortcutKeyEsc": "Esc",
+  "@shortcutKeyEsc": {
+    "description": "Display name of the Escape key."
+  },
+  "byteUnit": "B",
+  "@byteUnit": {
+    "description": "The byte symbol, as in KB, MB and GB; French uses 'o' (Ko, Mo, Go)."
+  },
   "shortcutKeySpace": "Space",
   "@shortcutKeySpace": {
     "description": "Display name of the Space key in the shortcuts UI."
@@ -1809,7 +1825,7 @@
   "@shortcutsWelcomeLoupe": {
     "description": "Essential shortcut description in the welcome dialog."
   },
-  "shortcutsWelcomeFooter": "Press ? any time for the full list — and rebind anything under Settings.",
+  "shortcutsWelcomeFooter": "Press ? any time for the full list. “Customize…” there lets you rebind the keys.",
   "@shortcutsWelcomeFooter": {
     "description": "Footer hint in the first-run welcome dialog."
   },

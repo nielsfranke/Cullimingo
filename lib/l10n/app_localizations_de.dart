@@ -217,7 +217,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsAutoAdvance =>
-      'Nach dem Bewerten oder Flaggen automatisch zum nächsten Foto';
+      'Nach Bewertung oder Flagge automatisch zum nächsten Foto';
 
   @override
   String get settingsMarkConfirmation =>
@@ -690,7 +690,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String statusBarFilteredOfTotal(int filtered, int total) {
-    return '$filtered von $total Fotos';
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Fotos',
+      one: 'Foto',
+    );
+    return '$filtered von $total $_temp0';
   }
 
   @override
@@ -1043,9 +1049,9 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count Fotos konnten nicht in den Papierkorb gelegt werden. Vielleicht sind die Dateien in einer anderen App offen, oder das Laufwerk hat keinen Papierkorb.',
+          '$count Fotos konnten nicht in den Papierkorb gelegt werden. Vielleicht sind die Dateien in einer anderen App offen, oder das Laufwerk bzw. Netzlaufwerk hat keinen Papierkorb.',
       one:
-          '1 Foto konnte nicht in den Papierkorb gelegt werden. Vielleicht ist die Datei in einer anderen App offen, oder das Laufwerk hat keinen Papierkorb.',
+          '1 Foto konnte nicht in den Papierkorb gelegt werden. Vielleicht ist die Datei in einer anderen App offen, oder das Laufwerk bzw. Netzlaufwerk hat keinen Papierkorb.',
     );
     return '$_temp0';
   }
@@ -1233,6 +1239,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get shortcutActionStackBrackets =>
       'Belichtungsreihen stapeln (ein Foto je Reihe)';
+
+  @override
+  String get shortcutKeyCtrl => 'Strg';
+
+  @override
+  String get shortcutKeyShift => 'Umschalt';
+
+  @override
+  String get shortcutKeyEsc => 'Esc';
+
+  @override
+  String get byteUnit => 'B';
 
   @override
   String get shortcutKeySpace => 'Leertaste';
@@ -1611,10 +1629,10 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp1 = intl.Intl.pluralLogic(
       unreadable,
       locale: localeName,
-      other: 'Elemente',
-      one: 'Element',
+      other: 'Elemente im Ordner sind',
+      one: 'Element im Ordner ist',
     );
-    return 'Aktualisiert: +$added $_temp0, aber $unreadable $_temp1 im Ordner nicht lesbar. Es wurde nichts entfernt. Prüfe die Karte oder das Laufwerk und die Zugriffsrechte.';
+    return 'Aktualisiert: +$added $_temp0, aber $unreadable $_temp1 nicht lesbar. Es wurde nichts entfernt. Prüfe die Karte oder das Laufwerk und die Zugriffsrechte.';
   }
 
   @override
@@ -3169,7 +3187,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get exportEmbeddedPreviewNote =>
-      'Exportiert wird die eingebettete Vorschau, also der Look der Kamera (gut für Abzüge zur Ansicht und fürs Web), nicht die Entwicklung aus Capture One oder Lightroom.';
+      'Exportiert wird die eingebettete Vorschau, also der Look der Kamera (gut für Ansichtsbilder und fürs Web), nicht die Entwicklung aus Capture One oder Lightroom.';
 
   @override
   String exportSubmitButton(int count) {
@@ -3746,7 +3764,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get darktableOriginalNote =>
-      'Alle Versionen teilen sich eine Vorschau. Das Original bearbeitest du im Raster. Öffne darktable, um Bearbeitungen zu sehen oder ein Duplikat zu löschen.';
+      'Alle Versionen teilen sich eine Vorschau. Das Original markierst du im Raster. Öffne darktable, um Bearbeitungen zu sehen oder ein Duplikat zu löschen.';
 
   @override
   String darktableDuplicateStatus(int number, String status) {

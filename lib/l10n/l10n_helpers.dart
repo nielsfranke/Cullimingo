@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cullimingo/core/files/destination_check.dart';
 import 'package:cullimingo/core/files/move_to_trash.dart';
 import 'package:cullimingo/core/files/verified_copy.dart';
+import 'package:cullimingo/core/format/shortcut_labels.dart';
 import 'package:cullimingo/core/settings/filmstrip_position.dart';
 import 'package:cullimingo/core/settings/performance_preset.dart';
 import 'package:cullimingo/core/update/update_installer.dart';
@@ -22,6 +23,7 @@ import 'package:cullimingo/features/metadata/domain/iptc_template.dart';
 import 'package:cullimingo/features/naming/domain/name_preset.dart';
 import 'package:cullimingo/l10n/app_localizations.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// Localization helpers for [ColorLabel].
@@ -108,8 +110,8 @@ extension DestinationProblemL10n on DestinationProblem {
     ) =>
       l10n.destCheckNotEnoughSpace(
         mountPoint,
-        formatBytes(neededBytes),
-        formatBytes(availableBytes),
+        localizedBytes(l10n, neededBytes),
+        localizedBytes(l10n, availableBytes),
       ),
   };
 }
@@ -197,6 +199,40 @@ extension CullActionL10n on CullAction {
     CullAction.stackBrackets => l10n.shortcutActionStackBrackets,
   };
 }
+
+/// [bytes] as a short size in the user's notation: `3.4 MB` in English,
+/// `3,4 MB` in German, `3,4 Mo` in French.
+String localizedBytes(AppLocalizations l10n, int bytes) {
+  final text = formatBytes(bytes, unit: l10n.byteUnit);
+  return l10n.localeName.startsWith('en') ? text : text.replaceFirst('.', ',');
+}
+
+/// [modShortcut] with the key names of the user's language: `Strg+Umschalt+Z`
+/// in German, `Ctrl+Maj+Z` in French. macOS keeps its glyphs.
+String localizedShortcut(
+  AppLocalizations l10n,
+  String key, {
+  bool shift = false,
+}) {
+  final name = switch (key) {
+    'Backspace' => l10n.shortcutKeyBackspace,
+    'Enter' => l10n.shortcutKeyEnter,
+    'PgUp' => l10n.shortcutKeyPageUp,
+    'PgDn' => l10n.shortcutKeyPageDown,
+    _ => key,
+  };
+  if (defaultTargetPlatform == TargetPlatform.macOS) {
+    return modShortcut(key == 'Backspace' ? key : name, shift: shift);
+  }
+  return '${l10n.shortcutKeyCtrl}+'
+      '${shift ? '${l10n.shortcutKeyShift}+' : ''}$name';
+}
+
+/// [modKeyName] in the user's language.
+String localizedModKeyName(AppLocalizations l10n) =>
+    defaultTargetPlatform == TargetPlatform.macOS
+    ? modKeyName
+    : l10n.shortcutKeyCtrl;
 
 /// Localized display label for a [LogicalKeyboardKey] in the shortcuts UI.
 String localizedKeyDisplayLabel(

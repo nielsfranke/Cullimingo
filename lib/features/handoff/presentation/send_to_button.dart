@@ -1,7 +1,7 @@
-import 'package:cullimingo/core/format/shortcut_labels.dart';
 import 'package:cullimingo/features/handoff/domain/external_editor.dart';
 import 'package:cullimingo/features/handoff/presentation/send_to_providers.dart';
 import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -27,7 +27,7 @@ class SendToButton extends ConsumerWidget {
     if (editors.isEmpty) return const SizedBox.shrink();
     final l10n = context.l10n;
     final primary = editors.first;
-    final shortcut = modShortcut('E');
+    final shortcut = localizedShortcut(l10n, 'E');
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

@@ -7,7 +7,6 @@ import 'package:cullimingo/core/cache/memory_budget.dart';
 import 'package:cullimingo/core/files/directory_picker.dart';
 import 'package:cullimingo/core/files/host_command.dart';
 import 'package:cullimingo/core/files/open_external.dart';
-import 'package:cullimingo/core/format/shortcut_labels.dart';
 import 'package:cullimingo/core/logging/app_logger.dart';
 import 'package:cullimingo/core/secrets/secret_store.dart';
 import 'package:cullimingo/core/settings/app_language.dart';
@@ -898,7 +897,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
       const SizedBox(height: AppSpacing.lg),
       DialogSection(l10n.settingsSectionSendToEditors),
       Text(
-        l10n.settingsSendToEditorsNote(modShortcut('E')),
+        l10n.settingsSendToEditorsNote(localizedShortcut(l10n, 'E')),
         style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
       ),
       const SizedBox(height: AppSpacing.sm),

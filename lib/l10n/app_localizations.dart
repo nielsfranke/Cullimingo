@@ -2039,6 +2039,30 @@ abstract class AppLocalizations {
   /// **'Stack brackets (one per bracket)'**
   String get shortcutActionStackBrackets;
 
+  /// Display name of the Ctrl key (Windows and Linux).
+  ///
+  /// In en, this message translates to:
+  /// **'Ctrl'**
+  String get shortcutKeyCtrl;
+
+  /// Display name of the Shift key (Windows and Linux).
+  ///
+  /// In en, this message translates to:
+  /// **'Shift'**
+  String get shortcutKeyShift;
+
+  /// Display name of the Escape key.
+  ///
+  /// In en, this message translates to:
+  /// **'Esc'**
+  String get shortcutKeyEsc;
+
+  /// The byte symbol, as in KB, MB and GB; French uses 'o' (Ko, Mo, Go).
+  ///
+  /// In en, this message translates to:
+  /// **'B'**
+  String get byteUnit;
+
   /// Display name of the Space key in the shortcuts UI.
   ///
   /// In en, this message translates to:
@@ -2288,7 +2312,7 @@ abstract class AppLocalizations {
   /// Footer hint in the first-run welcome dialog.
   ///
   /// In en, this message translates to:
-  /// **'Press ? any time for the full list — and rebind anything under Settings.'**
+  /// **'Press ? any time for the full list. “Customize…” there lets you rebind the keys.'**
   String get shortcutsWelcomeFooter;
 
   /// Title of the shortcut rebinding dialog.

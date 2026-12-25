@@ -408,15 +408,16 @@ Future<void> rememberDestinationVolume(String path) async {
   }
 }
 
-/// [bytes] as a short human size (`512 B`, `3.4 MB`, `120 GB`).
-String formatBytes(int bytes) {
-  if (bytes < 1024) return '$bytes B';
-  const units = ['KB', 'MB', 'GB', 'TB'];
+/// [bytes] as a short human size (`512 B`, `3.4 MB`, `120 GB`). [unit] is the
+/// byte symbol; the UI goes through `localizedBytes`.
+String formatBytes(int bytes, {String unit = 'B'}) {
+  if (bytes < 1024) return '$bytes $unit';
+  const prefixes = ['K', 'M', 'G', 'T'];
   var size = bytes / 1024;
-  var unit = 0;
-  while (size >= 1024 && unit < units.length - 1) {
+  var step = 0;
+  while (size >= 1024 && step < prefixes.length - 1) {
     size /= 1024;
-    unit++;
+    step++;
   }
-  return '${size.toStringAsFixed(size >= 10 ? 0 : 1)} ${units[unit]}';
+  return '${size.toStringAsFixed(size >= 10 ? 0 : 1)} ${prefixes[step]}$unit';
 }
