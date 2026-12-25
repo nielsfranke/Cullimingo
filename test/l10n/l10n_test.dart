@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -339,6 +340,34 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(observed, AppLanguage.de);
+
+      // Drain Apply's background saves (showTooltips and hotCodes come last):
+      // Windows can't delete the temp folder while the file is still open.
+      final file = File('${tempDir.path}/settings.json');
+      var saved = <String, dynamic>{};
+      var queueIdle = false;
+      final deadline = DateTime.now().add(const Duration(seconds: 20));
+      while (!queueIdle && DateTime.now().isBefore(deadline)) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 2)),
+        );
+        await tester.pump();
+        try {
+          saved = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+        } on Object {
+          continue; // Not written yet.
+        }
+        if (!saved.containsKey('hotCodes') ||
+            !saved.containsKey('showTooltips')) {
+          continue;
+        }
+        unawaited(
+          AppSettings.pendingWrites.whenComplete(() => queueIdle = true),
+        );
+        await tester.pump();
+      }
+      expect(queueIdle, isTrue);
+      expect(saved['language'], 'de');
     });
   });
 }
