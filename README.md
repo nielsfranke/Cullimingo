@@ -135,6 +135,8 @@ updates through `flatpak update`, the portable zip by hand). See
 - **Polish** — metadata inspector, burst & duplicate grouping (+ perceptual-hash
   "find similar"), RAW+JPEG pairing, configurable shortcuts, performance presets,
   in-app log viewer, reopen-last-folders.
+- **Languages** — English, French and German. It follows the system language;
+  choose another in Settings → General.
 
 RAW preview extraction is C/C++ FFI via **LibRaw** (no Rust); thumbnails decode
 and resize off the UI isolate through **libvips**. The UI isolate never blocks.
