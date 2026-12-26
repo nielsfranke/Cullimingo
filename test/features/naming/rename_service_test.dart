@@ -22,6 +22,28 @@ void main() {
   );
 
   group('planRenames', () {
+    test('original counters keep pairs together and resolve collisions', () {
+      final plan = planRenames(
+        [
+          src('/s/DSCF0042.RAF', id: 1),
+          src('/s/DSCF0042.JPG', id: 2),
+          src('/s/_SCF0042.RAF', id: 3),
+        ],
+        template: const RenameTemplate('{shoot}-{date:iso}-{originalcounter}'),
+        shoot: 'Derby',
+        exists: (path) => u(path) == '/s/DSCF0042.xmp',
+      );
+      expect(plan.map((item) => u(item.target)), [
+        '/s/Derby-2026-07-03-0042.RAF',
+        '/s/Derby-2026-07-03-0042.JPG',
+        '/s/Derby-2026-07-03-0042_2.RAF',
+      ]);
+      expect(
+        u(plan.first.sidecars.single.target),
+        '/s/Derby-2026-07-03-0042.xmp',
+      );
+    });
+
     test(
       'numbers the sequence in list order and keeps files in their folder',
       () {

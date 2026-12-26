@@ -719,6 +719,18 @@ void main() {
     expect(cleared['filter_active'], isFalse);
   });
 
+  testWidgets('the workspace preserves an exact star filter', (tester) async {
+    await pumpPage(tester);
+    const args = {'min_rating': 1, 'rating_comparison': 'exactly'};
+    await call(tester, 'set_view_filter', args);
+    final ws = await call(tester, 'get_workspace');
+    expect(ws['view_filter'], args);
+    await expectLater(
+      call(tester, 'set_view_filter', {'rating_comparison': 'invalid'}),
+      throwsA(isA<McpToolError>()),
+    );
+  });
+
   testWidgets('export and transfer ask first and check the destination', (
     tester,
   ) async {

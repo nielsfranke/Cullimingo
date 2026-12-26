@@ -54,6 +54,20 @@ class PhotoSort {
     this.ascending = true,
   });
 
+  /// Reads the default for newly opened folders. Missing or unknown keys
+  /// keep the original capture-time order.
+  factory PhotoSort.fromJson(Map<String, dynamic> json) {
+    for (final key in PhotoSortKey.values) {
+      if (key.name == json['key']) {
+        return PhotoSort(key: key, ascending: json['ascending'] != false);
+      }
+    }
+    return const PhotoSort();
+  }
+
+  /// Stores stable field names independently of the interface language.
+  Map<String, dynamic> toJson() => {'key': key.name, 'ascending': ascending};
+
   /// The field to order by.
   final PhotoSortKey key;
 

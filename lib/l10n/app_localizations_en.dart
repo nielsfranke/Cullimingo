@@ -210,6 +210,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageSystem => 'System';
 
   @override
+  String get settingsDefaultSort => 'Default sort for new tabs';
+
+  @override
   String get settingsShowTooltips => 'Show button tooltips';
 
   @override
@@ -2203,8 +2206,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterSearchHint => 'Search filename…';
 
   @override
-  String filterRatingAtLeastTooltip(int star) {
-    return 'Rating ≥ $star';
+  String get filterRatingAtLeast => '≥ At least';
+
+  @override
+  String get filterRatingExactly => '= Exactly';
+
+  @override
+  String get filterRatingGreaterThan => '> More than';
+
+  @override
+  String filterRatingTooltip(String comparison, int star) {
+    return 'Rating $comparison $star';
   }
 
   @override

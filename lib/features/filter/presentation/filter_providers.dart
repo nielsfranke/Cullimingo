@@ -30,7 +30,11 @@ class PhotoFilterController extends _$PhotoFilterController {
   // ignore: use_setters_to_change_properties
   void restore(PhotoFilter filter) => state = filter;
 
-  /// Sets the minimum rating, toggling off if already at [rating].
+  /// Changes the comparison, also when a star filter is already active.
+  void setRatingComparison(RatingComparison value) =>
+      state = state.withRatingComparison(value);
+
+  /// Sets the star count, toggling off if already at [rating].
   void toggleMinRating(int rating) =>
       state = state.withMinRating(state.minRating == rating ? 0 : rating);
 
@@ -138,11 +142,29 @@ class FilterPresets extends _$FilterPresets {
   }
 }
 
+/// Initial sort for new tabs, overridden in main with the saved preference.
+@Riverpod(keepAlive: true)
+PhotoSort defaultSortSeed(Ref ref) => const PhotoSort();
+
+/// New tabs take a snapshot of this setting. A change leaves open tabs alone.
+@Riverpod(keepAlive: true)
+class DefaultSort extends _$DefaultSort {
+  @override
+  PhotoSort build() => ref.watch(defaultSortSeedProvider);
+
+  /// Saves the field and direction together.
+  void set(PhotoSort value) {
+    state = value;
+    unawaited(updateSettings((s) => s.setDefaultSort(value.toJson())));
+  }
+}
+
 /// Holds the active grid sort order (top-bar sort control, `BUILD_PLAN.md` §7).
 @riverpod
 class PhotoSortController extends _$PhotoSortController {
   @override
-  PhotoSort build() => const PhotoSort();
+  PhotoSort build() =>
+      ref.read(workspaceProvider).active?.sort ?? ref.read(defaultSortProvider);
 
   /// Orders the grid by [key], keeping the current direction.
   void setKey(PhotoSortKey key) => state = state.withKey(key);

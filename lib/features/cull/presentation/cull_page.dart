@@ -51,7 +51,6 @@ import 'package:cullimingo/features/export/domain/export_sources.dart';
 import 'package:cullimingo/features/export/presentation/export_dialog.dart';
 import 'package:cullimingo/features/filter/data/selection_source.dart';
 import 'package:cullimingo/features/filter/domain/photo_filter.dart';
-import 'package:cullimingo/features/filter/domain/photo_sort.dart';
 import 'package:cullimingo/features/filter/presentation/filter_bar.dart';
 import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:cullimingo/features/handoff/data/transfer_service.dart';

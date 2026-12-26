@@ -41,6 +41,20 @@ void main() {
     expect(emitted?.filePattern, '{origname}');
   });
 
+  testWidgets('original counter uses the digits in the preview filename', (
+    tester,
+  ) async {
+    NamePreset? emitted;
+    await tester.pumpWidget(
+      host(initial: empty, onChanged: (p) => emitted = p),
+    );
+    await tester.tap(find.text('Original counter'));
+    await tester.pump();
+    expect(emitted?.filePattern, '{originalcounter}');
+    expect(find.text('{Original counter}'), findsOneWidget);
+    expect(find.text('0001.ARW'), findsOneWidget);
+  });
+
   testWidgets('elements insert at the caret, one after another', (
     tester,
   ) async {

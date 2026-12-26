@@ -62,6 +62,20 @@ void main() {
       expect(filter.matches(_photo(rating: 3)), isTrue);
     });
 
+    test('strict comparison respects the upper bound and unrated toggle', () {
+      const filter = PhotoFilter(
+        minRating: 5,
+        ratingComparison: RatingComparison.greaterThan,
+      );
+      expect(filter.matches(_photo(rating: 5)), isFalse);
+      final unrated = filter.withUnratedOnly(true);
+      expect(unrated.matches(_photo()), isTrue);
+      expect(unrated.matches(_photo(rating: 1)), isFalse);
+      final back = unrated.withMinRating(4).withQuery('');
+      expect(back.matches(_photo(rating: 4)), isFalse);
+      expect(back.matches(_photo(rating: 5)), isTrue);
+    });
+
     test('unrated-only passes only photos without a star rating', () {
       const filter = PhotoFilter(unratedOnly: true);
       expect(filter.isActive, isTrue);

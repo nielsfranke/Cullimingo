@@ -212,6 +212,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsLanguageSystem => 'Système';
 
   @override
+  String get settingsDefaultSort => 'Tri par défaut des nouveaux onglets';
+
+  @override
   String get settingsShowTooltips => 'Afficher les info-bulles des boutons';
 
   @override
@@ -836,10 +839,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get cullToolbarPick => 'Retenue';
+  String get cullToolbarPick => 'Marquée';
 
   @override
-  String get cullToolbarPickShortcut => 'Retenue (P)';
+  String get cullToolbarPickShortcut => 'Marquée (P)';
 
   @override
   String get cullToolbarReject => 'Rejetée';
@@ -1405,7 +1408,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shortcutsWelcomeRate => 'Donner de 1 à 5 étoiles';
 
   @override
-  String get shortcutsWelcomePickReject => 'Retenue / rejetée';
+  String get shortcutsWelcomePickReject => 'Marquée / rejetée';
 
   @override
   String get shortcutsWelcomeColors => 'Libellés de couleur';
@@ -2542,12 +2545,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String filterSelectedCount(int count) {
-    return 'Sélection ($count)';
+    return 'Sélectionnées ($count)';
   }
 
   @override
   String filterPicksCount(int count) {
-    return 'Retenues ($count)';
+    return 'Marquées ($count)';
   }
 
   @override
@@ -2557,7 +2560,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String filterUnflaggedCount(int count) {
-    return 'Sans marqueur ($count)';
+    return 'Neutres ($count)';
   }
 
   @override
@@ -2613,8 +2616,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get filterSearchHint => 'Nom de fichier…';
 
   @override
-  String filterRatingAtLeastTooltip(int star) {
-    return 'Note ≥ $star';
+  String get filterRatingAtLeast => '≥ Au moins';
+
+  @override
+  String get filterRatingExactly => '= Exactement';
+
+  @override
+  String get filterRatingGreaterThan => '> Plus de';
+
+  @override
+  String filterRatingTooltip(String comparison, int star) {
+    return 'Note $comparison $star';
   }
 
   @override
@@ -2970,7 +2982,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ingestSectionNaming => 'Noms';
 
   @override
-  String get ingestOnlyImportPicks => 'Importer seulement les retenues';
+  String get ingestOnlyImportPicks => 'Importer seulement les photos marquées';
 
   @override
   String ingestPicksFromFilteredGrid(int count) {
@@ -3078,11 +3090,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ingestSelectSourceToScan =>
-      'Choisissez une carte ou un dossier à analyser.';
+      'Choisir une carte ou un dossier à analyser.';
 
   @override
   String get ingestNoMatchingPicks =>
-      'Aucune photo retenue sur cette source. Désactivez « Importer seulement les retenues » pour inclure d’autres fichiers.';
+      'Aucune photo marquée sur cette source. Désactivez « Importer seulement les photos marquées » pour inclure d’autres fichiers.';
 
   @override
   String get ingestAllFilteredOut =>
@@ -3188,14 +3200,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get ingestFooterSelectSource => 'Choisissez une source ci-dessus';
+  String get ingestFooterSelectSource => 'Choisir une source ci-dessus';
 
   @override
-  String get ingestFooterChooseDest => 'Choisissez une destination';
+  String get ingestFooterChooseDest => 'Choisir une destination';
 
   @override
-  String get ingestFooterChooseBackup =>
-      'Choisissez la destination de sauvegarde';
+  String get ingestFooterChooseBackup => 'Choisir la destination de sauvegarde';
 
   @override
   String ingestFooterPlanSummary(int count, String size) {
@@ -3327,13 +3338,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get nameBuilderCustomiseFilenameFolders =>
-      'Personnaliser nom et dossiers';
+      'Personnaliser les noms des fichiers et dossiers';
 
   @override
   String get nameBuilderCustomiseFilename => 'Personnaliser le nom';
 
   @override
-  String get nameBuilderFilenameLabel => 'Nom';
+  String get nameBuilderFilenameLabel => 'Fichier';
 
   @override
   String get nameBuilderFilenameHint => 'Saisir ou insérer des éléments…';
@@ -3878,7 +3889,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get darktableFooterNote =>
-      'Les annotations sont enregistrées directement dans chaque fichier XMP. Dans darktable, activez la recherche des fichiers XMP mis à jour au démarrage et rechargez-les. Le marqueur « Retenue » n’est visible que dans Cullimingo.';
+      'Les annotations sont enregistrées directement dans chaque fichier XMP. Dans darktable, activez la recherche des fichiers XMP mis à jour au démarrage et rechargez-les. Le marqueur « Marquée » n’est visible que dans Cullimingo.';
 
   @override
   String get keywordsDialogTitle => 'Mots-clés';

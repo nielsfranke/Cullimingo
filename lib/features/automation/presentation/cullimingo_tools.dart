@@ -248,6 +248,11 @@ List<McpTool> cullimingoTools(Ref ref) {
           'Returns how many photos are shown.',
       properties: {
         'min_rating': {'type': 'integer', 'minimum': 0, 'maximum': 5},
+        'rating_comparison': {
+          'type': 'string',
+          'enum': [for (final c in RatingComparison.values) c.name],
+          'description': 'Compare with min_rating (1–5). Defaults to atLeast.',
+        },
         'unrated_only': {'type': 'boolean'},
         'flag': {
           'type': 'string',
@@ -911,8 +916,14 @@ class _Tools {
   Future<Object?> setViewFilter(Map<String, Object?> args) async {
     _activeFolder();
     final type = _string(args, 'file_type');
+    final comparison = _string(args, 'rating_comparison') ?? 'atLeast';
     final filter = PhotoFilter(
       minRating: _int(args, 'min_rating', min: 0, max: 5) ?? 0,
+      ratingComparison: RatingComparison.values.firstWhere(
+        (c) => c.name == comparison,
+        orElse: () =>
+            throw McpToolError('Unknown rating comparison $comparison'),
+      ),
       unratedOnly: _bool(args, 'unrated_only') ?? false,
       flag: _flag(args['flag']),
       color: _color(args['color']),
@@ -1772,6 +1783,8 @@ bool _sameFile(String a, String b) {
 
 Map<String, Object?> _filterJson(PhotoFilter f) => {
   if (f.minRating > 0) 'min_rating': f.minRating,
+  if (f.minRating > 0 && f.ratingComparison != RatingComparison.atLeast)
+    'rating_comparison': f.ratingComparison.name,
   if (f.unratedOnly) 'unrated_only': true,
   if (f.flag != null) 'flag': f.flag!.name,
   if (f.color != null) 'color': f.color!.name,

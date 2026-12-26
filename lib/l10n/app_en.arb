@@ -289,6 +289,10 @@
   "@settingsLanguageSystem": {
     "description": "Language option that follows the operating system locale, falling back to English."
   },
+  "settingsDefaultSort": "Default sort for new tabs",
+  "@settingsDefaultSort": {
+    "description": "Sort field and direction used when opening a new folder tab."
+  },
   "settingsShowTooltips": "Show button tooltips",
   "@settingsShowTooltips": {
     "description": "Checkbox label in Settings > General > Interface."
@@ -3124,10 +3128,26 @@
   "@filterSearchHint": {
     "description": "Placeholder text in the filter bar's live filename search box."
   },
-  "filterRatingAtLeastTooltip": "Rating ≥ {star}",
-  "@filterRatingAtLeastTooltip": {
+  "filterRatingAtLeast": "≥ At least",
+  "@filterRatingAtLeast": {
+    "description": "Star filter includes this many stars or more."
+  },
+  "filterRatingExactly": "= Exactly",
+  "@filterRatingExactly": {
+    "description": "Star filter includes only this many stars."
+  },
+  "filterRatingGreaterThan": "> More than",
+  "@filterRatingGreaterThan": {
+    "description": "Star filter includes only ratings above this many stars."
+  },
+  "filterRatingTooltip": "Rating {comparison} {star}",
+  "@filterRatingTooltip": {
     "description": "Tooltip on a star threshold toggle in the filter bar.",
     "placeholders": {
+      "comparison": {
+        "type": "String",
+        "example": "≥"
+      },
       "star": {
         "type": "int"
       }

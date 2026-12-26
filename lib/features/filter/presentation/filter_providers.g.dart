@@ -45,7 +45,7 @@ final class PhotoFilterControllerProvider
 }
 
 String _$photoFilterControllerHash() =>
-    r'6233fd4ea1adab42934cf169c0231c28bc5a10fa';
+    r'09d08248e177d91c34e2d27a735fc9996ea1e435';
 
 /// Holds the active grid filter and toggles for the quick-filter chips.
 
@@ -188,6 +188,110 @@ abstract class _$FilterPresets extends $Notifier<List<FilterPreset>> {
   }
 }
 
+/// Initial sort for new tabs, overridden in main with the saved preference.
+
+@ProviderFor(defaultSortSeed)
+final defaultSortSeedProvider = DefaultSortSeedProvider._();
+
+/// Initial sort for new tabs, overridden in main with the saved preference.
+
+final class DefaultSortSeedProvider
+    extends $FunctionalProvider<PhotoSort, PhotoSort, PhotoSort>
+    with $Provider<PhotoSort> {
+  /// Initial sort for new tabs, overridden in main with the saved preference.
+  DefaultSortSeedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'defaultSortSeedProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$defaultSortSeedHash();
+
+  @$internal
+  @override
+  $ProviderElement<PhotoSort> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  PhotoSort create(Ref ref) {
+    return defaultSortSeed(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PhotoSort value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PhotoSort>(value),
+    );
+  }
+}
+
+String _$defaultSortSeedHash() => r'faabd68c3d5dc93025af6094c450cbb5bfa6add3';
+
+/// New tabs take a snapshot of this setting. A change leaves open tabs alone.
+
+@ProviderFor(DefaultSort)
+final defaultSortProvider = DefaultSortProvider._();
+
+/// New tabs take a snapshot of this setting. A change leaves open tabs alone.
+final class DefaultSortProvider
+    extends $NotifierProvider<DefaultSort, PhotoSort> {
+  /// New tabs take a snapshot of this setting. A change leaves open tabs alone.
+  DefaultSortProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'defaultSortProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$defaultSortHash();
+
+  @$internal
+  @override
+  DefaultSort create() => DefaultSort();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PhotoSort value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PhotoSort>(value),
+    );
+  }
+}
+
+String _$defaultSortHash() => r'afc6907deaf37a77b2f7c1121af6016be7cd44de';
+
+/// New tabs take a snapshot of this setting. A change leaves open tabs alone.
+
+abstract class _$DefaultSort extends $Notifier<PhotoSort> {
+  PhotoSort build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<PhotoSort, PhotoSort>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<PhotoSort, PhotoSort>,
+              PhotoSort,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// Holds the active grid sort order (top-bar sort control, `BUILD_PLAN.md` §7).
 
 @ProviderFor(PhotoSortController)
@@ -225,7 +329,7 @@ final class PhotoSortControllerProvider
 }
 
 String _$photoSortControllerHash() =>
-    r'6913daba7c412e28401fc9229b43b003045f8032';
+    r'e5db0c0fa41c565e7fb546d1e0706920b69cf356';
 
 /// Holds the active grid sort order (top-bar sort control, `BUILD_PLAN.md` §7).
 

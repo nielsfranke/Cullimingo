@@ -18,6 +18,8 @@ import 'package:cullimingo/features/automation/presentation/mcp_settings_section
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/delivery/domain/delivery_server.dart';
 import 'package:cullimingo/features/delivery/presentation/delivery_server_dialog.dart';
+import 'package:cullimingo/features/filter/domain/photo_sort.dart';
+import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:cullimingo/features/handoff/data/cs_credentials.dart';
 import 'package:cullimingo/features/handoff/domain/external_editor.dart';
 import 'package:cullimingo/features/handoff/presentation/send_to_providers.dart';
@@ -158,6 +160,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
     filmstripPositionSettingProvider,
   );
   late AppLanguage _language = ref.read(appLanguageSettingProvider);
+  late PhotoSort _defaultSort = ref.read(defaultSortProvider);
   late bool _autoOpenImportOnCard = ref.read(
     autoOpenImportOnCardInsertProvider,
   );
@@ -204,6 +207,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
     _markConfirmation,
     _filmstripPosition.name,
     _language.name,
+    _defaultSort.toJson(),
     _autoOpenImportOnCard,
     [for (final e in _editors) e.toJson()],
     [for (final s in _servers) s.toJson()],
@@ -234,6 +238,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
     ref.read(markConfirmationEnabledProvider.notifier).set(_markConfirmation);
     ref.read(filmstripPositionSettingProvider.notifier).set(_filmstripPosition);
     ref.read(appLanguageSettingProvider.notifier).set(_language);
+    ref.read(defaultSortProvider.notifier).set(_defaultSort);
     ref
         .read(autoOpenImportOnCardInsertProvider.notifier)
         .set(_autoOpenImportOnCard);
@@ -651,6 +656,54 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
                 },
               ),
             ),
+          ),
+        ],
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      Row(
+        children: [
+          Flexible(
+            child: Text(
+              l10n.settingsDefaultSort,
+              style: const TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 13,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 200),
+              child: DialogDropdown<PhotoSortKey>(
+                value: _defaultSort.key,
+                items: [
+                  for (final key in PhotoSortKey.values)
+                    DropdownMenuItem(
+                      value: key,
+                      child: Text(key.localizedLabel(l10n)),
+                    ),
+                ],
+                onChanged: (key) {
+                  if (key != null) {
+                    setState(() => _defaultSort = _defaultSort.withKey(key));
+                  }
+                },
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: _defaultSort.ascending
+                ? l10n.sortAscendingTooltip
+                : l10n.sortDescendingTooltip,
+            icon: Icon(
+              _defaultSort.ascending
+                  ? Icons.arrow_upward
+                  : Icons.arrow_downward,
+              size: 16,
+            ),
+            onPressed: () =>
+                setState(() => _defaultSort = _defaultSort.toggled()),
           ),
         ],
       ),

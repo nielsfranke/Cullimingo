@@ -5,6 +5,24 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('PhotoFilter JSON', () {
+    test('preserves comparisons and reads legacy thresholds as inclusive', () {
+      for (final comparison in RatingComparison.values) {
+        final filter = PhotoFilter(minRating: 1, ratingComparison: comparison);
+        final restored = PhotoFilter.fromJson(filter.toJson());
+        expect(restored.ratingComparison, comparison);
+        expect(restored.minRating, 1);
+      }
+      for (final json in [
+        {'minRating': 2},
+        {'minRating': 2, 'ratingComparison': 'future'},
+      ]) {
+        expect(
+          PhotoFilter.fromJson(json).ratingComparison,
+          RatingComparison.atLeast,
+        );
+      }
+    });
+
     test('round-trips every persistable constraint', () {
       const filter = PhotoFilter(
         minRating: 4,

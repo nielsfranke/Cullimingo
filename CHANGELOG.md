@@ -3,6 +3,22 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Added
+- **Original counter** in Import, Rename and Export keeps the digits at the
+  end of a filename, including leading zeros. Both `DSCF0042.RAF` and
+  `_SCF0042.RAF` give `0042`. If no digits end the name, the element keeps
+  the full name without its extension (#43).
+- Choose the default sort field and direction for new folder tabs in
+  **Settings → General**. Open tabs keep their current order (#43).
+- Use the menu beside the stars to filter by **exactly** (=), **at least**
+  (≥) or **more than** (>) the selected number of stars (#43).
+
+### Changed
+- Refined French labels for selections, flags, import and keyboard
+  shortcuts, thanks to jcguillot (#42).
+
 ## 1.25.0 — 2026-12-25
 
 ### Added

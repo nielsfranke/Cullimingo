@@ -42,7 +42,9 @@ class RenameInput {
 ///
 /// Tokens (case-sensitive):
 /// - Plain: `{YYYY} {MM} {DD} {HH} {mm} {ss} {HHmmss} {YYYY-MM-DD} {camera}
-///   {serial} {seq} {origname} {shoot}`.
+///   {serial} {seq} {origname} {originalcounter} {shoot}`.
+/// - `{originalcounter}` keeps the trailing digits of the source stem,
+///   including leading zeros, or the stem itself if it ends in no digits.
 /// - Counter with an explicit width: `{seq:3}` renders `007` regardless of
 ///   [sequenceWidth] (the width dropdown on the counter chip writes this).
 /// - Date with a named format: `{date:<key>}` for one of [dateKeys] (the format
@@ -91,6 +93,7 @@ class RenameTemplate {
   );
 
   static final RegExp _token = RegExp(r'\{([^}]+)\}');
+  static final RegExp _trailingDigits = RegExp(r'[0-9]+$');
 
   /// All *plain* (option-less) tokens this engine understands. The counter
   /// (`seq`, `seq:N`) and date (`date:key`) tokens are validated separately.
@@ -107,6 +110,7 @@ class RenameTemplate {
     'serial',
     'seq',
     'origname',
+    'originalcounter',
     'shoot',
   };
 
@@ -229,6 +233,9 @@ class RenameTemplate {
         return _counterValue(input).toString().padLeft(sequenceWidth, '0');
       case 'origname':
         return p.basenameWithoutExtension(input.originalName);
+      case 'originalcounter':
+        final stem = p.basenameWithoutExtension(input.originalName);
+        return _trailingDigits.firstMatch(stem)?[0] ?? stem;
       case 'shoot':
         return input.shoot;
     }

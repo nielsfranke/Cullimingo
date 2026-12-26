@@ -455,6 +455,12 @@ abstract class AppLocalizations {
   /// **'System'**
   String get settingsLanguageSystem;
 
+  /// Sort field and direction used when opening a new folder tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Default sort for new tabs'**
+  String get settingsDefaultSort;
+
   /// Checkbox label in Settings > General > Interface.
   ///
   /// In en, this message translates to:
@@ -3320,11 +3326,29 @@ abstract class AppLocalizations {
   /// **'Search filename…'**
   String get filterSearchHint;
 
+  /// Star filter includes this many stars or more.
+  ///
+  /// In en, this message translates to:
+  /// **'≥ At least'**
+  String get filterRatingAtLeast;
+
+  /// Star filter includes only this many stars.
+  ///
+  /// In en, this message translates to:
+  /// **'= Exactly'**
+  String get filterRatingExactly;
+
+  /// Star filter includes only ratings above this many stars.
+  ///
+  /// In en, this message translates to:
+  /// **'> More than'**
+  String get filterRatingGreaterThan;
+
   /// Tooltip on a star threshold toggle in the filter bar.
   ///
   /// In en, this message translates to:
-  /// **'Rating ≥ {star}'**
-  String filterRatingAtLeastTooltip(int star);
+  /// **'Rating {comparison} {star}'**
+  String filterRatingTooltip(String comparison, int star);
 
   /// Tooltip on an active colour filter dot in the filter bar.
   ///

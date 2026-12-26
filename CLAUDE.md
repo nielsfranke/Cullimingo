@@ -8,7 +8,7 @@ Cullimingo is a fast, keyboard-first photo-culling desktop app (Flutter, macOS +
 
 ```bash
 flutter pub get
-dart run build_runner watch --delete-conflicting-outputs   # keep running during dev
+dart run build_runner watch                              # keep running during dev
 flutter run -d macos                                       # or: -d linux / -d windows
 
 flutter test                                               # all unit/widget tests
@@ -43,7 +43,7 @@ with their checksums and creates the draft for GitHub to finish.
 
 ## Codegen
 
-Riverpod (`@riverpod`), freezed, json_serializable and drift all use build_runner. After editing any annotated file, generated `*.g.dart` / `*.freezed.dart` files must be regenerated (`dart run build_runner build --delete-conflicting-outputs` if watch isn't running). Generated files are committed but excluded from analysis.
+Riverpod (`@riverpod`), freezed, json_serializable and drift all use build_runner. After editing any annotated file, generated `*.g.dart` / `*.freezed.dart` files must be regenerated (`dart run build_runner build` if watch isn't running). Generated files are committed but excluded from analysis.
 
 `lib/core/version/app_version.g.dart` is generated from pubspec's `version:` by `dart run tool/gen_version.dart` — lefthook regenerates it automatically when pubspec.yaml changes.
 
@@ -51,7 +51,7 @@ UI strings use Flutter's built-in `gen-l10n` (`l10n.yaml`, `lib/l10n/app_en.arb`
 
 Show shortcuts and sizes through `localizedShortcut` and `localizedBytes` (`l10n_helpers.dart`), not `modShortcut` / `formatBytes`, which stay English.
 
-Wording: German uses "du", no dashes as punctuation, and Pick / Abgelehnt / Flagge / Bewertung / Farbmarkierung / Markierungen (marks) / Lupe / Sidecar / Sichten (cull). French uses "vous" and Retenue / Rejetée / marqueur / note / libellé de couleur / annotations (marks) / loupe / fichier annexe / tri (cull). `test/l10n/locale_layout_*_test.dart` lay out the main pages and dialogs per language at the minimum window size and fail on overflows; add new dialogs to `locale_layout.dart`. With `CULLIMINGO_SHOTS=/some/dir` they also save a PNG per screen and print cut-off texts (`CUT`).
+German uses "du", no dashes as punctuation, and Pick / Abgelehnt / Flagge / Bewertung / Farbmarkierung / Markierungen (marks) / Lupe / Sidecar / Sichten (cull). French uses "vous" and Marquée / Rejetée / Neutre (pick / reject / unflagged), Sélectionnées (grid selection), marqueur / note / libellé de couleur / annotations (marks) / loupe / fichier annexe / tri (cull). `test/l10n/locale_layout_*_test.dart` lay out the main pages and dialogs per language at the minimum window size and fail on overflows. Add new dialogs to `locale_layout.dart`. With `CULLIMINGO_SHOTS=/some/dir` they also save a PNG per screen and print cut-off texts (`CUT`).
 
 ## Hooks & CI
 
@@ -74,6 +74,7 @@ Feature-first, layered Flutter desktop app. One window, no router.
 Key invariants (from `ARCHITECTURE.md`):
 
 - **State:** Riverpod 3 with codegen. Repositories/isolates read state without `BuildContext`.
+- **Sort and filter:** `Workspace.openImport` reads `defaultSortProvider` once per new tab. Existing tabs keep their own sort. `PhotoSort.isDefault` means the database order (capture time ascending). Saved star filters keep the `minRating` key and default to ≥ when `ratingComparison` is missing.
 - **Read model vs. truth:** drift (SQLite) is the fast read model the UI binds to; the filesystem + XMP sidecars are the durable source of truth. Sync on import and on manual refresh (⌘R) — there is no filesystem watcher. XMP round-trips rating/colour/keywords with Capture One and Lightroom; pick/reject lives in a private `cullimingo:` namespace.
 - **UI isolate is sacred:** decode/encode/hash/large I/O/XMP go through the isolate pool (`lib/core/isolates/preview_pool.dart`). The UI only ever receives results — never block the UI isolate.
 - **Two-tier disk cache:** grid thumbnails + screen-res loupe previews, keyed by `path + size + mtime` (+ tier/long-edge salt; no file content is read). Decode once, reuse.

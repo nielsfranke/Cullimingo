@@ -62,6 +62,38 @@ Future<ProviderContainer> _pumpBar(
 }
 
 void main() {
+  testWidgets('change the star comparison before and after picking a star', (
+    tester,
+  ) async {
+    final container = await _pumpBar(tester, [
+      _photo(),
+      _photo(id: 2, rating: 1),
+      _photo(id: 3, rating: 2),
+      _photo(id: 4, rating: 5),
+    ]);
+    Iterable<int> ratings() =>
+        container.read(filteredPhotosProvider).map((p) => p.rating);
+    Future<void> choose(String symbol, String label) async {
+      await tester.tap(find.text(symbol));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    await choose('≥', '= Exactly');
+    expect(ratings(), [0, 1, 2, 5]);
+    await tester.tap(find.byTooltip('Rating = 1'));
+    await tester.pump();
+    expect(ratings(), [1]);
+    await choose('=', '> More than');
+    expect(ratings(), [2, 5]);
+    await choose('>', '≥ At least');
+    expect(ratings(), [1, 2, 5]);
+    await tester.tap(find.byTooltip('Rating ≥ 1'));
+    await tester.pump();
+    expect(ratings(), [0, 1, 2, 5]);
+  });
+
   testWidgets('Needs-caption entry counts blank captions and toggles the '
       'filter', (tester) async {
     tester.view.physicalSize = const Size(2000, 400);

@@ -213,6 +213,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsLanguageSystem => 'System';
 
   @override
+  String get settingsDefaultSort => 'Standardsortierung für neue Tabs';
+
+  @override
   String get settingsShowTooltips => 'Tooltips für Schaltflächen zeigen';
 
   @override
@@ -2519,8 +2522,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get filterSearchHint => 'Dateiname suchen…';
 
   @override
-  String filterRatingAtLeastTooltip(int star) {
-    return 'Bewertung ≥ $star';
+  String get filterRatingAtLeast => '≥ Mindestens';
+
+  @override
+  String get filterRatingExactly => '= Genau';
+
+  @override
+  String get filterRatingGreaterThan => '> Mehr als';
+
+  @override
+  String filterRatingTooltip(String comparison, int star) {
+    return 'Bewertung $comparison $star';
   }
 
   @override

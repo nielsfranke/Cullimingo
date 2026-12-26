@@ -106,9 +106,31 @@ class FilterBar extends ConsumerWidget {
               selected: filter.unratedOnly,
               onTap: controller.toggleUnratedOnly,
             ),
+            _FilterMenuButton(
+              label: filter.ratingComparison.symbol,
+              active: filter.minRating > 0,
+              menuChildren: [
+                for (final comparison in RatingComparison.values)
+                  RadioMenuButton<RatingComparison>(
+                    value: comparison,
+                    groupValue: filter.ratingComparison,
+                    onChanged: (_) =>
+                        controller.setRatingComparison(comparison),
+                    child: Text(switch (comparison) {
+                      RatingComparison.atLeast => l10n.filterRatingAtLeast,
+                      RatingComparison.exactly => l10n.filterRatingExactly,
+                      RatingComparison.greaterThan =>
+                        l10n.filterRatingGreaterThan,
+                    }),
+                  ),
+              ],
+            ),
             for (var star = 1; star <= 5; star++)
               _StarToggle(
-                star: star,
+                tooltip: l10n.filterRatingTooltip(
+                  filter.ratingComparison.symbol,
+                  star,
+                ),
                 active: filter.minRating >= star,
                 onTap: () => controller.toggleMinRating(star),
               ),
@@ -443,12 +465,12 @@ class _FilterMenuButton extends StatelessWidget {
 
 class _StarToggle extends StatelessWidget {
   const _StarToggle({
-    required this.star,
+    required this.tooltip,
     required this.active,
     required this.onTap,
   });
 
-  final int star;
+  final String tooltip;
   final bool active;
   final VoidCallback onTap;
 
@@ -458,7 +480,7 @@ class _StarToggle extends StatelessWidget {
       onPressed: onTap,
       iconSize: 16,
       visualDensity: VisualDensity.compact,
-      tooltip: context.l10n.filterRatingAtLeastTooltip(star),
+      tooltip: tooltip,
       icon: Icon(
         active ? Icons.star_rounded : Icons.star_outline_rounded,
         color: active ? AppColors.ratingGold : AppColors.textSecondary,

@@ -395,6 +395,7 @@ void runLocaleLayoutTests(Locale locale) {
     final l10n = await AppLocalizations.delegate.load(locale);
     for (final (name, finder) in [
       ('menu-more', find.byTooltip(l10n.topBarMoreTooltip)),
+      ('menu-rating', find.text('≥')),
       ('menu-metadata', find.text(l10n.filterMetadataMenu)),
       ('menu-grouping', find.text(l10n.filterGroupingMenu)),
       ('menu-sort', find.byTooltip(l10n.sortByTooltip)),

@@ -2920,7 +2920,7 @@ final class WorkspaceProvider
   }
 }
 
-String _$workspaceHash() => r'216cf4a47cff3f2d73acc8624def21aa7be386f1';
+String _$workspaceHash() => r'2085da49c973854f413601d96cce0248446efcd8';
 
 /// Holds the open folders as tabs. Deliberately "dumb" — it never reaches into
 /// the live [CullController]/filter providers; the page orchestrates saving and
@@ -3478,7 +3478,7 @@ final class CullControllerProvider
   }
 }
 
-String _$cullControllerHash() => r'32fdca33ba5cc3fc77f1790016337437bd928b7d';
+String _$cullControllerHash() => r'f47322f07f5ef270809af441511fa06e430bfb9b';
 
 /// Owns grid focus/selection and writes cull marks straight to the read model
 /// (the reactive `photos` stream reflects them immediately).

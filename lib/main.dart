@@ -18,6 +18,7 @@ import 'package:cullimingo/core/update/update_providers.dart';
 import 'package:cullimingo/core/version/app_version.g.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/filter/domain/filter_preset.dart';
+import 'package:cullimingo/features/filter/domain/photo_sort.dart';
 import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -124,6 +125,9 @@ Future<void> main() async {
         ),
         markConfirmationEnabledSeedProvider.overrideWithValue(
           settings.markConfirmationOverlay,
+        ),
+        defaultSortSeedProvider.overrideWithValue(
+          PhotoSort.fromJson(settings.defaultSort),
         ),
         filterPresetsSeedProvider.overrideWithValue(
           FilterPreset.decodeList(settings.filterPresets),

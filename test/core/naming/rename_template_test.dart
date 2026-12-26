@@ -38,6 +38,23 @@ void main() {
       expect(t.pathFor(input(seq: 7)), '007_DSC0001.ARW');
     });
 
+    test('original counter preserves the final digits and extension', () {
+      const t = RenameTemplate('{shoot}-{date:iso}-{originalcounter}');
+      expect(t.unknownTokens(), isEmpty);
+      for (final name in ['DSCF0042.RAF', '_SCF0042.RAF', 'Z6_0042.RAF']) {
+        expect(
+          t.pathFor(input(name: name, shoot: 'Wald', seq: 9)),
+          'Wald-2026-06-24-0042.RAF',
+        );
+      }
+    });
+
+    test('original counter falls back to the stem without a number', () {
+      const t = RenameTemplate('{originalcounter}');
+      expect(t.pathFor(input(name: 'Z6_trip.CR3')), 'Z6_trip.CR3');
+      expect(t.pathFor(input(name: '123456.JPG')), '123456.JPG');
+    });
+
     test('counterStart shifts the counter value', () {
       const t = RenameTemplate('{seq:4}', counterStart: 100);
       expect(t.pathFor(input()), '0100.ARW');

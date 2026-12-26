@@ -48,6 +48,21 @@ List<int> _ids(PhotoSort sort, List<Photo> photos) => [
 
 void main() {
   group('PhotoSort', () {
+    test('round trips settings and tolerates missing or unknown keys', () {
+      const order = PhotoSort(key: PhotoSortKey.filename, ascending: false);
+      final restored = PhotoSort.fromJson(order.toJson());
+      expect(restored.key, PhotoSortKey.filename);
+      expect(restored.ascending, isFalse);
+      expect(PhotoSort.fromJson(const {}).isDefault, isTrue);
+      expect(
+        PhotoSort.fromJson(const {
+          'key': 'unknown',
+          'ascending': false,
+        }).isDefault,
+        isTrue,
+      );
+    });
+
     test('the default is capture time ascending', () {
       const sort = PhotoSort();
       expect(sort.key, PhotoSortKey.captureTime);

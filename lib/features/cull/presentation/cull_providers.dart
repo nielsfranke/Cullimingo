@@ -768,7 +768,12 @@ class Workspace extends _$Workspace {
     }
     final tabs = [
       ...state.tabs,
-      CullTab(importId: importId, sourcePath: sourcePath, label: label),
+      CullTab(
+        importId: importId,
+        sourcePath: sourcePath,
+        label: label,
+        sort: ref.read(defaultSortProvider),
+      ),
     ];
     state = WorkspaceState(tabs: tabs, activeIndex: tabs.length - 1);
     return tabs.length - 1;

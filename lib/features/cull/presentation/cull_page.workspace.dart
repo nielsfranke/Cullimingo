@@ -412,7 +412,7 @@ mixin _CullWorkspace on _CullGrid {
         .restore(tab?.filter ?? const PhotoFilter());
     ref
         .read(photoSortControllerProvider.notifier)
-        .restore(tab?.sort ?? const PhotoSort());
+        .restore(tab?.sort ?? ref.read(defaultSortProvider));
     _openSourcePath = tab?.sourcePath;
     _pendingScrollRestore = tab?.scrollOffset ?? 0;
   }

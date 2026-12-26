@@ -7,6 +7,8 @@ import 'package:cullimingo/core/secrets/secret_store.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/core/settings/performance_preset.dart';
 import 'package:cullimingo/core/version/app_version.g.dart';
+import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
+import 'package:cullimingo/features/filter/domain/photo_sort.dart';
 import 'package:cullimingo/features/handoff/presentation/send_to_providers.dart';
 import 'package:cullimingo/features/settings/presentation/settings_dialog.dart';
 import 'package:flutter/material.dart';
@@ -209,6 +211,8 @@ void main() {
 
     await pumpDialog(tester);
     final box = find.text('Show button tooltips');
+    await tester.ensureVisible(box);
+    await tester.pumpAndSettle();
     await tester.tap(box);
     await tester.pumpAndSettle();
     await escape();
@@ -220,6 +224,33 @@ void main() {
     await tester.pumpAndSettle();
     await escape();
     expect(find.text('Settings'), findsNothing);
+  });
+
+  testWidgets('Apply saves the default order for new tabs only', (
+    tester,
+  ) async {
+    await pumpDialog(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('open')),
+    );
+    final workspace = container.read(workspaceProvider.notifier)
+      ..openImport(importId: 1, sourcePath: '/a', label: 'a');
+    await tester.ensureVisible(find.text('Capture Time'));
+    await tester.tap(find.text('Capture Time'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Filename').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Ascending'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+    final persisted = await drainApplyPersist(tester);
+    expect(persisted['defaultSort'], {'key': 'filename', 'ascending': false});
+    workspace.openImport(importId: 2, sourcePath: '/b', label: 'b');
+    final tabs = container.read(workspaceProvider).tabs;
+    expect(tabs.first.sort.isDefault, isTrue);
+    expect(tabs.last.sort.key, PhotoSortKey.filename);
+    expect(tabs.last.sort.ascending, isFalse);
   });
 
   testWidgets('Apply returns the newly chosen preset', (tester) async {

@@ -204,6 +204,16 @@ class AppSettings {
   Future<void> setDeliveryServers(List<Map<String, dynamic>> servers) =>
       _setAll({'deliveryServers': servers});
 
+  /// Initial sort field and direction for new folder tabs.
+  Map<String, dynamic> get defaultSort {
+    final raw = _data['defaultSort'];
+    return raw is Map<String, dynamic> ? raw : const {};
+  }
+
+  /// Remembers the sort chosen in Settings, independently of the live grid.
+  Future<void> setDefaultSort(Map<String, dynamic> sort) =>
+      _setAll({'defaultSort': sort});
+
   /// The user-saved naming presets (Capture-One-style filename/folder schemes)
   /// as raw persisted maps; empty when none saved. The naming layer parses
   /// these into `NamePreset`s and merges them after the built-ins.

@@ -1,6 +1,7 @@
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/filter/domain/photo_filter.dart';
 import 'package:cullimingo/features/filter/domain/photo_sort.dart';
+import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,6 +16,28 @@ void main() {
 
   void open(int id) =>
       notifier().openImport(importId: id, sourcePath: '/f$id', label: 'f$id');
+
+  test('only new tabs use the saved default sort', () {
+    const byName = PhotoSort(key: PhotoSortKey.filename, ascending: false);
+    container.dispose();
+    container = ProviderContainer(
+      overrides: [defaultSortSeedProvider.overrideWithValue(byName)],
+    );
+    open(10);
+    expect(state().active!.sort, byName);
+    expect(container.read(photoSortControllerProvider), byName);
+    notifier().saveActive(
+      selection: const CullSelection(),
+      filter: const PhotoFilter(),
+      sort: const PhotoSort(key: PhotoSortKey.rating),
+      scrollOffset: 0,
+    );
+    open(20);
+    expect(state().active!.sort, byName);
+    open(10);
+    expect(state().active!.sort.key, PhotoSortKey.rating);
+    expect(state().active!.sort.ascending, isTrue);
+  });
 
   test('openImport appends tabs and activates the new one', () {
     open(10);

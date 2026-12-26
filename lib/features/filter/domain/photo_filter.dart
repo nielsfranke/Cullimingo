@@ -3,6 +3,30 @@ import 'package:cullimingo/core/files/supported_files.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:path/path.dart' as p;
 
+/// How the selected star count is compared with a photo's rating.
+enum RatingComparison {
+  /// Include the selected rating and all higher ratings.
+  atLeast('≥'),
+
+  /// Only the selected rating.
+  exactly('='),
+
+  /// Only higher ratings.
+  greaterThan('>');
+
+  const RatingComparison(this.symbol);
+
+  /// Operator shown next to the stars.
+  final String symbol;
+
+  /// Whether [rating] satisfies this comparison with [stars].
+  bool matches(int rating, int stars) => switch (this) {
+    atLeast => rating >= stars,
+    exactly => rating == stars,
+    greaterThan => rating > stars,
+  };
+}
+
 /// A combinable filter over the cull grid (`BUILD_PLAN.md` §5): rating
 /// threshold (or unrated only), flag state (pick, reject or unflagged), colour
 /// label, "has keyword" and "needs caption".
@@ -15,6 +39,7 @@ class PhotoFilter {
   /// Creates a filter. Defaults match everything.
   const PhotoFilter({
     this.minRating = 0,
+    this.ratingComparison = RatingComparison.atLeast,
     this.unratedOnly = false,
     this.flag,
     this.color,
@@ -33,6 +58,9 @@ class PhotoFilter {
   /// newer build still loads (minus the constraint it didn't understand).
   factory PhotoFilter.fromJson(Map<String, dynamic> json) => PhotoFilter(
     minRating: (json['minRating'] as num?)?.toInt() ?? 0,
+    ratingComparison:
+        _enumByName(RatingComparison.values, json['ratingComparison']) ??
+        RatingComparison.atLeast,
     unratedOnly: json['unratedOnly'] as bool? ?? false,
     flag: _enumByName(PickFlag.values, json['flag']),
     color: _enumByName(ColorLabel.values, json['color']),
@@ -46,8 +74,11 @@ class PhotoFilter {
         FileTypeFilter.all,
   );
 
-  /// Minimum star rating (0 = any).
+  /// Selected star count (0 = any). Older presets use it as a minimum.
   final int minRating;
+
+  /// Changing the operator alone does not activate a star filter.
+  final RatingComparison ratingComparison;
 
   /// When true, only photos with no star rating pass. Mutually exclusive with
   /// [minRating] — [withMinRating] and [withUnratedOnly] each clear the other.
@@ -115,7 +146,9 @@ class PhotoFilter {
   /// True if [photo] passes every active constraint that this object can judge
   /// on its own. Does **not** consider [selectedOnly] — see the class doc.
   bool matches(Photo photo) {
-    if (photo.rating < minRating) return false;
+    if (minRating > 0 && !ratingComparison.matches(photo.rating, minRating)) {
+      return false;
+    }
     if (unratedOnly && photo.rating > 0) return false;
     if (flag != null && photo.flag != flag) return false;
     if (color != null && photo.colorLabel != color) return false;
@@ -141,6 +174,8 @@ class PhotoFilter {
   /// be a reusable preset (the presets layer strips it before saving too).
   Map<String, dynamic> toJson() => {
     'minRating': minRating,
+    if (ratingComparison != RatingComparison.atLeast)
+      'ratingComparison': ratingComparison.name,
     'unratedOnly': unratedOnly,
     if (flag != null) 'flag': flag!.name,
     if (color != null) 'color': color!.name,
@@ -152,7 +187,11 @@ class PhotoFilter {
     if (fileType != FileTypeFilter.all) 'fileType': fileType.name,
   };
 
-  /// Returns a copy with the minimum rating set (0 clears it). A threshold
+  /// Changes the comparison without changing the selected stars.
+  PhotoFilter withRatingComparison(RatingComparison value) =>
+      _copyWith(ratingComparison: value);
+
+  /// Returns a copy with the star count set (0 clears it). A threshold
   /// clears [unratedOnly] — the two can't both hold.
   PhotoFilter withMinRating(int rating) => _copyWith(
     minRating: rating,
@@ -206,6 +245,7 @@ class PhotoFilter {
   // Nullable fields use a thunk so passing null clears them (vs "absent").
   PhotoFilter _copyWith({
     int? minRating,
+    RatingComparison? ratingComparison,
     bool? unratedOnly,
     PickFlag? Function()? flag,
     ColorLabel? Function()? color,
@@ -219,6 +259,7 @@ class PhotoFilter {
     String? query,
   }) => PhotoFilter(
     minRating: minRating ?? this.minRating,
+    ratingComparison: ratingComparison ?? this.ratingComparison,
     unratedOnly: unratedOnly ?? this.unratedOnly,
     flag: flag != null ? flag() : this.flag,
     color: color != null ? color() : this.color,
