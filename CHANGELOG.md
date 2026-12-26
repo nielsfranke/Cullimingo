@@ -3,7 +3,7 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
-## Unreleased
+## 1.26.0 — 2026-12-26
 
 ### Added
 - **Original counter** in Import, Rename and Export keeps the digits at the
