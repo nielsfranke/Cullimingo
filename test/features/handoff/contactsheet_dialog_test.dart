@@ -96,7 +96,10 @@ void main() {
     WidgetTester tester,
     String requiredKey,
   ) async {
-    for (var i = 0; i < 400; i++) {
+    // As in settings_dialog_test, allow real disk I/O on a busy Windows
+    // runner to finish. Return as soon as the last key reaches disk.
+    final deadline = DateTime.now().add(const Duration(seconds: 20));
+    while (DateTime.now().isBefore(deadline)) {
       var queueIdle = false;
       unawaited(AppSettings.pendingWrites.whenComplete(() => queueIdle = true));
       await tester.pump();
@@ -115,7 +118,7 @@ void main() {
       );
       await tester.pump();
     }
-    throw StateError('settings save never completed');
+    throw StateError('settings save never completed within 20 s');
   }
 
   testWidgets('Send returns a request for a new gallery with server + preset', (

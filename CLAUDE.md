@@ -23,6 +23,8 @@ flutter analyze
 
 Don't run several `flutter test` processes at once in one checkout: they overwrite each other's `build/native_assets` and fail while loading. One run with more workers (`flutter test --no-pub -j 14` on the 18-core Mac, about 30 s) is safe, and `flutter analyze` can run beside it.
 
+For widget tests that save settings, pump until `AppSettings.pendingWrites` completes and the last expected key is on disk. Use a 20 s wall-clock deadline as in `contactsheet_dialog_test.dart`. A fixed number of pumps can expire before a busy CI runner finishes the write.
+
 Native deps for RAW/thumbnail decode: LibRaw and libvips (`brew install libraw vips`, or distro `-dev` packages; on Windows the DLLs from libvips' `build-win64-mxe` zip, which includes LibRaw, beside the exe). macOS also needs full Xcode + CocoaPods; Windows needs the VS 2022 Build Tools C++ workload **plus** the `VC.ATL` component, and Developer Mode.
 
 Release bundling: `flutter build macos --release` + `tool/bundle_macos.sh` + `tool/build_dmg.sh` (macOS), `tool/build_appimage.sh` (Linux AppImage), `tool/build_flatpak.sh` + `tool/publish_flatpak_repo.sh` (Flatpak, self-hosted signed repo on GitHub Pages — not Flathub), `tool/bundle_windows.ps1` (Windows: unsigned NSIS setup + MSI + portable zip, packaged like rawtonic — no code signing on Windows). See `DISTRIBUTION.md`.
