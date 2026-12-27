@@ -3,6 +3,16 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Added
+- **Shutter count** in Import, Rename and Export reads the total count from
+  Nikon NEF, NRW and JPEG files that contain it. Combine compact date, time
+  and shutter count to get `20260928_091613_7177.NEF`. On import, a JPEG
+  or HIF without a count can use its paired RAW's count. If no count is
+  available, the element stays blank. An otherwise empty filename keeps
+  its original name. Thanks to olidie for the suggestion (#42).
+
 ## 1.26.0 — 2026-12-26
 
 ### Added

@@ -210,6 +210,7 @@ mixin _CullJobs on _CullSelections {
             capturedAt: photo.capturedAt ?? photo.mtime,
             camera: photo.camera,
             cameraSerial: photo.cameraSerial,
+            shutterCount: photo.shutterCount,
           ),
     ];
     if (sources.isEmpty) return;

@@ -4,6 +4,11 @@ import 'package:cullimingo/core/files/rel_path.dart';
 import 'package:cullimingo/core/raw/preview_extractor.dart';
 import 'package:path/path.dart' as p;
 
+/// Groups photo pairs by folder and lower-cased stem for import and rename.
+String photoStemKey(String path) =>
+    '${p.canonicalize(p.dirname(path))}\u0000'
+    '${p.basenameWithoutExtension(path).toLowerCase()}';
+
 /// Shared-stem sidecar for [photoPath]: same folder, basename + `.xmp` — the
 /// Lightroom/Bridge/Capture One convention for proprietary RAW
 /// (`DSC0001.ARW` → `DSC0001.xmp`).

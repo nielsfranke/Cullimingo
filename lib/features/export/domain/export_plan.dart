@@ -13,6 +13,7 @@ class ExportSource {
     required this.originalName,
     this.camera,
     this.cameraSerial,
+    this.shutterCount,
     this.meta,
     this.userRotation = 0,
   });
@@ -31,6 +32,9 @@ class ExportSource {
 
   /// Camera body serial number for the `{serial}` token, when known.
   final String? cameraSerial;
+
+  /// Total shutter count recorded by the camera, when available.
+  final int? shutterCount;
 
   /// The marks + IPTC to embed in the exported JPEG (as XMP + legacy IIM), or
   /// null to write no metadata.
@@ -103,6 +107,7 @@ List<ExportItem> buildExportPlan(
         sequence: sequence,
         camera: source.camera,
         cameraSerial: source.cameraSerial,
+        shutterCount: source.shutterCount,
         shoot: preset.shoot,
       ),
     );

@@ -14,6 +14,7 @@ List<ExportSource> exportSourcesFor(Iterable<Photo> photos) => [
       originalName: p.basename(photo.path),
       camera: photo.camera,
       cameraSerial: photo.cameraSerial,
+      shutterCount: photo.shutterCount,
       meta: exportMetaFor(photo),
       userRotation: photo.userRotation,
     ),

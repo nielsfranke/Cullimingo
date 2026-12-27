@@ -65,6 +65,7 @@ class ScannedExif {
     this.capturedAt,
     this.camera,
     this.cameraSerial,
+    this.shutterCount,
     this.width,
     this.height,
     this.latitude,
@@ -85,6 +86,9 @@ class ScannedExif {
 
   /// Camera body serial number, when available.
   final String? cameraSerial;
+
+  /// Total shutter count recorded by the camera, when available.
+  final int? shutterCount;
 
   /// Full-image pixel width, when available.
   final int? width;
@@ -504,6 +508,7 @@ Future<List<ScannedExif>> _readExif(
           capturedAt: exif.capturedAt ?? preview.capturedAt ?? raw.capturedAt,
           camera: exif.camera ?? preview.camera ?? raw.camera,
           cameraSerial: exif.cameraSerial ?? preview.cameraSerial,
+          shutterCount: exif.shutterCount ?? preview.shutterCount,
           width: exif.width,
           height: exif.height,
           latitude: exif.latitude,
@@ -531,6 +536,7 @@ Future<List<ScannedExif>> _readExif(
         capturedAt: exif.capturedAt,
         camera: exif.camera,
         cameraSerial: exif.cameraSerial,
+        shutterCount: exif.shutterCount,
         width: exif.width,
         height: exif.height,
         latitude: hasFix ? exif.latitude : null,

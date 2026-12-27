@@ -17,6 +17,7 @@ class RenameSource {
     required this.capturedAt,
     this.camera,
     this.cameraSerial,
+    this.shutterCount,
   });
 
   /// The DB row id, so the caller can rewrite `photos.path` after the rename.
@@ -33,6 +34,9 @@ class RenameSource {
 
   /// Camera body serial number for the `{serial}` token, when known.
   final String? cameraSerial;
+
+  /// Total shutter count recorded by the camera, when available.
+  final int? shutterCount;
 }
 
 /// One planned in-place rename: the file at [source] keeps its folder but takes
@@ -163,11 +167,6 @@ Future<List<RenameItem>> buildRenamePlan(
   });
 }
 
-/// The key [planRenames] groups by: folder + lower-cased basename stem.
-String _stemKey(String path) =>
-    '${p.canonicalize(p.dirname(path))}\u0000'
-    '${p.basenameWithoutExtension(path).toLowerCase()}';
-
 /// The ids in [targetIds] plus every photo in [all] that shares a folder and
 /// basename stem with one of them — the other half of a RAW+JPEG pair. A rename
 /// must take the whole group, or it splits the pair: with *Hide JPEG pairs* on
@@ -181,12 +180,12 @@ Set<int> withStemPartners(
   final photos = all.toList();
   final keys = {
     for (final photo in photos)
-      if (targetIds.contains(photo.id)) _stemKey(photo.path),
+      if (targetIds.contains(photo.id)) photoStemKey(photo.path),
   };
   return {
     ...targetIds,
     for (final photo in photos)
-      if (keys.contains(_stemKey(photo.path))) photo.id,
+      if (keys.contains(photoStemKey(photo.path))) photo.id,
   };
 }
 
@@ -208,7 +207,7 @@ List<RenameItem> planRenames(
   // Group by folder + stem, preserving first-appearance order for sequencing.
   final groups = <String, List<RenameSource>>{};
   for (final s in sources) {
-    (groups[_stemKey(s.path)] ??= []).add(s);
+    (groups[photoStemKey(s.path)] ??= []).add(s);
   }
 
   final batchSources = {for (final s in sources) p.canonicalize(s.path)};
@@ -253,6 +252,8 @@ List<RenameItem> planRenames(
         sequence: seq++,
         camera: rep.camera,
         cameraSerial: rep.cameraSerial,
+        // A JPEG may precede its RAW and have lost its maker notes.
+        shutterCount: group.map((s) => s.shutterCount).nonNulls.firstOrNull,
         shoot: shoot,
       ),
     );

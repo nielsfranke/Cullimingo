@@ -245,6 +245,7 @@ class LibraryRepository {
             capturedAt: Value(e.capturedAt),
             camera: Value(e.camera),
             cameraSerial: Value(e.cameraSerial),
+            shutterCount: Value(e.shutterCount),
             width: Value(e.width),
             height: Value(e.height),
             latitude: Value(e.latitude),
@@ -261,12 +262,9 @@ class LibraryRepository {
     });
   }
 
-  /// One-time backfill for photos whose [Photo.exposureTime] is NULL: imported
-  /// before the v8 schema, or reset by the v12 migration. Writes the
-  /// camera serial and the two exposure columns, plus the GPS position where
-  /// the row has none, so it never clobbers capture time / camera / GPS that a later manual edit or
-  /// sidecar sync may have refined. Runs at most once per row thanks to the
-  /// 0.0 sentinel written below.
+  /// Refresh camera serial, shutter count and exposure for older rows.
+  /// Only fill missing GPS so manual edits and sidecar updates survive.
+  /// The 0.0 sentinel marks a completed scan with no exposure time.
   Future<void> _backfillExposure(List<Photo> existing) async {
     final stale = {
       for (final row in existing)
@@ -288,6 +286,7 @@ class LibraryRepository {
           _db.photos,
           PhotosCompanion(
             cameraSerial: Value(e.cameraSerial),
+            shutterCount: Value(e.shutterCount),
             exposureBias: Value(e.exposureBias),
             exposureTime: Value(e.exposureTime ?? 0),
             latitude: fillGps ? Value(e.latitude) : const Value.absent(),

@@ -345,6 +345,39 @@ void main() {
       expect(bytes.cut, isTrue);
     });
 
+    test(
+      'Nikon MakerNote beyond the last prefix uses the windowed read',
+      () async {
+        // Little-endian TIFF. Make and ExifOffset are in the first 64 KB.
+        // Only the big-endian maker note requires a seek past both prefixes.
+        final at = kExifHeadSizes.last + 32;
+        final data = Uint8List(at + 36)
+          ..setAll(0, [
+            ...'II'.codeUnits, 42, 0, 8, 0, 0, 0, //
+            2, 0, //
+            0x0f, 1, 2, 0, 6, 0, 0, 0, 38, 0, 0, 0, //
+            0x69, 0x87, 4, 0, 1, 0, 0, 0, 44, 0, 0, 0, //
+            0, 0, 0, 0, ...'NIKON'.codeUnits, 0, //
+            1, 0, 0x7c, 0x92, 7, 0, 36, 0, 0, 0, //
+          ]);
+        ByteData.sublistView(data).setUint32(54, at, Endian.little);
+        data.setAll(at, [
+          ...'Nikon'.codeUnits, 0, 2, 0x10, 0, 0, //
+          ...'MM'.codeUnits, 0, 42, 0, 0, 0, 8, //
+          0, 1, 0, 0xa7, 0, 4, 0, 0, 0, 1, 0, 0, 28, 9, //
+          0, 0, 0, 0,
+        ]);
+        final file = await File(
+          p.join(tmp.path, 'large.nef'),
+        ).writeAsBytes(data);
+        expect((await readPhotoExif(file)).shutterCount, 7177);
+        await file.writeAsBytes(data.sublist(0, at + 30));
+        final truncated = await readPhotoExif(file);
+        expect(truncated.camera, 'NIKON');
+        expect(truncated.shutterCount, isNull);
+      },
+    );
+
     test('reads the serial of a Canon CR3 from its CMT2 box', () async {
       // Little-endian TIFF with one ASCII entry: BodySerialNumber "1234567".
       final tiff = <int>[
@@ -371,6 +404,26 @@ void main() {
     // camera file in CULLIMINGO_SAMPLES must read exactly as the exif
     // package's full file reader reads it, for every tag PhotoExif uses.
     final samples = Platform.environment['CULLIMINGO_SAMPLES'];
+    test(
+      'Nikon files match ExifTool ShutterCount, not the filename counter',
+      skip: samples == null ? 'set CULLIMINGO_SAMPLES' : false,
+      () async {
+        const counts = {
+          'eric/DSC_7416.NEF': 7177,
+          'sdr/Nikon_Z5_14bit_lossless.NEF': 511,
+          'hlg/Nikon_Z8_HLG_HEstar.NEF': 7684,
+          'hlg/Nikon_ZR_HLG_HEstar_ISO800.NRW': 159,
+          'hlg/Nikon_ZR_HLG_HEstar_Large_ISO800.NRW': 160,
+        };
+        for (final entry in counts.entries) {
+          final file = File(p.join(samples!, entry.key));
+          if (!file.existsSync()) continue;
+          final meta = await readPhotoExif(file);
+          expect(meta.shutterCount, entry.value, reason: entry.key);
+        }
+      },
+    );
+
     test(
       'real camera files read the same as a full read',
       skip: samples == null ? 'set CULLIMINGO_SAMPLES' : false,

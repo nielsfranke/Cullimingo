@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:cullimingo/core/files/exif_values.dart';
 import 'package:cullimingo/core/files/image_dimensions.dart';
+import 'package:cullimingo/core/files/nikon_shutter_count.dart';
 import 'package:exif/exif.dart';
 import 'package:flutter/foundation.dart';
 
@@ -17,6 +18,7 @@ class PhotoExif {
     this.capturedAt,
     this.camera,
     this.cameraSerial,
+    this.shutterCount,
     this.width,
     this.height,
     this.latitude,
@@ -35,6 +37,9 @@ class PhotoExif {
   /// The camera body's serial number (`EXIF BodySerialNumber`), when the
   /// camera writes the standard tag. Sony keeps it in its maker note only.
   final String? cameraSerial;
+
+  /// Total shutter count recorded by the camera, when available.
+  final int? shutterCount;
 
   /// EXIF orientation (1–8), when present; null if the file has no tag.
   final int? orientation;
@@ -64,6 +69,7 @@ class PhotoExif {
       capturedAt == null &&
       camera == null &&
       cameraSerial == null &&
+      shutterCount == null &&
       width == null &&
       height == null &&
       latitude == null &&
@@ -90,7 +96,7 @@ const List<int> kExifHeadSizes = [64 * 1024, 1024 * 1024];
 /// ([kExifHeadSizes]); what lies further in is fetched where the parser looks
 /// for it. Only HEIF/AVIF go through the package's file reader.
 Future<PhotoExif> readPhotoExif(File file) async {
-  final tags = await _readTags(file);
+  final (tags, count) = await _readTags(file);
   var width = _int(tags['EXIF ExifImageWidth'] ?? tags['Image ImageWidth']);
   var height = _int(tags['EXIF ExifImageLength'] ?? tags['Image ImageLength']);
   // Fall back to the image's own header (JPEG frame / PNG IHDR / HEIF `ispe`)
@@ -114,6 +120,7 @@ Future<PhotoExif> readPhotoExif(File file) async {
     width: width,
     height: height,
     cameraSerial: cr3Serial,
+    shutterCount: count,
   );
 }
 
@@ -153,14 +160,45 @@ Future<String?> _cr3Serial(File file) async {
 /// empty when it has none the reader understands. HEIF/AVIF then still get
 /// the header-based dimension pass (they carry an `ispe` box).
 @visibleForTesting
-Future<Map<String, IfdTag>> readExifTags(File file) => _readTags(file);
+Future<Map<String, IfdTag>> readExifTags(File file) async =>
+    (await _readTags(file)).$1;
 
-Future<Map<String, IfdTag>> _readTags(File file) async {
+typedef _Header = (Map<String, IfdTag>, int?);
+const _Header _emptyHeader = (<String, IfdTag>{}, null);
+
+Future<_Header> _parseHeader(List<int> buffer) async {
+  var bytes = buffer;
+  var tags = await readExifFromBytes(bytes, details: false);
+  // The package can miss APP1 after JPEG fill bytes. Retry only the
+  // bounded TIFF payload, keeping standard tags and the count together.
+  if (tags.isEmpty) {
+    final range = jpegExifRange(bytes);
+    if (range != null) {
+      bytes = bytes.sublist(range.base, range.limit);
+      tags = await readExifFromBytes(bytes, details: false);
+    }
+  }
+  final make = exifText(tags, 'Image Make');
+  final offset = _int(tags['Image ExifOffset']);
+  if (offset == null || make?.toUpperCase().startsWith('NIKON') != true) {
+    return (tags, null);
+  }
+  try {
+    return (tags, nikonShutterCount(bytes, offset));
+  } on Object {
+    // A short prefix needs another pass. A damaged or unreadable maker
+    // note in the final pass must not discard the standard EXIF fields.
+    if (bytes is ExifHeadBytes && bytes.cut) rethrow;
+    return (tags, null);
+  }
+}
+
+Future<_Header> _readTags(File file) async {
   final RandomAccessFile raf;
   try {
     raf = await file.open();
   } on FileSystemException {
-    return const {};
+    return _emptyHeader;
   }
   try {
     final length = await raf.length();
@@ -174,36 +212,33 @@ Future<Map<String, IfdTag>> _readTags(File file) async {
       if (!whole && _isIsoBmff(head)) break;
       final bytes = ExifHeadBytes(head, length);
       try {
-        final tags = await readExifFromBytes(bytes, details: false);
+        final header = await _parseHeader(bytes);
         // Never looked past the prefix: this is exactly what reading the
         // whole file would give. Otherwise values may be missing or halved
         // (the package doesn't fail on them), so read more.
-        if (!bytes.cut) return tags;
+        if (!bytes.cut) return header;
       } on Object {
         // Offsets past the prefix (or a truncated structure): read more —
         // unless the parser failed on bytes it did have.
-        if (!bytes.cut) return const {};
+        if (!bytes.cut) return _emptyHeader;
       }
       if (size == kExifHeadSizes.last) {
         try {
-          return await readExifFromBytes(
-            ExifHeadBytes(head, length, file: raf),
-            details: false,
-          );
+          return await _parseHeader(ExifHeadBytes(head, length, file: raf));
         } on Object {
-          return const {};
+          return _emptyHeader;
         }
       }
     }
   } on FileSystemException {
-    return const {};
+    return _emptyHeader;
   } finally {
     await raf.close();
   }
   try {
-    return await readExifFromFile(file, details: false);
+    return (await readExifFromFile(file, details: false), null);
   } on Object {
-    return const {};
+    return _emptyHeader;
   }
 }
 
@@ -285,14 +320,12 @@ bool _isIsoBmff(List<int> head) =>
 /// deliberately *not* returned: the preview is a downscaled render, so its size
 /// isn't the full image's. Returns an empty result on any error.
 Future<PhotoExif> readPhotoExifBytes(Uint8List bytes) async {
-  Map<String, IfdTag> tags;
   try {
-    tags = await readExifFromBytes(bytes);
+    final (tags, count) = await _parseHeader(bytes);
+    return _fromTags(tags, shutterCount: count);
   } on Object {
     return const PhotoExif();
   }
-  if (tags.isEmpty) return const PhotoExif();
-  return _fromTags(tags);
 }
 
 PhotoExif _fromTags(
@@ -300,6 +333,7 @@ PhotoExif _fromTags(
   int? width,
   int? height,
   String? cameraSerial,
+  int? shutterCount,
 }) {
   return PhotoExif(
     capturedAt: _parseExifDate(
@@ -308,6 +342,7 @@ PhotoExif _fromTags(
     ),
     camera: _camera(tags),
     cameraSerial: cameraSerial ?? exifText(tags, 'EXIF BodySerialNumber'),
+    shutterCount: shutterCount,
     width: width,
     height: height,
     latitude: _gpsCoordinate(

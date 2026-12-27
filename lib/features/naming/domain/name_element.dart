@@ -94,6 +94,7 @@ const List<NameElementGroup> paletteGroups = [
     NameElement(label: 'Original counter', token: 'originalcounter'),
     NameElement(label: 'Camera', token: 'camera'),
     NameElement(label: 'Camera serial', token: 'serial'),
+    NameElement(label: 'Shutter count', token: 'shuttercount'),
   ]),
 ];
 
@@ -108,6 +109,7 @@ final Map<String, String> tokenDisplayLabels = {
   'originalcounter': 'Original counter',
   'camera': 'Camera',
   'serial': 'Camera serial',
+  'shuttercount': 'Shutter count',
   'seq': 'Counter',
   for (final w in counterWidths) 'seq:$w': 'Counter $w',
   for (final f in dateFormats) 'date:${f.key}': f.label,

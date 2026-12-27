@@ -99,10 +99,11 @@ class _NameBuilderState extends State<NameBuilder> {
       widget.sampleInput ??
       RenameInput(
         capturedAt: DateTime(2026, 7, 2, 14, 30, 5),
-        originalName: 'DSC0001.ARW',
+        originalName: 'DSC0001.NEF',
         sequence: 1,
-        camera: 'ILCE-7M4',
+        camera: 'NIKON Z 5',
         cameraSerial: '3012345',
+        shutterCount: 7177,
         shoot: widget.sampleShoot,
       );
 

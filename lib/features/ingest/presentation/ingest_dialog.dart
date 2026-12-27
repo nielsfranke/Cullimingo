@@ -748,29 +748,10 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
         shootController: _shoot,
         // Pure, instant rebuild from the cached scan — no re-scan/flicker.
         onShootChanged: (_) => _rebuildPlan(),
-        sampleInput: _sampleInput,
+        sampleInput: _plan?.sampleInput,
       ),
     ],
   );
-
-  /// The first file the plan would copy, as the naming example's input — so
-  /// the "Example" line shows a real upcoming path, not a synthetic one.
-  RenameInput? get _sampleInput {
-    final first = excludeCaptureDates(
-      _visibleSources,
-      _excludedDates,
-    ).firstOrNull;
-    if (first == null) return null;
-    final shoot = _shoot.text.trim();
-    return RenameInput(
-      capturedAt: first.capturedAt,
-      originalName: p.basename(first.path),
-      sequence: 1,
-      camera: first.camera,
-      cameraSerial: first.cameraSerial,
-      shoot: shoot.isEmpty ? 'Shoot' : shoot,
-    );
-  }
 
   Widget _sourceDropdown() {
     final l10n = context.l10n;

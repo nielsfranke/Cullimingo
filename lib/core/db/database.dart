@@ -15,7 +15,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -91,11 +91,20 @@ class AppDatabase extends _$AppDatabase {
         );
       }
       if (from < 12) {
-        // Camera serial for the `{serial}` naming token. A NULL shutter makes
-        // refreshImport re-read every row once, which fills it. This also does
-        // what v11 did: re-read the raws whose tags the old reader lost.
+        // Camera serial for the `{serial}` naming token.
         await addPhotoColumn(photos.cameraSerial);
-        await customStatement('UPDATE photos SET exposure_time = NULL');
+      }
+      if (from < 13) {
+        await addPhotoColumn(photos.shutterCount);
+        // A NULL exposure time schedules a one-time EXIF refresh. Only
+        // Nikon files need it for the count. Older schemas also need the
+        // full v12 refresh for camera serials.
+        await customStatement(
+          from < 12
+              ? 'UPDATE photos SET exposure_time = NULL'
+              : 'UPDATE photos SET exposure_time = NULL '
+                    "WHERE camera LIKE 'NIKON%'",
+        );
       }
     },
   );

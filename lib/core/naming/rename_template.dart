@@ -9,6 +9,7 @@ class RenameInput {
     required this.sequence,
     this.camera,
     this.cameraSerial,
+    this.shutterCount,
     this.shoot = '',
   });
 
@@ -30,6 +31,9 @@ class RenameInput {
   /// Camera body serial number for `{serial}`, when known.
   final String? cameraSerial;
 
+  /// Total shutter count recorded by the camera, when available.
+  final int? shutterCount;
+
   /// User-supplied shoot name for `{shoot}`, when given.
   final String shoot;
 }
@@ -42,7 +46,7 @@ class RenameInput {
 ///
 /// Tokens (case-sensitive):
 /// - Plain: `{YYYY} {MM} {DD} {HH} {mm} {ss} {HHmmss} {YYYY-MM-DD} {camera}
-///   {serial} {seq} {origname} {originalcounter} {shoot}`.
+///   {serial} {shuttercount} {seq} {origname} {originalcounter} {shoot}`.
 /// - `{originalcounter}` keeps the trailing digits of the source stem,
 ///   including leading zeros, or the stem itself if it ends in no digits.
 /// - Counter with an explicit width: `{seq:3}` renders `007` regardless of
@@ -108,6 +112,7 @@ class RenameTemplate {
     'YYYY-MM-DD',
     'camera',
     'serial',
+    'shuttercount',
     'seq',
     'origname',
     'originalcounter',
@@ -186,6 +191,15 @@ class RenameTemplate {
         .where((s) => s.isNotEmpty)
         .toList();
 
+    // If the count was the entire filename and is missing, do not turn
+    // the folder into the filename or create a hidden extension-only file.
+    if (input.shutterCount == null &&
+        pattern.lastIndexOf('{shuttercount}') > pattern.lastIndexOf('/') &&
+        _sanitiseSegment(substituted.split('/').last).isEmpty) {
+      segments.add(
+        _sanitiseValue(p.basenameWithoutExtension(input.originalName)),
+      );
+    }
     final ext = p.extension(input.originalName);
     return segments.join('/') + ext;
   }
@@ -227,6 +241,8 @@ class RenameTemplate {
         return '${_pad4(d.year)}-${_pad2(d.month)}-${_pad2(d.day)}';
       case 'camera':
         return input.camera ?? '';
+      case 'shuttercount':
+        return input.shutterCount?.toString() ?? '';
       case 'serial':
         return input.cameraSerial ?? '';
       case 'seq':

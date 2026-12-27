@@ -52,7 +52,21 @@ void main() {
     await tester.pump();
     expect(emitted?.filePattern, '{originalcounter}');
     expect(find.text('{Original counter}'), findsOneWidget);
-    expect(find.text('0001.ARW'), findsOneWidget);
+    expect(find.text('0001.NEF'), findsOneWidget);
+  });
+
+  testWidgets('shutter count inserts a reusable token with a preview', (
+    tester,
+  ) async {
+    NamePreset? emitted;
+    await tester.pumpWidget(
+      host(initial: empty, onChanged: (p) => emitted = p),
+    );
+    await tester.tap(find.text('Shutter count'));
+    await tester.pump();
+    expect(emitted?.filePattern, '{shuttercount}');
+    expect(find.text('{Shutter count}'), findsOneWidget);
+    expect(find.text('7177.NEF'), findsOneWidget);
   });
 
   testWidgets('elements insert at the caret, one after another', (

@@ -4,6 +4,7 @@ import 'dart:collection';
 import 'package:cullimingo/core/files/part_cleanup.dart';
 import 'package:cullimingo/core/files/rel_path.dart';
 import 'package:cullimingo/core/files/sidecar_path.dart';
+import 'package:cullimingo/core/files/supported_files.dart';
 import 'package:cullimingo/core/files/verified_copy.dart';
 import 'package:cullimingo/core/files/watched_copy.dart';
 import 'package:cullimingo/core/naming/rename_template.dart';
@@ -12,7 +13,7 @@ import 'package:cullimingo/features/library/data/folder_scanner.dart';
 import 'package:path/path.dart' as p;
 
 /// One source file resolved enough to plan its destination: absolute [path],
-/// resolved [capturedAt] (EXIF or mtime), [camera] and [cameraSerial].
+/// resolved [capturedAt] (EXIF or mtime) and camera metadata for naming.
 class IngestSource {
   /// Creates an ingest source.
   const IngestSource({
@@ -20,6 +21,7 @@ class IngestSource {
     required this.capturedAt,
     this.camera,
     this.cameraSerial,
+    this.shutterCount,
     this.sizeBytes = 0,
     this.companions = const [],
   });
@@ -35,6 +37,9 @@ class IngestSource {
 
   /// Camera body serial number, when known.
   final String? cameraSerial;
+
+  /// Total shutter count recorded by the camera, when available.
+  final int? shutterCount;
 
   /// File size in bytes.
   final int sizeBytes;
@@ -97,6 +102,7 @@ class IngestPicks {
           capturedAt: s.capturedAt,
           camera: s.camera,
           cameraSerial: s.cameraSerial,
+          shutterCount: s.shutterCount,
           sizeBytes: s.sizeBytes,
           companions: [
             for (final c in s.companions)
@@ -136,7 +142,10 @@ class IngestItem {
 /// The full set of planned copies — drives the live preview and the run.
 class IngestPlan {
   /// Creates a plan.
-  const IngestPlan(this.items);
+  const IngestPlan(this.items, {this.sampleInput});
+
+  /// The first planned photo with resolved pair metadata for the live example.
+  final RenameInput? sampleInput;
 
   /// The planned items, in copy order.
   final List<IngestItem> items;
@@ -213,20 +222,41 @@ IngestPlan buildPlan({
       return byTime != 0 ? byTime : a.path.compareTo(b.path);
     });
 
+  // A JPEG or HIF can sort before its RAW and lack the Nikon maker note.
+  // Share only missing counts, never across folders or with a video.
+  final counts = <String, int>{};
+  if (template.pattern.contains('{shuttercount}')) {
+    for (final s in ordered) {
+      if (s.shutterCount case final count? when isRawPath(s.path)) {
+        counts[photoStemKey(s.path)] = count;
+      }
+    }
+  }
+
+  RenameInput inputFor(int index, String job) {
+    final s = ordered[index];
+    var count = s.shutterCount;
+    if (count == null &&
+        counts.isNotEmpty &&
+        (isJpegPath(s.path) || isHeifPath(s.path))) {
+      count = counts[photoStemKey(s.path)];
+    }
+    return RenameInput(
+      capturedAt: s.capturedAt,
+      originalName: p.basename(s.path),
+      sequence: index + 1,
+      camera: s.camera,
+      cameraSerial: s.cameraSerial,
+      shutterCount: count,
+      shoot: job,
+    );
+  }
+
   final used = <String>{};
   final items = <IngestItem>[];
   for (var i = 0; i < ordered.length; i++) {
     final s = ordered[i];
-    final rel = template.pathFor(
-      RenameInput(
-        capturedAt: s.capturedAt,
-        originalName: p.basename(s.path),
-        sequence: i + 1,
-        camera: s.camera,
-        cameraSerial: s.cameraSerial,
-        shoot: shoot,
-      ),
-    );
+    final rel = template.pathFor(inputFor(i, shoot));
     final uniqueRel = reservePhotoPath(rel, used, s.path, s.companions);
     items.add(
       IngestItem(
@@ -243,7 +273,12 @@ IngestPlan buildPlan({
       ),
     );
   }
-  return IngestPlan(items);
+  return IngestPlan(
+    items,
+    sampleInput: ordered.isEmpty
+        ? null
+        : inputFor(0, shoot.isEmpty ? 'Shoot' : shoot),
+  );
 }
 
 /// A scanned source: the files to plan from, plus whatever the scan couldn't
@@ -288,6 +323,7 @@ Future<SourceScan> scanSources(
           capturedAt: byPath[f.path]?.capturedAt ?? f.mtime,
           camera: byPath[f.path]?.camera,
           cameraSerial: byPath[f.path]?.cameraSerial,
+          shutterCount: byPath[f.path]?.shutterCount,
           sizeBytes: f.sizeBytes,
           companions: f.companions,
         ),
