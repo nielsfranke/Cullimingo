@@ -114,6 +114,11 @@ class MainFlutterWindow: NSWindow {
   // Space the system owns the sliding title bar and its layout.
   @objc private func alignWindowButtons() {
     guard styleMask.contains(.fullSizeContentView), !styleMask.contains(.fullScreen) else { return }
+    // AppKit otherwise zooms even on a double click inside a Flutter tool.
+    // The empty part of WindowBar handles double clicks and still moves
+    // the window through NSWindow.performDrag(with:).
+    if isMovable { isMovable = false }
+
     // Complete any pending AppKit layout first. Otherwise the initial
     // layout puts the buttons back at the default height before first draw.
     layoutIfNeeded()

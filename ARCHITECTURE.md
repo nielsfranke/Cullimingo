@@ -29,13 +29,18 @@ packages/
   when maximized, minimized or in full screen. `WindowBoundsPersister`
   saves a restored window's position and size together. Flush its timer
   on exit before draining the settings queue.
-  macOS uses AppKit's native buttons in a transparent title bar. Windows
-  keeps its side and bottom frame through `WM_NCCALCSIZE` for the current
-  display. On Wayland, GTK 3 requests server decorations at realization.
+  macOS uses AppKit's native buttons in a transparent title bar. Disable
+  automatic title-bar dragging with `isMovable = false` in this mode.
+  Otherwise AppKit also zooms on double clicks on Flutter tools. Explicit
+  `performDrag(with:)` still works. Check both the Info button and an empty
+  spot on the bar in the running app. Widget tests bypass AppKit.
+  Windows keeps its side and bottom frame through `WM_NCCALCSIZE` for the
+  current display. On Wayland, GTK 3 requests server decorations at realization.
   When window_manager later disables decorations, the Linux runner tells
   KWin the app draws its own frame. Keep the GNOME header bar choice for
-  the system fallback (#21). Closing uses the existing guarded path on
-  every platform (#41).
+  the system fallback (#21). Right-click menus depend on window manager
+  support. Openbox lacks `_GTK_SHOW_WINDOW_MENU` and uses Alt+Space.
+  Closing uses the existing guarded path on every platform (#41).
   `systemTitleBar` takes effect at startup. The environment override
   `CULLIMINGO_SYSTEM_TITLEBAR=1` also restores the desktop frame.
 - **State:** Riverpod 3 with codegen (`@riverpod`). Repositories/isolates read

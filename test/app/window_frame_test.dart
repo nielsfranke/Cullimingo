@@ -18,6 +18,7 @@ void main() {
   var maximized = false;
   var fullScreen = false;
   var zoomChanges = 0;
+  var inspectorToggles = 0;
 
   Future<void> pumpFrame(WidgetTester tester, TargetPlatform? platform) async {
     tester.view.physicalSize = kMinimumWindowSize;
@@ -25,6 +26,7 @@ void main() {
     addTearDown(tester.view.reset);
     calls.clear();
     zoomChanges = 0;
+    inspectorToggles = 0;
     maximized = fullScreen = false;
     final messenger = tester.binding.defaultBinaryMessenger
       ..setMockMethodCallHandler(channel, (call) async {
@@ -62,6 +64,7 @@ void main() {
                     onSettings: () async {},
                     onShortcuts: () {},
                     inspectorOpen: false,
+                    onToggleInspector: () => inspectorToggles++,
                     cellWidth: 180,
                     onCellWidth: (_) => zoomChanges++,
                   ),
@@ -164,6 +167,14 @@ void main() {
     final before = tester.getTopLeft(row);
     expect(before.dx, greaterThanOrEqualTo(88));
     expect(find.byTooltip('Close window'), findsNothing);
+    final info = find.byIcon(Icons.info_outline);
+    await tester.tap(info);
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.tap(info);
+    await tester.pumpAndSettle();
+    expect(inspectorToggles, 2);
+    expect(methods(), isNot(contains('doubleClickTitleBar')));
+
     const gap = Offset(202, 26);
     await tester.tapAt(gap);
     await tester.pump(const Duration(milliseconds: 80));
