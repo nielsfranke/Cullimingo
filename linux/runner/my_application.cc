@@ -2,6 +2,9 @@
 
 #include <flutter_linux/flutter_linux.h>
 #include <string.h>
+#ifdef GDK_WINDOWING_WAYLAND
+#include <gdk/gdkwayland.h>
+#endif
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
 #endif
@@ -14,6 +17,19 @@ struct _MyApplication {
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
+
+#ifdef GDK_WINDOWING_WAYLAND
+// GTK 3 tells KWin to draw a frame when it realizes a window without a
+// header bar. window_manager hides that frame later, before show(). The
+// decorated property alone doesn't update the Wayland decoration request.
+static void on_decorated_changed(GtkWindow* window, GParamSpec*, gpointer) {
+  GdkWindow* surface = gtk_widget_get_window(GTK_WIDGET(window));
+  if (!gtk_window_get_decorated(window) && surface != nullptr &&
+      GDK_IS_WAYLAND_WINDOW(surface)) {
+    gdk_wayland_window_announce_csd(surface);
+  }
+}
+#endif
 
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
@@ -73,6 +89,13 @@ static void my_application_activate(GApplication* application) {
   g_signal_connect_swapped(view, "first-frame", G_CALLBACK(first_frame_cb),
                            self);
   gtk_widget_realize(GTK_WIDGET(view));
+
+#ifdef GDK_WINDOWING_WAYLAND
+  if (!use_header_bar) {
+    g_signal_connect(window, "notify::decorated",
+                     G_CALLBACK(on_decorated_changed), nullptr);
+  }
+#endif
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
 

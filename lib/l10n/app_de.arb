@@ -1,6 +1,11 @@
 {
   "@@locale": "de",
   "appTitle": "Cullimingo",
+  "windowMinimize": "Minimieren",
+  "windowMaximize": "Maximieren",
+  "windowRestore": "Wiederherstellen",
+  "windowClose": "Fenster schließen",
+  "settingsSystemTitleBar": "Nach dem Neustart die Titelleiste des Systems verwenden",
   "commonCancel": "Abbrechen",
   "commonApply": "Anwenden",
   "commonOk": "OK",

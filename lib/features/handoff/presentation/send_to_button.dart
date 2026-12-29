@@ -1,3 +1,4 @@
+import 'package:cullimingo/app/window_frame.dart';
 import 'package:cullimingo/features/handoff/domain/external_editor.dart';
 import 'package:cullimingo/features/handoff/presentation/send_to_providers.dart';
 import 'package:cullimingo/l10n/l10n.dart';
@@ -12,10 +13,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// editor is set up in Settings.
 class SendToButton extends ConsumerWidget {
   /// Creates the button.
-  const SendToButton({required this.onSendTo, this.trailing, super.key});
+  const SendToButton({
+    required this.onSendTo,
+    this.trailing,
+    this.compact = false,
+    super.key,
+  });
 
   /// Hands the selection to the given editor.
   final ValueChanged<ExternalEditor> onSendTo;
+
+  /// Use the app icon alone on a narrow toolbar. The tooltip keeps its name.
+  final bool compact;
 
   /// Shown after the button (a toolbar group divider), and hidden with it.
   final Widget? trailing;
@@ -33,21 +42,28 @@ class SendToButton extends ConsumerWidget {
       children: [
         Tooltip(
           message: l10n.sendToTooltip(primary.label, shortcut),
-          child: TextButton.icon(
-            onPressed: () => onSendTo(primary),
-            icon: EditorIcon(editor: primary),
-            label: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 180),
-              child: Text(
-                l10n.sendToEditorLabel(primary.label),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ),
+          child: compact
+              ? IconButton(
+                  onPressed: () => onSendTo(primary),
+                  icon: EditorIcon(editor: primary),
+                )
+              : TextButton.icon(
+                  onPressed: () => onSendTo(primary),
+                  icon: EditorIcon(editor: primary),
+                  label: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 180),
+                    child: Text(
+                      l10n.sendToEditorLabel(primary.label),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
         ),
         if (editors.length > 1)
           MenuAnchor(
+            alignmentOffset: const Offset(0, 12),
+            reservedPadding: WindowBar.menuInsets,
             menuChildren: [
               for (final (i, editor) in editors.indexed)
                 MenuItemButton(

@@ -93,6 +93,13 @@ class AppSettings {
     'destinationVolumes': {...destinationVolumes, path: mountPoint},
   });
 
+  /// Use the desktop's separate title bar on the next launch.
+  bool get systemTitleBar => _data['systemTitleBar'] == true;
+
+  /// Stores the frame choice without moving a running window.
+  Future<void> setSystemTitleBar({required bool enabled}) =>
+      _setAll({'systemTitleBar': enabled});
+
   /// The last window size, or `null` if never saved (record kept Flutter-free).
   ({double width, double height})? get windowSize {
     final w = _data['windowWidth'];
@@ -103,9 +110,19 @@ class AppSettings {
     return null;
   }
 
-  /// Remembers the window size so the next launch reopens at the same size.
-  Future<void> setWindowSize(double width, double height) =>
-      _setAll({'windowWidth': width, 'windowHeight': height});
+  /// Store a restored window's size, position and state in one write.
+  Future<void> setWindowBounds({
+    required double width,
+    required double height,
+    required double x,
+    required double y,
+  }) => _setAll({
+    'windowWidth': width,
+    'windowHeight': height,
+    'windowX': x,
+    'windowY': y,
+    'windowMaximized': false,
+  });
 
   /// The last window position (top-left), or `null` if never saved.
   ({double x, double y})? get windowPosition {
@@ -123,10 +140,6 @@ class AppSettings {
   // ignore: avoid_positional_boolean_parameters — simple flag setter.
   Future<void> setWindowMaximized(bool value) =>
       _setAll({'windowMaximized': value});
-
-  /// Remembers the window position so the next launch reopens in place.
-  Future<void> setWindowPosition(double x, double y) =>
-      _setAll({'windowX': x, 'windowY': y});
 
   /// The ContactSheet base URL (e.g. `https://contactsheet.example.com`), or
   /// null if never set (`BUILD_PLAN.md` §7b).

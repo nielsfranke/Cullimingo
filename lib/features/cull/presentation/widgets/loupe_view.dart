@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:cullimingo/app/theme/tokens.dart';
+import 'package:cullimingo/app/window_frame.dart';
 import 'package:cullimingo/core/cache/preview_cache.dart';
 import 'package:cullimingo/core/db/database.dart';
 import 'package:cullimingo/core/files/open_external.dart';
@@ -847,13 +848,68 @@ class _LoupeViewState extends ConsumerState<LoupeView>
     // ExcludeFocus: the on-screen controls stay clickable but never steal
     // keyboard focus from the grid, so `[`/`]` and cull keys keep working.
     //
-    // Layout: image area on top, a solid docked toolbar below (Lightroom-style)
-    // so the controls never sit over the photo.
+    // The two single-line bars leave the whole photo unobstructed.
     return ExcludeFocus(
       child: ColoredBox(
         color: background.canvas,
         child: Column(
           children: [
+            WindowBar(
+              heightWithoutControls: 32,
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: widget.onClose,
+                    tooltip: context.l10n.loupeCloseTooltip,
+                    icon: const Icon(Icons.arrow_back_rounded, size: 20),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: FileNameLabel(
+                            photo.path,
+                            style: TextStyle(
+                              color: context.palette.textPrimary,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        DarktableBadge(path: photo.path),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 48),
+                  if (photo.hasCrop)
+                    IconButton(
+                      onPressed: () => setState(() => _showCrop = !_showCrop),
+                      tooltip: _showCrop
+                          ? context.l10n.loupeHideCropOutline
+                          : context.l10n.loupeShowCropOutline,
+                      icon: Icon(
+                        _showCrop
+                            ? Icons.crop_rounded
+                            : Icons.crop_free_rounded,
+                        size: 18,
+                      ),
+                    ),
+                  const SizedBox(width: AppSpacing.sm),
+                  IgnorePointer(
+                    child: Text(
+                      '${index + 1} / ${photos.length}',
+                      style: TextStyle(
+                        color: context.palette.textSecondary,
+                        fontSize: 13,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                ],
+              ),
+            ),
             Expanded(
               child: Row(
                 children: [
@@ -934,40 +990,6 @@ class _LoupeViewState extends ConsumerState<LoupeView>
                             ),
                           ),
                         ),
-                        Positioned(
-                          top: AppSpacing.md,
-                          right: AppSpacing.md,
-                          child: Row(
-                            children: [
-                              if (photo.hasCrop)
-                                IconButton(
-                                  onPressed: () =>
-                                      setState(() => _showCrop = !_showCrop),
-                                  tooltip: _showCrop
-                                      ? context.l10n.loupeHideCropOutline
-                                      : context.l10n.loupeShowCropOutline,
-                                  icon: Icon(
-                                    _showCrop
-                                        ? Icons.crop_rounded
-                                        : Icons.crop_free_rounded,
-                                  ),
-                                  color: Colors.white,
-                                  style: IconButton.styleFrom(
-                                    backgroundColor: AppColors.photoScrim,
-                                  ),
-                                ),
-                              IconButton(
-                                onPressed: widget.onClose,
-                                tooltip: context.l10n.loupeCloseTooltip,
-                                icon: const Icon(Icons.close_rounded),
-                                color: Colors.white,
-                                style: IconButton.styleFrom(
-                                  backgroundColor: AppColors.photoScrim,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
                       ],
                     ),
                   ),
@@ -986,8 +1008,6 @@ class _LoupeViewState extends ConsumerState<LoupeView>
             ),
             _LoupeToolbar(
               photo: photo,
-              position: index + 1,
-              total: photos.length,
               scale: _scale,
               minScale: _zoom.minScale,
               maxScale: _zoom.maxScale,
@@ -1179,13 +1199,11 @@ class _LoupeViewState extends ConsumerState<LoupeView>
 }
 
 /// Docked bottom toolbar: an interactive cull row (stars / pick-reject /
-/// colours), the zoom controls, and the filename + `i / n` position. Solid
+/// colours), zoom and analysis controls. Solid
 /// surface so it never overlaps the photo (Lightroom-style chrome).
 class _LoupeToolbar extends StatelessWidget {
   const _LoupeToolbar({
     required this.photo,
-    required this.position,
-    required this.total,
     required this.scale,
     required this.minScale,
     required this.maxScale,
@@ -1215,8 +1233,6 @@ class _LoupeToolbar extends StatelessWidget {
   });
 
   final Photo photo;
-  final int position;
-  final int total;
   final double scale;
   final double minScale;
   final double maxScale;
@@ -1272,16 +1288,13 @@ class _LoupeToolbar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.sm,
-      ),
+      // Keep the single row shorter than the former two-line toolbar.
+      height: 40,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       decoration: BoxDecoration(
         color: context.palette.surface,
         border: Border(top: BorderSide(color: context.palette.border)),
       ),
-      // One level: zoom on the left, the photo's name + cull controls centred,
-      // the position on the right.
       child: Row(
         children: [
           _ZoomControls(
@@ -1296,28 +1309,10 @@ class _LoupeToolbar extends StatelessWidget {
             onTwoHundred: onTwoHundred,
           ),
           Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Flexible(
-                      child: FileNameLabel(
-                        photo.path,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: context.palette.textPrimary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    DarktableBadge(path: photo.path),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                CullToolbar(
+            child: Center(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: CullToolbar(
                   photo: photo,
                   onRating: onRating,
                   onFlag: onFlag,
@@ -1327,7 +1322,7 @@ class _LoupeToolbar extends StatelessWidget {
                   onRotateRight: onRotateRight,
                   onEditMetadata: onEditMetadata,
                 ),
-              ],
+              ),
             ),
           ),
           _AnalysisMenuButton(
@@ -1362,15 +1357,6 @@ class _LoupeToolbar extends StatelessWidget {
               color: inspectorOpen
                   ? context.palette.accent
                   : context.palette.textSecondary,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Text(
-            '$position / $total',
-            style: TextStyle(
-              color: context.palette.textSecondary,
-              fontSize: 13,
-              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],

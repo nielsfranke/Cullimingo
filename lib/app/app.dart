@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show AppExitResponse;
 
 import 'package:cullimingo/app/theme/app_theme.dart';
+import 'package:cullimingo/app/window_frame.dart';
 import 'package:cullimingo/app/window_theme.dart';
 import 'package:cullimingo/core/logging/app_logger.dart';
 import 'package:cullimingo/core/settings/app_language.dart';
@@ -16,7 +17,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// (see `BUILD_PLAN.md` §2 — go_router only when real multi-screen nav lands).
 class CullimingoApp extends ConsumerStatefulWidget {
   /// Creates the root application widget.
-  const CullimingoApp({super.key});
+  const CullimingoApp({this.windowPlatform, this.flushWindowBounds, super.key});
+
+  /// The desktop sharing the toolbar, or null for the system title bar.
+  final TargetPlatform? windowPlatform;
+
+  /// Completes any pending change before the settings queue is drained.
+  final Future<void> Function()? flushWindowBounds;
 
   @override
   ConsumerState<CullimingoApp> createState() => _CullimingoAppState();
@@ -24,6 +31,7 @@ class CullimingoApp extends ConsumerStatefulWidget {
 
 class _CullimingoAppState extends ConsumerState<CullimingoApp>
     with WidgetsBindingObserver {
+  final _routes = WindowRoutes();
   final ThemeData _light = buildLightTheme();
   final ThemeData _dark = buildDarkTheme();
   late final AppLifecycleListener _lifecycle;
@@ -41,6 +49,7 @@ class _CullimingoAppState extends ConsumerState<CullimingoApp>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _lifecycle.dispose();
+    _routes.covered.dispose();
     super.dispose();
   }
 
@@ -57,7 +66,9 @@ class _CullimingoAppState extends ConsumerState<CullimingoApp>
   Future<AppExitResponse> _onExitRequested() => _exit ??= _shutDown();
 
   Future<AppExitResponse> _shutDown() async {
+    final bounds = widget.flushWindowBounds?.call();
     await _finishMarks();
+    await bounds?.timeout(const Duration(seconds: 1), onTimeout: () {});
     await AppSettings.flushWrites().timeout(
       const Duration(seconds: 2),
       onTimeout: () {},
@@ -118,12 +129,24 @@ class _CullimingoAppState extends ConsumerState<CullimingoApp>
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       localeListResolutionCallback: resolveAppLocale,
+      navigatorObservers: [_routes],
       // Wrap above the Navigator so the toggle reaches dialog/overlay routes.
       builder: (context, child) => TooltipVisibility(
         visible: tooltips,
-        child: child ?? const SizedBox.shrink(),
+        child: WindowFrame(
+          platform: widget.windowPlatform,
+          routes: _routes,
+          child: child ?? const SizedBox.shrink(),
+        ),
       ),
-      home: const CullPage(),
+      // The main page supplies its own toolbar inside the safe area.
+      home: Builder(
+        builder: (context) => MediaQuery.removePadding(
+          context: context,
+          removeTop: true,
+          child: const CullPage(),
+        ),
+      ),
     );
   }
 }

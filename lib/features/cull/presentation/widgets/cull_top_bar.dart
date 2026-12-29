@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:cullimingo/app/theme/tokens.dart';
+import 'package:cullimingo/app/window_frame.dart';
 import 'package:cullimingo/core/db/database.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/grid_zoom_slider.dart';
@@ -183,170 +184,204 @@ class CullTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Container(
-      height: 52,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: context.palette.surface,
-        border: Border(bottom: BorderSide(color: context.palette.border)),
-      ),
-      child: Row(
-        children: [
-          Text(
-            l10n.topBarLibrary,
-            style: TextStyle(
-              color: context.palette.textPrimary,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          if (count > 0) ...[
-            Text(
-              l10n.topBarPhotoCount(count),
-              style: TextStyle(color: context.palette.textSecondary),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            // Sort control (BUILD_PLAN §7), on the left by the photo count.
-            const _SortButton(),
-          ],
-          // Background XMP-sidecar write progress; self-hides when idle.
-          const _SyncIndicator(),
-          // The right-hand controls scroll horizontally if they don't fit, so
-          // the toolbar never overflows on a narrow window (and new buttons
-          // can't break the layout). reverse: keeps them right-aligned.
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              reverse: true,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Folder-scoped view/browse controls, grouped together and
-                  // only present with a folder open (so the divider never
-                  // dangles on an empty bar).
-                  if (count > 0) ...[
-                    if (cellWidth != null && onCellWidth != null) ...[
-                      Icon(
-                        Icons.photo_size_select_large,
-                        size: 16,
-                        color: context.palette.textSecondary,
-                      ),
-                      SizedBox(
-                        width: 140,
-                        child: GridZoomSlider(
-                          value: cellWidth!,
-                          onChanged: onCellWidth!,
-                          onZoomStart: onZoomStart ?? () {},
-                          onZoomEnd: onZoomEnd ?? () {},
-                        ),
-                      ),
-                      const _BarDivider(),
-                    ],
-                    if (onFind != null)
-                      IconButton(
-                        onPressed: onFind,
-                        tooltip: l10n.topBarFindByFilenameTooltip(
-                          localizedShortcut(l10n, 'F'),
-                        ),
-                        icon: const Icon(Icons.search, size: 18),
-                      ),
-                    if (onToggleInspector != null)
-                      IconButton(
-                        onPressed: onToggleInspector,
-                        tooltip: inspectorOpen
-                            ? l10n.topBarHideInfoTooltip
-                            : l10n.topBarShowInfoTooltip,
-                        icon: Icon(
-                          Icons.info_outline,
-                          size: 18,
-                          color: inspectorOpen
-                              ? context.palette.accent
-                              : context.palette.textSecondary,
-                        ),
-                      ),
-                    if (onSaveSelection != null &&
-                        onLoadSelection != null &&
-                        onDeleteSelection != null)
-                      _SavedSelectionsButton(
-                        onSave: onSaveSelection!,
-                        onLoad: onLoadSelection!,
-                        onDelete: onDeleteSelection!,
-                      ),
-                    const _BarDivider(),
-                    if (onSendTo != null)
-                      SendToButton(
-                        onSendTo: onSendTo!,
-                        trailing: const _BarDivider(),
-                      ),
-                  ],
-                  // Get-photos group: the sub-folder mode toggle sits with the
-                  // Open-folder button it modifies, next to card Import.
-                  IconButton(
-                    onPressed: () => onIncludeSubfolders(!includeSubfolders),
-                    tooltip: includeSubfolders
-                        ? l10n.topBarSubfoldersIncludedTooltip
-                        : l10n.topBarSubfoldersTopOnlyTooltip,
-                    icon: Icon(
-                      Icons.account_tree_outlined,
-                      size: 18,
-                      color: includeSubfolders
-                          ? context.palette.accent
-                          : context.palette.textSecondary,
+    return WindowBar(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          // Use the space left after window controls. Add labels in stages
+          // so long translations never push the zoom slider off the left.
+          final compact = count > 0 && width < 1230;
+          final narrow = compact && width < 1160;
+          return Row(
+            children: [
+              if (count == 0 || width >= 1330) ...[
+                IgnorePointer(
+                  child: Text(
+                    l10n.topBarLibrary,
+                    style: TextStyle(
+                      color: context.palette.textPrimary,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.xs),
-                  TextButton.icon(
-                    onPressed: onIngest,
-                    icon: const Icon(Icons.sd_card, size: 18),
-                    label: Text(l10n.commonImport),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Tooltip(
-                    message: l10n.topBarOpenFolderTooltip(
-                      localizedShortcut(l10n, 'O'),
-                    ),
-                    child: FilledButton.icon(
-                      onPressed: onOpenFolder,
-                      icon: const Icon(Icons.folder_open, size: 18),
-                      label: Text(l10n.topBarOpenFolder),
+                ),
+                const SizedBox(width: AppSpacing.md),
+              ],
+              if (count > 0) ...[
+                if (width >= 930) ...[
+                  IgnorePointer(
+                    child: Text(
+                      l10n.topBarPhotoCount(count),
+                      style: TextStyle(color: context.palette.textSecondary),
                     ),
                   ),
-                  const _BarDivider(),
-                  // App-level group (always reachable, even with no folder).
-                  IconButton(
-                    onPressed: onShortcuts,
-                    tooltip: l10n.topBarShortcutsTooltip,
-                    icon: const Icon(Icons.keyboard_outlined, size: 18),
-                  ),
-                  IconButton(
-                    onPressed: () => unawaited(onSettings()),
-                    tooltip: l10n.settingsTitle,
-                    icon: const Icon(Icons.settings_outlined, size: 18),
-                  ),
-                  // Keep the check in folders with only sidecars.
-                  if (count > 0 || onFindOrphanedXmps != null) ...[
-                    const SizedBox(width: AppSpacing.xs),
-                    // A MenuAnchor (not PopupMenuButton) so the ⋮ button stays
-                    // visible while the menu is open — clicking it again
-                    // toggles the menu closed. PopupMenuButton drops a
-                    // full-screen barrier over the button, which swallows
-                    // that second click.
-                    MenuAnchor(
-                      menuChildren: _moreMenuChildren(l10n),
-                      builder: (context, controller, child) => IconButton(
-                        tooltip: l10n.topBarMoreTooltip,
-                        icon: const Icon(Icons.more_vert, size: 18),
-                        onPressed: () => controller.isOpen
-                            ? controller.close()
-                            : controller.open(),
-                      ),
-                    ),
-                  ],
+                  const SizedBox(width: AppSpacing.md),
                 ],
+                _SortButton(compact: narrow),
+              ],
+              _SyncIndicator(compact: compact),
+              // Keep a drag target even during sync.
+              const SizedBox(width: 48),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    reverse: true,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Folder-scoped view/browse controls, grouped together and
+                        // only present with a folder open (so the divider never
+                        // dangles on an empty bar).
+                        if (count > 0) ...[
+                          if (cellWidth != null && onCellWidth != null) ...[
+                            Icon(
+                              Icons.photo_size_select_large,
+                              size: 16,
+                              color: context.palette.textSecondary,
+                            ),
+                            SizedBox(
+                              width: width < 1330 ? 100 : 140,
+                              child: GridZoomSlider(
+                                value: cellWidth!,
+                                onChanged: onCellWidth!,
+                                onZoomStart: onZoomStart ?? () {},
+                                onZoomEnd: onZoomEnd ?? () {},
+                              ),
+                            ),
+                            const _BarDivider(),
+                          ],
+                          if (onFind != null)
+                            IconButton(
+                              onPressed: onFind,
+                              tooltip: l10n.topBarFindByFilenameTooltip(
+                                localizedShortcut(l10n, 'F'),
+                              ),
+                              icon: const Icon(Icons.search, size: 18),
+                            ),
+                          if (onToggleInspector != null)
+                            IconButton(
+                              onPressed: onToggleInspector,
+                              tooltip: inspectorOpen
+                                  ? l10n.topBarHideInfoTooltip
+                                  : l10n.topBarShowInfoTooltip,
+                              icon: Icon(
+                                Icons.info_outline,
+                                size: 18,
+                                color: inspectorOpen
+                                    ? context.palette.accent
+                                    : context.palette.textSecondary,
+                              ),
+                            ),
+                          if (onSaveSelection != null &&
+                              onLoadSelection != null &&
+                              onDeleteSelection != null)
+                            _SavedSelectionsButton(
+                              onSave: onSaveSelection!,
+                              onLoad: onLoadSelection!,
+                              onDelete: onDeleteSelection!,
+                            ),
+                          const _BarDivider(),
+                          if (onSendTo != null)
+                            SendToButton(
+                              onSendTo: onSendTo!,
+                              compact: width < 1540,
+                              trailing: const _BarDivider(),
+                            ),
+                        ],
+                        // Keep the sub-folder toggle near the
+                        // Open-folder button it modifies, next to card Import.
+                        IconButton(
+                          onPressed: () =>
+                              onIncludeSubfolders(!includeSubfolders),
+                          tooltip: includeSubfolders
+                              ? l10n.topBarSubfoldersIncludedTooltip
+                              : l10n.topBarSubfoldersTopOnlyTooltip,
+                          icon: Icon(
+                            Icons.account_tree_outlined,
+                            size: 18,
+                            color: includeSubfolders
+                                ? context.palette.accent
+                                : context.palette.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        if (compact)
+                          IconButton(
+                            tooltip: l10n.commonImport,
+                            icon: const Icon(Icons.sd_card, size: 18),
+                            onPressed: onIngest,
+                          )
+                        else
+                          TextButton.icon(
+                            onPressed: onIngest,
+                            icon: const Icon(Icons.sd_card, size: 18),
+                            label: Text(l10n.commonImport),
+                          ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Tooltip(
+                          message: l10n.topBarOpenFolderTooltip(
+                            localizedShortcut(l10n, 'O'),
+                          ),
+                          child: compact && width < 1080
+                              ? IconButton.filled(
+                                  onPressed: onOpenFolder,
+                                  style: IconButton.styleFrom(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.sm,
+                                      ),
+                                    ),
+                                  ),
+                                  icon: const Icon(Icons.folder_open, size: 18),
+                                )
+                              : FilledButton.icon(
+                                  onPressed: onOpenFolder,
+                                  icon: const Icon(Icons.folder_open, size: 18),
+                                  label: Text(l10n.topBarOpenFolder),
+                                ),
+                        ),
+                        const _BarDivider(),
+                        // Always available, even with no folder.
+                        IconButton(
+                          onPressed: onShortcuts,
+                          tooltip: l10n.topBarShortcutsTooltip,
+                          icon: const Icon(Icons.keyboard_outlined, size: 18),
+                        ),
+                        IconButton(
+                          onPressed: () => unawaited(onSettings()),
+                          tooltip: l10n.settingsTitle,
+                          icon: const Icon(Icons.settings_outlined, size: 18),
+                        ),
+                        // Keep the check in folders with only sidecars.
+                        if (count > 0 || onFindOrphanedXmps != null) ...[
+                          const SizedBox(width: AppSpacing.xs),
+                          // MenuAnchor keeps the ⋮ button
+                          // visible while the menu is open — clicking it again
+                          // toggles the menu closed. PopupMenuButton drops a
+                          // full-screen barrier over the button, which swallows
+                          // that second click.
+                          MenuAnchor(
+                            alignmentOffset: const Offset(0, 8),
+                            reservedPadding: WindowBar.menuInsets,
+                            menuChildren: _moreMenuChildren(l10n),
+                            builder: (context, controller, child) => IconButton(
+                              tooltip: l10n.topBarMoreTooltip,
+                              icon: const Icon(Icons.more_vert, size: 18),
+                              onPressed: () => controller.isOpen
+                                  ? controller.close()
+                                  : controller.open(),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -455,7 +490,9 @@ class _BarDivider extends StatelessWidget {
 /// fields plus an ascending/descending toggle. Reads/writes the sort provider
 /// directly, so it needs no wiring through [CullTopBar].
 class _SortButton extends ConsumerWidget {
-  const _SortButton();
+  const _SortButton({required this.compact});
+
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -466,7 +503,9 @@ class _SortButton extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         PopupMenuButton<PhotoSortKey>(
-          tooltip: l10n.sortByTooltip,
+          tooltip: compact
+              ? '${l10n.sortByTooltip} ${sort.key.localizedLabel(l10n)}'
+              : l10n.sortByTooltip,
           popUpAnimationStyle: kMenuAnimationStyle,
           onSelected: notifier.setKey,
           itemBuilder: (context) => [
@@ -490,14 +529,21 @@ class _SortButton extends ConsumerWidget {
                   size: 16,
                   color: context.palette.textSecondary,
                 ),
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  sort.key.localizedLabel(l10n),
-                  style: TextStyle(
-                    color: context.palette.textPrimary,
-                    fontSize: 13,
+                if (!compact) ...[
+                  const SizedBox(width: AppSpacing.xs),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 140),
+                    child: Text(
+                      sort.key.localizedLabel(l10n),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: context.palette.textPrimary,
+                        fontSize: 13,
+                      ),
+                    ),
                   ),
-                ),
+                ],
                 Icon(
                   Icons.arrow_drop_down,
                   size: 18,
@@ -526,7 +572,9 @@ class _SortButton extends ConsumerWidget {
 /// idle. Marks land in the DB (and the grid) instantly, then mirror to sidecars
 /// in the background — this is the only visible sign that work is outstanding.
 class _SyncIndicator extends ConsumerWidget {
-  const _SyncIndicator();
+  const _SyncIndicator({required this.compact});
+
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -536,7 +584,9 @@ class _SyncIndicator extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(left: AppSpacing.md),
       child: Tooltip(
-        message: l10n.syncIndicatorTooltip,
+        message: compact
+            ? l10n.syncIndicatorText(pending)
+            : l10n.syncIndicatorTooltip,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -545,14 +595,16 @@ class _SyncIndicator extends ConsumerWidget {
               height: 12,
               child: CircularProgressIndicator(strokeWidth: 2),
             ),
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              l10n.syncIndicatorText(pending),
-              style: TextStyle(
-                color: context.palette.textSecondary,
-                fontSize: 12,
+            if (!compact) ...[
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                l10n.syncIndicatorText(pending),
+                style: TextStyle(
+                  color: context.palette.textSecondary,
+                  fontSize: 12,
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),

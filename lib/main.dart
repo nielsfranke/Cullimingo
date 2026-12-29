@@ -20,6 +20,7 @@ import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/filter/domain/filter_preset.dart';
 import 'package:cullimingo/features/filter/domain/photo_sort.dart';
 import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,6 +61,20 @@ Future<void> main() async {
     ..maximumSizeBytes = performance.ramBudgetBytes
     ..maximumSize = 3000;
 
+  var integrated =
+      !settings.systemTitleBar &&
+      Platform.environment['CULLIMINGO_SYSTEM_TITLEBAR'] != '1';
+  if (integrated && Platform.isWindows) {
+    // Enable the DPI-aware client area before the plugin changes the frame.
+    try {
+      await const MethodChannel(
+        'cullimingo/appearance',
+      ).invokeMethod<void>('integrateTitleBar');
+    } on Exception catch (e) {
+      integrated = false;
+      appTalker.warning('Using the system title bar: $e');
+    }
+  }
   final saved = settings.windowSize;
   final windowOptions = WindowOptions(
     size: saved == null
@@ -68,33 +83,37 @@ Future<void> main() async {
     minimumSize: kMinimumWindowSize,
     center: saved == null,
     title: 'Cullimingo',
-    titleBarStyle: TitleBarStyle.normal,
+    titleBarStyle: integrated ? TitleBarStyle.hidden : TitleBarStyle.normal,
   );
 
   final pos = settings.windowPosition;
-  await windowManager.waitUntilReadyToShow(windowOptions, () async {
-    // Position BEFORE (re-)applying the size. The size in [windowOptions] is
-    // applied to the still-hidden window on whichever display it first lands
-    // on, and macOS clamps a window's height to that display's visible frame —
-    // so a window saved taller than a *shorter* second monitor came back short
-    // on a dual-monitor setup. Move onto the saved screen first, then re-apply
-    // the saved size there, where its full height fits.
-    if (pos != null) {
-      await windowManager.setPosition(Offset(pos.x, pos.y));
-      if (saved != null) {
-        await windowManager.setSize(Size(saved.width, saved.height));
-      }
+  await windowManager.waitUntilReadyToShow(windowOptions);
+  // Position BEFORE (re-)applying the size. The size in [windowOptions] is
+  // applied to the still-hidden window on whichever display it first lands
+  // on, and macOS clamps a window's height to that display's visible frame —
+  // so a window saved taller than a *shorter* second monitor came back short
+  // on a dual-monitor setup. Move onto the saved screen first, then re-apply
+  // the saved size there, where its full height fits.
+  if (pos != null) {
+    await windowManager.setPosition(Offset(pos.x, pos.y));
+    if (saved != null) {
+      await windowManager.setSize(Size(saved.width, saved.height));
     }
-    await syncWindowTheme(settings.themeMode);
-    await windowManager.show();
-    if (settings.windowMaximized) await windowManager.maximize();
-    await windowManager.focus();
-  });
-  windowManager.addListener(_WindowBoundsPersister(settings));
+  }
+  await syncWindowTheme(settings.themeMode);
   if (Platform.isLinux) {
     windowManager.addListener(_LinuxCloseHandler());
     await windowManager.setPreventClose(true);
   }
+  try {
+    await windowManager.show();
+    if (settings.windowMaximized) await windowManager.maximize();
+    await windowManager.focus();
+  } on Exception catch (e) {
+    appTalker.warning('Could not restore the window on startup: $e');
+  }
+  final windowBounds = WindowBoundsPersister(settings);
+  windowManager.addListener(windowBounds);
   unawaited(cleanUpUpdateDownloads());
 
   runApp(
@@ -172,7 +191,10 @@ Future<void> main() async {
         if (settings.gridCellWidth != null)
           gridCellWidthSeedProvider.overrideWithValue(settings.gridCellWidth!),
       ],
-      child: const CullimingoApp(),
+      child: CullimingoApp(
+        windowPlatform: integrated ? defaultTargetPlatform : null,
+        flushWindowBounds: windowBounds.flush,
+      ),
     ),
   );
 }
@@ -190,44 +212,10 @@ class _LinuxCloseHandler extends WindowListener {
   );
 }
 
-/// Saves the window size + position (debounced) whenever the user resizes or
-/// moves it, so the next launch reopens the same way.
 /// The primary display's size in logical pixels, or null when unknown.
 Size? _primaryDisplayLogicalSize() {
   final displays = WidgetsBinding.instance.platformDispatcher.displays;
   if (displays.isEmpty) return null;
   final d = displays.first;
   return d.devicePixelRatio <= 0 ? null : d.size / d.devicePixelRatio;
-}
-
-class _WindowBoundsPersister extends WindowListener {
-  _WindowBoundsPersister(this._settings);
-
-  final AppSettings _settings;
-  Timer? _debounce;
-
-  @override
-  void onWindowResize() => _schedule();
-
-  @override
-  void onWindowMove() => _schedule();
-
-  @override
-  void onWindowMaximize() => unawaited(_settings.setWindowMaximized(true));
-
-  @override
-  void onWindowUnmaximize() => unawaited(_settings.setWindowMaximized(false));
-
-  void _schedule() {
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 400), () async {
-      // A maximized window's bounds are the screen's: keep the normal ones,
-      // so un-maximizing after a restart lands where the user left it.
-      if (await windowManager.isMaximized()) return;
-      final size = await windowManager.getSize();
-      final position = await windowManager.getPosition();
-      await _settings.setWindowSize(size.width, size.height);
-      await _settings.setWindowPosition(position.dx, position.dy);
-    });
-  }
 }

@@ -238,6 +238,29 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('system title bar prompts before discard and saves on Apply', (
+    tester,
+  ) async {
+    await pumpDialog(tester);
+    final box = find.text('Use the system title bar after restart');
+    await tester.ensureVisible(box);
+    await tester.tap(box);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('Discard changes?'), findsOneWidget);
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+    final saved = await drainApplyPersist(
+      tester,
+      extraKeys: {'systemTitleBar'},
+    );
+    expect(saved['systemTitleBar'], isTrue);
+    expect((await AppSettings.load()).systemTitleBar, isTrue);
+  });
+
   testWidgets('appearance applies together, with no restart prompt', (
     tester,
   ) async {

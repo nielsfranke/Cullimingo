@@ -4,6 +4,26 @@
   "@appTitle": {
     "description": "Application name shown in the window title."
   },
+  "windowMinimize": "Minimize",
+  "@windowMinimize": {
+    "description": "Window button tooltip."
+  },
+  "windowMaximize": "Maximize",
+  "@windowMaximize": {
+    "description": "Window button tooltip."
+  },
+  "windowRestore": "Restore",
+  "@windowRestore": {
+    "description": "Window button tooltip."
+  },
+  "windowClose": "Close window",
+  "@windowClose": {
+    "description": "Window button tooltip."
+  },
+  "settingsSystemTitleBar": "Use the system title bar after restart",
+  "@settingsSystemTitleBar": {
+    "description": "Restore the separate system title bar."
+  },
   "commonCancel": "Cancel",
   "@commonCancel": {
     "description": "Generic Cancel dialog button."

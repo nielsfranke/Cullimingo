@@ -76,6 +76,7 @@ Future<PerformancePreset?> showSettingsDialog(
       initialBaseUrl: creds.baseUrl,
       initialToken: creds.token,
       initialReopenLastFolders: settings.reopenLastFolders,
+      initialSystemTitleBar: settings.systemTitleBar,
       initialCheckForUpdates: settings.checkForUpdatesEnabled,
       initialEditors: [
         for (final raw in settings.sendToEditors) ?ExternalEditor.fromJson(raw),
@@ -106,6 +107,7 @@ class _SettingsDialog extends ConsumerStatefulWidget {
     required this.initialBaseUrl,
     required this.initialToken,
     required this.initialReopenLastFolders,
+    required this.initialSystemTitleBar,
     required this.initialCheckForUpdates,
     required this.initialEditors,
     required this.initialServers,
@@ -121,6 +123,7 @@ class _SettingsDialog extends ConsumerStatefulWidget {
   final String initialBaseUrl;
   final String initialToken;
   final bool initialReopenLastFolders;
+  final bool initialSystemTitleBar;
   final bool initialCheckForUpdates;
   final List<ExternalEditor> initialEditors;
   final List<DeliveryServer> initialServers;
@@ -160,6 +163,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
   late FilmstripPosition _filmstripPosition = ref.read(
     filmstripPositionSettingProvider,
   );
+  late bool _systemTitleBar = widget.initialSystemTitleBar;
   late ThemeMode _themeMode = ref.read(themeModeSettingProvider);
   late PhotoBackground _photoBackground = ref.read(
     photoBackgroundSettingProvider,
@@ -212,6 +216,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
     _markConfirmation,
     _filmstripPosition.name,
     _themeMode.name,
+    _systemTitleBar,
     _photoBackground.name,
     _language.name,
     _defaultSort.toJson(),
@@ -263,6 +268,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
         token: _token.text.trim(),
         preset: changed ? preset : null,
         reopenLastFolders: _reopenLastFolders,
+        systemTitleBar: _systemTitleBar,
         checkForUpdates: _checkForUpdates,
         editors: [for (final e in _editors) e.toJson()],
         servers: [for (final s in _servers) s.toJson()],
@@ -287,6 +293,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
     required String baseUrl,
     required String token,
     required bool reopenLastFolders,
+    required bool systemTitleBar,
     required bool checkForUpdates,
     required List<Map<String, dynamic>> editors,
     required List<Map<String, dynamic>> servers,
@@ -315,6 +322,10 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
     }
 
     final settings = await AppSettings.load();
+    await guard(
+      'system title bar',
+      () => settings.setSystemTitleBar(enabled: systemTitleBar),
+    );
     await guard(
       'ContactSheet credentials',
       () => saveCsCredentials(secrets, baseUrl: baseUrl, token: token),
@@ -712,6 +723,11 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
       const SizedBox(height: AppSpacing.lg),
       DialogSection(l10n.settingsSectionInterface),
       _appearanceOptions(),
+      DialogCheckbox(
+        value: _systemTitleBar,
+        onChanged: (v) => setState(() => _systemTitleBar = v ?? false),
+        label: l10n.settingsSystemTitleBar,
+      ),
       const SizedBox(height: AppSpacing.sm),
       Row(
         children: [

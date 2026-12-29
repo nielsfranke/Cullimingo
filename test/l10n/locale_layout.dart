@@ -11,6 +11,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:cullimingo/app/theme/app_theme.dart';
+import 'package:cullimingo/app/window_frame.dart';
 import 'package:cullimingo/app/window_size.dart';
 import 'package:cullimingo/core/cache/preview_cache.dart';
 import 'package:cullimingo/core/db/database.dart';
@@ -19,6 +20,7 @@ import 'package:cullimingo/core/files/verified_copy.dart';
 import 'package:cullimingo/core/raw/preview_extractor.dart';
 import 'package:cullimingo/core/secrets/secret_store.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
+import 'package:cullimingo/core/settings/filmstrip_position.dart';
 import 'package:cullimingo/core/settings/photo_background.dart';
 import 'package:cullimingo/features/cull/presentation/cull_page.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
@@ -75,6 +77,7 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 // Test-only transitive dep (via path_provider) for the mock mixin.
 // ignore: depend_on_referenced_packages
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:window_manager/window_manager.dart';
 
 import '../support/temp_dir.dart';
 
@@ -189,6 +192,7 @@ void _layouts(Locale locale, Brightness brightness) {
   late AppDatabase db;
   late ProviderContainer container;
   var hasFont = false;
+  var desktop = TargetPlatform.linux;
 
   // Layout errors of the current test: the screen, what overflowed and where.
   final problems = <String>[];
@@ -266,6 +270,7 @@ void _layouts(Locale locale, Brightness brightness) {
       ],
     );
     addTearDown(container.dispose);
+    final routes = WindowRoutes();
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -277,15 +282,30 @@ void _layouts(Locale locale, Brightness brightness) {
             locale: locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: home,
+            navigatorObservers: [routes],
+            builder: (_, child) => WindowFrame(
+              platform: desktop,
+              routes: routes,
+              child: child!,
+            ),
+            home: Builder(
+              builder: (context) => MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: home,
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 
-  /// Books layout errors from here on under [screen], and photographs it.
-  Future<void> check(WidgetTester tester, Locale locale, String screen) async {
+  /// Books layout errors from here on under [name], and photographs it.
+  Future<void> check(WidgetTester tester, Locale locale, String name) async {
+    final screen = desktop == TargetPlatform.linux
+        ? name
+        : '${desktop.name}-$name';
     screenName = screen;
     final shots = _shots;
     if (shots != null) {
@@ -316,7 +336,11 @@ void _layouts(Locale locale, Brightness brightness) {
   // Exercise all shades with the live shortcut, retaining the current view.
   Future<void> checkSurrounds(WidgetTester tester, String screen) async {
     await check(tester, locale, screen);
-    if (_shots == null || locale.languageCode != 'en') return;
+    if (_shots == null ||
+        locale.languageCode != 'en' ||
+        desktop != TargetPlatform.linux) {
+      return;
+    }
     // Standard is already black in the full-screen viewers.
     for (final shade in PhotoBackground.values.skip(screen == 'grid' ? 1 : 2)) {
       await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
@@ -385,8 +409,10 @@ void _layouts(Locale locale, Brightness brightness) {
         return;
       }
       // The drag-and-drop plugin asks for its engine; there is none here.
+      const frameChannel = MethodChannel('window_manager');
       const dragChannel = MethodChannel('dev.irondash.engine_context');
       final messenger = tester.binding.defaultBinaryMessenger
+        ..setMockMethodCallHandler(frameChannel, (call) async => false)
         ..setMockMethodCallHandler(
           dragChannel,
           (_) => Completer<Object?>().future,
@@ -394,6 +420,7 @@ void _layouts(Locale locale, Brightness brightness) {
       addTearDown(
         () => messenger.setMockMethodCallHandler(dragChannel, null),
       );
+      addTearDown(() => messenger.setMockMethodCallHandler(frameChannel, null));
       problems.clear();
       screenName = 'start';
       // Desktop sizes: phones pad every button to a bigger touch target.
@@ -415,107 +442,198 @@ void _layouts(Locale locale, Brightness brightness) {
     });
   }
 
-  layoutTest('cull page, menus, loupe and compare', (tester) async {
-    await pumpHost(tester, locale, const CullPage());
-    await settle(tester);
-    await check(tester, locale, 'empty');
-
-    final importId = await db.createImport(sourcePath: '/shoot');
-    await db.insertPhotos([
-      for (var i = 1; i <= 12; i++)
-        PhotosCompanion.insert(
-          importId: Value(importId),
-          path: i == 6
-              ? '/shoot/DSC_006.mov'
-              : '/shoot/DSC_00$i.${i.isEven ? 'jpg' : 'ARW'}',
-          mtime: DateTime(2026, 6, 1, 10, i),
-          capturedAt: Value(DateTime(2026, 6, 1, 10, i)),
-          flag: Value(i < 5 ? PickFlag.pick : PickFlag.reject),
-          rating: Value(i % 6),
-          hasCrop: Value(i == 4),
-          iptc: Value(IptcCore(caption: i == 4 ? 'First dance' : '')),
-          xmpConflict: Value(i == 4),
-          colorLabel: Value(i == 4 ? ColorLabel.yellow : ColorLabel.none),
-          isRaw: Value(i.isOdd),
-        ),
-    ]);
-    container
-        .read(workspaceProvider.notifier)
-        .openImport(importId: importId, sourcePath: '/shoot', label: 'shoot');
-    await settle(tester);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.sendKeyEvent(LogicalKeyboardKey.space);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.sendKeyEvent(LogicalKeyboardKey.space);
-    await settle(tester);
-    expect(find.byType(PhotoCell), findsWidgets);
-    await checkSurrounds(tester, 'grid');
-
-    final l10n = await AppLocalizations.delegate.load(locale);
-    for (final (name, finder) in [
-      ('menu-more', find.byTooltip(l10n.topBarMoreTooltip)),
-      ('menu-rating', find.text('≥')),
-      ('menu-metadata', find.text(l10n.filterMetadataMenu)),
-      ('menu-grouping', find.text(l10n.filterGroupingMenu)),
-      ('menu-sort', find.byTooltip(l10n.sortByTooltip)),
-    ]) {
-      // The filter bar scrolls, and builds only what is near its viewport.
-      if (finder.evaluate().isEmpty) {
-        await tester.dragUntilVisible(
-          finder,
-          find.byType(FilterBar),
-          const Offset(-200, 0),
-        );
+  for (final platform in [
+    TargetPlatform.linux,
+    TargetPlatform.windows,
+    TargetPlatform.macOS,
+  ]) {
+    layoutTest('${platform.name} cull page, menus, loupe and compare', (
+      tester,
+    ) async {
+      desktop = platform;
+      addTearDown(() => desktop = TargetPlatform.linux);
+      await pumpHost(tester, locale, const CullPage());
+      await settle(tester);
+      await check(tester, locale, 'empty');
+      final l10n = await AppLocalizations.delegate.load(locale);
+      Future<void> checkViewerBar(String backTooltip, double height) async {
+        final back = find.byTooltip(backTooltip).hitTestable();
+        final bar = find.ancestor(of: back, matching: find.byType(WindowBar));
+        final close = find.byTooltip(l10n.windowClose);
+        expect(tester.getSize(bar).height, windowBarHeight);
+        if (platform != TargetPlatform.macOS) {
+          expect(close.hitTestable(), findsOneWidget);
+        }
+        windowManager.listeners.single.onWindowEnterFullScreen();
+        await settle(tester);
+        expect(close, findsNothing);
+        expect(tester.getSize(bar).height, height);
+        windowManager.listeners.single.onWindowLeaveFullScreen();
+        await settle(tester);
+        expect(tester.getSize(bar).height, windowBarHeight);
       }
-      await tester.ensureVisible(finder);
+
+      if (platform == TargetPlatform.macOS) {
+        expect(tester.getTopLeft(find.text(l10n.topBarLibrary)).dx, 88);
+        expect(find.byTooltip(l10n.windowClose), findsNothing);
+      } else {
+        expect(tester.getTopRight(find.byTooltip(l10n.windowClose)).dx, 960);
+      }
+
+      final importId = await db.createImport(sourcePath: '/shoot');
+      await db.insertPhotos([
+        for (var i = 1; i <= 12; i++)
+          PhotosCompanion.insert(
+            importId: Value(importId),
+            path: i == 6
+                ? '/shoot/DSC_006.mov'
+                : '/shoot/DSC_00$i.${i.isEven ? 'jpg' : 'ARW'}',
+            mtime: DateTime(2026, 6, 1, 10, i),
+            capturedAt: Value(DateTime(2026, 6, 1, 10, i)),
+            flag: Value(i < 5 ? PickFlag.pick : PickFlag.reject),
+            rating: Value(i % 6),
+            hasCrop: Value(i == 4),
+            iptc: Value(IptcCore(caption: i == 4 ? 'First dance' : '')),
+            xmpConflict: Value(i == 4),
+            colorLabel: Value(i == 4 ? ColorLabel.yellow : ColorLabel.none),
+            isRaw: Value(i.isOdd),
+          ),
+      ]);
+      container
+          .read(workspaceProvider.notifier)
+          .openImport(importId: importId, sourcePath: '/shoot', label: 'shoot');
       await settle(tester);
-      await tester.tap(finder);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await settle(tester);
-      await check(tester, locale, name);
+      expect(find.byType(PhotoCell), findsWidgets);
+      await checkSurrounds(tester, 'grid');
+      // All actions fit with two external editors. Also exercise each
+      // intermediate width when a label reappears beside its icon.
+      for (final width in [
+        // Windows counts the side borders in the minimum window width.
+        if (platform == TargetPlatform.windows) 944,
+        960, 1100, 1204, 1242, 1280, 1324, 1392, 1440, 1492, 1702,
+      ]) {
+        tester.view.physicalSize = Size(width.toDouble(), 800);
+        await tester.pumpAndSettle();
+        final scroll = find
+            .descendant(
+              of: find.byType(WindowBar),
+              matching: find.byType(Scrollable),
+            )
+            .first;
+        final position = tester.state<ScrollableState>(scroll).position;
+        expect(position.maxScrollExtent, 0, reason: 'toolbar at $width');
+        if (width == 1280) {
+          expect(
+            find.text(l10n.topBarOpenFolder).hitTestable(),
+            findsOneWidget,
+          );
+          await check(tester, locale, 'grid-default');
+        }
+        if (width == 1440) await check(tester, locale, 'grid-wide');
+      }
+      tester.view.physicalSize = kMinimumWindowSize;
+      await settle(tester);
+
+      for (final (name, finder) in [
+        ('menu-more', find.byTooltip(l10n.topBarMoreTooltip)),
+        ('menu-rating', find.text('≥')),
+        ('menu-metadata', find.text(l10n.filterMetadataMenu)),
+        ('menu-grouping', find.text(l10n.filterGroupingMenu)),
+        (
+          'menu-sort',
+          find.byTooltip('${l10n.sortByTooltip} ${l10n.sortCaptureTime}'),
+        ),
+        ('menu-send', find.byTooltip(l10n.sendToAnotherEditorTooltip)),
+      ]) {
+        // The filter bar scrolls, and builds only what is near its viewport.
+        if (finder.evaluate().isEmpty) {
+          await tester.dragUntilVisible(
+            finder,
+            find.byType(FilterBar),
+            const Offset(-200, 0),
+          );
+        }
+        await tester.ensureVisible(finder);
+        await settle(tester);
+        await tester.tap(finder);
+        await settle(tester);
+        if (name == 'menu-more' || name == 'menu-send') {
+          final panel = find
+              .ancestor(
+                of: find.byType(MenuItemButton).first,
+                matching: find.byType(Material),
+              )
+              .first;
+          final rect = tester.getRect(panel);
+          expect(rect.top, greaterThanOrEqualTo(windowBarHeight), reason: name);
+          expect(
+            rect.bottom,
+            lessThanOrEqualTo(kMinimumWindowSize.height),
+            reason: name,
+          );
+        }
+        await check(tester, locale, name);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await settle(tester);
+      }
+
+      await tester.tap(
+        find.byType(PhotoCell).first,
+        buttons: kSecondaryMouseButton,
+      );
+      await settle(tester);
+      await check(tester, locale, 'menu-context');
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await settle(tester);
-    }
 
-    await tester.tap(
-      find.byType(PhotoCell).first,
-      buttons: kSecondaryMouseButton,
-    );
-    await settle(tester);
-    await check(tester, locale, 'menu-context');
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await settle(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyI);
+      await settle(tester);
+      await check(tester, locale, 'inspector');
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyI);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await settle(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
+      await settle(tester);
+      expect(find.byType(CompareView), findsOneWidget);
+      await checkSurrounds(tester, 'compare');
+      await checkViewerBar(l10n.compareCloseTooltip, 44);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await settle(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await settle(tester);
+      await checkSurrounds(tester, 'loupe');
+      await checkViewerBar(l10n.loupeCloseTooltip, 32);
 
-    await tester.sendKeyEvent(LogicalKeyboardKey.keyI);
-    await settle(tester);
-    await check(tester, locale, 'inspector');
-    await tester.sendKeyEvent(LogicalKeyboardKey.keyI);
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.sendKeyEvent(LogicalKeyboardKey.space);
-    await settle(tester);
-    await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
-    await settle(tester);
-    expect(find.byType(CompareView), findsOneWidget);
-    await checkSurrounds(tester, 'compare');
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await settle(tester);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await settle(tester);
-    await checkSurrounds(tester, 'loupe');
+      // Check the controls on a white surround, including dimmed filmstrip
+      // images and the histogram on the inspector's interface surface.
+      container
+          .read(photoBackgroundSettingProvider.notifier)
+          .set(PhotoBackground.white);
+      container.read(filmstripVisibleProvider.notifier).set(true);
+      container
+          .read(filmstripPositionSettingProvider.notifier)
+          .set(
+            platform == TargetPlatform.macOS
+                ? FilmstripPosition.left
+                : platform == TargetPlatform.windows
+                ? FilmstripPosition.right
+                : FilmstripPosition.bottom,
+          );
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyI);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyH);
+      await settle(tester);
+      await check(tester, locale, 'loupe-inspector');
 
-    // Check the controls on a white surround, including dimmed filmstrip
-    // images and the histogram on the inspector's interface surface.
-    container
-        .read(photoBackgroundSettingProvider.notifier)
-        .set(PhotoBackground.white);
-    container.read(filmstripVisibleProvider.notifier).set(true);
-    await tester.sendKeyEvent(LogicalKeyboardKey.keyI);
-    await tester.sendKeyEvent(LogicalKeyboardKey.keyH);
-    await settle(tester);
-    await check(tester, locale, 'loupe-inspector');
-
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 10));
-  });
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    });
+  }
 
   layoutTest('settings', (tester) async {
     await checkDialog(
@@ -584,75 +702,79 @@ void _layouts(Locale locale, Brightness brightness) {
   });
 
   layoutTest('import', (tester) async {
-    Future<void> pumpImport({Copier? copier}) => pumpHost(
-      tester,
-      locale,
-      Scaffold(
-        body: IngestDialog(
-          initialSource: '/fake/card',
-          initialDestination: '/fake/dest',
-          volumeSearchRoots: const ['/cm-no-root'],
-          scan: (_) async => SourceScan(
-            [
-              for (var i = 1; i <= 3; i++)
-                IngestSource(
-                  path: '/fake/card/DCIM/A00$i.ARW',
-                  capturedAt: DateTime(2026, 9, i, 12),
-                  sizeBytes: 10,
-                ),
-            ],
-            unreadable: const [
-              ScanProblem(
-                '/fake/card/DCIM',
-                'stalled',
-                kind: ScanProblemKind.stalled,
-              ),
-            ],
-          ),
-          destinationChecker:
-              ({
-                required roots,
-                required files,
-                rememberedMounts = const {},
-              }) async => const DestinationCheck(),
-          copier: copier,
-        ),
-      ),
-    );
     // Hold the last copy to exercise the partially filled Material track.
     final finishCopy = Completer<void>();
-    await pumpImport(
-      copier:
-          ({
-            required source,
-            required destinations,
-            verify = true,
-            alwaysVerify = const {},
-          }) async {
-            if (source.endsWith('A003.ARW')) await finishCopy.future;
-            return CopyResult(
-              source: source,
-              outcome: CopyOutcome.conflict,
-              issue: CopyIssue.differs,
-              issuePath: destinations.first,
-            );
-          },
+    await checkDialog(
+      tester,
+      locale,
+      'import',
+      (context) => unawaited(
+        showDialog<String>(
+          context: context,
+          builder: (_) => IngestDialog(
+            initialSource: '/fake/card',
+            initialDestination: '/fake/dest',
+            volumeSearchRoots: const ['/cm-no-root'],
+            scan: (_) async => SourceScan(
+              [
+                for (var i = 1; i <= 3; i++)
+                  IngestSource(
+                    path: '/fake/card/DCIM/A00$i.ARW',
+                    capturedAt: DateTime(2026, 9, i, 12),
+                    sizeBytes: 10,
+                  ),
+              ],
+              unreadable: const [
+                ScanProblem(
+                  '/fake/card/DCIM',
+                  'stalled',
+                  kind: ScanProblemKind.stalled,
+                ),
+              ],
+            ),
+            destinationChecker:
+                ({
+                  required roots,
+                  required files,
+                  rememberedMounts = const {},
+                }) async => const DestinationCheck(),
+            copier:
+                ({
+                  required source,
+                  required destinations,
+                  verify = true,
+                  alwaysVerify = const {},
+                }) async {
+                  if (source.endsWith('A003.ARW')) await finishCopy.future;
+                  return CopyResult(
+                    source: source,
+                    outcome: CopyOutcome.conflict,
+                    issue: CopyIssue.differs,
+                    issuePath: destinations.first,
+                  );
+                },
+          ),
+        ),
+      ),
+      then: () async {
+        expect(
+          tester.getTopLeft(find.byType(IngestDialog)).dy,
+          greaterThanOrEqualTo(windowBarHeight),
+        );
+        await tester.ensureVisible(find.byType(DialogDisclosure).first);
+        await settle(tester);
+        await tester.tap(find.byType(DialogDisclosure).first);
+        await settle(tester);
+        await check(tester, locale, 'import-naming');
+        await tester.tap(find.byType(FilledButton).last);
+        await settle(tester);
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        await check(tester, locale, 'import-progress');
+        finishCopy.complete();
+        await settle(tester);
+        await check(tester, locale, 'import-summary');
+      },
     );
-    await settle(tester);
-    await check(tester, locale, 'import');
-    await tester.ensureVisible(find.byType(DialogDisclosure).first);
-    await settle(tester);
-    await tester.tap(find.byType(DialogDisclosure).first);
-    await settle(tester);
-    await check(tester, locale, 'import-naming');
-    await tester.tap(find.byType(FilledButton).last);
-    await settle(tester);
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
-    await check(tester, locale, 'import-progress');
-    finishCopy.complete();
-    await settle(tester);
-    await check(tester, locale, 'import-summary');
-    await tester.pumpWidget(const SizedBox());
   });
 
   layoutTest('export, rename, transfer and delivery', (tester) async {

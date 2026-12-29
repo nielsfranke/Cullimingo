@@ -3,6 +3,16 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Changed
+- Window controls now share the toolbar on macOS, Windows and Linux,
+  leaving more space for photos. Drag a free area to move the window.
+  Use the back arrow or Esc to leave the loupe or comparison. To restore
+  the separate title bar, select it in **Settings → General** and restart.
+  On Windows 11, use Win+Z for Snap Layouts. Hovering over the integrated
+  maximize button does not open that menu.
+
 ## 1.28.0 — 2026-12-29
 
 ### Added

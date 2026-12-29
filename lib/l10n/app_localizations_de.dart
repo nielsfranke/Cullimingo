@@ -12,6 +12,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appTitle => 'Cullimingo';
 
   @override
+  String get windowMinimize => 'Minimieren';
+
+  @override
+  String get windowMaximize => 'Maximieren';
+
+  @override
+  String get windowRestore => 'Wiederherstellen';
+
+  @override
+  String get windowClose => 'Fenster schließen';
+
+  @override
+  String get settingsSystemTitleBar =>
+      'Nach dem Neustart die Titelleiste des Systems verwenden';
+
+  @override
   String get commonCancel => 'Abbrechen';
 
   @override

@@ -23,6 +23,9 @@ class FlutterWindow : public Win32Window {
                          LPARAM const lparam) noexcept override;
 
  private:
+  // Enabled by Dart before window_manager requests a frame change.
+  bool integrated_title_bar_ = false;
+
   // The project to run.
   flutter::DartProject project_;
 

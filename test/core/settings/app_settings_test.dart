@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cullimingo/app/window_size.dart';
 import 'package:cullimingo/core/files/directory_picker.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/core/settings/photo_background.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:flutter/material.dart' show ThemeMode;
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -46,6 +48,41 @@ void main() {
     PathProviderPlatform.instance = _FakePathProvider(tempDir.path);
   });
   tearDown(() => tempDir.deleteSync(recursive: true));
+
+  test('quitting before debounce preserves the last normal bounds', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    const channel = MethodChannel('window_manager');
+    var state = 'normal';
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          ..setMockMethodCallHandler(channel, (call) async {
+            if (call.method == 'getBounds') {
+              expect(state, 'normal');
+              return {'x': -80.0, 'y': 20.0, 'width': 1200.0, 'height': 730.0};
+            }
+            return call.method == state;
+          });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final settings = await AppSettings.load();
+    expect(settings.systemTitleBar, isFalse);
+    final listener = WindowBoundsPersister(settings)
+      ..onWindowMove()
+      ..onWindowResize();
+    await listener.flush();
+    for (final mode in ['isMaximized', 'isFullScreen', 'isMinimized']) {
+      state = mode;
+      listener.onWindowMaximize();
+      await listener.flush();
+      final saved = await AppSettings.load();
+      expect(saved.windowMaximized, isTrue);
+      expect(saved.windowSize, (width: 1200.0, height: 730.0));
+      expect(saved.windowPosition, (x: -80.0, y: 20.0));
+    }
+    state = 'normal';
+    listener.onWindowUnmaximize();
+    await listener.flush();
+    expect((await AppSettings.load()).windowMaximized, isFalse);
+  });
 
   test('theme and photo surround survive restart independently', () async {
     final settings = await AppSettings.load();

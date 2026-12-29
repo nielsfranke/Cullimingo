@@ -106,6 +106,36 @@ abstract class AppLocalizations {
   /// **'Cullimingo'**
   String get appTitle;
 
+  /// Window button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize'**
+  String get windowMinimize;
+
+  /// Window button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximize'**
+  String get windowMaximize;
+
+  /// Window button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get windowRestore;
+
+  /// Window button tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Close window'**
+  String get windowClose;
+
+  /// Restore the separate system title bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the system title bar after restart'**
+  String get settingsSystemTitleBar;
+
   /// Generic Cancel dialog button.
   ///
   /// In en, this message translates to:

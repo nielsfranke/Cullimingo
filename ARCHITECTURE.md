@@ -20,6 +20,24 @@ packages/
 ```
 
 ## Key decisions
+- **Window controls** share a 52-point row with the active toolbar. The
+  grid, loupe and comparison each own a `WindowBar` with a drag surface
+  behind its controls. `WindowFrame` in the MaterialApp builder listens for
+  window events, reserves space for dialogs and secondary routes and keeps
+  the Windows and Linux buttons above the Navigator. Only OS full screen
+  removes these controls and the resize edges. Keep normal window bounds
+  when maximized, minimized or in full screen. `WindowBoundsPersister`
+  saves a restored window's position and size together. Flush its timer
+  on exit before draining the settings queue.
+  macOS uses AppKit's native buttons in a transparent title bar. Windows
+  keeps its side and bottom frame through `WM_NCCALCSIZE` for the current
+  display. On Wayland, GTK 3 requests server decorations at realization.
+  When window_manager later disables decorations, the Linux runner tells
+  KWin the app draws its own frame. Keep the GNOME header bar choice for
+  the system fallback (#21). Closing uses the existing guarded path on
+  every platform (#41).
+  `systemTitleBar` takes effect at startup. The environment override
+  `CULLIMINGO_SYSTEM_TITLEBAR=1` also restores the desktop frame.
 - **State:** Riverpod 3 with codegen (`@riverpod`). Repositories/isolates read
   state without `BuildContext`. Convention: providers that expose a
   drift-generated row type (`Photo`, `SavedSelection`) stay classic — the

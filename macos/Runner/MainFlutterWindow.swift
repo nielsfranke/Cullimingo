@@ -23,7 +23,30 @@ class MainFlutterWindow: NSWindow {
     let appearanceChannel = FlutterMethodChannel(
       name: "cullimingo/appearance",
       binaryMessenger: flutterViewController.engine.binaryMessenger)
+    // window_manager owns the delegate. AppKit re-lays out its standard
+    // buttons on resize, title changes and after leaving full screen.
+    for name in [NSWindow.didResizeNotification, NSWindow.didBecomeKeyNotification,
+                 NSWindow.didDeminiaturizeNotification,
+                 NSWindow.didExitFullScreenNotification, NSWindow.didChangeScreenNotification] {
+      NotificationCenter.default.addObserver(
+        self, selector: #selector(alignWindowButtons), name: name, object: self)
+    }
+    NotificationCenter.default.addObserver(
+      forName: NSWindow.willExitFullScreenNotification, object: self, queue: .main
+    ) { _ in
+      // Make room for the buttons before they slide back into view.
+      appearanceChannel.invokeMethod("willExitFullScreen", arguments: nil)
+    }
     appearanceChannel.setMethodCallHandler { [weak self] call, result in
+      if call.method == "doubleClickTitleBar" {
+        switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") {
+        case "Minimize": self?.performMiniaturize(nil)
+        case "None": break
+        default: self?.performZoom(nil)
+        }
+        result(nil)
+        return
+      }
       guard call.method == "setTheme", let theme = call.arguments as? String else {
         result(FlutterMethodNotImplemented)
         return
@@ -33,6 +56,7 @@ class MainFlutterWindow: NSWindow {
       case "light": self?.appearance = NSAppearance(named: .aqua)
       default: self?.appearance = nil
       }
+      self?.alignWindowButtons()
       result(nil)
     }
 
@@ -79,6 +103,39 @@ class MainFlutterWindow: NSWindow {
     }
 
     super.awakeFromNib()
+  }
+
+  override var title: String {
+    didSet { alignWindowButtons() }
+  }
+
+  // Keep AppKit's buttons, spacing, accessibility and green-button menu.
+  // Only move them while fullSizeContentView is active. In a full-screen
+  // Space the system owns the sliding title bar and its layout.
+  @objc private func alignWindowButtons() {
+    guard styleMask.contains(.fullSizeContentView), !styleMask.contains(.fullScreen) else { return }
+    // Complete any pending AppKit layout first. Otherwise the initial
+    // layout puts the buttons back at the default height before first draw.
+    layoutIfNeeded()
+    guard
+      let close = standardWindowButton(.closeButton),
+      let mini = standardWindowButton(.miniaturizeButton),
+      let zoom = standardWindowButton(.zoomButton),
+      let bar = close.superview, let container = bar.superview,
+      container !== contentView, mini.superview === bar, zoom.superview === bar
+    else { return }
+    let height: CGFloat = 52  // windowBarHeight in window_frame.dart
+    let spacing = mini.frame.minX - close.frame.minX
+    guard spacing > 0 else { return }
+    var rect = container.frame
+    rect.origin.y = frame.height - height
+    rect.size.height = height
+    if container.frame != rect { container.frame = rect }
+    for (index, button) in [close, mini, zoom].enumerated() {
+      let origin = NSPoint(
+        x: 14 + CGFloat(index) * spacing, y: bar.bounds.midY - button.frame.height / 2)
+      if button.frame.origin != origin { button.setFrameOrigin(origin) }
+    }
   }
 
   /// Renders the workspace icon of [path] into a [size]×[size]-pixel PNG.

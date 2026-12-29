@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:cullimingo/app/theme/tokens.dart';
+import 'package:cullimingo/app/window_frame.dart';
 import 'package:cullimingo/core/db/database.dart';
 import 'package:cullimingo/features/cull/domain/loupe_zoom.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
@@ -297,22 +298,23 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Container(
-      height: 44,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: context.palette.surface,
-        border: Border(bottom: BorderSide(color: context.palette.border)),
-      ),
+    return WindowBar(
+      heightWithoutControls: 44,
       child: Row(
         children: [
-          Icon(Icons.compare, size: 16, color: context.palette.textSecondary),
+          IconButton(
+            onPressed: onClose,
+            tooltip: l10n.compareCloseTooltip,
+            icon: const Icon(Icons.arrow_back_rounded, size: 20),
+          ),
           const SizedBox(width: AppSpacing.sm),
-          Text(
-            l10n.compareTitle(count),
-            style: TextStyle(
-              color: context.palette.textPrimary,
-              fontWeight: FontWeight.w600,
+          IgnorePointer(
+            child: Text(
+              l10n.compareTitle(count),
+              style: TextStyle(
+                color: context.palette.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -336,24 +338,20 @@ class _TopBar extends StatelessWidget {
                   )
                 : const SizedBox.shrink(),
           ),
-          const Spacer(),
-          Flexible(
-            child: Text(
-              l10n.compareHints,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: context.palette.textSecondary,
-                fontSize: 12,
+          const SizedBox(width: 48),
+          Expanded(
+            child: IgnorePointer(
+              child: Text(
+                l10n.compareHints,
+                textAlign: TextAlign.end,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: context.palette.textSecondary,
+                  fontSize: 12,
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          IconButton(
-            onPressed: onClose,
-            tooltip: l10n.compareCloseTooltip,
-            icon: const Icon(Icons.close_rounded, size: 18),
-            color: context.palette.textPrimary,
           ),
         ],
       ),
