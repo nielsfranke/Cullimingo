@@ -25,6 +25,8 @@ Don't run several `flutter test` processes at once in one checkout: they overwri
 
 For widget tests that save settings, pump until `AppSettings.pendingWrites` completes and the last expected key is on disk. Use a 20 s wall-clock deadline as in `contactsheet_dialog_test.dart`. A fixed number of pumps can expire before a busy CI runner finishes the write.
 
+For Windows desktop tests, give a disposable copy of the exe unique `CompanyName` and `ProductName` version strings. `path_provider_windows` uses these to choose the settings, database and cache folders. Renaming the exe alone still opens the user's data. Use copies of photos too, since ratings write XMP beside them.
+
 Native deps for RAW/thumbnail decode: LibRaw and libvips (`brew install libraw vips`, or distro `-dev` packages; on Windows the DLLs from libvips' `build-win64-mxe` zip, which includes LibRaw, beside the exe). macOS also needs full Xcode + CocoaPods; Windows needs the VS 2022 Build Tools C++ workload **plus** the `VC.ATL` component, and Developer Mode.
 
 Release bundling: `flutter build macos --release` + `tool/bundle_macos.sh` + `tool/build_dmg.sh` (macOS), `tool/build_appimage.sh` (Linux AppImage), `tool/build_flatpak.sh` + `tool/publish_flatpak_repo.sh` (Flatpak, self-hosted signed repo on GitHub Pages — not Flathub), `tool/bundle_windows.ps1` (Windows: unsigned NSIS setup + MSI + portable zip, packaged like rawtonic — no code signing on Windows). See `DISTRIBUTION.md`.
