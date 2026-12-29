@@ -17,7 +17,7 @@ flutter test test/features/cull/some_test.dart             # single test file
 flutter test --plain-name "name substring"                 # single test by name
 flutter test integration_test/<file> -d macos              # integration tests need a device
 
-dart format .
+git ls-files -co --exclude-standard -z -- '*.dart' | xargs -0 dart format  # skip ignored Xcode files under build/ after macOS builds
 flutter analyze
 ```
 
