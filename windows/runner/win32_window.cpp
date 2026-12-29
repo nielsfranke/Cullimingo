@@ -264,11 +264,13 @@ void Win32Window::OnDestroy() {
   // No-op; provided for subclasses.
 }
 
+void Win32Window::SetDarkFrame(bool dark) {
+  dark_frame_ = dark;
+  UpdateTheme(GetHandle());
+}
+
 void Win32Window::UpdateTheme(HWND const window) {
-  // Cullimingo's UI is always dark, so its title bar is too, whatever the
-  // system theme: a light system caption over the dark window looked broken
-  // (and the active caption rendered white on white on Windows 11).
-  BOOL enable_dark_mode = TRUE;
+  BOOL enable_dark_mode = dark_frame_ ? TRUE : FALSE;
   DwmSetWindowAttribute(window, DWMWA_USE_IMMERSIVE_DARK_MODE,
                         &enable_dark_mode, sizeof(enable_dark_mode));
 }

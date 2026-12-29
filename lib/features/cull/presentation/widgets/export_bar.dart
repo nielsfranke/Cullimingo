@@ -36,9 +36,9 @@ class ExportProgressCard extends StatelessWidget {
         width: 280,
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
-          color: AppColors.surfaceElevated,
+          color: context.palette.surfaceElevated,
           borderRadius: BorderRadius.circular(AppRadius.sm),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.palette.border),
           boxShadow: const [
             BoxShadow(
               color: AppColors.scrim,
@@ -60,8 +60,8 @@ class ExportProgressCard extends StatelessWidget {
                       done,
                       total,
                     ),
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
+                    style: TextStyle(
+                      color: context.palette.textPrimary,
                       fontSize: 13,
                     ),
                   ),
@@ -84,8 +84,8 @@ class ExportProgressCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(4),
               child: LinearProgressIndicator(
                 value: total == 0 ? null : done / total,
-                backgroundColor: AppColors.border,
-                color: AppColors.accent,
+                backgroundColor: context.palette.border,
+                color: context.palette.accent,
               ),
             ),
           ],

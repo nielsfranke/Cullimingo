@@ -1,8 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:cullimingo/core/files/directory_picker.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
+import 'package:cullimingo/core/settings/photo_background.dart';
+import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
+import 'package:flutter/material.dart' show ThemeMode;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 // Test-only transitive deps (via path_provider) for mocking the platform.
@@ -20,6 +25,19 @@ class _FakePathProvider extends PathProviderPlatform
   Future<String?> getApplicationSupportPath() async => dir;
 }
 
+class _DelayedPaths extends _FakePathProvider {
+  _DelayedPaths(super.dir);
+
+  final requests = <Completer<String?>>[];
+
+  @override
+  Future<String?> getApplicationSupportPath() {
+    final request = Completer<String?>();
+    requests.add(request);
+    return request.future;
+  }
+}
+
 void main() {
   late Directory tempDir;
 
@@ -28,6 +46,56 @@ void main() {
     PathProviderPlatform.instance = _FakePathProvider(tempDir.path);
   });
   tearDown(() => tempDir.deleteSync(recursive: true));
+
+  test('theme and photo surround survive restart independently', () async {
+    final settings = await AppSettings.load();
+    expect(settings.themeMode, ThemeMode.dark);
+    expect(settings.photoBackground, PhotoBackground.standard);
+    await settings.setThemeMode(ThemeMode.system);
+    for (final shade in PhotoBackground.values) {
+      await settings.setPhotoBackground(shade);
+      final restored = await AppSettings.load();
+      expect(restored.themeMode, ThemeMode.system);
+      expect(restored.photoBackground, shade);
+    }
+    await settings.setThemeMode(ThemeMode.light);
+    expect((await AppSettings.load()).photoBackground, PhotoBackground.white);
+  });
+
+  test('rapid shade changes persist only the last choice', () async {
+    final paths = _DelayedPaths(tempDir.path);
+    PathProviderPlatform.instance = paths;
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    container.read(photoBackgroundSettingProvider.notifier)
+      ..set(PhotoBackground.black)
+      ..set(PhotoBackground.darkGrey)
+      ..set(PhotoBackground.middleGrey);
+    expect(paths.requests, hasLength(3));
+    // Simulate a slow first lookup finishing after the last save.
+    for (final request in paths.requests.reversed) {
+      request.complete(paths.dir);
+      await Future<void>.delayed(Duration.zero);
+      await AppSettings.flushWrites();
+    }
+    PathProviderPlatform.instance = _FakePathProvider(tempDir.path);
+    expect(
+      (await AppSettings.load()).photoBackground,
+      PhotoBackground.middleGrey,
+    );
+  });
+
+  test(
+    'unknown or malformed appearance settings keep the original look',
+    () async {
+      File(p.join(tempDir.path, 'settings.json')).writeAsStringSync(
+        jsonEncode({'themeMode': 'unknown', 'photoBackground': 12}),
+      );
+      final settings = await AppSettings.load();
+      expect(settings.themeMode, ThemeMode.dark);
+      expect(settings.photoBackground, PhotoBackground.standard);
+    },
+  );
 
   test(
     'Open Folder remembers the parent only after manual selection',

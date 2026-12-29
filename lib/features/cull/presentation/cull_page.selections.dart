@@ -191,7 +191,7 @@ mixin _CullSelections on _CullWorkspace {
     ),
     subtitle: Text(
       context.l10n.findOnlyRawsSubtitle,
-      style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+      style: TextStyle(color: context.palette.textSecondary, fontSize: 11),
     ),
   );
 
@@ -215,8 +215,8 @@ mixin _CullSelections on _CullWorkspace {
                 children: [
                   Text(
                     l10n.findByListDescription,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: context.palette.textSecondary,
                       fontSize: 12,
                     ),
                   ),
@@ -280,8 +280,8 @@ mixin _CullSelections on _CullWorkspace {
                 children: [
                   Text(
                     l10n.importListSummary(nameCount, fileName),
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: context.palette.textSecondary,
                       fontSize: 12,
                     ),
                   ),

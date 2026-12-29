@@ -59,8 +59,8 @@ class _FindSimilarDialogState extends State<_FindSimilarDialog> {
           children: [
             Text(
               l10n.findSimilarSensitivityLabel,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.palette.textSecondary,
                 fontSize: 11,
               ),
             ),
@@ -109,10 +109,10 @@ class _SensitivityRow extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
-            color: AppColors.surfaceElevated,
+            color: context.palette.surfaceElevated,
             borderRadius: BorderRadius.circular(AppRadius.sm),
             border: Border.all(
-              color: selected ? AppColors.accent : AppColors.border,
+              color: selected ? context.palette.accent : context.palette.border,
               width: selected ? 2 : 1,
             ),
           ),
@@ -123,7 +123,9 @@ class _SensitivityRow extends StatelessWidget {
                     ? Icons.radio_button_checked
                     : Icons.radio_button_unchecked,
                 size: 18,
-                color: selected ? AppColors.accent : AppColors.textSecondary,
+                color: selected
+                    ? context.palette.accent
+                    : context.palette.textSecondary,
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -132,8 +134,8 @@ class _SensitivityRow extends StatelessWidget {
                   children: [
                     Text(
                       sensitivity.localizedLabel(context.l10n),
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
+                      style: TextStyle(
+                        color: context.palette.textPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                       ),
@@ -141,8 +143,8 @@ class _SensitivityRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       sensitivity.localizedBlurb(context.l10n),
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: context.palette.textSecondary,
                         fontSize: 12,
                       ),
                     ),

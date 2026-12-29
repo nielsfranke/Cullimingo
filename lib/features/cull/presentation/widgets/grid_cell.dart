@@ -190,6 +190,7 @@ class GridCell extends ConsumerWidget {
               metaData: photo.id,
               behavior: HitTestBehavior.opaque,
               child: PhotoCell(
+                background: ref.watch(photoBackgroundSettingProvider),
                 photo: photo,
                 thumbnail: thumb,
                 status: DarktableBadge(path: photo.path),

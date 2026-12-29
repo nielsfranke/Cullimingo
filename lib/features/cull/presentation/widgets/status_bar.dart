@@ -71,9 +71,9 @@ class StatusBar extends StatelessWidget {
         horizontal: AppSpacing.md,
         vertical: AppSpacing.xs,
       ),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: context.palette.surface,
+        border: Border(top: BorderSide(color: context.palette.border)),
       ),
       child: Row(
         children: [
@@ -85,16 +85,16 @@ class StatusBar extends StatelessWidget {
                   TextSpan(
                     text: selection,
                     style: batch
-                        ? const TextStyle(
-                            color: AppColors.selection,
+                        ? TextStyle(
+                            color: context.palette.success,
                             fontWeight: FontWeight.w600,
                           )
                         : null,
                   ),
                 ],
               ),
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.palette.textSecondary,
                 fontSize: 12,
               ),
               overflow: TextOverflow.ellipsis,

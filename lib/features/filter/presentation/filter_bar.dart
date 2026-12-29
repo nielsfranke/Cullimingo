@@ -54,9 +54,9 @@ class FilterBar extends ConsumerWidget {
 
     return Container(
       height: 44,
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(bottom: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: context.palette.surface,
+        border: Border(bottom: BorderSide(color: context.palette.border)),
       ),
       child: EdgeFadeScroll(
         builder: (context, scrollController) => ListView(
@@ -259,7 +259,9 @@ class _Chip extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 3),
       child: Material(
-        color: selected ? AppColors.accent : AppColors.surfaceElevated,
+        color: selected
+            ? context.palette.accentFill
+            : context.palette.surfaceElevated,
         borderRadius: BorderRadius.circular(AppRadius.sm),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -270,7 +272,9 @@ class _Chip extends StatelessWidget {
               child: Text(
                 label,
                 style: TextStyle(
-                  color: selected ? Colors.white : AppColors.textSecondary,
+                  color: selected
+                      ? AppColors.onAccent
+                      : context.palette.textSecondary,
                   fontWeight: FontWeight.w600,
                   fontSize: 12,
                 ),
@@ -355,11 +359,11 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
             child: TextField(
               controller: _controller,
               focusNode: _focus,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: AppColors.textPrimary,
+                color: context.palette.textPrimary,
               ),
-              cursorColor: AppColors.accent,
+              cursorColor: context.palette.accent,
               textAlignVertical: TextAlignVertical.center,
               onChanged: (v) =>
                   ref.read(photoFilterControllerProvider.notifier).setQuery(v),
@@ -367,16 +371,16 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
               decoration: InputDecoration(
                 isDense: true,
                 filled: true,
-                fillColor: AppColors.surfaceElevated,
+                fillColor: context.palette.surfaceElevated,
                 hintText: context.l10n.filterSearchHint,
-                hintStyle: const TextStyle(
+                hintStyle: TextStyle(
                   fontSize: 12,
-                  color: AppColors.textSecondary,
+                  color: context.palette.textSecondary,
                 ),
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search,
                   size: 16,
-                  color: AppColors.textSecondary,
+                  color: context.palette.textSecondary,
                 ),
                 prefixIconConstraints: const BoxConstraints(
                   minWidth: 30,
@@ -389,7 +393,7 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
                         iconSize: 14,
                         visualDensity: VisualDensity.compact,
                         icon: const Icon(Icons.close),
-                        color: AppColors.textSecondary,
+                        color: context.palette.textSecondary,
                         onPressed: _cancelSearch,
                       ),
                 suffixIconConstraints: const BoxConstraints(
@@ -411,7 +415,7 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
 }
 
 /// A chip-styled dropdown trigger that opens a [MenuAnchor] of checkable
-/// filter items. Tints with [AppColors.accent] (like a selected [_Chip]) when
+/// filter items. Tints with [AppPalette.accent] (like a selected [_Chip]) when
 /// [active], so an active filter hidden inside the menu is still visible on the
 /// bar. Tapping the trigger toggles the menu (it stays visible while open).
 class _FilterMenuButton extends StatelessWidget {
@@ -427,13 +431,15 @@ class _FilterMenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = active ? Colors.white : AppColors.textSecondary;
+    final fg = active ? AppColors.onAccent : context.palette.textSecondary;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 3),
       child: MenuAnchor(
         menuChildren: menuChildren,
         builder: (context, controller, child) => Material(
-          color: active ? AppColors.accent : AppColors.surfaceElevated,
+          color: active
+              ? context.palette.accentFill
+              : context.palette.surfaceElevated,
           borderRadius: BorderRadius.circular(AppRadius.sm),
           child: InkWell(
             borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -483,7 +489,7 @@ class _StarToggle extends StatelessWidget {
       tooltip: tooltip,
       icon: Icon(
         active ? Icons.star_rounded : Icons.star_outline_rounded,
-        color: active ? AppColors.ratingGold : AppColors.textSecondary,
+        color: active ? context.palette.rating : context.palette.textSecondary,
       ),
     );
   }
@@ -522,7 +528,7 @@ class _ColorToggle extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: selected
-                      ? Colors.white
+                      ? context.palette.textPrimary
                       : Colors.black.withValues(alpha: 0.3),
                   width: selected ? 2 : 1,
                 ),
@@ -540,9 +546,12 @@ class _Divider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 10),
-      child: VerticalDivider(width: 1, color: AppColors.border),
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: 10,
+      ),
+      child: VerticalDivider(width: 1, color: context.palette.border),
     );
   }
 }
@@ -574,11 +583,11 @@ class _FilterPresetsButton extends ConsumerWidget {
     return PopupMenuButton<Object>(
       tooltip: context.l10n.filterPresetsTooltip,
       icon: hasPresets
-          ? const Badge(
-              backgroundColor: AppColors.accent,
+          ? Badge(
+              backgroundColor: context.palette.accent,
               smallSize: 8,
-              offset: Offset(1, -1),
-              child: Icon(Icons.filter_alt, size: 18),
+              offset: const Offset(1, -1),
+              child: const Icon(Icons.filter_alt, size: 18),
             )
           : const Icon(Icons.filter_alt_outlined, size: 18),
       onSelected: (value) async {

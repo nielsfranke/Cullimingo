@@ -67,8 +67,8 @@ class CullToolbar extends StatelessWidget {
               ? Icons.label_outline_rounded
               : Icons.label_rounded,
           color: photo.keywords.isEmpty
-              ? AppColors.textSecondary
-              : AppColors.accent,
+              ? context.palette.textSecondary
+              : context.palette.accent,
           tooltip: photo.keywords.isEmpty
               ? l10n.cullToolbarKeywordsTooltip
               : l10n.cullToolbarKeywordsListTooltip(photo.keywords.join(', ')),
@@ -77,7 +77,7 @@ class CullToolbar extends StatelessWidget {
         if (onEditMetadata != null)
           _IconButton(
             icon: Icons.edit_note_rounded,
-            color: AppColors.textSecondary,
+            color: context.palette.textSecondary,
             tooltip: l10n.moreEditMetadata,
             onTap: onEditMetadata!,
           ),
@@ -89,14 +89,14 @@ class CullToolbar extends StatelessWidget {
               if (onRotateLeft != null)
                 _IconButton(
                   icon: Icons.rotate_left_rounded,
-                  color: AppColors.textSecondary,
+                  color: context.palette.textSecondary,
                   tooltip: l10n.cullToolbarRotateLeft,
                   onTap: onRotateLeft!,
                 ),
               if (onRotateRight != null)
                 _IconButton(
                   icon: Icons.rotate_right_rounded,
-                  color: AppColors.textSecondary,
+                  color: context.palette.textSecondary,
                   tooltip: l10n.cullToolbarRotateRight,
                   onTap: onRotateRight!,
                 ),
@@ -159,8 +159,8 @@ class MarkControls extends StatelessWidget {
                     ? Icons.star_rounded
                     : Icons.star_outline_rounded,
                 color: i <= rating
-                    ? AppColors.ratingGold
-                    : AppColors.textSecondary,
+                    ? context.palette.rating
+                    : context.palette.textSecondary,
                 tooltip: l10n.cullToolbarRateN(i),
                 onTap: () => onRating(rating == i ? 0 : i),
               ),
@@ -173,8 +173,8 @@ class MarkControls extends StatelessWidget {
             _IconButton(
               icon: Icons.check_rounded,
               color: flag == PickFlag.pick
-                  ? AppColors.selection
-                  : AppColors.textSecondary,
+                  ? context.palette.success
+                  : context.palette.textSecondary,
               tooltip: shortcuts
                   ? l10n.cullToolbarPickShortcut
                   : l10n.cullToolbarPick,
@@ -185,8 +185,8 @@ class MarkControls extends StatelessWidget {
             _IconButton(
               icon: Icons.close_rounded,
               color: flag == PickFlag.reject
-                  ? AppColors.labelRed
-                  : AppColors.textSecondary,
+                  ? context.palette.danger
+                  : context.palette.textSecondary,
               tooltip: shortcuts
                   ? l10n.cullToolbarRejectShortcut
                   : l10n.cullToolbarReject,
@@ -288,7 +288,7 @@ class _ColorSwatch extends StatelessWidget {
           shape: BoxShape.circle,
           border: Border.all(
             color: selected
-                ? Colors.white
+                ? context.palette.textPrimary
                 : Colors.black.withValues(alpha: 0.4),
             width: selected ? 2 : 1,
           ),

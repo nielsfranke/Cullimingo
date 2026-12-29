@@ -84,17 +84,17 @@ class _LoupeFilmstripState extends ConsumerState<LoupeFilmstrip> {
     final activeIndex = photos.indexWhere((p) => p.id == focusedId);
     if (activeIndex >= 0) _centerOn(activeIndex);
 
-    const edge = BorderSide(color: AppColors.border);
+    final edge = BorderSide(color: context.palette.border);
     final vertical = widget.position.isVertical;
     return Container(
       height: vertical ? null : LoupeFilmstrip.height,
       width: vertical ? LoupeFilmstrip.width : null,
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.palette.surface,
         border: switch (widget.position) {
-          FilmstripPosition.bottom => const Border(top: edge),
-          FilmstripPosition.left => const Border(right: edge),
-          FilmstripPosition.right => const Border(left: edge),
+          FilmstripPosition.bottom => Border(top: edge),
+          FilmstripPosition.left => Border(right: edge),
+          FilmstripPosition.right => Border(left: edge),
         },
       ),
       child: ListView.builder(
@@ -164,13 +164,13 @@ class _FilmstripCell extends ConsumerWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.sm),
             border: Border.all(
-              color: active ? AppColors.accent : AppColors.border,
+              color: active ? context.palette.accent : context.palette.border,
               width: active ? 2.5 : 1,
             ),
             boxShadow: active
                 ? [
                     BoxShadow(
-                      color: AppColors.accent.withValues(alpha: 0.55),
+                      color: context.palette.accent.withValues(alpha: 0.55),
                       blurRadius: 8,
                     ),
                   ]
@@ -227,15 +227,10 @@ class _FilmstripCell extends ConsumerWidget {
                   Positioned(
                     right: 3,
                     bottom: 5,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.42),
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: RatingStars(rating: photo.rating, size: 8),
-                      ),
+                    child: RatingStars(
+                      rating: photo.rating,
+                      size: 8,
+                      overlay: true,
                     ),
                   ),
                 // Colour label as the grid's dot: the thin bar stays for the

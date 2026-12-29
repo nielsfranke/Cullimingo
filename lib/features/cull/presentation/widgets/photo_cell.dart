@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/core/db/database.dart';
 import 'package:cullimingo/core/files/supported_files.dart';
+import 'package:cullimingo/core/settings/photo_background.dart';
 import 'package:cullimingo/features/cull/domain/thumbnail_decode.dart';
 import 'package:cullimingo/l10n/l10n.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
@@ -24,6 +25,7 @@ class PhotoCell extends StatefulWidget {
     required this.photo,
     required this.thumbnail,
     required this.cellWidth,
+    this.background = PhotoBackground.standard,
     this.focused = false,
     this.selected = false,
     this.burstSize = 1,
@@ -68,6 +70,9 @@ class PhotoCell extends StatefulWidget {
   /// frame (§8); >1 shows a layered-stack badge. 0 on every other frame.
   final int bracketSize;
 
+  /// Surround inside the image area, separate from the caption.
+  final PhotoBackground background;
+
   /// Whether this cell has keyboard focus (accent border).
   final bool focused;
 
@@ -97,29 +102,41 @@ class _PhotoCellState extends State<PhotoCell> {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = widget.selected
+    final marked = widget.selected || widget.focused;
+    final ringColor = widget.selected
         ? AppColors.selection
         : widget.focused
-        ? AppColors.accent
-        : AppColors.border;
+        ? AppColors.photoFocus
+        : widget.background.cell;
+    final radius = BorderRadius.circular(AppRadius.cell);
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovering = true),
       onExit: (_) => setState(() => _hovering = false),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.cell),
+          color: context.palette.surface,
+          borderRadius: radius,
+          // Reserve the same space so the image never resizes on focus.
+          border: Border.all(color: ringColor, width: 3),
+        ),
+        // A black keyline separates both bright rings from mid and light grey.
+        foregroundDecoration: BoxDecoration(
+          borderRadius: radius,
           border: Border.all(
-            color: borderColor,
-            width: widget.selected || widget.focused ? 2 : 1,
+            color: marked ? Colors.black : widget.background.border,
           ),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(child: _imageWithOverlays(context)),
+            Expanded(
+              child: ColoredBox(
+                color: widget.background.cell,
+                child: _imageWithOverlays(context),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.sm,
@@ -130,12 +147,21 @@ class _PhotoCellState extends State<PhotoCell> {
                   Expanded(
                     child: FileNameLabel(
                       widget.photo.path,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: AppColors.textSecondary,
+                        color: context.palette.textSecondary,
                       ),
                     ),
                   ),
+                  if (widget.selected && widget.focused)
+                    Icon(
+                      Icons.center_focus_strong_rounded,
+                      color: context.palette.accentText,
+                      size: 14,
+                    )
+                  else
+                    // Match the focus icon's height without taking any width.
+                    const SizedBox(height: 14),
                   if (widget.status != null) widget.status!,
                 ],
               ),
@@ -148,6 +174,8 @@ class _PhotoCellState extends State<PhotoCell> {
 
   Widget _imageWithOverlays(BuildContext context) {
     final photo = widget.photo;
+    final video = isVideoPath(photo.path);
+    final caption = photo.iptc.caption.trim().isNotEmpty;
     final dpr = MediaQuery.of(context).devicePixelRatio;
     return Stack(
       fit: StackFit.expand,
@@ -180,15 +208,22 @@ class _PhotoCellState extends State<PhotoCell> {
               errorBuilder: (_, _, _) => _brokenPlaceholder(),
             ),
           )
-        else
-          _placeholder(),
-        // Play badge marks videos (whether or not a poster frame loaded).
-        if (isVideoPath(photo.path))
+        else if (!video)
+          _placeholderIcon(
+            photo.isRaw ? Icons.raw_on_rounded : Icons.image_outlined,
+          ),
+        if (video)
           const Center(
-            child: Icon(
-              Icons.play_circle_fill_rounded,
-              size: 40,
-              color: Colors.white70,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.photoScrim,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.play_circle_fill_rounded,
+                size: 40,
+                color: Colors.white,
+              ),
             ),
           ),
         if (photo.flag != PickFlag.none)
@@ -197,87 +232,34 @@ class _PhotoCellState extends State<PhotoCell> {
             left: AppSpacing.xs,
             child: FlagBadge(flag: photo.flag),
           ),
-        // A sidecar edited outside Cullimingo clashed with a local change; the
-        // newer side won (last-writer-wins) — flag it so the user can review.
-        if (photo.xmpConflict)
+        // A sidecar conflict can occur on a burst or bracket reference.
+        // Stack the badges so the warning stays visible alongside the counts.
+        if (photo.xmpConflict || widget.burstSize > 1 || widget.bracketSize > 1)
           Positioned(
             top: AppSpacing.xs,
             right: AppSpacing.xs,
-            child: Tooltip(
-              message: context.l10n.photoCellXmpConflictTooltip,
-              child: const Icon(
-                Icons.sync_problem_rounded,
-                size: 18,
-                color: AppColors.labelYellow,
-              ),
-            ),
-          ),
-        // Burst badge: this photo is one of N shot in rapid succession (§8).
-        if (widget.burstSize > 1)
-          Positioned(
-            top: AppSpacing.xs,
-            right: AppSpacing.xs,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-              decoration: BoxDecoration(
-                color:
-                    widget.groupColor?.withValues(alpha: 0.9) ??
-                    Colors.black.withValues(alpha: 0.55),
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: AppSpacing.xs,
+              children: [
+                if (photo.xmpConflict)
+                  Tooltip(
+                    message: context.l10n.photoCellXmpConflictTooltip,
+                    child: const _PhotoIcon(
+                      Icons.sync_problem_rounded,
+                      color: AppColors.labelYellow,
+                      size: 18,
+                    ),
+                  ),
+                if (widget.burstSize > 1)
+                  _CountBadge(
                     Icons.burst_mode_rounded,
-                    size: 12,
-                    color: Colors.white,
+                    widget.burstSize,
+                    groupColor: widget.groupColor,
                   ),
-                  const SizedBox(width: 3),
-                  Text(
-                    '${widget.burstSize}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        // Exposure-bracket badge (§8): on the reference frame only, top-right,
-        // pushed below the burst badge when this frame is also a burst member
-        // (rare — long-exposure brackets aren't rapid-succession bursts).
-        if (widget.bracketSize > 1)
-          Positioned(
-            top: widget.burstSize > 1 ? 26 : AppSpacing.xs,
-            right: AppSpacing.xs,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.55),
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.layers_rounded,
-                    size: 12,
-                    color: Colors.white,
-                  ),
-                  const SizedBox(width: 3),
-                  Text(
-                    '${widget.bracketSize}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
+                if (widget.bracketSize > 1)
+                  _CountBadge(Icons.layers_rounded, widget.bracketSize),
+              ],
             ),
           ),
         // RAW+JPEG pair badge (§8): top-left, pushed below the flag badge when
@@ -289,7 +271,7 @@ class _PhotoCellState extends State<PhotoCell> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.55),
+                color: AppColors.photoScrim,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: const Row(
@@ -313,48 +295,43 @@ class _PhotoCellState extends State<PhotoCell> {
               ),
             ),
           ),
-        Positioned(
-          bottom: AppSpacing.xs,
-          left: AppSpacing.sm,
-          child: RatingStars(rating: photo.rating),
-        ),
-        if (photo.colorLabel != ColorLabel.none)
+        // Shrink only the stars when all three badges share a narrow cell.
+        if (photo.rating > 0 ||
+            photo.hasCrop ||
+            caption ||
+            photo.colorLabel != ColorLabel.none)
           Positioned(
-            bottom: AppSpacing.sm,
+            bottom: AppSpacing.xs,
+            left: AppSpacing.sm,
             right: AppSpacing.sm,
-            child: ColorDot(label: photo.colorLabel),
-          ),
-        // Caption badge (Phase 4b): this photo already carries an IPTC caption,
-        // so a caption pass can skip it. Sits left of the colour dot; the
-        // tooltip previews the text without opening the editor.
-        if (photo.iptc.caption.trim().isNotEmpty)
-          Positioned(
-            bottom: AppSpacing.sm - 1,
-            right: photo.colorLabel != ColorLabel.none ? 24 : AppSpacing.sm,
-            child: Tooltip(
-              message: photo.iptc.caption,
-              child: const Icon(
-                Icons.notes_rounded,
-                size: 13,
-                color: Colors.white70,
-                shadows: [Shadow(color: Colors.black87, blurRadius: 3)],
-              ),
-            ),
-          ),
-        // Crop badge: the source carries a Lightroom/Camera-Raw crop we only
-        // display (read-only). Sits left of the caption/colour cluster.
-        if (photo.hasCrop)
-          Positioned(
-            bottom: AppSpacing.sm - 1,
-            right: _cropBadgeRight,
-            child: Tooltip(
-              message: context.l10n.photoCellCroppedTooltip,
-              child: const Icon(
-                Icons.crop_rounded,
-                size: 13,
-                color: Colors.white70,
-                shadows: [Shadow(color: Colors.black87, blurRadius: 3)],
-              ),
+            child: Row(
+              spacing: 3,
+              children: [
+                Expanded(
+                  child: photo.rating > 0
+                      ? FittedBox(
+                          alignment: Alignment.centerLeft,
+                          fit: BoxFit.scaleDown,
+                          child: RatingStars(
+                            rating: photo.rating,
+                            overlay: true,
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+                if (photo.hasCrop)
+                  Tooltip(
+                    message: context.l10n.photoCellCroppedTooltip,
+                    child: const _PhotoIcon(Icons.crop_rounded),
+                  ),
+                if (caption)
+                  Tooltip(
+                    message: photo.iptc.caption,
+                    child: const _PhotoIcon(Icons.notes_rounded),
+                  ),
+                if (photo.colorLabel != ColorLabel.none)
+                  ColorDot(label: photo.colorLabel),
+              ],
             ),
           ),
         // Quick-action bar, revealed on hover: rotate / edit metadata. Floats
@@ -367,7 +344,7 @@ class _PhotoCellState extends State<PhotoCell> {
             child: Center(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.6),
+                  color: AppColors.photoScrim,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Row(
@@ -400,45 +377,67 @@ class _PhotoCellState extends State<PhotoCell> {
     );
   }
 
-  // Horizontal offset for the crop badge so it clears the colour dot and the
-  // caption badge when either is present.
-  double get _cropBadgeRight {
-    final photo = widget.photo;
-    var right = photo.colorLabel != ColorLabel.none ? 24.0 : AppSpacing.sm;
-    if (photo.iptc.caption.trim().isNotEmpty) right += 16;
-    return right;
-  }
+  Widget _brokenPlaceholder() => _placeholderIcon(Icons.broken_image_outlined);
 
-  Widget _placeholder() {
-    final photo = widget.photo;
-    final IconData icon;
-    if (isVideoPath(photo.path)) {
-      icon = Icons.movie_outlined;
-    } else if (photo.isRaw) {
-      icon = Icons.raw_on_rounded;
-    } else {
-      icon = Icons.image_outlined;
-    }
-    return ColoredBox(
-      color: AppColors.surfaceElevated,
-      child: Center(
-        child: Icon(icon, color: AppColors.textSecondary, size: 28),
+  Widget _placeholderIcon(IconData icon) => Center(
+    child: Icon(icon, color: widget.background.foreground, size: 28),
+  );
+}
+
+/// A small symbol on a fixed backing, including over white image pixels.
+class _PhotoIcon extends StatelessWidget {
+  const _PhotoIcon(this.icon, {this.color = Colors.white, this.size = 13});
+
+  final IconData icon;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      color: AppColors.photoScrim,
+      borderRadius: BorderRadius.all(Radius.circular(3)),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.all(1),
+      child: Icon(icon, size: size, color: color),
+    ),
+  );
+}
+
+class _CountBadge extends StatelessWidget {
+  const _CountBadge(this.icon, this.count, {this.groupColor});
+
+  final IconData icon;
+  final int count;
+  final Color? groupColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = groupColor == null ? Colors.white : Colors.black;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+      decoration: BoxDecoration(
+        color: groupColor?.withValues(alpha: 0.9) ?? AppColors.photoScrim,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: foreground),
+          const SizedBox(width: 3),
+          Text(
+            '$count',
+            style: TextStyle(
+              color: foreground,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }
-
-  /// Shown when an image's bytes fail to decode (corrupt/truncated file) — a
-  /// quiet broken-image tile in place of Flutter's default red error text.
-  Widget _brokenPlaceholder() => const ColoredBox(
-    color: AppColors.surfaceElevated,
-    child: Center(
-      child: Icon(
-        Icons.broken_image_outlined,
-        color: AppColors.textSecondary,
-        size: 28,
-      ),
-    ),
-  );
 }
 
 /// A compact icon button in the thumbnail's hover action bar.

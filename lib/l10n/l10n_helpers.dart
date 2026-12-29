@@ -6,6 +6,7 @@ import 'package:cullimingo/core/files/verified_copy.dart';
 import 'package:cullimingo/core/format/shortcut_labels.dart';
 import 'package:cullimingo/core/settings/filmstrip_position.dart';
 import 'package:cullimingo/core/settings/performance_preset.dart';
+import 'package:cullimingo/core/settings/photo_background.dart';
 import 'package:cullimingo/core/update/update_installer.dart';
 import 'package:cullimingo/features/cull/domain/cull_shortcuts.dart';
 import 'package:cullimingo/features/cull/domain/mark_undo.dart';
@@ -36,6 +37,19 @@ extension ColorLabelL10n on ColorLabel {
     ColorLabel.green => l10n.colorLabelGreen,
     ColorLabel.blue => l10n.colorLabelBlue,
     ColorLabel.purple => l10n.colorLabelPurple,
+  };
+}
+
+/// Localization helpers for [PhotoBackground].
+extension PhotoBackgroundL10n on PhotoBackground {
+  /// Neutral shade shown in the settings menu.
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+    PhotoBackground.standard => l10n.photoBackgroundStandard,
+    PhotoBackground.black => l10n.photoBackgroundBlack,
+    PhotoBackground.darkGrey => l10n.photoBackgroundDarkGrey,
+    PhotoBackground.middleGrey => l10n.photoBackgroundMiddleGrey,
+    PhotoBackground.lightGrey => l10n.photoBackgroundLightGrey,
+    PhotoBackground.white => l10n.photoBackgroundWhite,
   };
 }
 
@@ -197,6 +211,7 @@ extension CullActionL10n on CullAction {
     CullAction.showRawOnly => l10n.shortcutActionShowRawOnly,
     CullAction.showJpegOnly => l10n.shortcutActionShowJpegOnly,
     CullAction.stackBrackets => l10n.shortcutActionStackBrackets,
+    CullAction.cyclePhotoBackground => l10n.shortcutActionCyclePhotoBackground,
   };
 }
 

@@ -137,7 +137,7 @@ void main() {
           textTheme: theme.textTheme.apply(fontFamily: 'CullSans'),
         ),
         home: Scaffold(
-          backgroundColor: AppColors.bgBase,
+          backgroundColor: AppPalette.dark.bgBase,
           body: Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: GridView.count(
@@ -192,9 +192,9 @@ void main() {
           theme: theme.copyWith(
             textTheme: theme.textTheme.apply(fontFamily: 'CullSans'),
           ),
-          home: const Scaffold(
-            backgroundColor: AppColors.bgBase,
-            body: Column(children: [FilterBar()]),
+          home: Scaffold(
+            backgroundColor: AppPalette.dark.bgBase,
+            body: const Column(children: [FilterBar()]),
           ),
         ),
       ),

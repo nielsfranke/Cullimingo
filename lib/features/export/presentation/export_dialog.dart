@@ -426,8 +426,8 @@ class _ExportDialogState extends State<_ExportDialog> {
             child: TextField(
               controller: _subfolder,
               decoration: dialogInputDecoration(l10n.exportSubfolderHint),
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.palette.textPrimary,
                 fontSize: 14,
               ),
               onChanged: (_) => setState(() {}),
@@ -513,7 +513,7 @@ class _ExportDialogState extends State<_ExportDialog> {
                 width: 28,
                 child: Text(
                   '${_preset.quality}',
-                  style: const TextStyle(color: AppColors.textPrimary),
+                  style: TextStyle(color: context.palette.textPrimary),
                 ),
               ),
             ],
@@ -562,8 +562,8 @@ class _ExportDialogState extends State<_ExportDialog> {
               const SizedBox(width: AppSpacing.xs),
               Text(
                 'M${l10n.byteUnit}',
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: context.palette.textSecondary,
                   fontSize: 13,
                 ),
               ),
@@ -600,12 +600,12 @@ class _ExportDialogState extends State<_ExportDialog> {
       children: [
         Text(
           l10n.exportOutputExample(_previewName),
-          style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
+          style: TextStyle(color: context.palette.textPrimary, fontSize: 13),
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(
           l10n.exportEmbeddedPreviewNote,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+          style: TextStyle(color: context.palette.textSecondary, fontSize: 11),
         ),
       ],
     );

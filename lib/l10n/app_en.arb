@@ -289,6 +289,50 @@
   "@settingsLanguageSystem": {
     "description": "Language option that follows the operating system locale, falling back to English."
   },
+  "settingsTheme": "Theme",
+  "@settingsTheme": {
+    "description": "Interface theme in Settings > General."
+  },
+  "themeDark": "Dark",
+  "@themeDark": {
+    "description": "Dark interface."
+  },
+  "themeLight": "Light",
+  "@themeLight": {
+    "description": "Light interface."
+  },
+  "themeSystem": "System",
+  "@themeSystem": {
+    "description": "Follow the system appearance."
+  },
+  "settingsPhotoBackground": "Photo background",
+  "@settingsPhotoBackground": {
+    "description": "Background for the grid, loupe and comparison view."
+  },
+  "photoBackgroundStandard": "Default",
+  "@photoBackgroundStandard": {
+    "description": "Original backgrounds for each view."
+  },
+  "photoBackgroundBlack": "Black",
+  "@photoBackgroundBlack": {
+    "description": "Black photo background."
+  },
+  "photoBackgroundDarkGrey": "Dark grey",
+  "@photoBackgroundDarkGrey": {
+    "description": "Dark grey photo background."
+  },
+  "photoBackgroundMiddleGrey": "Middle grey (50%)",
+  "@photoBackgroundMiddleGrey": {
+    "description": "Halfway between black and white in sRGB."
+  },
+  "photoBackgroundLightGrey": "Light grey",
+  "@photoBackgroundLightGrey": {
+    "description": "Light grey photo background."
+  },
+  "photoBackgroundWhite": "White",
+  "@photoBackgroundWhite": {
+    "description": "White photo background."
+  },
   "settingsDefaultSort": "Default sort for new tabs",
   "@settingsDefaultSort": {
     "description": "Sort field and direction used when opening a new folder tab."
@@ -1644,6 +1688,10 @@
   "shortcutActionShowJpegOnly": "Show: JPEG only",
   "@shortcutActionShowJpegOnly": {
     "description": "Rebindable shortcut action name."
+  },
+  "shortcutActionCyclePhotoBackground": "Cycle photo background",
+  "@shortcutActionCyclePhotoBackground": {
+    "description": "Rebindable keyboard action for the grid, loupe and comparison."
   },
   "shortcutActionStackBrackets": "Stack brackets (one per bracket)",
   "@shortcutActionStackBrackets": {

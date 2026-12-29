@@ -9,7 +9,7 @@ Feature-first, layered Flutter desktop app. One window, no router yet.
 ```
 lib/
   main.dart            # entrypoint: window_manager + ProviderScope
-  app/                 # MaterialApp, dark theme, design tokens (§7)
+  app/                 # MaterialApp, dark and light themes, design tokens (§7)
   core/                # cross-cutting: isolates, cache, db, raw/vips/native
                        # (FFI), files, logging, settings, secrets, update
   features/<name>/     # each owns data / domain / presentation
@@ -338,8 +338,9 @@ packages/
   the Ed25519-signed `latest.json` (`update_manifest.dart`, key in
   `release.yml` → `tool/update_manifest.py`) and hands it to a detached helper
   (PowerShell / `sh`) that installs after the app quits and relaunches it.
-- Windows: `windows/` runner with an
-  always-dark caption; the libvips/LibRaw DLLs come from libvips' official
+- Windows: the `windows/` runner applies the resolved interface brightness
+  to the caption through `cullimingo/appearance`. The libvips/LibRaw DLLs come
+  from libvips' official
   `build-win64-mxe` zip (LibRaw ships inside it as `libraw_r-25.dll`; its
   SHA-256 is pinned in `windows/packaging/vips.sha256`) and sit beside
   `cullimingo.exe` with the VC++ runtime. Shipped **unsigned**, packaged like

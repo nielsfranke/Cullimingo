@@ -494,6 +494,21 @@ class _CullPageState extends ConsumerState<CullPage>
   }
 
   Widget _grid(List<Photo> photos) {
+    final background = ref.watch(photoBackgroundSettingProvider);
+    return ColoredBox(
+      color: background.grid,
+      // The desktop scrollbar sits in the gutter, independent of the UI.
+      child: ScrollbarTheme(
+        data: ScrollbarTheme.of(context).copyWith(
+          thumbColor: WidgetStatePropertyAll(background.foreground),
+          trackColor: WidgetStatePropertyAll(background.grid),
+        ),
+        child: _gridContents(photos),
+      ),
+    );
+  }
+
+  Widget _gridContents(List<Photo> photos) {
     final cellWidth = ref.watch(gridCellWidthProvider);
     _cellExtent = cellWidth * _cellAspect;
     // While a zoom drag is live the thumbnails keep decoding at the frozen

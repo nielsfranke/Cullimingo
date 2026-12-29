@@ -43,41 +43,43 @@ class OrphanXmpDialog extends StatelessWidget {
   /// One scan per invocation, shared across dialog rebuilds.
   final Future<OrphanXmpScan> scan;
 
-  Widget _summary(AppLocalizations l10n, int count, {required bool failed}) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+  Widget _summary(
+    BuildContext context,
+    AppLocalizations l10n,
+    int count, {
+    required bool failed,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        recursive ? l10n.orphanXmpScopeRecursive : l10n.orphanXmpScopeTopOnly,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+      Text(nativePath(root), style: const TextStyle(fontSize: 13)),
+      const SizedBox(height: AppSpacing.md),
+      if (failed)
+        Text(
+          l10n.orphanXmpScanIncomplete,
+          style: TextStyle(color: context.palette.warning),
+        )
+      else ...[
+        Text(l10n.orphanXmpResultCount(count)),
+        if (count > 0)
           Text(
-            recursive
-                ? l10n.orphanXmpScopeRecursive
-                : l10n.orphanXmpScopeTopOnly,
-            style: const TextStyle(fontWeight: FontWeight.w600),
+            l10n.orphanXmpHintMoved,
+            style: const TextStyle(fontSize: 13),
           ),
-          Text(nativePath(root), style: const TextStyle(fontSize: 13)),
-          const SizedBox(height: AppSpacing.md),
-          if (failed)
-            Text(
-              l10n.orphanXmpScanIncomplete,
-              style: const TextStyle(color: AppColors.labelYellow),
-            )
-          else ...[
-            Text(l10n.orphanXmpResultCount(count)),
-            if (count > 0)
-              Text(
-                l10n.orphanXmpHintMoved,
-                style: const TextStyle(fontSize: 13),
-              ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              l10n.orphanXmpMethodNote,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-        ],
-      );
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          l10n.orphanXmpMethodNote,
+          style: TextStyle(
+            fontSize: 12,
+            color: context.palette.textSecondary,
+          ),
+        ),
+      ],
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -112,7 +114,7 @@ class OrphanXmpDialog extends StatelessWidget {
               separatorBuilder: (_, _) => const Divider(),
               itemBuilder: (context, index) {
                 if (index == 0) {
-                  return _summary(l10n, paths.length, failed: failed);
+                  return _summary(context, l10n, paths.length, failed: failed);
                 }
                 if (failed) {
                   final problem = problems[index - 1];

@@ -20,8 +20,8 @@ class DialogSection extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: AppSpacing.xs),
     child: Text(
       title.toUpperCase(),
-      style: const TextStyle(
-        color: AppColors.textSecondary,
+      style: TextStyle(
+        color: context.palette.textSecondary,
         fontSize: 11,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.5,
@@ -32,7 +32,7 @@ class DialogSection extends StatelessWidget {
 
 /// Groups a set of related controls into a titled box so a dense dialog reads
 /// as a few labelled panels (Photo-Mechanic style) instead of one long list.
-/// Kept deliberately quiet: a hairline [AppColors.border] frame with no fill,
+/// Kept deliberately quiet: a hairline [AppPalette.border] frame with no fill,
 /// so the grouping stays subtle and the elevated controls inside (dropdowns,
 /// fields) are what draw the eye. Lay several out in a `Row` of `Expanded`s to
 /// get columns.
@@ -51,7 +51,7 @@ class DialogCard extends StatelessWidget {
     padding: const EdgeInsets.all(AppSpacing.md),
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(AppRadius.md),
-      border: Border.all(color: AppColors.border),
+      border: Border.all(color: context.palette.border),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -91,11 +91,13 @@ class DialogNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.textPrimary : AppColors.textSecondary;
+    final color = selected
+        ? context.palette.textPrimary
+        : context.palette.textSecondary;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.xs),
       child: Material(
-        color: selected ? AppColors.surface : Colors.transparent,
+        color: selected ? context.palette.surface : Colors.transparent,
         borderRadius: BorderRadius.circular(AppRadius.sm),
         child: InkWell(
           onTap: onSelected,
@@ -162,7 +164,7 @@ class DialogDisclosure extends StatelessWidget {
           Icon(
             open ? Icons.expand_more : Icons.chevron_right,
             size: 16,
-            color: AppColors.textSecondary,
+            color: context.palette.textSecondary,
           ),
           const SizedBox(width: AppSpacing.xs),
           Flexible(
@@ -170,8 +172,8 @@ class DialogDisclosure extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.palette.textSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -185,12 +187,12 @@ class DialogDisclosure extends StatelessWidget {
 
 /// Wraps a control (dropdown, slider row, …) in an elevated, bordered box so it
 /// reads as a control rather than flat text on the panel.
-Widget dialogBox(Widget child) => Container(
+Widget dialogBox(BuildContext context, Widget child) => Container(
   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
   decoration: BoxDecoration(
-    color: AppColors.surfaceElevated,
+    color: context.palette.surfaceElevated,
     borderRadius: BorderRadius.circular(AppRadius.sm),
-    border: Border.all(color: AppColors.border),
+    border: Border.all(color: context.palette.border),
   ),
   child: child,
 );
@@ -199,7 +201,6 @@ Widget dialogBox(Widget child) => Container(
 /// global `inputDecorationTheme`).
 InputDecoration dialogInputDecoration(String hint) => InputDecoration(
   hintText: hint,
-  hintStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
 );
 
 /// A boxed dropdown with no underline and an elevated menu.
@@ -227,16 +228,17 @@ class DialogDropdown<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => dialogBox(
+    context,
     DropdownButton<T>(
       value: value,
       isExpanded: true,
       underline: const SizedBox.shrink(),
-      dropdownColor: AppColors.surfaceElevated,
+      dropdownColor: context.palette.surfaceElevated,
       // Derived from the theme (not a bare TextStyle) so the dropdown keeps
       // the app's typography — a bare style would fall back to the platform
       // default font.
       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-        color: AppColors.textPrimary,
+        color: context.palette.textPrimary,
         fontSize: 14,
       ),
       hint: hint == null ? null : Text(hint!),
@@ -271,16 +273,14 @@ class DialogCheckbox extends StatelessWidget {
   /// Optional widget after the label (kept compact; the label hugs it).
   final Widget? trailing;
 
-  static const TextStyle _labelStyle = TextStyle(
-    color: AppColors.textSecondary,
-    fontSize: 13,
-  );
-
   @override
   Widget build(BuildContext context) {
     final text = GestureDetector(
       onTap: () => onChanged(!value),
-      child: Text(label, style: _labelStyle),
+      child: Text(
+        label,
+        style: TextStyle(color: context.palette.textSecondary, fontSize: 13),
+      ),
     );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
@@ -332,8 +332,8 @@ class DialogField extends StatelessWidget {
           width: 96,
           child: Text(
             label,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.palette.textSecondary,
               fontSize: 13,
             ),
           ),
@@ -376,8 +376,8 @@ class DialogPathRow extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: path == null
-                  ? AppColors.textSecondary
-                  : AppColors.textPrimary,
+                  ? context.palette.textSecondary
+                  : context.palette.textPrimary,
               fontSize: 13,
             ),
           ),
@@ -445,7 +445,7 @@ class _NamePromptState extends State<_NamePrompt> {
         controller: _name,
         autofocus: true,
         decoration: dialogInputDecoration(widget.hint),
-        style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+        style: TextStyle(color: context.palette.textPrimary, fontSize: 14),
         onSubmitted: (value) => Navigator.of(context).pop(value),
       ),
     ),
@@ -509,7 +509,9 @@ class DialogUtilityButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final button = TextButton(
       onPressed: onPressed,
-      style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+      style: TextButton.styleFrom(
+        foregroundColor: context.palette.textSecondary,
+      ),
       child: Text(label),
     );
     if (tooltip == null) return button;
@@ -527,6 +529,6 @@ class DialogActionsRule extends StatelessWidget {
     width: 1,
     height: 20,
     margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-    color: AppColors.border,
+    color: context.palette.border,
   );
 }

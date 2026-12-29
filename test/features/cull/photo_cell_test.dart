@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
+import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/core/db/database.dart';
+import 'package:cullimingo/core/settings/photo_background.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/photo_cell.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
@@ -48,7 +50,48 @@ Future<void> _pumpCell(WidgetTester tester, Photo photo) => tester.pumpWidget(
   ),
 );
 
+Finder _backingFor(IconData icon) => find.ancestor(
+  of: find.byIcon(icon),
+  matching: find.byWidgetPredicate(
+    (w) =>
+        w is DecoratedBox &&
+        w.decoration is BoxDecoration &&
+        (w.decoration as BoxDecoration).color == AppColors.photoScrim,
+  ),
+);
+
 void main() {
+  testWidgets('focus and selection keep the photo viewport fixed', (
+    tester,
+  ) async {
+    final photo = _photo();
+    Rect? initial;
+    for (final focused in [false, true]) {
+      for (final selected in [false, true]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: PhotoCell(
+              photo: photo,
+              thumbnail: null,
+              cellWidth: 200,
+              focused: focused,
+              selected: selected,
+            ),
+          ),
+        );
+        final image = find
+            .descendant(
+              of: find.byType(PhotoCell),
+              matching: find.byType(ColoredBox),
+            )
+            .first;
+        final viewport = tester.getRect(image);
+        initial ??= viewport;
+        expect(viewport, initial);
+      }
+    }
+  });
+
   testWidgets('the filename shows the full photo path on hover', (
     tester,
   ) async {
@@ -83,6 +126,64 @@ void main() {
       _photo(caption: 'Podium', color: ColorLabel.green),
     );
     expect(find.byIcon(Icons.notes_rounded), findsOneWidget);
+  });
+
+  testWidgets('badges stay distinct at minimum zoom on white', (tester) async {
+    final photo = _photo(
+      caption: 'Podium',
+      color: ColorLabel.yellow,
+      hasCrop: true,
+    ).copyWith(xmpConflict: true, rating: 5);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 120,
+            height: 118,
+            child: PhotoCell(
+              photo: photo,
+              thumbnail: null,
+              cellWidth: 120,
+              background: PhotoBackground.white,
+              focused: true,
+              burstSize: 4,
+              bracketSize: 3,
+            ),
+          ),
+        ),
+      ),
+    );
+    Rect bounds(IconData icon) => tester.getRect(find.byIcon(icon));
+    expect(
+      bounds(Icons.sync_problem_rounded).bottom,
+      lessThan(bounds(Icons.burst_mode_rounded).top),
+    );
+    expect(
+      bounds(Icons.burst_mode_rounded).bottom,
+      lessThan(bounds(Icons.layers_rounded).top),
+    );
+    expect(
+      tester.getRect(find.byIcon(Icons.star_rounded).last).right,
+      lessThan(bounds(Icons.crop_rounded).left),
+    );
+    expect(
+      bounds(Icons.crop_rounded).right,
+      lessThan(bounds(Icons.notes_rounded).left),
+    );
+    for (final icon in [
+      Icons.notes_rounded,
+      Icons.crop_rounded,
+      Icons.sync_problem_rounded,
+    ]) {
+      expect(_backingFor(icon), findsOneWidget);
+    }
+  });
+
+  testWidgets('video playback symbol has its own backing without a poster', (
+    tester,
+  ) async {
+    await _pumpCell(tester, _photo().copyWith(path: '/x/clip.mov'));
+    expect(_backingFor(Icons.play_circle_fill_rounded), findsOneWidget);
   });
 
   testWidgets('the reference frame shows a bracket badge with its count', (

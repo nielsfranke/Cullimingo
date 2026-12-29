@@ -144,8 +144,8 @@ class _TransferDialogState extends State<_TransferDialog> {
             TextField(
               controller: _subfolder,
               decoration: dialogInputDecoration(l10n.transferSubfolderHint),
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.palette.textPrimary,
                 fontSize: 14,
               ),
             ),
@@ -163,8 +163,8 @@ class _TransferDialogState extends State<_TransferDialog> {
             const SizedBox(height: AppSpacing.md),
             Text(
               _isMove ? l10n.transferMoveHelp : l10n.transferCopyHelp,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.palette.textSecondary,
                 fontSize: 11,
               ),
             ),

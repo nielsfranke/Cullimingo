@@ -26,8 +26,12 @@ class FlagBadge extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-      child: Icon(icon, size: size * 0.72, color: Colors.white),
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.black54),
+      ),
+      child: Icon(icon, size: size * 0.72, color: Colors.black),
     );
   }
 }

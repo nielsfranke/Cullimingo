@@ -45,6 +45,17 @@ void main() {
     expect(keys.toSet().length, keys.length);
   });
 
+  test('older bindings take priority over the new N shortcut', () {
+    expect(
+      CullShortcuts.defaults().actionFor(LogicalKeyboardKey.keyN),
+      CullAction.cyclePhotoBackground,
+    );
+    final custom = CullShortcuts.fromOverrides({
+      'pick': LogicalKeyboardKey.keyN.keyId,
+    });
+    expect(custom.actionFor(LogicalKeyboardKey.keyN), CullAction.pick);
+  });
+
   test('rebinding moves the action and records an override', () {
     final s = CullShortcuts.defaults().withBinding(
       CullAction.pick,

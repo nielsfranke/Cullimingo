@@ -212,6 +212,39 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsLanguageSystem => 'Système';
 
   @override
+  String get settingsTheme => 'Thème';
+
+  @override
+  String get themeDark => 'Sombre';
+
+  @override
+  String get themeLight => 'Clair';
+
+  @override
+  String get themeSystem => 'Système';
+
+  @override
+  String get settingsPhotoBackground => 'Fond des photos';
+
+  @override
+  String get photoBackgroundStandard => 'Par défaut';
+
+  @override
+  String get photoBackgroundBlack => 'Noir';
+
+  @override
+  String get photoBackgroundDarkGrey => 'Gris foncé';
+
+  @override
+  String get photoBackgroundMiddleGrey => 'Gris moyen (50 %)';
+
+  @override
+  String get photoBackgroundLightGrey => 'Gris clair';
+
+  @override
+  String get photoBackgroundWhite => 'Blanc';
+
+  @override
   String get settingsDefaultSort => 'Tri par défaut des nouveaux onglets';
 
   @override
@@ -1275,6 +1308,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shortcutActionShowJpegOnly => 'Afficher : JPEG seulement';
+
+  @override
+  String get shortcutActionCyclePhotoBackground => 'Changer le fond des photos';
 
   @override
   String get shortcutActionStackBrackets =>

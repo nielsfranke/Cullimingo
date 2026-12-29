@@ -40,9 +40,9 @@ class CullTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 36,
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(bottom: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: context.palette.surface,
+        border: Border(bottom: BorderSide(color: context.palette.border)),
       ),
       child: Row(
         children: [
@@ -98,7 +98,7 @@ class _OpenFolderButton extends StatelessWidget {
         onPressed: onNew,
         tooltip: l10n.tabBarOpenAnotherTooltip,
         iconSize: 18,
-        icon: const Icon(Icons.add, color: AppColors.textSecondary),
+        icon: Icon(Icons.add, color: context.palette.textSecondary),
       );
     }
     return MenuAnchor(
@@ -107,7 +107,7 @@ class _OpenFolderButton extends StatelessWidget {
             controller.isOpen ? controller.close() : controller.open(),
         tooltip: l10n.tabBarOpenOrRecentTooltip,
         iconSize: 18,
-        icon: const Icon(Icons.add, color: AppColors.textSecondary),
+        icon: Icon(Icons.add, color: context.palette.textSecondary),
       ),
       menuChildren: [
         MenuItemButton(
@@ -161,13 +161,13 @@ class _TabChip extends StatelessWidget {
           right: AppSpacing.xs,
         ),
         decoration: BoxDecoration(
-          color: active ? AppColors.surfaceElevated : Colors.transparent,
+          color: active ? context.palette.surfaceElevated : Colors.transparent,
           border: Border(
             bottom: BorderSide(
-              color: active ? AppColors.accent : Colors.transparent,
+              color: active ? context.palette.accent : Colors.transparent,
               width: 2,
             ),
-            right: const BorderSide(color: AppColors.border),
+            right: BorderSide(color: context.palette.border),
           ),
         ),
         child: Row(
@@ -181,8 +181,8 @@ class _TabChip extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   color: active
-                      ? AppColors.textPrimary
-                      : AppColors.textSecondary,
+                      ? context.palette.textPrimary
+                      : context.palette.textSecondary,
                   fontWeight: active ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
@@ -191,12 +191,12 @@ class _TabChip extends StatelessWidget {
             InkWell(
               onTap: onClose,
               borderRadius: BorderRadius.circular(AppRadius.sm),
-              child: const Padding(
-                padding: EdgeInsets.all(2),
+              child: Padding(
+                padding: const EdgeInsets.all(2),
                 child: Icon(
                   Icons.close,
                   size: 14,
-                  color: AppColors.textSecondary,
+                  color: context.palette.textSecondary,
                 ),
               ),
             ),

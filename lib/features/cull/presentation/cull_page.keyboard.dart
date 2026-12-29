@@ -99,21 +99,21 @@ mixin _CullKeyboard on _CullJobs {
     // below: "JPEG only" on a RAW-only shoot shows nothing, and the keys must
     // still work from there. Grid only — in the loupe/compare the photo on
     // screen could vanish under the user.
-    final fileTypeAction = ref
+    final action = ref
         .read(cullShortcutsControllerProvider)
         .actionFor(event.logicalKey);
     if (!_loupeOpen &&
         !_compareOpen &&
         !HardwareKeyboard.instance.isMetaPressed &&
         !HardwareKeyboard.instance.isControlPressed &&
-        (fileTypeAction == CullAction.cycleFileType ||
-            fileTypeAction == CullAction.showRawOnly ||
-            fileTypeAction == CullAction.showJpegOnly)) {
+        (action == CullAction.cycleFileType ||
+            action == CullAction.showRawOnly ||
+            action == CullAction.showJpegOnly)) {
       if (event is KeyRepeatEvent) return KeyEventResult.handled;
       final filter = ref.read(photoFilterControllerProvider.notifier);
-      if (fileTypeAction == CullAction.showRawOnly) {
+      if (action == CullAction.showRawOnly) {
         filter.toggleFileType(FileTypeFilter.raw);
-      } else if (fileTypeAction == CullAction.showJpegOnly) {
+      } else if (action == CullAction.showJpegOnly) {
         filter.toggleFileType(FileTypeFilter.jpeg);
       } else {
         filter.cycleFileType();
@@ -133,7 +133,7 @@ mixin _CullKeyboard on _CullJobs {
         !_compareOpen &&
         !HardwareKeyboard.instance.isMetaPressed &&
         !HardwareKeyboard.instance.isControlPressed &&
-        fileTypeAction == CullAction.stackBrackets) {
+        action == CullAction.stackBrackets) {
       if (event is KeyRepeatEvent) return KeyEventResult.handled;
       final l10n = context.l10n;
       if (ref.read(bracketGroupsProvider).referenceIds.isEmpty &&
@@ -163,6 +163,25 @@ mixin _CullKeyboard on _CullJobs {
       return KeyEventResult.ignored;
     }
 
+    // Works before the first click and while either viewer is open.
+    if (action == CullAction.cyclePhotoBackground &&
+        !HardwareKeyboard.instance.isAltPressed) {
+      if (event is KeyDownEvent) {
+        final current = ref.read(photoBackgroundSettingProvider);
+        // Standard and black differ only in the grid. Each key press
+        // should visibly change the surround in the current view.
+        final skip =
+            (_loupeOpen || _compareOpen) &&
+            current.next.canvas == current.canvas;
+        ref
+            .read(photoBackgroundSettingProvider.notifier)
+            .set(
+              skip ? current.next.next : current.next,
+            );
+      }
+      return KeyEventResult.handled;
+    }
+
     // Home/End jump to the first/last photo, in the grid and the loupe. Before
     // the focus checks below, so End works as the very first key too.
     final edge = edgeIndexFor(event.logicalKey, photos.length);
@@ -189,10 +208,6 @@ mixin _CullKeyboard on _CullJobs {
     final photo = photos[index];
     final id = photo.id;
     final key = event.logicalKey;
-
-    // Resolve the pressed key to a (rebindable) cull action. Arrows, Esc,
-    // Enter, `[`/`]`, numpad and Delete stay fixed and are checked directly.
-    final action = ref.read(cullShortcutsControllerProvider).actionFor(key);
 
     if (_compareOpen) {
       // Esc, or the compare/group keys, toggle it shut. Cull keys mark the

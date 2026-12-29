@@ -66,7 +66,7 @@ German uses "du", no dashes as punctuation, and Pick / Abgelehnt / Flagge / Bewe
 
 Feature-first, layered Flutter desktop app. One window, no router.
 
-- `lib/app/` — MaterialApp, dark theme, design tokens
+- `lib/app/` — MaterialApp, dark and light themes, design tokens
 - `lib/core/` — cross-cutting: isolate pool, two-tier cache, drift db, LibRaw/libvips FFI (`raw/`, `vips/`, `native/`), files, logging, settings, update check
 - `lib/features/<name>/` — each feature owns `data/` (repositories), `domain/` (models, logic), `presentation/` (widgets, Riverpod providers). Features: cull, loupe, filter, inspector, metadata, ingest, export, handoff, delivery, library, naming, settings
 - `lib/l10n/` — ARB translation files (`app_en.arb`, `app_fr.arb`, `app_de.arb`), generated `AppLocalizations`, `context.l10n`, and domain-to-UI display helpers
@@ -76,6 +76,7 @@ Feature-first, layered Flutter desktop app. One window, no router.
 Key invariants (from `ARCHITECTURE.md`):
 
 - **State:** Riverpod 3 with codegen. Repositories/isolates read state without `BuildContext`.
+- **Appearance:** Use `context.palette` for UI colours. Construct `ColorScheme` directly so derived colours follow the palette. Give overlay icons a fixed `AppColors.photoScrim` backing so they work on white pixels too. `PhotoBackground` stays independent of ThemeMode and includes the grid scrollbar. Its standard grid, cell and loupe/compare colours differ. Keep focus borders the same width in all states to avoid image jumps. Keep filmstrip thumbnails on black because dimming uses opacity. Mac and Windows frames follow `app/window_theme.dart`. Leave GTK brightness alone. Layout tests cover both themes. With `CULLIMINGO_SHOTS`, light screenshots go under `light/` and English also cycles every shade with N.
 - **Sort and filter:** `Workspace.openImport` reads `defaultSortProvider` once per new tab. Existing tabs keep their own sort. `PhotoSort.isDefault` means the database order (capture time ascending). Saved star filters keep the `minRating` key and default to ≥ when `ratingComparison` is missing.
 - **Read model vs. truth:** drift (SQLite) is the fast read model the UI binds to; the filesystem + XMP sidecars are the durable source of truth. Sync on import and on manual refresh (⌘R) — there is no filesystem watcher. XMP round-trips rating/colour/keywords with Capture One and Lightroom; pick/reject lives in a private `cullimingo:` namespace.
 - **Shutter count:** `{shuttercount}` uses Nikon MakerNote tag `0x00a7` (total), distinct from `0x0037` (mechanical) and `{originalcounter}` (filename). `nikon_shutter_count.dart` reads the nested TIFF in its own byte order from the existing EXIF buffer. Keep `details: false` on the scan path. Schema 13 uses the existing NULL exposure-time marker to refresh Nikon rows once. Import uses `photoStemKey` to fill missing JPEG/HIF counts from a RAW in the same folder. Use `IngestPlan.sampleInput` for the example so the pair and sort order match the copy.

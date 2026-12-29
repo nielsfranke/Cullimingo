@@ -162,8 +162,8 @@ class _RenameDialogState extends State<_RenameDialog> {
               TextField(
                 controller: _shoot,
                 decoration: dialogInputDecoration(l10n.renameJobNameHint),
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
+                style: TextStyle(
+                  color: context.palette.textPrimary,
                   fontSize: 14,
                 ),
                 onChanged: (_) => setState(() {}),
@@ -178,23 +178,23 @@ class _RenameDialogState extends State<_RenameDialog> {
                       children: [
                         TextSpan(
                           text: row.from,
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
+                          style: TextStyle(
+                            color: context.palette.textSecondary,
                             fontSize: 12,
                             fontFamily: 'monospace',
                           ),
                         ),
-                        const TextSpan(
+                        TextSpan(
                           text: '  →  ',
                           style: TextStyle(
-                            color: AppColors.textSecondary,
+                            color: context.palette.textSecondary,
                             fontSize: 12,
                           ),
                         ),
                         TextSpan(
                           text: row.to,
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
+                          style: TextStyle(
+                            color: context.palette.textPrimary,
                             fontSize: 12,
                             fontFamily: 'monospace',
                           ),
@@ -208,8 +208,8 @@ class _RenameDialogState extends State<_RenameDialog> {
                   padding: const EdgeInsets.only(top: AppSpacing.xs),
                   child: Text(
                     l10n.renameAndMore(widget.sources.length - 4),
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: context.palette.textSecondary,
                       fontSize: 11,
                     ),
                   ),
@@ -217,8 +217,8 @@ class _RenameDialogState extends State<_RenameDialog> {
               const SizedBox(height: AppSpacing.xs),
               Text(
                 l10n.renameInPlaceNote,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: context.palette.textSecondary,
                   fontSize: 11,
                 ),
               ),

@@ -77,7 +77,7 @@ class _FreeSpaceLineState extends State<FreeSpaceLine> {
           localizedBytes(context.l10n, v.freeBytes),
           v.mountPoint,
         ),
-        style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+        style: TextStyle(color: context.palette.textSecondary, fontSize: 12),
       ),
     );
   }

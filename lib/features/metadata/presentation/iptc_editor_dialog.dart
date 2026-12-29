@@ -714,7 +714,7 @@ class _IptcEditorDialogState extends State<IptcEditorDialog> {
       media.height - 100 < 400 ? 400.0 : media.height - 100,
     );
     final dialog = AlertDialog(
-      backgroundColor: AppColors.surfaceElevated,
+      backgroundColor: context.palette.surfaceElevated,
       title: Text(l10n.iptcEditorDialogTitle),
       content: SizedBox(
         width: w,
@@ -738,7 +738,7 @@ class _IptcEditorDialogState extends State<IptcEditorDialog> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SizedBox(width: 150, child: _navRail()),
-                  const VerticalDivider(width: 1, color: AppColors.border),
+                  VerticalDivider(width: 1, color: context.palette.border),
                   Expanded(
                     flex: 4,
                     child: SingleChildScrollView(
@@ -759,7 +759,7 @@ class _IptcEditorDialogState extends State<IptcEditorDialog> {
                   // the frame, not a thumbnail (the Photo Mechanic layout).
                   // Serial mode only (batch has no single photo to show).
                   if (serial?.preview != null) ...[
-                    const VerticalDivider(width: 1, color: AppColors.border),
+                    VerticalDivider(width: 1, color: context.palette.border),
                     Expanded(
                       flex: 5,
                       child: Padding(
@@ -1096,7 +1096,7 @@ class _LoadTemplateMenu extends StatelessWidget {
     final l10n = context.l10n;
     return PopupMenuButton<String>(
       tooltip: l10n.iptcEditorLoadTooltip,
-      color: AppColors.surfaceElevated,
+      color: context.palette.surfaceElevated,
       onSelected: (value) {
         if (value == _fileEntry) {
           onPickFile();
@@ -1118,9 +1118,9 @@ class _LoadTemplateMenu extends StatelessWidget {
               s.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: AppColors.textPrimary,
+                color: context.palette.textPrimary,
               ),
             ),
           ),
@@ -1131,9 +1131,9 @@ class _LoadTemplateMenu extends StatelessWidget {
             height: 32,
             child: Text(
               l10n.iptcEditorLoadFromXmpFile,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: AppColors.textPrimary,
+                color: context.palette.textPrimary,
               ),
             ),
           ),
@@ -1150,15 +1150,15 @@ class _LoadTemplateMenu extends StatelessWidget {
           children: [
             Text(
               l10n.iptcEditorLoadButton,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
-                color: AppColors.textSecondary,
+                color: context.palette.textSecondary,
               ),
             ),
-            const Icon(
+            Icon(
               Icons.arrow_drop_down,
               size: 18,
-              color: AppColors.textSecondary,
+              color: context.palette.textSecondary,
             ),
           ],
         ),
@@ -1219,9 +1219,9 @@ class _SerialHeader extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.palette.border),
       ),
       child: Row(
         children: [
@@ -1233,8 +1233,8 @@ class _SerialHeader extends StatelessWidget {
                   filename,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: context.palette.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1242,8 +1242,8 @@ class _SerialHeader extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   l10n.iptcEditorSerialCounter(index + 1, total),
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: context.palette.textSecondary,
                     fontSize: 11,
                   ),
                 ),
@@ -1334,17 +1334,17 @@ class _SerialPreviewState extends ConsumerState<_SerialPreview> {
         Expanded(
           child: Container(
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: context.palette.surface,
               borderRadius: BorderRadius.circular(AppRadius.sm),
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: context.palette.border),
             ),
             clipBehavior: Clip.antiAlias,
             alignment: Alignment.center,
             child: bytes == null
-                ? const Icon(
+                ? Icon(
                     Icons.image_outlined,
                     size: 32,
-                    color: AppColors.textSecondary,
+                    color: context.palette.textSecondary,
                   )
                 : LayoutBuilder(
                     builder: (context, constraints) {
@@ -1371,7 +1371,7 @@ class _SerialPreviewState extends ConsumerState<_SerialPreview> {
     padding: const EdgeInsets.only(top: AppSpacing.sm),
     child: Row(
       children: [
-        const Icon(Icons.zoom_out, size: 16, color: AppColors.textSecondary),
+        Icon(Icons.zoom_out, size: 16, color: context.palette.textSecondary),
         Expanded(
           child: Slider(
             value: _scale.clamp(1.0, _maxZoom),
@@ -1380,15 +1380,15 @@ class _SerialPreviewState extends ConsumerState<_SerialPreview> {
             onChanged: _setScale,
           ),
         ),
-        const Icon(Icons.zoom_in, size: 16, color: AppColors.textSecondary),
+        Icon(Icons.zoom_in, size: 16, color: context.palette.textSecondary),
         const SizedBox(width: AppSpacing.sm),
         SizedBox(
           width: 36,
           child: Text(
             '${_scale.toStringAsFixed(1)}×',
             textAlign: TextAlign.right,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.palette.textSecondary,
               fontSize: 11,
             ),
           ),
@@ -1409,13 +1409,13 @@ class _BatchBanner extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: AppSpacing.sm),
     padding: const EdgeInsets.all(AppSpacing.sm),
     decoration: BoxDecoration(
-      color: AppColors.surface,
+      color: context.palette.surface,
       borderRadius: BorderRadius.circular(AppRadius.sm),
-      border: Border.all(color: AppColors.border),
+      border: Border.all(color: context.palette.border),
     ),
     child: Text(
       context.l10n.iptcEditorBatchBanner(count),
-      style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+      style: TextStyle(color: context.palette.textSecondary, fontSize: 12),
     ),
   );
 }
@@ -1508,8 +1508,8 @@ class _SubjectCodesFieldState extends State<_SubjectCodesField> {
         children: [
           Text(
             l10n.iptcFieldSubjectCodes,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.palette.textSecondary,
               fontSize: 12,
             ),
           ),
@@ -1523,8 +1523,8 @@ class _SubjectCodesFieldState extends State<_SubjectCodesField> {
               hintText: widget.mixed
                   ? l10n.iptcEditorMixedHint
                   : l10n.iptcEditorSearchTopicsHint,
-              hintStyle: const TextStyle(
-                color: AppColors.textSecondary,
+              hintStyle: TextStyle(
+                color: context.palette.textSecondary,
                 fontStyle: FontStyle.italic,
                 fontSize: 12,
               ),
@@ -1536,8 +1536,8 @@ class _SubjectCodesFieldState extends State<_SubjectCodesField> {
               padding: const EdgeInsets.only(top: AppSpacing.xs),
               child: Text(
                 labels,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: context.palette.textSecondary,
                   fontSize: 11,
                 ),
               ),
@@ -1559,16 +1559,16 @@ class _SubjectCodesFieldState extends State<_SubjectCodesField> {
                             : '${topic.label}  ‹ ${topic.parent}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: context.palette.textPrimary,
                           fontSize: 12,
                         ),
                       ),
                     ),
                     Text(
                       topic.qcode,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: context.palette.textSecondary,
                         fontSize: 11,
                       ),
                     ),
@@ -1641,8 +1641,8 @@ class _DateCreatedFieldState extends State<_DateCreatedField> {
         children: [
           Text(
             l10n.iptcFieldDateCreated,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.palette.textSecondary,
               fontSize: 12,
             ),
           ),
@@ -1677,8 +1677,8 @@ class _DateCreatedFieldState extends State<_DateCreatedField> {
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 l10n.iptcEditorFromCaptureTime,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: context.palette.textSecondary,
                   fontSize: 11,
                 ),
               ),
@@ -1717,8 +1717,8 @@ class _Field extends StatelessWidget {
         children: [
           Text(
             field.localizedLabel(l10n),
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.palette.textSecondary,
               fontSize: 12,
             ),
           ),
@@ -1733,8 +1733,8 @@ class _Field extends StatelessWidget {
             decoration: InputDecoration(
               isDense: true,
               hintText: mixed ? l10n.iptcEditorMixedHint : null,
-              hintStyle: const TextStyle(
-                color: AppColors.textSecondary,
+              hintStyle: TextStyle(
+                color: context.palette.textSecondary,
                 fontStyle: FontStyle.italic,
                 fontSize: 12,
               ),

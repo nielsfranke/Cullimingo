@@ -169,7 +169,7 @@ class _DeliveryServerDialogState extends State<_DeliveryServerDialog> {
       // Revalidate the Save/Test buttons as the user types.
       onChanged: (_) => setState(() {}),
       decoration: dialogInputDecoration(hint),
-      style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+      style: TextStyle(color: context.palette.textPrimary, fontSize: 14),
     ),
   );
 
@@ -207,8 +207,8 @@ class _DeliveryServerDialogState extends State<_DeliveryServerDialog> {
                   padding: const EdgeInsets.only(top: AppSpacing.xs),
                   child: Text(
                     l10n.deliveryPlainFtpWarning,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: context.palette.textSecondary,
                       fontSize: 11,
                     ),
                   ),
@@ -284,7 +284,9 @@ class _DeliveryServerDialogState extends State<_DeliveryServerDialog> {
                   child: Text(
                     _testResult!,
                     style: TextStyle(
-                      color: _testOk ? AppColors.selection : AppColors.labelRed,
+                      color: _testOk
+                          ? context.palette.success
+                          : context.palette.danger,
                       fontSize: 11,
                     ),
                   ),

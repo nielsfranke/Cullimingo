@@ -416,7 +416,7 @@ class _IptcTemplateDialogState extends State<IptcTemplateDialog> {
     return EscapeCancelsForm(
       snapshot: () => jsonEncode(_current().toJson()),
       child: AlertDialog(
-        backgroundColor: AppColors.surfaceElevated,
+        backgroundColor: context.palette.surfaceElevated,
         title: Text(l10n.iptcTemplateDialogTitle),
         content: SizedBox(
           width: w,
@@ -432,7 +432,7 @@ class _IptcTemplateDialogState extends State<IptcTemplateDialog> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SizedBox(width: 150, child: _navRail()),
-                    const VerticalDivider(width: 1, color: AppColors.border),
+                    VerticalDivider(width: 1, color: context.palette.border),
                     Expanded(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.only(
@@ -550,7 +550,7 @@ class _Hint extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
     child: Text(
       text,
-      style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+      style: TextStyle(color: context.palette.textSecondary, fontSize: 12),
     ),
   );
 }
@@ -604,8 +604,8 @@ class _TemplateField extends StatelessWidget {
                   field.localizedLabel(l10n),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: context.palette.textSecondary,
                     fontSize: 12,
                   ),
                 ),
@@ -651,14 +651,14 @@ class _RecentMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PopupMenuButton<String>(
     tooltip: context.l10n.iptcTemplateRecentValuesTooltip,
-    icon: const Icon(
+    icon: Icon(
       Icons.arrow_drop_down,
       size: 20,
-      color: AppColors.textSecondary,
+      color: context.palette.textSecondary,
     ),
     padding: EdgeInsets.zero,
     splashRadius: 16,
-    color: AppColors.surfaceElevated,
+    color: context.palette.surfaceElevated,
     onSelected: onPick,
     itemBuilder: (_) => [
       for (final value in recent)
@@ -669,7 +669,7 @@ class _RecentMenu extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+            style: TextStyle(fontSize: 13, color: context.palette.textPrimary),
           ),
         ),
     ],
@@ -703,8 +703,8 @@ class _KeywordsField extends StatelessWidget {
             const SizedBox(width: AppSpacing.xs),
             Text(
               l10n.keywordsDialogTitle,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.palette.textSecondary,
                 fontSize: 12,
               ),
             ),
@@ -774,8 +774,8 @@ class _ModeDropdown<T> extends StatelessWidget {
     value: value,
     isDense: true,
     underline: const SizedBox.shrink(),
-    style: const TextStyle(color: AppColors.textPrimary, fontSize: 12),
-    dropdownColor: AppColors.surfaceElevated,
+    style: TextStyle(color: context.palette.textPrimary, fontSize: 12),
+    dropdownColor: context.palette.surfaceElevated,
     items: [
       for (final v in values)
         DropdownMenuItem<T>(value: v, child: Text(labelOf(v))),

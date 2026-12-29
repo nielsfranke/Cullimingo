@@ -3,6 +3,15 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Added
+- Choose a dark, light or system interface in **Settings → General**. The
+  default stays dark. Set the photo background independently to black,
+  dark grey, 50% grey, light grey, white or the original background.
+  Press **N** to cycle through them in the grid, loupe and comparison view.
+  Both choices are saved. Thanks to krasnovmain for the suggestion (#44).
+
 ## 1.27.0 — 2026-12-27
 
 ### Added

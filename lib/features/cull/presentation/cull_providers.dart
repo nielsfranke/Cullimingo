@@ -13,6 +13,7 @@ import 'package:cullimingo/core/settings/app_language.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/core/settings/filmstrip_position.dart';
 import 'package:cullimingo/core/settings/performance_preset.dart';
+import 'package:cullimingo/core/settings/photo_background.dart';
 import 'package:cullimingo/features/cull/domain/cull_shortcuts.dart';
 import 'package:cullimingo/features/cull/domain/loupe_zoom.dart';
 import 'package:cullimingo/features/cull/domain/mark_undo.dart';
@@ -27,6 +28,7 @@ import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
 import 'package:cullimingo/features/metadata/presentation/darktable_index.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -413,6 +415,47 @@ class FilmstripPositionSetting extends _$FilmstripPositionSetting {
   void set(FilmstripPosition value) {
     state = value;
     unawaited(updateSettings((s) => s.setFilmstripPosition(value)));
+  }
+}
+
+/// Interface theme loaded at startup.
+@Riverpod(keepAlive: true)
+ThemeMode themeModeSeed(Ref ref) => ThemeMode.dark;
+
+/// Interface theme, applied as soon as Settings closes.
+@Riverpod(keepAlive: true)
+class ThemeModeSetting extends _$ThemeModeSetting {
+  @override
+  ThemeMode build() => ref.watch(themeModeSeedProvider);
+
+  /// Updates and remembers the theme.
+  void set(ThemeMode value) {
+    if (value == state) return;
+    state = value;
+    unawaited(updateSettings((s) => s.setThemeMode(value)));
+  }
+}
+
+/// Photo surround loaded at startup.
+@Riverpod(keepAlive: true)
+PhotoBackground photoBackgroundSeed(Ref ref) => PhotoBackground.standard;
+
+/// Shared by the grid, loupe and comparison view.
+@Riverpod(keepAlive: true)
+class PhotoBackgroundSetting extends _$PhotoBackgroundSetting {
+  @override
+  PhotoBackground build() => ref.watch(photoBackgroundSeedProvider);
+
+  /// Update immediately. A rapid sequence of key presses can finish loading
+  /// settings out of order, so skip saves superseded by a newer shade.
+  void set(PhotoBackground value) {
+    if (value == state) return;
+    state = value;
+    unawaited(
+      updateSettings((s) {
+        if (ref.mounted && state == value) return s.setPhotoBackground(value);
+      }),
+    );
   }
 }
 

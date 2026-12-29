@@ -13,6 +13,7 @@ import 'package:cullimingo/core/settings/app_language.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/core/settings/filmstrip_position.dart';
 import 'package:cullimingo/core/settings/performance_preset.dart';
+import 'package:cullimingo/core/settings/photo_background.dart';
 import 'package:cullimingo/core/version/app_version.g.dart';
 import 'package:cullimingo/features/automation/presentation/mcp_settings_section.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
@@ -159,6 +160,10 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
   late FilmstripPosition _filmstripPosition = ref.read(
     filmstripPositionSettingProvider,
   );
+  late ThemeMode _themeMode = ref.read(themeModeSettingProvider);
+  late PhotoBackground _photoBackground = ref.read(
+    photoBackgroundSettingProvider,
+  );
   late AppLanguage _language = ref.read(appLanguageSettingProvider);
   late PhotoSort _defaultSort = ref.read(defaultSortProvider);
   late bool _autoOpenImportOnCard = ref.read(
@@ -206,6 +211,8 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
     _autoExpandBrackets,
     _markConfirmation,
     _filmstripPosition.name,
+    _themeMode.name,
+    _photoBackground.name,
     _language.name,
     _defaultSort.toJson(),
     _autoOpenImportOnCard,
@@ -237,6 +244,8 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
         .set(_autoExpandBrackets);
     ref.read(markConfirmationEnabledProvider.notifier).set(_markConfirmation);
     ref.read(filmstripPositionSettingProvider.notifier).set(_filmstripPosition);
+    ref.read(themeModeSettingProvider.notifier).set(_themeMode);
+    ref.read(photoBackgroundSettingProvider.notifier).set(_photoBackground);
     ref.read(appLanguageSettingProvider.notifier).set(_language);
     ref.read(defaultSortProvider.notifier).set(_defaultSort);
     ref
@@ -562,7 +571,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               SizedBox(width: 150, child: _navRail()),
-              const VerticalDivider(width: 1, color: AppColors.border),
+              VerticalDivider(width: 1, color: context.palette.border),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.only(left: AppSpacing.lg),
@@ -608,6 +617,81 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
     _SettingsTab.about => _aboutSection(),
   };
 
+  Widget _appearanceOptions() {
+    final l10n = context.l10n;
+    Widget field(String label, Widget control) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(color: context.palette.textSecondary, fontSize: 13),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        control,
+      ],
+    );
+
+    final theme = DialogDropdown<ThemeMode>(
+      value: _themeMode,
+      items: [
+        for (final mode in const [
+          ThemeMode.dark,
+          ThemeMode.light,
+          ThemeMode.system,
+        ])
+          DropdownMenuItem(
+            value: mode,
+            child: Text(switch (mode) {
+              ThemeMode.dark => l10n.themeDark,
+              ThemeMode.light => l10n.themeLight,
+              ThemeMode.system => l10n.themeSystem,
+            }),
+          ),
+      ],
+      onChanged: (mode) {
+        if (mode != null) setState(() => _themeMode = mode);
+      },
+    );
+    final background = DialogDropdown<PhotoBackground>(
+      value: _photoBackground,
+      items: [
+        for (final shade in PhotoBackground.values)
+          DropdownMenuItem(
+            value: shade,
+            child: Row(
+              children: [
+                Container(
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    color: shade.cell,
+                    borderRadius: BorderRadius.circular(3),
+                    border: Border.all(color: context.palette.textSecondary),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Flexible(child: Text(shade.localizedLabel(l10n))),
+              ],
+            ),
+          ),
+      ],
+      onChanged: (shade) {
+        if (shade != null) setState(() => _photoBackground = shade);
+      },
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(flex: 2, child: field(l10n.settingsTheme, theme)),
+        const SizedBox(width: AppSpacing.md),
+        Expanded(
+          flex: 3,
+          child: field(l10n.settingsPhotoBackground, background),
+        ),
+      ],
+    );
+  }
+
   List<Widget> _generalSection() {
     final l10n = context.l10n;
     final available = availablePresets(totalBytes: _totalRam);
@@ -623,16 +707,18 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
       ),
       Text(
         l10n.settingsPerformanceRestartNote,
-        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+        style: TextStyle(color: context.palette.textSecondary, fontSize: 11),
       ),
       const SizedBox(height: AppSpacing.lg),
       DialogSection(l10n.settingsSectionInterface),
+      _appearanceOptions(),
+      const SizedBox(height: AppSpacing.sm),
       Row(
         children: [
           Text(
             l10n.settingsLanguageLabel,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.palette.textSecondary,
               fontSize: 13,
             ),
           ),
@@ -665,8 +751,8 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
           Flexible(
             child: Text(
               l10n.settingsDefaultSort,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.palette.textSecondary,
                 fontSize: 13,
               ),
             ),
@@ -729,8 +815,8 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
           Flexible(
             child: Text(
               l10n.settingsLoupeFilmstripPosition,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.palette.textSecondary,
                 fontSize: 13,
               ),
             ),
@@ -773,7 +859,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
       ),
       Text(
         l10n.settingsEmbedXmpInJpegNote,
-        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+        style: TextStyle(color: context.palette.textSecondary, fontSize: 11),
       ),
       const SizedBox(height: AppSpacing.lg),
       DialogSection(l10n.settingsSectionDarktable),
@@ -784,7 +870,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
       ),
       Text(
         l10n.settingsDarktableSidecarsNote,
-        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+        style: TextStyle(color: context.palette.textSecondary, fontSize: 11),
       ),
       const SizedBox(height: AppSpacing.lg),
       DialogSection(l10n.settingsSectionExposureBrackets),
@@ -840,7 +926,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
       DialogSection(l10n.settingsSectionMetadataTemplates),
       Text(
         l10n.settingsMetadataTemplatesNote('{year}/{name}/{camera}'),
-        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+        style: TextStyle(color: context.palette.textSecondary, fontSize: 11),
       ),
       const SizedBox(height: AppSpacing.sm),
       Row(
@@ -938,20 +1024,20 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
       TextField(
         controller: _baseUrl,
         decoration: dialogInputDecoration(l10n.settingsContactSheetUrlHint),
-        style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+        style: TextStyle(color: context.palette.textPrimary, fontSize: 14),
       ),
       const SizedBox(height: AppSpacing.sm),
       TextField(
         controller: _token,
         obscureText: true,
         decoration: dialogInputDecoration(l10n.settingsContactSheetTokenHint),
-        style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+        style: TextStyle(color: context.palette.textPrimary, fontSize: 14),
       ),
       const SizedBox(height: AppSpacing.lg),
       DialogSection(l10n.settingsSectionSendToEditors),
       Text(
         l10n.settingsSendToEditorsNote(localizedShortcut(l10n, 'E')),
-        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+        style: TextStyle(color: context.palette.textSecondary, fontSize: 11),
       ),
       const SizedBox(height: AppSpacing.sm),
       for (final editor in _editors)
@@ -964,8 +1050,8 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
                   editor.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: context.palette.textPrimary,
                     fontSize: 13,
                   ),
                 ),
@@ -1008,7 +1094,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
       DialogSection(l10n.settingsSectionDeliveryServers),
       Text(
         l10n.settingsDeliveryServersNote,
-        style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+        style: TextStyle(color: context.palette.textSecondary, fontSize: 11),
       ),
       const SizedBox(height: AppSpacing.sm),
       for (final server in _servers)
@@ -1022,8 +1108,8 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
                   '${server.host}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: context.palette.textPrimary,
                     fontSize: 13,
                   ),
                 ),
@@ -1062,7 +1148,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
       DialogSection(l10n.settingsTabAbout),
       Text(
         l10n.settingsVersionLine(kAppVersion),
-        style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+        style: TextStyle(color: context.palette.textSecondary, fontSize: 12),
       ),
       const SizedBox(height: AppSpacing.md),
       Wrap(
@@ -1126,11 +1212,13 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.textPrimary : AppColors.textSecondary;
+    final color = selected
+        ? context.palette.textPrimary
+        : context.palette.textSecondary;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.xs),
       child: Material(
-        color: selected ? AppColors.surfaceElevated : Colors.transparent,
+        color: selected ? context.palette.surfaceElevated : Colors.transparent,
         borderRadius: BorderRadius.circular(AppRadius.sm),
         child: InkWell(
           onTap: onSelected,

@@ -695,19 +695,19 @@ class _LoupeViewState extends ConsumerState<LoupeView>
     return completer.future;
   }
 
-  Widget _brokenImage(BuildContext context) => Center(
+  Widget _brokenImage(BuildContext context, Color foreground) => Center(
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(
+        Icon(
           Icons.broken_image_outlined,
-          color: AppColors.textSecondary,
+          color: foreground,
           size: 56,
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(
           context.l10n.loupeCantDisplayFile,
-          style: const TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: foreground),
         ),
       ],
     ),
@@ -715,6 +715,7 @@ class _LoupeViewState extends ConsumerState<LoupeView>
 
   @override
   Widget build(BuildContext context) {
+    final background = ref.watch(photoBackgroundSettingProvider);
     final photos = ref.watch(filteredPhotosProvider);
     final focusedId = ref.watch(
       cullControllerProvider.select((s) => s.focusedId),
@@ -850,7 +851,7 @@ class _LoupeViewState extends ConsumerState<LoupeView>
     // so the controls never sit over the photo.
     return ExcludeFocus(
       child: ColoredBox(
-        color: Colors.black,
+        color: background.canvas,
         child: Column(
           children: [
             Expanded(
@@ -881,6 +882,7 @@ class _LoupeViewState extends ConsumerState<LoupeView>
                               child: _imageArea(
                                 photo,
                                 bytes,
+                                foreground: background.foreground,
                                 clippingImage: clippingOn
                                     ? _clippingImage
                                     : null,
@@ -908,7 +910,10 @@ class _LoupeViewState extends ConsumerState<LoupeView>
                                   unawaited(openExternally(photo.path)),
                               tooltip: context.l10n.loupeOpenInSystemPlayer,
                               icon: const Icon(Icons.play_circle_fill_rounded),
-                              color: Colors.white70,
+                              color: Colors.white,
+                              style: IconButton.styleFrom(
+                                backgroundColor: AppColors.photoScrim,
+                              ),
                             ),
                           ),
                         // Ephemeral mark-confirmation HUD, centred over the
@@ -946,22 +951,18 @@ class _LoupeViewState extends ConsumerState<LoupeView>
                                         ? Icons.crop_rounded
                                         : Icons.crop_free_rounded,
                                   ),
-                                  color: AppColors.textPrimary,
+                                  color: Colors.white,
                                   style: IconButton.styleFrom(
-                                    backgroundColor: Colors.black.withValues(
-                                      alpha: 0.4,
-                                    ),
+                                    backgroundColor: AppColors.photoScrim,
                                   ),
                                 ),
                               IconButton(
                                 onPressed: widget.onClose,
                                 tooltip: context.l10n.loupeCloseTooltip,
                                 icon: const Icon(Icons.close_rounded),
-                                color: AppColors.textPrimary,
+                                color: Colors.white,
                                 style: IconButton.styleFrom(
-                                  backgroundColor: Colors.black.withValues(
-                                    alpha: 0.4,
-                                  ),
+                                  backgroundColor: AppColors.photoScrim,
                                 ),
                               ),
                             ],
@@ -1040,6 +1041,7 @@ class _LoupeViewState extends ConsumerState<LoupeView>
   Widget _imageArea(
     Photo photo,
     Uint8List? bytes, {
+    required Color foreground,
     required ui.Image? clippingImage,
     required ui.Image? peakingImage,
   }) {
@@ -1047,7 +1049,7 @@ class _LoupeViewState extends ConsumerState<LoupeView>
       return Center(
         child: Icon(
           photo.isRaw ? Icons.raw_on_rounded : Icons.image_outlined,
-          color: AppColors.textSecondary,
+          color: foreground,
           size: 64,
         ),
       );
@@ -1086,7 +1088,7 @@ class _LoupeViewState extends ConsumerState<LoupeView>
                         ? FilterQuality.none
                         : FilterQuality.medium,
                     errorBuilder: (context, error, stack) =>
-                        _brokenImage(context),
+                        _brokenImage(context, foreground),
                   ),
                   if (clippingImage != null)
                     Positioned.fill(
@@ -1274,9 +1276,9 @@ class _LoupeToolbar extends StatelessWidget {
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.sm,
       ),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: context.palette.surface,
+        border: Border(top: BorderSide(color: context.palette.border)),
       ),
       // One level: zoom on the left, the photo's name + cull controls centred,
       // the position on the right.
@@ -1304,8 +1306,8 @@ class _LoupeToolbar extends StatelessWidget {
                       child: FileNameLabel(
                         photo.path,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: context.palette.textPrimary,
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
                         ),
@@ -1344,7 +1346,9 @@ class _LoupeToolbar extends StatelessWidget {
             icon: Icon(
               Icons.view_carousel_outlined,
               size: 18,
-              color: filmstripOpen ? AppColors.accent : AppColors.textSecondary,
+              color: filmstripOpen
+                  ? context.palette.accent
+                  : context.palette.textSecondary,
             ),
           ),
           IconButton(
@@ -1355,16 +1359,18 @@ class _LoupeToolbar extends StatelessWidget {
             icon: Icon(
               Icons.info_outline,
               size: 18,
-              color: inspectorOpen ? AppColors.accent : AppColors.textSecondary,
+              color: inspectorOpen
+                  ? context.palette.accent
+                  : context.palette.textSecondary,
             ),
           ),
           const SizedBox(width: AppSpacing.sm),
           Text(
             '$position / $total',
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.palette.textSecondary,
               fontSize: 13,
-              fontFeatures: [FontFeature.tabularFigures()],
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ],
@@ -1408,7 +1414,7 @@ class _AnalysisMenuButton extends StatelessWidget {
       icon: Icon(
         Icons.insights_rounded,
         size: 18,
-        color: anyOpen ? AppColors.accent : AppColors.textSecondary,
+        color: anyOpen ? context.palette.accent : context.palette.textSecondary,
       ),
       onSelected: (value) {
         switch (value) {
@@ -1518,10 +1524,10 @@ class _ZoomControls extends StatelessWidget {
           width: 40,
           child: Text(
             '$percent%',
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.palette.textSecondary,
               fontSize: 12,
-              fontFeatures: [FontFeature.tabularFigures()],
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
         ),
@@ -1546,15 +1552,15 @@ class _PresetButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onTap != null;
-    final border = active ? AppColors.accent : AppColors.border;
+    final border = active ? context.palette.accent : context.palette.border;
     final fg = !enabled
-        ? AppColors.textSecondary
+        ? context.palette.textSecondary
         : active
         ? Colors.white
-        : AppColors.textPrimary;
+        : context.palette.textPrimary;
 
     return Material(
-      color: active ? AppColors.accent : Colors.transparent,
+      color: active ? context.palette.accentFill : Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.sm),
         side: BorderSide(color: border),
@@ -1608,7 +1614,7 @@ class _MarkFlashContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.62),
+        color: AppColors.photoScrim,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Padding(
@@ -1680,7 +1686,7 @@ class _FlashLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = color ?? AppColors.textPrimary;
+    final tint = color ?? Colors.white;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -1690,8 +1696,8 @@ class _FlashLabel extends StatelessWidget {
         ],
         Text(
           text,
-          style: TextStyle(
-            color: tint,
+          style: const TextStyle(
+            color: Colors.white,
             fontSize: 26,
             fontWeight: FontWeight.w700,
           ),
@@ -1834,15 +1840,20 @@ class _HistogramPanel extends StatelessWidget {
           AppSpacing.lg,
           AppSpacing.md,
         ),
-        child: SizedBox(
-          height: 84,
-          child: CustomPaint(painter: _HistogramPainter(histogram: histogram)),
+        child: ColoredBox(
+          color: const Color(0xFF1A1A1D),
+          child: SizedBox(
+            height: 84,
+            child: CustomPaint(
+              painter: _HistogramPainter(histogram: histogram),
+            ),
+          ),
         ),
       );
     }
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.55),
+        color: AppColors.photoScrim,
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Padding(

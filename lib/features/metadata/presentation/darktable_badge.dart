@@ -50,7 +50,7 @@ class DarktableBadge extends ConsumerWidget {
             ? l10n.darktableTooltipWithDuplicates(title)
             : l10n.darktableTooltip(title),
         child: Material(
-          color: AppColors.surfaceElevated,
+          color: context.palette.surfaceElevated,
           borderRadius: BorderRadius.circular(AppRadius.sm),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -75,8 +75,8 @@ class DarktableBadge extends ConsumerWidget {
                       fontSize: expanded ? 12 : 10,
                       fontWeight: FontWeight.w600,
                       color: edited
-                          ? AppColors.selection
-                          : AppColors.textPrimary,
+                          ? context.palette.success
+                          : context.palette.textPrimary,
                     ),
                   ),
                   if (expanded && count > 0) ...[
@@ -208,9 +208,9 @@ class _VersionDialogState extends ConsumerState<_VersionDialog> {
                       ),
                       FileNameLabel(
                         v.path,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: AppColors.textSecondary,
+                          color: context.palette.textSecondary,
                         ),
                       ),
                       if (!v.writable)
@@ -245,13 +245,13 @@ class _VersionDialogState extends ConsumerState<_VersionDialog> {
             const SizedBox(height: AppSpacing.md),
             Text(
               l10n.darktableFooterNote,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: AppColors.textSecondary,
+                color: context.palette.textSecondary,
               ),
             ),
             if (_error != null)
-              Text(_error!, style: const TextStyle(color: AppColors.labelRed)),
+              Text(_error!, style: TextStyle(color: context.palette.danger)),
           ],
         ),
       ),

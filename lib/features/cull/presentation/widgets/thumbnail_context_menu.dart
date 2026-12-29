@@ -59,7 +59,7 @@ Future<void> showThumbnailContextMenu({
   final action = await showMenu<_MenuAction>(
     context: context,
     position: position,
-    color: AppColors.surfaceElevated,
+    color: context.palette.surfaceElevated,
     popUpAnimationStyle: kMenuAnimationStyle,
     menuPadding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
     items: [
@@ -69,28 +69,28 @@ Future<void> showThumbnailContextMenu({
           height: 32,
           child: Text(
             l10n.contextMenuPhotoCount(count),
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.palette.textSecondary,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
           ),
         ),
-      PopupMenuItem<_MenuAction>(
-        enabled: false,
-        padding: EdgeInsets.zero,
-        child: _RatingRow(photo: photo, controller: controller),
-      ),
-      PopupMenuItem<_MenuAction>(
-        enabled: false,
-        padding: EdgeInsets.zero,
-        child: _FlagRow(photo: photo, controller: controller),
-      ),
-      PopupMenuItem<_MenuAction>(
-        enabled: false,
-        padding: EdgeInsets.zero,
-        child: _ColorRow(photo: photo, controller: controller),
-      ),
+      // Only the individual buttons are tappable. Undo the disabled row's
+      // inherited icon opacity so stars and flags stay legible in both themes.
+      for (final controls in [
+        _RatingRow(photo: photo, controller: controller),
+        _FlagRow(photo: photo, controller: controller),
+        _ColorRow(photo: photo, controller: controller),
+      ])
+        PopupMenuItem<_MenuAction>(
+          enabled: false,
+          padding: EdgeInsets.zero,
+          child: IconTheme.merge(
+            data: const IconThemeData(opacity: 1),
+            child: controls,
+          ),
+        ),
       const PopupMenuDivider(height: 8),
       _action(
         () => controller.applyRotation(-1),
@@ -192,7 +192,7 @@ Future<void> showThumbnailContextMenu({
           () async => onDelete(),
           Text(
             l10n.contextMenuDelete,
-            style: const TextStyle(color: AppColors.labelRed),
+            style: TextStyle(color: context.palette.danger),
           ),
         ),
       ],
@@ -221,8 +221,8 @@ class _MenuRow extends StatelessWidget {
       const SizedBox(width: AppSpacing.lg),
       Text(
         shortcut,
-        style: const TextStyle(
-          color: AppColors.textSecondary,
+        style: TextStyle(
+          color: context.palette.textSecondary,
           fontSize: 12,
         ),
       ),
@@ -252,8 +252,8 @@ class _RatingRow extends StatelessWidget {
                   ? Icons.star_rounded
                   : Icons.star_outline_rounded,
               color: i <= photo.rating
-                  ? AppColors.ratingGold
-                  : AppColors.textSecondary,
+                  ? context.palette.rating
+                  : context.palette.textSecondary,
             ),
             onPressed: () => Navigator.pop(
               context,
@@ -284,8 +284,8 @@ class _FlagRow extends StatelessWidget {
           icon: Icon(
             Icons.check_rounded,
             color: photo.flag == PickFlag.pick
-                ? AppColors.selection
-                : AppColors.textSecondary,
+                ? context.palette.success
+                : context.palette.textSecondary,
           ),
           onPressed: () => Navigator.pop(
             context,
@@ -301,8 +301,8 @@ class _FlagRow extends StatelessWidget {
           icon: Icon(
             Icons.close_rounded,
             color: photo.flag == PickFlag.reject
-                ? AppColors.labelRed
-                : AppColors.textSecondary,
+                ? context.palette.danger
+                : context.palette.textSecondary,
           ),
           onPressed: () => Navigator.pop(
             context,
@@ -352,7 +352,7 @@ class _ColorRow extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: photo.colorLabel == label
-                            ? Colors.white
+                            ? context.palette.textPrimary
                             : Colors.black.withValues(alpha: 0.4),
                         width: photo.colorLabel == label ? 2 : 1,
                       ),

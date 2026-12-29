@@ -20,6 +20,22 @@ class MainFlutterWindow: NSWindow {
     // to that class only, never on NSView globally.
     Self.enableAcceptsFirstMouse(on: flutterViewController.view)
 
+    let appearanceChannel = FlutterMethodChannel(
+      name: "cullimingo/appearance",
+      binaryMessenger: flutterViewController.engine.binaryMessenger)
+    appearanceChannel.setMethodCallHandler { [weak self] call, result in
+      guard call.method == "setTheme", let theme = call.arguments as? String else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      switch theme {
+      case "dark": self?.appearance = NSAppearance(named: .darkAqua)
+      case "light": self?.appearance = NSAppearance(named: .aqua)
+      default: self?.appearance = nil
+      }
+      result(nil)
+    }
+
     // Native directory picker that allows creating folders (file_selector's
     // directory panel disables that) and opens at a given directory.
     let dialogs = FlutterMethodChannel(

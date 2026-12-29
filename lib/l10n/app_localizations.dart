@@ -455,6 +455,72 @@ abstract class AppLocalizations {
   /// **'System'**
   String get settingsLanguageSystem;
 
+  /// Interface theme in Settings > General.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsTheme;
+
+  /// Dark interface.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// Light interface.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// Follow the system appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// Background for the grid, loupe and comparison view.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo background'**
+  String get settingsPhotoBackground;
+
+  /// Original backgrounds for each view.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get photoBackgroundStandard;
+
+  /// Black photo background.
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get photoBackgroundBlack;
+
+  /// Dark grey photo background.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark grey'**
+  String get photoBackgroundDarkGrey;
+
+  /// Halfway between black and white in sRGB.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle grey (50%)'**
+  String get photoBackgroundMiddleGrey;
+
+  /// Light grey photo background.
+  ///
+  /// In en, this message translates to:
+  /// **'Light grey'**
+  String get photoBackgroundLightGrey;
+
+  /// White photo background.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get photoBackgroundWhite;
+
   /// Sort field and direction used when opening a new folder tab.
   ///
   /// In en, this message translates to:
@@ -2038,6 +2104,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show: JPEG only'**
   String get shortcutActionShowJpegOnly;
+
+  /// Rebindable keyboard action for the grid, loupe and comparison.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle photo background'**
+  String get shortcutActionCyclePhotoBackground;
 
   /// Rebindable shortcut action name.
   ///

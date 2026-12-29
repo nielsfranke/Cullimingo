@@ -1,11 +1,13 @@
 import 'package:cullimingo/core/cache/preview_cache.dart';
 import 'package:cullimingo/core/db/database.dart';
 import 'package:cullimingo/core/raw/preview_extractor.dart';
+import 'package:cullimingo/core/settings/photo_background.dart';
 import 'package:cullimingo/features/cull/presentation/cull_page.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/compare_view.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/grid_cell.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/loupe_view.dart';
+import 'package:cullimingo/features/cull/presentation/widgets/photo_cell.dart';
 import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:cullimingo/features/metadata/data/metadata_repository.dart';
 import 'package:drift/drift.dart' show Value;
@@ -339,6 +341,79 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
+  testWidgets('grid scrollbar uses the contrasting photo foreground', (
+    tester,
+  ) async {
+    await pumpGrid(tester);
+    for (final shade in PhotoBackground.values) {
+      container.read(photoBackgroundSettingProvider.notifier).set(shade);
+      await tester.pump();
+      final theme = ScrollbarTheme.of(tester.element(find.byType(GridView)));
+      for (final states in [
+        <WidgetState>{},
+        {WidgetState.hovered},
+        {WidgetState.dragged},
+      ]) {
+        expect(theme.thumbColor?.resolve(states), shade.foreground);
+        expect(theme.trackColor?.resolve(states), shade.grid);
+      }
+    }
+  });
+
+  testWidgets('N changes the surround in place in grid, loupe and compare', (
+    tester,
+  ) async {
+    await pumpGrid(tester);
+    PhotoBackground shade() => container.read(photoBackgroundSettingProvider);
+    await press(tester, LogicalKeyboardKey.keyN);
+    expect(shade(), PhotoBackground.black);
+    expect(
+      tester.widget<PhotoCell>(find.byType(PhotoCell).first).background,
+      shade(),
+    );
+    await press(tester, LogicalKeyboardKey.home);
+    await press(tester, LogicalKeyboardKey.enter);
+    await press(tester, LogicalKeyboardKey.keyN);
+    expect(shade(), PhotoBackground.darkGrey);
+    expect(find.byType(LoupeView), findsOneWidget);
+    expect(focusedId(), photoAt(0));
+    Finder surround(Type view) => find.descendant(
+      of: find.byType(view),
+      matching: find.byWidgetPredicate(
+        (w) => w is ColoredBox && w.color == shade().canvas,
+      ),
+    );
+    expect(surround(LoupeView), findsWidgets);
+    await press(tester, LogicalKeyboardKey.escape);
+    container.read(cullControllerProvider.notifier)
+      ..selectOnly(photoAt(0))
+      ..toggleSelect(photoAt(1));
+    await tester.pump();
+    await press(tester, LogicalKeyboardKey.keyC);
+    await press(tester, LogicalKeyboardKey.keyN);
+    expect(shade(), PhotoBackground.middleGrey);
+    expect(surround(CompareView), findsWidgets);
+    expect(container.read(cullControllerProvider).selectedIds, {
+      photoAt(0),
+      photoAt(1),
+    });
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('N immediately leaves the black default in the loupe', (
+    tester,
+  ) async {
+    await pumpGrid(tester);
+    await press(tester, LogicalKeyboardKey.home);
+    await press(tester, LogicalKeyboardKey.enter);
+    await press(tester, LogicalKeyboardKey.keyN);
+    expect(
+      container.read(photoBackgroundSettingProvider),
+      PhotoBackground.darkGrey,
+    );
+    await tester.pump(const Duration(seconds: 5));
+  });
+
   testWidgets('Home and End work in the compare view', (tester) async {
     await pumpGrid(tester);
     container.read(cullControllerProvider.notifier)
@@ -351,8 +426,14 @@ void main() {
         tester.widget<CompareView>(find.byType(CompareView)).focusedId;
     await press(tester, LogicalKeyboardKey.home);
     expect(tile(), photoAt(4));
+    final first = find.descendant(
+      of: find.byType(CompareView),
+      matching: find.text('nsnews-005.jpg'),
+    );
+    final frame = tester.getRect(first);
     await press(tester, LogicalKeyboardKey.end);
     expect(tile(), photoAt(6));
+    expect(tester.getRect(first), frame);
     await tester.pump(const Duration(seconds: 5));
   });
 }

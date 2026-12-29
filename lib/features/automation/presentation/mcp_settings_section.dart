@@ -63,7 +63,7 @@ class _McpSettingsSectionState extends ConsumerState<McpSettingsSection> {
     final l10n = context.l10n;
     final status = ref.watch(mcpControllerProvider);
     final controller = ref.read(mcpControllerProvider.notifier);
-    const note = TextStyle(color: AppColors.textSecondary, fontSize: 11);
+    final note = TextStyle(color: context.palette.textSecondary, fontSize: 11);
     final statusText = status.running
         ? l10n.mcpStatusListening(status.url)
         : status.portInUse
@@ -87,7 +87,7 @@ class _McpSettingsSectionState extends ConsumerState<McpSettingsSection> {
             controller: _port,
             keyboardType: TextInputType.number,
             decoration: dialogInputDecoration('$defaultMcpPort'),
-            style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+            style: TextStyle(color: context.palette.textPrimary, fontSize: 14),
             onSubmitted: (_) => unawaited(_applyPort()),
             onTapOutside: (_) => unawaited(_applyPort()),
           ),
@@ -102,8 +102,8 @@ class _McpSettingsSectionState extends ConsumerState<McpSettingsSection> {
                     : Icons.warning_amber_rounded,
                 size: 16,
                 color: status.running
-                    ? AppColors.labelGreen
-                    : AppColors.labelYellow,
+                    ? context.palette.success
+                    : context.palette.warning,
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
@@ -111,8 +111,8 @@ class _McpSettingsSectionState extends ConsumerState<McpSettingsSection> {
                   statusText,
                   style: TextStyle(
                     color: status.running
-                        ? AppColors.textSecondary
-                        : AppColors.labelYellow,
+                        ? context.palette.textSecondary
+                        : context.palette.warning,
                     fontSize: 12,
                   ),
                 ),

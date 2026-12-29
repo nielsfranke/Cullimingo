@@ -53,6 +53,7 @@ const List<({String title, List<CullAction> actions})> kShortcutActionGroups = [
       CullAction.showRawOnly,
       CullAction.showJpegOnly,
       CullAction.stackBrackets,
+      CullAction.cyclePhotoBackground,
       CullAction.inspector,
     ],
   ),
@@ -183,7 +184,7 @@ class _KeyboardShortcutsDialog extends ConsumerWidget {
         width: firstRun ? 420 : 680,
         child: SingleChildScrollView(
           child: firstRun
-              ? _firstRunEssentials(l10n, shortcuts)
+              ? _firstRunEssentials(context, shortcuts)
               : Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -236,7 +237,8 @@ class _KeyboardShortcutsDialog extends ConsumerWidget {
 
   // The trimmed first-run welcome: just enough keys to start culling, using
   // the live bindings. Everything else (and rebinding) is behind `?`.
-  Widget _firstRunEssentials(AppLocalizations l10n, CullShortcuts shortcuts) {
+  Widget _firstRunEssentials(BuildContext context, CullShortcuts shortcuts) {
+    final l10n = context.l10n;
     String k(CullAction a) =>
         localizedKeyDisplayLabel(l10n, shortcuts.keyFor(a));
     final rows = <({String keys, String does})>[
@@ -262,14 +264,14 @@ class _KeyboardShortcutsDialog extends ConsumerWidget {
       children: [
         Text(
           l10n.shortcutsWelcomeIntro,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+          style: TextStyle(color: context.palette.textSecondary, fontSize: 13),
         ),
         const SizedBox(height: AppSpacing.md),
         for (final r in rows) _Row(keys: r.keys, does: r.does, keyWidth: 108),
         const SizedBox(height: AppSpacing.lg),
         Text(
           l10n.shortcutsWelcomeFooter,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          style: TextStyle(color: context.palette.textSecondary, fontSize: 12),
         ),
       ],
     );
@@ -321,15 +323,15 @@ class _Header extends StatelessWidget {
       children: [
         Text(
           title.toUpperCase(),
-          style: const TextStyle(
-            color: AppColors.accent,
+          style: TextStyle(
+            color: context.palette.accentText,
             fontSize: 11,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.6,
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
-        const Divider(height: 1, color: AppColors.border),
+        Divider(height: 1, color: context.palette.border),
       ],
     ),
   );
@@ -355,8 +357,8 @@ class _Row extends StatelessWidget {
         Expanded(
           child: Text(
             does,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.palette.textSecondary,
               fontSize: 13,
             ),
           ),
@@ -377,14 +379,14 @@ class _KeyCap extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
-      color: AppColors.surfaceElevated,
+      color: context.palette.surfaceElevated,
       borderRadius: BorderRadius.circular(AppRadius.sm),
-      border: Border.all(color: AppColors.border),
+      border: Border.all(color: context.palette.border),
     ),
     child: Text(
       label,
-      style: const TextStyle(
-        color: AppColors.textPrimary,
+      style: TextStyle(
+        color: context.palette.textPrimary,
         fontSize: 12,
         fontWeight: FontWeight.w600,
         height: 1.1,

@@ -82,7 +82,7 @@ class _KeywordDialogState extends State<_KeywordDialog> {
     return EscapeCancelsForm(
       snapshot: () => _text.text,
       child: AlertDialog(
-        backgroundColor: AppColors.surfaceElevated,
+        backgroundColor: context.palette.surfaceElevated,
         title: Text(l10n.keywordsDialogTitle),
         content: SizedBox(
           width: 360,
@@ -102,8 +102,8 @@ class _KeywordDialogState extends State<_KeywordDialog> {
               const SizedBox(height: AppSpacing.sm),
               Text(
                 subtitle,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: context.palette.textSecondary,
                   fontSize: 12,
                 ),
               ),

@@ -67,8 +67,8 @@ Future<bool> showApprovalDialog(
               children: [
                 Text(
                   l10n.approvalIntro,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: context.palette.textSecondary,
                     fontSize: 12,
                   ),
                 ),
@@ -78,8 +78,8 @@ Future<bool> showApprovalDialog(
                     padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                     child: Text(
                       line,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
+                      style: TextStyle(
+                        color: context.palette.textPrimary,
                         fontSize: 13,
                       ),
                     ),
@@ -87,8 +87,8 @@ Future<bool> showApprovalDialog(
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   l10n.approvalTimeoutNote(timeout.inSeconds),
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: context.palette.textSecondary,
                     fontSize: 11,
                   ),
                 ),

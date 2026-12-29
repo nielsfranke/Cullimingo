@@ -328,6 +328,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Language'), findsOneWidget);
+      await tester.ensureVisible(find.text('System'));
       await tester.tap(find.text('System'));
       await tester.pumpAndSettle();
       expect(find.text('English'), findsOneWidget);

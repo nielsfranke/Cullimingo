@@ -210,6 +210,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageSystem => 'System';
 
   @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get settingsPhotoBackground => 'Photo background';
+
+  @override
+  String get photoBackgroundStandard => 'Default';
+
+  @override
+  String get photoBackgroundBlack => 'Black';
+
+  @override
+  String get photoBackgroundDarkGrey => 'Dark grey';
+
+  @override
+  String get photoBackgroundMiddleGrey => 'Middle grey (50%)';
+
+  @override
+  String get photoBackgroundLightGrey => 'Light grey';
+
+  @override
+  String get photoBackgroundWhite => 'White';
+
+  @override
   String get settingsDefaultSort => 'Default sort for new tabs';
 
   @override
@@ -1192,6 +1225,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shortcutActionShowJpegOnly => 'Show: JPEG only';
+
+  @override
+  String get shortcutActionCyclePhotoBackground => 'Cycle photo background';
 
   @override
   String get shortcutActionStackBrackets => 'Stack brackets (one per bracket)';

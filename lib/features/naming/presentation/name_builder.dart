@@ -279,8 +279,8 @@ class _NameBuilderState extends State<NameBuilder> {
           width: 76,
           child: Text(
             l10n.nameBuilderJobNameLabel,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.palette.textSecondary,
               fontSize: 12,
             ),
           ),
@@ -292,7 +292,7 @@ class _NameBuilderState extends State<NameBuilder> {
             decoration: dialogInputDecoration(
               l10n.nameBuilderJobNameHint,
             ).copyWith(isDense: true),
-            style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
+            style: TextStyle(color: context.palette.textPrimary, fontSize: 13),
           ),
         ),
       ],
@@ -333,11 +333,11 @@ class _NameBuilderState extends State<NameBuilder> {
     return PopupMenuButton<String>(
       tooltip: l10n.nameBuilderPresetActionsTooltip,
       popUpAnimationStyle: kMenuAnimationStyle,
-      color: AppColors.surfaceElevated,
-      icon: const Icon(
+      color: context.palette.surfaceElevated,
+      icon: Icon(
         Icons.more_vert,
         size: 18,
-        color: AppColors.textSecondary,
+        color: context.palette.textSecondary,
       ),
       itemBuilder: (context) => [
         PopupMenuItem(
@@ -374,7 +374,7 @@ class _NameBuilderState extends State<NameBuilder> {
         width: 76,
         child: Text(
           label,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          style: TextStyle(color: context.palette.textSecondary, fontSize: 12),
         ),
       ),
       Expanded(
@@ -388,8 +388,8 @@ class _NameBuilderState extends State<NameBuilder> {
             focusNode: focus,
             onTap: () => _active = field,
             onChanged: (_) => _emit(),
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: context.palette.textPrimary,
               fontSize: 13,
               fontFamily: 'monospace',
             ),
@@ -397,8 +397,8 @@ class _NameBuilderState extends State<NameBuilder> {
               isDense: true,
               enabledBorder: candidate.isEmpty
                   ? null
-                  : const OutlineInputBorder(
-                      borderSide: BorderSide(color: AppColors.accent),
+                  : OutlineInputBorder(
+                      borderSide: BorderSide(color: context.palette.accent),
                     ),
             ),
           ),
@@ -414,14 +414,14 @@ class _NameBuilderState extends State<NameBuilder> {
         width: 76,
         child: Text(
           context.l10n.nameBuilderExampleLabel,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          style: TextStyle(color: context.palette.textSecondary, fontSize: 12),
         ),
       ),
       Expanded(
         child: Text(
           _example ?? '—',
-          style: const TextStyle(
-            color: AppColors.textPrimary,
+          style: TextStyle(
+            color: context.palette.textPrimary,
             fontSize: 13,
             fontFamily: 'monospace',
           ),
@@ -445,8 +445,8 @@ class _NameBuilderState extends State<NameBuilder> {
                 padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                 child: Text(
                   localizedNameGroupTitle(l10n, group.title),
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: context.palette.textSecondary,
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.4,
@@ -508,7 +508,7 @@ class _NameBuilderState extends State<NameBuilder> {
   }) => PopupMenuButton<T>(
     tooltip: label,
     popUpAnimationStyle: kMenuAnimationStyle,
-    color: AppColors.surfaceElevated,
+    color: context.palette.surfaceElevated,
     padding: EdgeInsets.zero,
     itemBuilder: (_) => items,
     onSelected: onSelected,
@@ -523,7 +523,7 @@ class _NameBuilderState extends State<NameBuilder> {
     return showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.palette.surface,
         title: Text(ctx.l10n.nameBuilderSavePresetTitle),
         content: TextField(
           controller: controller,
@@ -556,7 +556,7 @@ class _PaletteButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.surfaceElevated,
+    color: context.palette.surfaceElevated,
     borderRadius: BorderRadius.circular(AppRadius.sm),
     child: InkWell(
       borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -568,7 +568,7 @@ class _PaletteButton extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: const TextStyle(color: AppColors.textPrimary, fontSize: 12),
+          style: TextStyle(color: context.palette.textPrimary, fontSize: 12),
         ),
       ),
     ),
@@ -588,12 +588,12 @@ class _DragFeedback extends StatelessWidget {
         vertical: 5,
       ),
       decoration: BoxDecoration(
-        color: AppColors.accent,
+        color: context.palette.accentFill,
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Text(
         label,
-        style: const TextStyle(color: AppColors.textPrimary, fontSize: 12),
+        style: const TextStyle(color: AppColors.onAccent, fontSize: 12),
       ),
     ),
   );

@@ -221,7 +221,7 @@ class _CompareViewState extends ConsumerState<CompareView> {
     final cols = CompareView.columnsFor(photos.length);
     return ExcludeFocus(
       child: ColoredBox(
-        color: Colors.black,
+        color: ref.watch(photoBackgroundSettingProvider).canvas,
         child: Column(
           children: [
             _TopBar(
@@ -300,18 +300,18 @@ class _TopBar extends StatelessWidget {
     return Container(
       height: 44,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(bottom: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: context.palette.surface,
+        border: Border(bottom: BorderSide(color: context.palette.border)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.compare, size: 16, color: AppColors.textSecondary),
+          Icon(Icons.compare, size: 16, color: context.palette.textSecondary),
           const SizedBox(width: AppSpacing.sm),
           Text(
             l10n.compareTitle(count),
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: context.palette.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -323,7 +323,9 @@ class _TopBar extends StatelessWidget {
                 : l10n.compareZoomSeparateTooltip,
             iconSize: 18,
             icon: Icon(linked ? Icons.link_rounded : Icons.link_off_rounded),
-            color: linked ? AppColors.accent : AppColors.textSecondary,
+            color: linked
+                ? context.palette.accent
+                : context.palette.textSecondary,
           ),
           ListenableBuilder(
             listenable: zoom,
@@ -340,8 +342,8 @@ class _TopBar extends StatelessWidget {
               l10n.compareHints,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.palette.textSecondary,
                 fontSize: 12,
               ),
             ),
@@ -351,7 +353,7 @@ class _TopBar extends StatelessWidget {
             onPressed: onClose,
             tooltip: l10n.compareCloseTooltip,
             icon: const Icon(Icons.close_rounded, size: 18),
-            color: AppColors.textPrimary,
+            color: context.palette.textPrimary,
           ),
         ],
       ),
@@ -464,6 +466,7 @@ class _CompareCellState extends ConsumerState<_CompareCell> {
   Widget build(BuildContext context) {
     final photo = widget.photo;
     final focused = widget.focused;
+    final background = ref.watch(photoBackgroundSettingProvider);
     final onFocus = widget.onFocus;
     final onRemove = widget.onRemove;
     final loupe = ref.watch(loupePreviewProvider(photo.path)).value;
@@ -482,11 +485,15 @@ class _CompareCellState extends ConsumerState<_CompareCell> {
       onTap: onFocus,
       child: Container(
         decoration: BoxDecoration(
+          // Keep both viewports identical when the focus moves.
           border: Border.all(
-            color: focused ? AppColors.accent : AppColors.border,
-            width: focused ? 2 : 1,
+            color: focused ? AppColors.photoFocus : background.canvas,
+            width: 3,
           ),
-          color: Colors.black,
+          color: background.canvas,
+        ),
+        foregroundDecoration: BoxDecoration(
+          border: Border.all(color: focused ? Colors.black : background.border),
         ),
         child: Column(
           children: [
@@ -498,7 +505,7 @@ class _CompareCellState extends ConsumerState<_CompareCell> {
                       builder: (context, c) {
                         _viewport = c.biggest;
                         widget.onViewport(_viewport);
-                        return _image(photo, bytes);
+                        return _image(photo, bytes, background.foreground);
                       },
                     ),
                   ),
@@ -511,7 +518,11 @@ class _CompareCellState extends ConsumerState<_CompareCell> {
                         FlagBadge(flag: photo.flag, size: 16),
                         if (photo.flag != PickFlag.none)
                           const SizedBox(width: AppSpacing.xs),
-                        RatingStars(rating: photo.rating, size: 14),
+                        RatingStars(
+                          rating: photo.rating,
+                          size: 14,
+                          overlay: true,
+                        ),
                         if (photo.colorLabel != ColorLabel.none) ...[
                           const SizedBox(width: AppSpacing.xs),
                           ColorDot(label: photo.colorLabel, size: 12),
@@ -528,9 +539,9 @@ class _CompareCellState extends ConsumerState<_CompareCell> {
                       tooltip: context.l10n.compareRemoveTileTooltip,
                       iconSize: 18,
                       icon: const Icon(Icons.close_rounded),
-                      color: AppColors.textPrimary,
+                      color: Colors.white,
                       style: IconButton.styleFrom(
-                        backgroundColor: Colors.black.withValues(alpha: 0.4),
+                        backgroundColor: AppColors.photoScrim,
                       ),
                     ),
                   ),
@@ -538,7 +549,8 @@ class _CompareCellState extends ConsumerState<_CompareCell> {
               ),
             ),
             Container(
-              color: AppColors.surface,
+              width: double.infinity,
+              color: context.palette.surface,
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.sm,
                 vertical: AppSpacing.xs,
@@ -548,8 +560,8 @@ class _CompareCellState extends ConsumerState<_CompareCell> {
                 children: [
                   FileNameLabel(
                     photo.path,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: context.palette.textSecondary,
                       fontSize: 12,
                     ),
                   ),
@@ -577,12 +589,12 @@ class _CompareCellState extends ConsumerState<_CompareCell> {
     );
   }
 
-  Widget _image(Photo photo, Uint8List? bytes) {
+  Widget _image(Photo photo, Uint8List? bytes, Color foreground) {
     if (bytes == null) {
       return Center(
         child: Icon(
           photo.isRaw ? Icons.raw_on_rounded : Icons.image_outlined,
-          color: AppColors.textSecondary,
+          color: foreground,
           size: 48,
         ),
       );

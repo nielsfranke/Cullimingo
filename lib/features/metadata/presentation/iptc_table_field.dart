@@ -91,8 +91,8 @@ class _IptcTableFieldState extends State<IptcTableField> {
                     ),
                     child: Text(
                       col,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: context.palette.textSecondary,
                         fontSize: 11,
                       ),
                     ),
@@ -131,9 +131,9 @@ class _IptcTableFieldState extends State<IptcTableField> {
                     tooltip: context.l10n.iptcTableRemoveRowTooltip,
                     iconSize: 18,
                     padding: EdgeInsets.zero,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.remove_circle_outline,
-                      color: AppColors.textSecondary,
+                      color: context.palette.textSecondary,
                     ),
                     onPressed: () => _removeRow(i),
                   ),

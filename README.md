@@ -83,13 +83,16 @@ updates through `flatpak update`, the portable zip by hand). See
 ## What it does
 
 - **Cull at speed** — open a folder of RAWs, JPEGs or HEIC/HIF → virtualized,
-  dense dark grid → keyboard rate / flag / colour that persists instantly.
+  dense grid → keyboard rate / flag / colour that persists instantly.
   Multi-select and batch marking, optional auto-advance, a right-click menu,
   and tabs for multiple folders. Deleted photos go to the Trash together with
   their XMP files.
 - **Loupe & compare** — full-screen loupe with zoom steps (Fit / 50 / 100 /
   200%), histogram, clipping warning, focus peaking and a filmstrip, plus a
   2-up / n-up compare view. Both are keyboard-cullable.
+- **Appearance**. Choose Dark, Light or System in Settings → General. Set the
+  photo background independently, or press `N` to cycle through the shades
+  from black to white and back to the original background.
 - **Exposure brackets** — auto-detected from EXIF and collapsed to one cell per
   bracket in the grid (the reference frame badged with its count). Expand a
   selection to every ±EV sibling with `G` — so client picks re-attach their
@@ -157,6 +160,7 @@ is culled by its poster frame; playback hands off to your **system player**
 | `Space` | select · ⌘/Ctrl-click toggle · Shift-click range |
 | `G` | expand the selection to its exposure bracket · `O` stack brackets |
 | `Enter` / `F` | loupe · `C` compare · `B` compare the burst |
+| `N` | cycle the photo background in the grid, loupe and compare view |
 | `Z` | in the loupe: Fit / 100% · `H` histogram · `J` clipping · `E` focus peaking |
 | `V` | show all / RAW / JPEG · `U` RAW only · `L` JPEG only |
 | `I` | metadata inspector · `K` keywords · `M` IPTC editor · `R` rename |

@@ -186,16 +186,16 @@ class CullTopBar extends StatelessWidget {
     return Container(
       height: 52,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(bottom: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: context.palette.surface,
+        border: Border(bottom: BorderSide(color: context.palette.border)),
       ),
       child: Row(
         children: [
           Text(
             l10n.topBarLibrary,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: context.palette.textPrimary,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -203,7 +203,7 @@ class CullTopBar extends StatelessWidget {
           if (count > 0) ...[
             Text(
               l10n.topBarPhotoCount(count),
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: context.palette.textSecondary),
             ),
             const SizedBox(width: AppSpacing.md),
             // Sort control (BUILD_PLAN §7), on the left by the photo count.
@@ -226,10 +226,10 @@ class CullTopBar extends StatelessWidget {
                   // dangles on an empty bar).
                   if (count > 0) ...[
                     if (cellWidth != null && onCellWidth != null) ...[
-                      const Icon(
+                      Icon(
                         Icons.photo_size_select_large,
                         size: 16,
-                        color: AppColors.textSecondary,
+                        color: context.palette.textSecondary,
                       ),
                       SizedBox(
                         width: 140,
@@ -260,8 +260,8 @@ class CullTopBar extends StatelessWidget {
                           Icons.info_outline,
                           size: 18,
                           color: inspectorOpen
-                              ? AppColors.accent
-                              : AppColors.textSecondary,
+                              ? context.palette.accent
+                              : context.palette.textSecondary,
                         ),
                       ),
                     if (onSaveSelection != null &&
@@ -290,8 +290,8 @@ class CullTopBar extends StatelessWidget {
                       Icons.account_tree_outlined,
                       size: 18,
                       color: includeSubfolders
-                          ? AppColors.accent
-                          : AppColors.textSecondary,
+                          ? context.palette.accent
+                          : context.palette.textSecondary,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.xs),
@@ -447,7 +447,7 @@ class _BarDivider extends StatelessWidget {
     width: 1,
     height: 20,
     margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-    color: AppColors.border,
+    color: context.palette.border,
   );
 }
 
@@ -485,23 +485,23 @@ class _SortButton extends ConsumerWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.sort,
                   size: 16,
-                  color: AppColors.textSecondary,
+                  color: context.palette.textSecondary,
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Text(
                   sort.key.localizedLabel(l10n),
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: context.palette.textPrimary,
                     fontSize: 13,
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.arrow_drop_down,
                   size: 18,
-                  color: AppColors.textSecondary,
+                  color: context.palette.textSecondary,
                 ),
               ],
             ),
@@ -548,8 +548,8 @@ class _SyncIndicator extends ConsumerWidget {
             const SizedBox(width: AppSpacing.sm),
             Text(
               l10n.syncIndicatorText(pending),
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.palette.textSecondary,
                 fontSize: 12,
               ),
             ),
@@ -593,11 +593,11 @@ class _SavedSelectionsButton extends ConsumerWidget {
       // A small accent dot when saved selections exist — present-or-not is all
       // we need, and a dot stays legible without covering the glyph.
       icon: hasSaved
-          ? const Badge(
-              backgroundColor: AppColors.accent,
+          ? Badge(
+              backgroundColor: context.palette.accent,
               smallSize: 8,
-              offset: Offset(1, -1),
-              child: Icon(Icons.bookmark, size: 18),
+              offset: const Offset(1, -1),
+              child: const Icon(Icons.bookmark, size: 18),
             )
           : const Icon(Icons.bookmark_border, size: 18),
       onSelected: (value) {

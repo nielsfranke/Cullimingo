@@ -58,7 +58,7 @@ Future<bool?> _showTrashConfirmDialog(
           child: Text(context.l10n.commonCancel),
         ),
         TextButton(
-          style: TextButton.styleFrom(foregroundColor: AppColors.labelRed),
+          style: TextButton.styleFrom(foregroundColor: context.palette.danger),
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(context.l10n.deleteMoveToTrashButton),
         ),
@@ -97,7 +97,9 @@ Future<TrashFallback?> showTrashUnavailableDialog(
             child: Text(l10n.commonCancel),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: AppColors.labelRed),
+            style: TextButton.styleFrom(
+              foregroundColor: context.palette.danger,
+            ),
             onPressed: () =>
                 Navigator.of(context).pop(TrashFallback.deletePermanently),
             child: Text(l10n.trashUnavailableDeletePermanentlyEllipsis),
@@ -131,7 +133,10 @@ Future<TrashFallback?> showTrashUnavailableDialog(
             child: Text(l10n.commonCancel),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: AppColors.labelRed),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFB91C1C),
+              foregroundColor: Colors.white,
+            ),
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(l10n.deletePermanentlyButton),
           ),

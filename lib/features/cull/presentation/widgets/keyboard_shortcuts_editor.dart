@@ -108,8 +108,8 @@ class _ShortcutEditorState extends ConsumerState<_ShortcutEditorDialog> {
                       : l10n.shortcutEditorIntro(localizedModKeyName(l10n)),
                   style: TextStyle(
                     color: _armed != null
-                        ? AppColors.accent
-                        : AppColors.textSecondary,
+                        ? context.palette.accentText
+                        : context.palette.textSecondary,
                     fontSize: 12,
                   ),
                 ),
@@ -117,8 +117,8 @@ class _ShortcutEditorState extends ConsumerState<_ShortcutEditorDialog> {
                   const SizedBox(height: AppSpacing.xs),
                   Text(
                     _error!,
-                    style: const TextStyle(
-                      color: AppColors.labelRed,
+                    style: TextStyle(
+                      color: context.palette.danger,
                       fontSize: 12,
                     ),
                   ),
@@ -174,8 +174,8 @@ class _Header extends StatelessWidget {
     padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xs),
     child: Text(
       title.toUpperCase(),
-      style: const TextStyle(
-        color: AppColors.textSecondary,
+      style: TextStyle(
+        color: context.palette.textSecondary,
         fontSize: 11,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.5,
@@ -206,8 +206,8 @@ class _BindingRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.palette.textPrimary,
                 fontSize: 13,
               ),
             ),
@@ -218,7 +218,7 @@ class _BindingRow extends StatelessWidget {
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(96, 32),
               side: BorderSide(
-                color: armed ? AppColors.accent : AppColors.border,
+                color: armed ? context.palette.accent : context.palette.border,
                 width: armed ? 2 : 1,
               ),
             ),

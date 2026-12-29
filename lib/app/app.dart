@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:ui' show AppExitResponse;
 
 import 'package:cullimingo/app/theme/app_theme.dart';
+import 'package:cullimingo/app/window_theme.dart';
 import 'package:cullimingo/core/logging/app_logger.dart';
 import 'package:cullimingo/core/settings/app_language.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
@@ -20,12 +22,16 @@ class CullimingoApp extends ConsumerStatefulWidget {
   ConsumerState<CullimingoApp> createState() => _CullimingoAppState();
 }
 
-class _CullimingoAppState extends ConsumerState<CullimingoApp> {
+class _CullimingoAppState extends ConsumerState<CullimingoApp>
+    with WidgetsBindingObserver {
+  final ThemeData _light = buildLightTheme();
+  final ThemeData _dark = buildDarkTheme();
   late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // Drain-on-quit guard: hold the exit until pending XMP-sidecar writes
     // flush, so a ⌘Q right after a batch of marks can't quit before disk.
     _lifecycle = AppLifecycleListener(onExitRequested: _onExitRequested);
@@ -33,8 +39,16 @@ class _CullimingoAppState extends ConsumerState<CullimingoApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    if (ref.read(themeModeSettingProvider) == ThemeMode.system) {
+      unawaited(syncWindowTheme(ThemeMode.system));
+    }
   }
 
   // One shutdown, however often the close button is pressed meanwhile.
@@ -89,10 +103,17 @@ class _CullimingoAppState extends ConsumerState<CullimingoApp> {
   Widget build(BuildContext context) {
     final tooltips = ref.watch(tooltipsEnabledProvider);
     final language = ref.watch(appLanguageSettingProvider);
+    ref.listen(
+      themeModeSettingProvider,
+      (_, mode) => unawaited(syncWindowTheme(mode)),
+    );
     return MaterialApp(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
-      theme: buildDarkTheme(),
+      theme: _light,
+      darkTheme: _dark,
+      themeMode: ref.watch(themeModeSettingProvider),
+      themeAnimationStyle: AnimationStyle.noAnimation,
       locale: language.locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

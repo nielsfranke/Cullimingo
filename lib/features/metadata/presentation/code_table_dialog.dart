@@ -121,7 +121,7 @@ class _CodeTableDialogState extends State<CodeTableDialog> {
     return EscapeCancelsForm(
       snapshot: _snapshot,
       child: AlertDialog(
-        backgroundColor: AppColors.surfaceElevated,
+        backgroundColor: context.palette.surfaceElevated,
         title: Text(l10n.codeTableDialogTitle),
         content: SizedBox(
           width: 520,
@@ -132,8 +132,8 @@ class _CodeTableDialogState extends State<CodeTableDialog> {
               children: [
                 Text(
                   l10n.codeTableHelp,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: context.palette.textSecondary,
                     fontSize: 12,
                   ),
                 ),
@@ -142,8 +142,8 @@ class _CodeTableDialogState extends State<CodeTableDialog> {
                   children: [
                     Text(
                       l10n.codeTableDelimiterLabel,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: context.palette.textSecondary,
                         fontSize: 12,
                       ),
                     ),
@@ -191,8 +191,8 @@ class _CodeTableDialogState extends State<CodeTableDialog> {
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   preview.isEmpty ? '—' : preview,
-                  style: const TextStyle(
-                    color: AppColors.textPrimary,
+                  style: TextStyle(
+                    color: context.palette.textPrimary,
                     fontSize: 13,
                   ),
                 ),

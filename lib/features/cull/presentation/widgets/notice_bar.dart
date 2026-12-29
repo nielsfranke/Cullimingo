@@ -7,18 +7,15 @@ import 'package:flutter/material.dart';
 /// the whole app speaks with one visual voice.
 enum NoticeKind {
   /// Neutral information (accent colour).
-  info(AppColors.accent, Icons.info_outline),
+  info(Icons.info_outline),
 
   /// A completed action (green).
-  success(AppColors.selection, Icons.check_circle_outline),
+  success(Icons.check_circle_outline),
 
   /// A problem the user should notice (yellow).
-  warning(AppColors.labelYellow, Icons.warning_amber_rounded);
+  warning(Icons.warning_amber_rounded);
 
-  const NoticeKind(this.color, this.icon);
-
-  /// The bar's accent colour.
-  final Color color;
+  const NoticeKind(this.icon);
 
   /// The bar's default leading icon.
   final IconData icon;
@@ -54,9 +51,6 @@ class Notice {
 
   /// Whether the notice goes to the log too (false for progress ticks).
   final bool log;
-
-  /// The kind's colour (single source for the bar's accent).
-  Color get color => kind.color;
 }
 
 /// Renders a [Notice] as a slim coloured bar above the export bar.
@@ -72,26 +66,31 @@ class NoticeBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final color = switch (notice.kind) {
+      NoticeKind.info => context.palette.accentText,
+      NoticeKind.success => context.palette.success,
+      NoticeKind.warning => context.palette.warning,
+    };
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.lg,
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: notice.color.withValues(alpha: 0.15),
-        border: Border(top: BorderSide(color: notice.color)),
+        color: color.withValues(alpha: 0.15),
+        border: Border(top: BorderSide(color: color)),
       ),
       child: Row(
         children: [
-          Icon(notice.icon, size: 18, color: notice.color),
+          Icon(notice.icon, size: 18, color: color),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               notice.message,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.palette.textPrimary,
                 fontSize: 13,
               ),
             ),
@@ -102,7 +101,7 @@ class NoticeBar extends StatelessWidget {
             onPressed: onDismiss,
             tooltip: context.l10n.commonDismiss,
             iconSize: 18,
-            icon: const Icon(Icons.close, color: AppColors.textSecondary),
+            icon: Icon(Icons.close, color: context.palette.textSecondary),
           ),
         ],
       ),

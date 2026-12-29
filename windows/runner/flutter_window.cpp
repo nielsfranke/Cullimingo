@@ -1,6 +1,11 @@
 #include "flutter_window.h"
 
+#include <flutter/method_channel.h>
+#include <flutter/standard_method_codec.h>
+
 #include <optional>
+#include <string>
+#include <variant>
 
 #include "flutter/generated_plugin_registrant.h"
 
@@ -25,6 +30,22 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  flutter::MethodChannel<flutter::EncodableValue> appearance(
+      flutter_controller_->engine()->messenger(), "cullimingo/appearance",
+      &flutter::StandardMethodCodec::GetInstance());
+  appearance.SetMethodCallHandler([this](const auto& call, auto result) {
+    if (call.method_name() != "setTheme" || !call.arguments()) {
+      result->NotImplemented();
+      return;
+    }
+    const auto* theme = std::get_if<std::string>(call.arguments());
+    if (!theme) {
+      result->Error("bad-arguments", "Expected a theme name");
+      return;
+    }
+    SetDarkFrame(*theme == "dark");
+    result->Success();
+  });
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   // main.dart shows the window itself (window_manager's waitUntilReadyToShow,

@@ -3,8 +3,8 @@ import 'dart:io';
 import 'dart:ui' show AppExitType;
 
 import 'package:cullimingo/app/app.dart';
-import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/app/window_size.dart';
+import 'package:cullimingo/app/window_theme.dart';
 import 'package:cullimingo/core/cache/memory_budget.dart';
 import 'package:cullimingo/core/cache/vips.dart';
 import 'package:cullimingo/core/files/host_command.dart';
@@ -68,7 +68,6 @@ Future<void> main() async {
     minimumSize: kMinimumWindowSize,
     center: saved == null,
     title: 'Cullimingo',
-    backgroundColor: AppColors.bgBase,
     titleBarStyle: TitleBarStyle.normal,
   );
 
@@ -86,6 +85,7 @@ Future<void> main() async {
         await windowManager.setSize(Size(saved.width, saved.height));
       }
     }
+    await syncWindowTheme(settings.themeMode);
     await windowManager.show();
     if (settings.windowMaximized) await windowManager.maximize();
     await windowManager.focus();
@@ -138,6 +138,8 @@ Future<void> main() async {
         filmstripPositionSeedProvider.overrideWithValue(
           settings.filmstripPosition,
         ),
+        themeModeSeedProvider.overrideWithValue(settings.themeMode),
+        photoBackgroundSeedProvider.overrideWithValue(settings.photoBackground),
         appLanguageSeedProvider.overrideWithValue(settings.language),
         loupeHistogramVisibleSeedProvider.overrideWithValue(
           settings.loupeHistogram,

@@ -19,6 +19,7 @@ import 'package:cullimingo/core/files/verified_copy.dart';
 import 'package:cullimingo/core/raw/preview_extractor.dart';
 import 'package:cullimingo/core/secrets/secret_store.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
+import 'package:cullimingo/core/settings/photo_background.dart';
 import 'package:cullimingo/features/cull/presentation/cull_page.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/cull/presentation/widgets/compare_view.dart';
@@ -66,6 +67,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 // Test-only transitive deps (via path_provider) for mocking the platform.
 // ignore: depend_on_referenced_packages
@@ -134,8 +136,10 @@ Future<bool> _loadRoboto() async {
 
 /// The app's theme with Roboto named in the styles that leave the family to
 /// the platform, which in a test means the blocky test font.
-ThemeData _testTheme() {
-  final theme = buildDarkTheme();
+ThemeData _testTheme(Brightness brightness) {
+  final theme = brightness == Brightness.dark
+      ? buildDarkTheme()
+      : buildLightTheme();
   final dialog = theme.dialogTheme;
   final filled = theme.filledButtonTheme.style;
   final filledText = filled?.textStyle?.resolve(const {});
@@ -159,6 +163,28 @@ final String? _shots = Platform.environment['CULLIMINGO_SHOTS'];
 /// Registers the layout tests for one interface [locale]. Each language has
 /// its own test file, so they run side by side.
 void runLocaleLayoutTests(Locale locale) {
+  for (final brightness in Brightness.values) {
+    group(brightness.name, () => _layouts(locale, brightness));
+  }
+}
+
+// Include portrait and landscape letterboxing in screenshots without camera
+// files or native codecs. Keep a missing preview for checking placeholders.
+Uint8List _sample(int width, int height, int grey) {
+  final image = img.Image(width: width, height: height);
+  img.fill(image, color: img.ColorRgb8(grey, grey, grey));
+  return img.encodeJpg(image);
+}
+
+final Uint8List _portrait = _sample(100, 150, 20);
+final Uint8List _landscape = _sample(150, 100, 240);
+
+Uint8List? _preview(Ref ref, String path) {
+  if (path.endsWith('003.ARW') || path.endsWith('.mov')) return null;
+  return path.endsWith('.jpg') ? _landscape : _portrait;
+}
+
+void _layouts(Locale locale, Brightness brightness) {
   late Directory tempDir;
   late AppDatabase db;
   late ProviderContainer container;
@@ -216,6 +242,10 @@ void runLocaleLayoutTests(Locale locale) {
     container = ProviderContainer(
       overrides: [
         appDatabaseProvider.overrideWithValue(db),
+        if (brightness == Brightness.light)
+          themeModeSeedProvider.overrideWithValue(ThemeMode.light),
+        thumbnailProvider.overrideWith(_preview),
+        loupePreviewProvider.overrideWith(_preview),
         previewCacheProvider.overrideWithValue(
           PreviewCache(extractor: _NullExtractor()),
         ),
@@ -243,7 +273,7 @@ void runLocaleLayoutTests(Locale locale) {
           key: const ValueKey('shot'),
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
-            theme: _testTheme(),
+            theme: _testTheme(brightness),
             locale: locale,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
@@ -265,7 +295,11 @@ void runLocaleLayoutTests(Locale locale) {
       await tester.runAsync(() async {
         final image = await boundary.toImage();
         final png = await image.toByteData(format: ui.ImageByteFormat.png);
-        File(p.join(shots, '${locale.languageCode}_$screen.png'))
+        image.dispose();
+        final folder = brightness == Brightness.light
+            ? p.join(shots, 'light')
+            : shots;
+        File(p.join(folder, '${locale.languageCode}_$screen.png'))
           ..createSync(recursive: true)
           ..writeAsBytesSync(png!.buffer.asUint8List());
       });
@@ -277,6 +311,25 @@ void runLocaleLayoutTests(Locale locale) {
         }
       }
     }
+  }
+
+  // Exercise all shades with the live shortcut, retaining the current view.
+  Future<void> checkSurrounds(WidgetTester tester, String screen) async {
+    await check(tester, locale, screen);
+    if (_shots == null || locale.languageCode != 'en') return;
+    // Standard is already black in the full-screen viewers.
+    for (final shade in PhotoBackground.values.skip(screen == 'grid' ? 1 : 2)) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
+      await settle(tester);
+      expect(container.read(photoBackgroundSettingProvider), shade);
+      await check(tester, locale, '$screen-${shade.name}');
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyN);
+    await settle(tester);
+    expect(
+      container.read(photoBackgroundSettingProvider),
+      PhotoBackground.standard,
+    );
   }
 
   /// Opens a dialog the way the app does, and checks it.
@@ -372,11 +425,17 @@ void runLocaleLayoutTests(Locale locale) {
       for (var i = 1; i <= 12; i++)
         PhotosCompanion.insert(
           importId: Value(importId),
-          path: '/shoot/DSC_00$i.${i.isEven ? 'jpg' : 'ARW'}',
+          path: i == 6
+              ? '/shoot/DSC_006.mov'
+              : '/shoot/DSC_00$i.${i.isEven ? 'jpg' : 'ARW'}',
           mtime: DateTime(2026, 6, 1, 10, i),
           capturedAt: Value(DateTime(2026, 6, 1, 10, i)),
           flag: Value(i < 5 ? PickFlag.pick : PickFlag.reject),
           rating: Value(i % 6),
+          hasCrop: Value(i == 4),
+          iptc: Value(IptcCore(caption: i == 4 ? 'First dance' : '')),
+          xmpConflict: Value(i == 4),
+          colorLabel: Value(i == 4 ? ColorLabel.yellow : ColorLabel.none),
           isRaw: Value(i.isOdd),
         ),
     ]);
@@ -390,7 +449,7 @@ void runLocaleLayoutTests(Locale locale) {
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await settle(tester);
     expect(find.byType(PhotoCell), findsWidgets);
-    await check(tester, locale, 'grid');
+    await checkSurrounds(tester, 'grid');
 
     final l10n = await AppLocalizations.delegate.load(locale);
     for (final (name, finder) in [
@@ -436,12 +495,23 @@ void runLocaleLayoutTests(Locale locale) {
     await tester.sendKeyEvent(LogicalKeyboardKey.keyC);
     await settle(tester);
     expect(find.byType(CompareView), findsOneWidget);
-    await check(tester, locale, 'compare');
+    await checkSurrounds(tester, 'compare');
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await settle(tester);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await settle(tester);
-    await check(tester, locale, 'loupe');
+    await checkSurrounds(tester, 'loupe');
+
+    // Check the controls on a white surround, including dimmed filmstrip
+    // images and the histogram on the inspector's interface surface.
+    container
+        .read(photoBackgroundSettingProvider.notifier)
+        .set(PhotoBackground.white);
+    container.read(filmstripVisibleProvider.notifier).set(true);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyI);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyH);
+    await settle(tester);
+    await check(tester, locale, 'loupe-inspector');
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));
@@ -549,6 +619,8 @@ void runLocaleLayoutTests(Locale locale) {
         ),
       ),
     );
+    // Hold the last copy to exercise the partially filled Material track.
+    final finishCopy = Completer<void>();
     await pumpImport(
       copier:
           ({
@@ -556,12 +628,15 @@ void runLocaleLayoutTests(Locale locale) {
             required destinations,
             verify = true,
             alwaysVerify = const {},
-          }) async => CopyResult(
-            source: source,
-            outcome: CopyOutcome.conflict,
-            issue: CopyIssue.differs,
-            issuePath: destinations.first,
-          ),
+          }) async {
+            if (source.endsWith('A003.ARW')) await finishCopy.future;
+            return CopyResult(
+              source: source,
+              outcome: CopyOutcome.conflict,
+              issue: CopyIssue.differs,
+              issuePath: destinations.first,
+            );
+          },
     );
     await settle(tester);
     await check(tester, locale, 'import');
@@ -571,6 +646,10 @@ void runLocaleLayoutTests(Locale locale) {
     await settle(tester);
     await check(tester, locale, 'import-naming');
     await tester.tap(find.byType(FilledButton).last);
+    await settle(tester);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    await check(tester, locale, 'import-progress');
+    finishCopy.complete();
     await settle(tester);
     await check(tester, locale, 'import-summary');
     await tester.pumpWidget(const SizedBox());
@@ -663,6 +742,17 @@ void runLocaleLayoutTests(Locale locale) {
   });
 
   layoutTest('metadata editors', (tester) async {
+    await checkDialog(
+      tester,
+      locale,
+      'metadata-time',
+      (context) => unawaited(
+        showTimePicker(
+          context: context,
+          initialTime: const TimeOfDay(hour: 10, minute: 30),
+        ),
+      ),
+    );
     Future<void> dialog(String name, Widget child, {bool sections = false}) =>
         checkDialog(
           tester,

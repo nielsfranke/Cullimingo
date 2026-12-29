@@ -145,7 +145,10 @@ enum CullAction {
   /// pressed again, show every frame — the Grouping menu's "Stack brackets"
   /// from the keyboard. `O` for "one per bracket" — free across the keymap.
   /// Grid only. Rebindable.
-  stackBrackets('Stack brackets (one per bracket)', LogicalKeyboardKey.keyO);
+  stackBrackets('Stack brackets (one per bracket)', LogicalKeyboardKey.keyO),
+
+  /// Cycle backgrounds without leaving the photo. Last so older bindings win.
+  cyclePhotoBackground('Cycle photo background', LogicalKeyboardKey.keyN);
 
   const CullAction(this.label, this.defaultKey);
 

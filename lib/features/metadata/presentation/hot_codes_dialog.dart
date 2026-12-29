@@ -133,7 +133,7 @@ class _HotCodesDialogState extends State<HotCodesDialog> {
     return EscapeCancelsForm(
       snapshot: _snapshot,
       child: AlertDialog(
-        backgroundColor: AppColors.surfaceElevated,
+        backgroundColor: context.palette.surfaceElevated,
         title: Text(l10n.hotCodesDialogTitle),
         content: SizedBox(
           width: 560,
@@ -144,8 +144,8 @@ class _HotCodesDialogState extends State<HotCodesDialog> {
               children: [
                 Text(
                   l10n.hotCodesHelp('{variables}'),
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: context.palette.textSecondary,
                     fontSize: 12,
                   ),
                 ),
@@ -184,9 +184,9 @@ class _HotCodesDialogState extends State<HotCodesDialog> {
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.palette.surface,
         borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.palette.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -195,8 +195,8 @@ class _HotCodesDialogState extends State<HotCodesDialog> {
             children: [
               Text(
                 l10n.hotCodesCodeLabel,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: context.palette.textSecondary,
                   fontSize: 12,
                 ),
               ),
@@ -253,9 +253,9 @@ class _HotCodesDialogState extends State<HotCodesDialog> {
             child: DropdownButtonFormField<IptcField>(
               initialValue: row.field,
               isExpanded: true,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: AppColors.textPrimary,
+                color: context.palette.textPrimary,
               ),
               decoration: const InputDecoration(
                 isDense: true,

@@ -79,10 +79,10 @@ class _PresetRow extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
-            color: AppColors.surfaceElevated,
+            color: context.palette.surfaceElevated,
             borderRadius: BorderRadius.circular(AppRadius.sm),
             border: Border.all(
-              color: selected ? AppColors.accent : AppColors.border,
+              color: selected ? context.palette.accent : context.palette.border,
               width: selected ? 2 : 1,
             ),
           ),
@@ -93,7 +93,9 @@ class _PresetRow extends StatelessWidget {
                     ? Icons.radio_button_checked
                     : Icons.radio_button_unchecked,
                 size: 18,
-                color: selected ? AppColors.accent : AppColors.textSecondary,
+                color: selected
+                    ? context.palette.accent
+                    : context.palette.textSecondary,
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
@@ -104,8 +106,8 @@ class _PresetRow extends StatelessWidget {
                       children: [
                         Text(
                           preset.localizedLabel(l10n),
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
+                          style: TextStyle(
+                            color: context.palette.textPrimary,
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
@@ -123,8 +125,8 @@ class _PresetRow extends StatelessWidget {
                         settings.thumbLongEdge,
                         mb,
                       ),
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
+                      style: TextStyle(
+                        color: context.palette.textSecondary,
                         fontSize: 12,
                       ),
                     ),
@@ -146,12 +148,12 @@ class _RecommendedBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
     decoration: BoxDecoration(
-      color: AppColors.accent.withValues(alpha: 0.18),
+      color: context.palette.accent.withValues(alpha: 0.18),
       borderRadius: BorderRadius.circular(4),
     ),
     child: Text(
       context.l10n.perfPresetRecommended,
-      style: const TextStyle(color: AppColors.accent, fontSize: 10),
+      style: TextStyle(color: context.palette.accentText, fontSize: 10),
     ),
   );
 }

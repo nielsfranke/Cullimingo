@@ -215,18 +215,18 @@ class InspectorPanelBody extends StatelessWidget {
     final d = data;
     return Container(
       width: kInspectorWidth,
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(left: BorderSide(color: AppColors.border)),
+      decoration: BoxDecoration(
+        color: context.palette.surface,
+        border: Border(left: BorderSide(color: context.palette.border)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _header(context),
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: context.palette.border),
           if (top != null) ...[
             top!,
-            const Divider(height: 1, color: AppColors.border),
+            Divider(height: 1, color: context.palette.border),
           ],
           Expanded(
             child: d == null
@@ -246,16 +246,16 @@ class InspectorPanelBody extends StatelessWidget {
     padding: const EdgeInsets.only(left: AppSpacing.lg, right: AppSpacing.sm),
     child: Row(
       children: [
-        const Icon(
+        Icon(
           Icons.info_outline,
           size: 16,
-          color: AppColors.textSecondary,
+          color: context.palette.textSecondary,
         ),
         const SizedBox(width: AppSpacing.sm),
         Text(
           context.l10n.inspectorTitle,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
+          style: TextStyle(
+            color: context.palette.textPrimary,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -280,8 +280,8 @@ class InspectorPanelBody extends StatelessWidget {
               p.basename(d.path),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.palette.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
@@ -295,14 +295,14 @@ class InspectorPanelBody extends StatelessWidget {
                 vertical: 2,
               ),
               decoration: BoxDecoration(
-                color: AppColors.surfaceElevated,
+                color: context.palette.surfaceElevated,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: context.palette.border),
               ),
-              child: const Text(
+              child: Text(
                 'RAW',
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: context.palette.textSecondary,
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.5,
@@ -428,8 +428,8 @@ class _IptcSectionState extends State<_IptcSection> {
             padding: const EdgeInsets.symmetric(vertical: 3),
             child: Text(
               l10n.inspectorNoCaptionOrCredit,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.palette.textSecondary,
                 fontSize: 13,
               ),
             ),
@@ -468,8 +468,8 @@ class _IptcSectionState extends State<_IptcSection> {
               padding: const EdgeInsets.symmetric(vertical: 3),
               child: Text(
                 l10n.inspectorAddFieldButton,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: context.palette.textSecondary,
                   fontSize: 12,
                 ),
               ),
@@ -530,8 +530,8 @@ class _IptcTables extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           Text(
             g.title,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.palette.textSecondary,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -541,8 +541,8 @@ class _IptcTables extends StatelessWidget {
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 row,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
+                style: TextStyle(
+                  color: context.palette.textPrimary,
                   fontSize: 13,
                 ),
               ),
@@ -635,8 +635,8 @@ class _IptcRowState extends State<_IptcRow> {
               padding: const EdgeInsets.only(top: 6),
               child: Text(
                 fieldLabel,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: context.palette.textSecondary,
                   fontSize: 13,
                 ),
               ),
@@ -687,8 +687,8 @@ class _Kv extends StatelessWidget {
           width: 96,
           child: Text(
             label,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.palette.textSecondary,
               fontSize: 13,
             ),
           ),
@@ -698,8 +698,8 @@ class _Kv extends StatelessWidget {
             value ?? '—',
             style: TextStyle(
               color: value == null
-                  ? AppColors.textSecondary
-                  : AppColors.textPrimary,
+                  ? context.palette.textSecondary
+                  : context.palette.textPrimary,
               fontSize: 13,
             ),
           ),
@@ -731,7 +731,7 @@ class _IptcHeader extends StatelessWidget {
               icon: const Icon(Icons.edit_outlined, size: 14),
               label: Text(l10n.commonEdit),
               style: TextButton.styleFrom(
-                foregroundColor: AppColors.textSecondary,
+                foregroundColor: context.palette.textSecondary,
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                 minimumSize: const Size(0, 28),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -765,7 +765,7 @@ class _MarksRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 3),
         child: Text(
           l10n.inspectorNoMarks,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+          style: TextStyle(color: context.palette.textSecondary, fontSize: 13),
         ),
       );
     }
@@ -782,8 +782,8 @@ class _MarksRow extends StatelessWidget {
             const SizedBox(width: AppSpacing.xs),
             Text(
               color.localizedName(l10n),
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.palette.textPrimary,
                 fontSize: 13,
               ),
             ),
@@ -796,8 +796,8 @@ class _MarksRow extends StatelessWidget {
               flag == PickFlag.pick
                   ? l10n.cullToolbarPick
                   : l10n.cullToolbarReject,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.palette.textPrimary,
                 fontSize: 13,
               ),
             ),
@@ -825,14 +825,14 @@ class _Keywords extends StatelessWidget {
             vertical: 3,
           ),
           decoration: BoxDecoration(
-            color: AppColors.surfaceElevated,
+            color: context.palette.surfaceElevated,
             borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: context.palette.border),
           ),
           child: Text(
             k,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
+            style: TextStyle(
+              color: context.palette.textPrimary,
               fontSize: 12,
             ),
           ),
@@ -850,7 +850,7 @@ class _Empty extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Text(
         context.l10n.inspectorNoPhotoSelected,
-        style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+        style: TextStyle(color: context.palette.textSecondary, fontSize: 13),
       ),
     ),
   );

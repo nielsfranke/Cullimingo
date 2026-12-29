@@ -5,7 +5,9 @@ import 'dart:io';
 import 'package:cullimingo/core/logging/app_logger.dart';
 import 'package:cullimingo/core/settings/app_language.dart';
 import 'package:cullimingo/core/settings/filmstrip_position.dart';
+import 'package:cullimingo/core/settings/photo_background.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -507,6 +509,26 @@ class AppSettings {
   /// Sets where the loupe docks the filmstrip.
   Future<void> setFilmstripPosition(FilmstripPosition value) =>
       _setAll({'filmstripPosition': value.name});
+
+  /// The interface stays dark unless a different theme was chosen.
+  ThemeMode get themeMode => ThemeMode.values.firstWhere(
+    (mode) => mode.name == _data['themeMode'],
+    orElse: () => ThemeMode.dark,
+  );
+
+  /// Remembers the interface theme.
+  Future<void> setThemeMode(ThemeMode mode) =>
+      _setAll({'themeMode': mode.name});
+
+  /// The photo surround is independent of the interface theme.
+  PhotoBackground get photoBackground => PhotoBackground.values.firstWhere(
+    (shade) => shade.name == _data['photoBackground'],
+    orElse: () => PhotoBackground.standard,
+  );
+
+  /// Remembers the viewing background across sessions.
+  Future<void> setPhotoBackground(PhotoBackground shade) =>
+      _setAll({'photoBackground': shade.name});
 
   /// The chosen UI language (default [AppLanguage.system], which follows the
   /// OS locale and falls back to English).

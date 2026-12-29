@@ -530,7 +530,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
 
   Widget _dialog(double maxHeight) {
     return Dialog(
-      backgroundColor: AppColors.surface,
+      backgroundColor: context.palette.surface,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 640, maxHeight: maxHeight),
         child: Padding(
@@ -541,8 +541,8 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
             children: [
               Text(
                 context.l10n.ingestTitle,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
+                style: TextStyle(
+                  color: context.palette.textPrimary,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                 ),
@@ -625,8 +625,8 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
               widget.picks!.filterActive
                   ? l10n.ingestPicksFromFilteredGrid(picks.length)
                   : l10n.ingestPicksFromOpenFolder(picks.length),
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.palette.textSecondary,
                 fontSize: 12,
               ),
             ),
@@ -717,8 +717,8 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
             padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Text(
               problem,
-              style: const TextStyle(
-                color: AppColors.labelYellow,
+              style: TextStyle(
+                color: context.palette.warning,
                 fontSize: 13,
               ),
             ),
@@ -815,8 +815,8 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
             Expanded(
               child: Text(
                 l10n.ingestDaysHeader(included, counts.length),
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: context.palette.textSecondary,
                   fontSize: 12,
                 ),
               ),
@@ -853,8 +853,8 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
                             padding: const EdgeInsets.only(top: 5),
                             child: Text(
                               '$year',
-                              style: const TextStyle(
-                                color: AppColors.textSecondary,
+                              style: TextStyle(
+                                color: context.palette.textSecondary,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -898,7 +898,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
         vertical: 2,
       ),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      foregroundColor: AppColors.accent,
+      foregroundColor: context.palette.accentText,
       // Derived from the theme so the button keeps the app's typography (a
       // bare TextStyle would fall back to the platform default font).
       textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -930,7 +930,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
     if (_wholeDrive) {
       return Text(
         l10n.ingestWholeDriveNotice,
-        style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+        style: TextStyle(color: context.palette.textSecondary, fontSize: 13),
       );
     }
     if (_scanning) {
@@ -944,8 +944,8 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
           const SizedBox(width: AppSpacing.sm),
           Text(
             l10n.ingestScanning,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.palette.textSecondary,
               fontSize: 13,
             ),
           ),
@@ -955,13 +955,13 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
     if (_scanError != null) {
       return Text(
         l10n.ingestScanError(_scanError!),
-        style: const TextStyle(color: AppColors.labelYellow, fontSize: 13),
+        style: TextStyle(color: context.palette.warning, fontSize: 13),
       );
     }
     if (_source == null) {
       return Text(
         l10n.ingestSelectSourceToScan,
-        style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+        style: TextStyle(color: context.palette.textSecondary, fontSize: 13),
       );
     }
     final plan = _plan;
@@ -969,7 +969,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
       if (_onlyPicks && _pickedSources!.isEmpty) {
         return Text(
           l10n.ingestNoMatchingPicks,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+          style: TextStyle(color: context.palette.textSecondary, fontSize: 13),
         );
       }
       // Distinguish a genuinely empty source from one the filters emptied, so
@@ -977,7 +977,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
       final scannedSomething = (_sources ?? const []).isNotEmpty;
       return Text(
         scannedSomething ? l10n.ingestAllFilteredOut : l10n.ingestNoPhotosFound,
-        style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+        style: TextStyle(color: context.palette.textSecondary, fontSize: 13),
       );
     }
     return null;
@@ -994,7 +994,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
       children: [
         Text(
           l10n.ingestUnreadableWarning(_unreadable.length),
-          style: const TextStyle(color: AppColors.labelYellow, fontSize: 13),
+          style: TextStyle(color: context.palette.warning, fontSize: 13),
         ),
         ..._unreadableLines(_unreadable),
       ],
@@ -1013,12 +1013,12 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
           '• ${shown(u.path)}: ${u.localizedReason(context.l10n)}',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          style: TextStyle(color: context.palette.textSecondary, fontSize: 12),
         ),
       if (problems.length > 5)
         Text(
           context.l10n.ingestAndMoreBullet(problems.length - 5),
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          style: TextStyle(color: context.palette.textSecondary, fontSize: 12),
         ),
     ];
   }
@@ -1045,7 +1045,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
                 ),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+          style: TextStyle(color: context.palette.textSecondary, fontSize: 12),
         ),
       ],
     );
@@ -1068,7 +1068,9 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
           children: [
             Icon(
               s.allOk ? Icons.check_circle : Icons.warning_amber_rounded,
-              color: s.allOk ? AppColors.selection : AppColors.labelYellow,
+              color: s.allOk
+                  ? context.palette.success
+                  : context.palette.warning,
             ),
             const SizedBox(width: AppSpacing.sm),
             Text(
@@ -1077,8 +1079,8 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
                   : s.allOk
                   ? l10n.ingestSummaryComplete
                   : l10n.ingestSummaryWithIssues,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.palette.textPrimary,
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
               ),
@@ -1112,7 +1114,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
           Text(
             l10n.ingestSummaryUnreadableWarning,
             key: const ValueKey('ingest-summary-unreadable'),
-            style: const TextStyle(color: AppColors.labelYellow, fontSize: 13),
+            style: TextStyle(color: context.palette.warning, fontSize: 13),
           ),
           ..._unreadableLines(s.unreadable),
         ],
@@ -1123,8 +1125,8 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
               '• ${p.basename(r.source)}: ${r.localizedReason(l10n)}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.palette.textSecondary,
                 fontSize: 12,
               ),
             ),
@@ -1140,12 +1142,12 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
       children: [
         Text(
           label,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+          style: TextStyle(color: context.palette.textSecondary, fontSize: 13),
         ),
         Text(
           '$n',
-          style: const TextStyle(
-            color: AppColors.textPrimary,
+          style: TextStyle(
+            color: context.palette.textPrimary,
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
@@ -1228,8 +1230,8 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
                 plan.items.length,
                 localizedBytes(l10n, plan.totalBytes),
               ),
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.palette.textPrimary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -1237,7 +1239,7 @@ class _IngestDialogState extends ConsumerState<IngestDialog> {
           if (reason != null)
             TextSpan(
               text: reason,
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: context.palette.textSecondary),
             ),
         ],
       ),
@@ -1268,7 +1270,7 @@ class _DateChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: selected ? AppColors.surfaceElevated : Colors.transparent,
+    color: selected ? context.palette.surfaceElevated : Colors.transparent,
     borderRadius: BorderRadius.circular(AppRadius.sm),
     child: InkWell(
       borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -1277,7 +1279,7 @@ class _DateChip extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.sm),
           border: Border.all(
-            color: selected ? AppColors.accent : AppColors.border,
+            color: selected ? context.palette.accent : context.palette.border,
           ),
         ),
         padding: const EdgeInsets.symmetric(
@@ -1290,15 +1292,15 @@ class _DateChip extends StatelessWidget {
             Icon(
               Icons.check,
               size: 12,
-              color: selected ? AppColors.accent : Colors.transparent,
+              color: selected ? context.palette.accent : Colors.transparent,
             ),
             const SizedBox(width: 4),
             Text(
               label,
               style: TextStyle(
                 color: selected
-                    ? AppColors.textPrimary
-                    : AppColors.textSecondary,
+                    ? context.palette.textPrimary
+                    : context.palette.textSecondary,
                 fontWeight: FontWeight.w600,
                 fontSize: 12,
               ),

@@ -108,6 +108,12 @@ void main() {
     expect(find.text('Rotate left'), findsOneWidget);
     expect(find.text('Rotate right'), findsOneWidget);
 
+    final star = find.descendant(
+      of: find.byTooltip('Rate 3'),
+      matching: find.byType(Icon),
+    );
+    expect(IconTheme.of(tester.element(star)).opacity, 1);
+
     // Rate it 3 from the menu's star palette.
     await tester.tap(find.byTooltip('Rate 3'));
     await tester.pumpAndSettle();

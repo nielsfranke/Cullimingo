@@ -1,84 +1,106 @@
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:flutter/material.dart';
 
-/// Builds the dark, dense, keyboard-driven Cullimingo theme from the design
-/// tokens in [AppColors]. See `BUILD_PLAN.md` §7.
-ThemeData buildDarkTheme() {
-  const colorScheme = ColorScheme.dark(
-    surface: AppColors.surface,
-    onSurface: AppColors.textPrimary,
-    primary: AppColors.accent,
-    onPrimary: AppColors.textPrimary,
-    secondary: AppColors.selection,
-    onSecondary: AppColors.bgBase,
-    outline: AppColors.border,
+/// Dark desktop interface, also the default on first launch.
+ThemeData buildDarkTheme() => _buildTheme(AppPalette.dark);
+
+/// Light desktop interface.
+ThemeData buildLightTheme() => _buildTheme(AppPalette.light);
+
+ThemeData _buildTheme(AppPalette palette) {
+  // Construct directly so derived roles (e.g. the time picker's containers)
+  // inherit our colours instead of the Material factory defaults.
+  final colorScheme = ColorScheme(
+    brightness: palette.brightness,
+    surface: palette.surface,
+    surfaceContainerHighest: palette.surfaceElevated,
+    onSurface: palette.textPrimary,
+    onSurfaceVariant: palette.textSecondary,
+    primary: palette.accentFill,
+    onPrimary: AppColors.onAccent,
+    secondary: palette.success,
+    onSecondary: palette.bgBase,
+    secondaryContainer: palette.border,
+    onSecondaryContainer: palette.textPrimary,
+    outline: palette.border,
+    outlineVariant: palette.border,
+    surfaceTint: Colors.transparent,
+    error: palette.danger,
+    onError: palette.bgBase,
   );
 
   final base = ThemeData(
     useMaterial3: true,
-    brightness: Brightness.dark,
+    extensions: [palette],
     colorScheme: colorScheme,
   );
 
   return base.copyWith(
-    scaffoldBackgroundColor: AppColors.bgBase,
+    scaffoldBackgroundColor: palette.bgBase,
     // Dropdown popups / menus use canvasColor — elevated so they stand out
     // against the surface-coloured panels behind them.
-    canvasColor: AppColors.surfaceElevated,
-    dividerColor: AppColors.border,
+    canvasColor: palette.surfaceElevated,
+    dividerColor: palette.border,
     textTheme: base.textTheme.apply(
-      bodyColor: AppColors.textPrimary,
-      displayColor: AppColors.textPrimary,
+      bodyColor: palette.textPrimary,
+      displayColor: palette.textPrimary,
     ),
     // Visible track on the dark background (otherwise only the thumb + active
     // portion showed).
     sliderTheme: SliderThemeData(
-      activeTrackColor: AppColors.accent,
-      inactiveTrackColor: AppColors.border,
-      thumbColor: AppColors.accent,
+      activeTrackColor: palette.accent,
+      inactiveTrackColor: palette.border,
+      thumbColor: palette.accent,
       trackHeight: 4,
-      overlayColor: AppColors.accent.withValues(alpha: 0.15),
+      overlayColor: palette.accent.withValues(alpha: 0.15),
     ),
     // Dropdown + popup menus: elevated surface, no M3 tint wash, hairline edge.
-    dropdownMenuTheme: const DropdownMenuThemeData(
-      menuStyle: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(AppColors.surfaceElevated),
-        surfaceTintColor: WidgetStatePropertyAll(Colors.transparent),
+    menuTheme: MenuThemeData(
+      style: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(palette.surfaceElevated),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
     ),
-    popupMenuTheme: const PopupMenuThemeData(
-      color: AppColors.surfaceElevated,
+    dropdownMenuTheme: DropdownMenuThemeData(
+      menuStyle: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(palette.surfaceElevated),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+      ),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: palette.surfaceElevated,
       surfaceTintColor: Colors.transparent,
     ),
     // Boxed inputs so fields read as fields, not flat text.
     inputDecorationTheme: InputDecorationTheme(
+      hintStyle: TextStyle(color: palette.textSecondary, fontSize: 13),
       filled: true,
-      fillColor: AppColors.surfaceElevated,
+      fillColor: palette.surfaceElevated,
       isDense: true,
       enabledBorder: OutlineInputBorder(
-        borderSide: const BorderSide(color: AppColors.border),
+        borderSide: BorderSide(color: palette.border),
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       focusedBorder: OutlineInputBorder(
-        borderSide: const BorderSide(color: AppColors.accent),
+        borderSide: BorderSide(color: palette.accent),
         borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
     ),
-    // Dialogs: flat dark surface (no M3 tint wash), rounded, so every dialog —
+    // Dialogs: flat surface (no M3 tint wash), rounded, so every dialog —
     // Settings, Find similar, Export, About … — reads the same.
     dialogTheme: DialogThemeData(
-      backgroundColor: AppColors.surface,
+      backgroundColor: palette.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
-      titleTextStyle: const TextStyle(
-        color: AppColors.textPrimary,
+      titleTextStyle: TextStyle(
+        color: palette.textPrimary,
         fontSize: 18,
         fontWeight: FontWeight.w600,
       ),
-      contentTextStyle: const TextStyle(
-        color: AppColors.textPrimary,
+      contentTextStyle: TextStyle(
+        color: palette.textPrimary,
         fontSize: 14,
       ),
     ),
@@ -86,21 +108,21 @@ ThemeData buildDarkTheme() {
     tooltipTheme: TooltipThemeData(
       waitDuration: const Duration(milliseconds: 500),
       decoration: BoxDecoration(
-        color: AppColors.surfaceElevated,
+        color: palette.surfaceElevated,
         borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: palette.border),
       ),
-      textStyle: const TextStyle(color: AppColors.textPrimary, fontSize: 12),
+      textStyle: TextStyle(color: palette.textPrimary, fontSize: 12),
     ),
     // Checkboxes (dialog_kit DialogCheckbox): accent when ticked.
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? AppColors.accent
+            ? palette.accent
             : Colors.transparent,
       ),
-      checkColor: const WidgetStatePropertyAll(AppColors.textPrimary),
-      side: const BorderSide(color: AppColors.textSecondary),
+      checkColor: const WidgetStatePropertyAll(AppColors.onAccent),
+      side: BorderSide(color: palette.textSecondary),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
     ),
     // Segmented buttons (ContactSheet Send/Pull): accent selection.
@@ -108,16 +130,16 @@ ThemeData buildDarkTheme() {
       style: ButtonStyle(
         backgroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? AppColors.accent
-              : AppColors.surfaceElevated,
+              ? palette.accentFill
+              : palette.surfaceElevated,
         ),
         foregroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? AppColors.textPrimary
-              : AppColors.textSecondary,
+              ? AppColors.onAccent
+              : palette.textSecondary,
         ),
-        side: const WidgetStatePropertyAll(
-          BorderSide(color: AppColors.border),
+        side: WidgetStatePropertyAll(
+          BorderSide(color: palette.border),
         ),
       ),
     ),
@@ -131,6 +153,7 @@ ThemeData buildDarkTheme() {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
+        foregroundColor: palette.accentText,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
@@ -138,7 +161,8 @@ ThemeData buildDarkTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        side: const BorderSide(color: AppColors.border),
+        foregroundColor: palette.accentText,
+        side: BorderSide(color: palette.border),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),

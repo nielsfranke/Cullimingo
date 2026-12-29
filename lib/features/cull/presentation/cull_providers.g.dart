@@ -1804,6 +1804,217 @@ abstract class _$FilmstripPositionSetting extends $Notifier<FilmstripPosition> {
   }
 }
 
+/// Interface theme loaded at startup.
+
+@ProviderFor(themeModeSeed)
+final themeModeSeedProvider = ThemeModeSeedProvider._();
+
+/// Interface theme loaded at startup.
+
+final class ThemeModeSeedProvider
+    extends $FunctionalProvider<ThemeMode, ThemeMode, ThemeMode>
+    with $Provider<ThemeMode> {
+  /// Interface theme loaded at startup.
+  ThemeModeSeedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'themeModeSeedProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$themeModeSeedHash();
+
+  @$internal
+  @override
+  $ProviderElement<ThemeMode> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ThemeMode create(Ref ref) {
+    return themeModeSeed(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ThemeMode value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ThemeMode>(value),
+    );
+  }
+}
+
+String _$themeModeSeedHash() => r'a6c79ce8e50aee26677e93afbed9f7d70d1a155b';
+
+/// Interface theme, applied as soon as Settings closes.
+
+@ProviderFor(ThemeModeSetting)
+final themeModeSettingProvider = ThemeModeSettingProvider._();
+
+/// Interface theme, applied as soon as Settings closes.
+final class ThemeModeSettingProvider
+    extends $NotifierProvider<ThemeModeSetting, ThemeMode> {
+  /// Interface theme, applied as soon as Settings closes.
+  ThemeModeSettingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'themeModeSettingProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$themeModeSettingHash();
+
+  @$internal
+  @override
+  ThemeModeSetting create() => ThemeModeSetting();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ThemeMode value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ThemeMode>(value),
+    );
+  }
+}
+
+String _$themeModeSettingHash() => r'b0635b1e53080667cacf92edd9966a9759490b22';
+
+/// Interface theme, applied as soon as Settings closes.
+
+abstract class _$ThemeModeSetting extends $Notifier<ThemeMode> {
+  ThemeMode build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<ThemeMode, ThemeMode>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<ThemeMode, ThemeMode>,
+              ThemeMode,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Photo surround loaded at startup.
+
+@ProviderFor(photoBackgroundSeed)
+final photoBackgroundSeedProvider = PhotoBackgroundSeedProvider._();
+
+/// Photo surround loaded at startup.
+
+final class PhotoBackgroundSeedProvider
+    extends
+        $FunctionalProvider<PhotoBackground, PhotoBackground, PhotoBackground>
+    with $Provider<PhotoBackground> {
+  /// Photo surround loaded at startup.
+  PhotoBackgroundSeedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'photoBackgroundSeedProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$photoBackgroundSeedHash();
+
+  @$internal
+  @override
+  $ProviderElement<PhotoBackground> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  PhotoBackground create(Ref ref) {
+    return photoBackgroundSeed(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PhotoBackground value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PhotoBackground>(value),
+    );
+  }
+}
+
+String _$photoBackgroundSeedHash() =>
+    r'd6a228bc26c9ffcdc2555f3e2071a3c8e7574ae1';
+
+/// Shared by the grid, loupe and comparison view.
+
+@ProviderFor(PhotoBackgroundSetting)
+final photoBackgroundSettingProvider = PhotoBackgroundSettingProvider._();
+
+/// Shared by the grid, loupe and comparison view.
+final class PhotoBackgroundSettingProvider
+    extends $NotifierProvider<PhotoBackgroundSetting, PhotoBackground> {
+  /// Shared by the grid, loupe and comparison view.
+  PhotoBackgroundSettingProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'photoBackgroundSettingProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$photoBackgroundSettingHash();
+
+  @$internal
+  @override
+  PhotoBackgroundSetting create() => PhotoBackgroundSetting();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PhotoBackground value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PhotoBackground>(value),
+    );
+  }
+}
+
+String _$photoBackgroundSettingHash() =>
+    r'1b08a18b81e19a8d946e53c1a6f21168112c1a81';
+
+/// Shared by the grid, loupe and comparison view.
+
+abstract class _$PhotoBackgroundSetting extends $Notifier<PhotoBackground> {
+  PhotoBackground build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<PhotoBackground, PhotoBackground>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<PhotoBackground, PhotoBackground>,
+              PhotoBackground,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// Startup seed for [AppLanguageSetting] — the persisted choice, overridden in
 /// `main()` ([AppLanguage.system] on first run / in tests).
 

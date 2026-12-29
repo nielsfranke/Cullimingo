@@ -34,8 +34,8 @@ class CullEmptyState extends StatelessWidget {
             const SizedBox(height: AppSpacing.lg),
             Text(
               l10n.appTitle,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.palette.textPrimary,
                 fontSize: 30,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 1.5,
@@ -44,7 +44,7 @@ class CullEmptyState extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Text(
               l10n.emptyTagline,
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: context.palette.textSecondary),
             ),
             const SizedBox(height: AppSpacing.lg),
             FilledButton.icon(
@@ -55,8 +55,8 @@ class CullEmptyState extends StatelessWidget {
             const SizedBox(height: AppSpacing.lg),
             Text(
               l10n.emptyVersion(kAppVersion),
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.palette.textSecondary,
                 fontSize: 11,
               ),
             ),
@@ -79,15 +79,15 @@ class NoMatchesState extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.filter_alt_off_outlined,
             size: 40,
-            color: AppColors.textSecondary,
+            color: context.palette.textSecondary,
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
             l10n.noMatchesMessage,
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(color: context.palette.textSecondary),
           ),
           const SizedBox(height: AppSpacing.lg),
           TextButton.icon(

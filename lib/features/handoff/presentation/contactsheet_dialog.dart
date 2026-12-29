@@ -623,8 +623,8 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
                 _loading
                     ? l10n.csLoadingGalleries
                     : l10n.csLoadGalleriesForShootHint,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
+                style: TextStyle(
+                  color: context.palette.textSecondary,
                   fontSize: 13,
                 ),
               ),
@@ -650,7 +650,7 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
       child: TextField(
         controller: c,
         decoration: dialogInputDecoration(hint),
-        style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+        style: TextStyle(color: context.palette.textPrimary, fontSize: 14),
         onChanged: (_) => setState(() {}),
       ),
     );
@@ -733,8 +733,8 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.palette.textSecondary,
               fontSize: 13,
             ),
           ),
@@ -756,7 +756,7 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
       return [
         Text(
           _jobYearLevel ? l10n.csJobFillYearAndShoot : l10n.csJobFillShoot,
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 11),
+          style: TextStyle(color: context.palette.textSecondary, fontSize: 11),
         ),
       ];
     }
@@ -764,15 +764,19 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
       final (icon, color, status) = switch (step) {
         null || ExistingStep() => (
           Icons.check,
-          AppColors.textSecondary,
+          context.palette.textSecondary,
           step is ExistingStep && step.gallery.imageCount > 0
               ? l10n.csJobStatusExistsPhotos(step.gallery.imageCount)
               : l10n.csJobStatusExists,
         ),
-        MissingStep() => (Icons.add, AppColors.labelGreen, l10n.csJobStatusNew),
+        MissingStep() => (
+          Icons.add,
+          context.palette.success,
+          l10n.csJobStatusNew,
+        ),
         AmbiguousStep(:final matches) => (
           Icons.warning_amber_rounded,
-          AppColors.labelYellow,
+          context.palette.warning,
           l10n.csJobStatusAmbiguous(matches.length),
         ),
       };
@@ -850,10 +854,10 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
           // Configured — one calm line instead of URL + token fields.
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.check_circle_outline,
                 size: 16,
-                color: AppColors.labelGreen,
+                color: context.palette.success,
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
@@ -861,8 +865,8 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
                   _serverSummary(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: context.palette.textSecondary,
                     fontSize: 13,
                   ),
                 ),
@@ -877,7 +881,7 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
           TextField(
             controller: _baseUrl,
             decoration: dialogInputDecoration(l10n.csServerUrlHint),
-            style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+            style: TextStyle(color: context.palette.textPrimary, fontSize: 14),
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -885,7 +889,7 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
             controller: _token,
             obscureText: true,
             decoration: dialogInputDecoration(l10n.csAccessTokenHint),
-            style: const TextStyle(color: AppColors.textPrimary, fontSize: 14),
+            style: TextStyle(color: context.palette.textPrimary, fontSize: 14),
             onChanged: (_) => setState(() {}),
           ),
         ],
@@ -893,7 +897,7 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
         if (!_pullMode && widget.nothingSelected) ...[
           Text(
             l10n.csNothingSelectedWarning(widget.sources.length),
-            style: const TextStyle(color: AppColors.labelYellow, fontSize: 12),
+            style: TextStyle(color: context.palette.warning, fontSize: 12),
           ),
           const SizedBox(height: AppSpacing.md),
         ],
@@ -924,8 +928,8 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
                       : l10n.csGalleryCount(
                           flattenGalleryTree(_galleries!).length,
                         ),
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
+                  style: TextStyle(
+                    color: context.palette.textSecondary,
                     fontSize: 13,
                   ),
                 ),
@@ -952,8 +956,8 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
                     : l10n.csSelectedInto(path.join(' / ')),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
+                style: TextStyle(
+                  color: context.palette.textPrimary,
                   fontSize: 13,
                 ),
               ),
@@ -995,8 +999,8 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
             TextField(
               controller: _fallbackName,
               decoration: dialogInputDecoration(l10n.csNewGalleryNameHint),
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.palette.textPrimary,
                 fontSize: 14,
               ),
               onChanged: (_) => setState(() {}),
@@ -1007,7 +1011,7 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
           const SizedBox(height: AppSpacing.sm),
           Text(
             _error!,
-            style: const TextStyle(color: AppColors.labelYellow, fontSize: 12),
+            style: TextStyle(color: context.palette.warning, fontSize: 12),
           ),
         ],
         const SizedBox(height: AppSpacing.lg),
@@ -1015,8 +1019,8 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
           DialogSection(l10n.csSectionPull),
           Text(
             l10n.csPullDescription,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.palette.textSecondary,
               fontSize: 11,
             ),
           ),
@@ -1074,7 +1078,7 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
                   width: 28,
                   child: Text(
                     '$_quality',
-                    style: const TextStyle(color: AppColors.textPrimary),
+                    style: TextStyle(color: context.palette.textPrimary),
                   ),
                 ),
               ],
@@ -1083,8 +1087,8 @@ class _ContactSheetDialogState extends ConsumerState<_ContactSheetDialog> {
           const SizedBox(height: AppSpacing.xs),
           Text(
             l10n.csSendDescription,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: context.palette.textSecondary,
               fontSize: 11,
             ),
           ),
@@ -1220,16 +1224,16 @@ class _GalleryPickerState extends State<_GalleryPicker> {
                 prefixIcon: const Icon(Icons.search, size: 18),
                 isDense: true,
               ),
-          style: const TextStyle(color: AppColors.textPrimary, fontSize: 13),
+          style: TextStyle(color: context.palette.textPrimary, fontSize: 13),
           onChanged: (v) => setState(() => _query = v),
         ),
         const SizedBox(height: AppSpacing.xs),
         Container(
           constraints: const BoxConstraints(maxHeight: 220),
           decoration: BoxDecoration(
-            color: AppColors.surfaceElevated,
+            color: context.palette.surfaceElevated,
             borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: Border.all(color: AppColors.border),
+            border: Border.all(color: context.palette.border),
           ),
           clipBehavior: Clip.antiAlias,
           child: rows.isEmpty
@@ -1237,8 +1241,8 @@ class _GalleryPickerState extends State<_GalleryPicker> {
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: Text(
                     l10n.csNoGalleriesMatch,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
+                    style: TextStyle(
+                      color: context.palette.textSecondary,
                       fontSize: 13,
                     ),
                   ),
@@ -1335,7 +1339,7 @@ class _PickerRow extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
     child: Container(
-      color: selected ? AppColors.accent.withValues(alpha: 0.18) : null,
+      color: selected ? context.palette.accent.withValues(alpha: 0.18) : null,
       padding: const EdgeInsets.symmetric(
         vertical: 5,
         horizontal: AppSpacing.sm,
@@ -1352,7 +1356,7 @@ class _PickerRow extends StatelessWidget {
                     child: Icon(
                       collapsed ? Icons.chevron_right : Icons.expand_more,
                       size: 18,
-                      color: AppColors.textSecondary,
+                      color: context.palette.textSecondary,
                     ),
                   ),
           ),
@@ -1364,7 +1368,9 @@ class _PickerRow extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: selected ? AppColors.accent : AppColors.textPrimary,
+                color: selected
+                    ? context.palette.accentText
+                    : context.palette.textPrimary,
                 fontSize: 13,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
               ),
@@ -1374,8 +1380,8 @@ class _PickerRow extends StatelessWidget {
             const SizedBox(width: AppSpacing.sm),
             Text(
               '$count',
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: context.palette.textSecondary,
                 fontSize: 12,
               ),
             ),
@@ -1440,7 +1446,7 @@ class _NewGalleryRowState extends State<_NewGalleryRow> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Container(
-      color: AppColors.accent.withValues(alpha: 0.18),
+      color: context.palette.accent.withValues(alpha: 0.18),
       padding: const EdgeInsets.symmetric(
         vertical: 5,
         horizontal: AppSpacing.sm,
@@ -1459,8 +1465,8 @@ class _NewGalleryRowState extends State<_NewGalleryRow> {
               controller: _c,
               autofocus: widget.autofocus,
               onChanged: widget.onChanged,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: context.palette.textPrimary,
                 fontSize: 13,
               ),
               decoration: InputDecoration(
@@ -1468,8 +1474,8 @@ class _NewGalleryRowState extends State<_NewGalleryRow> {
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.zero,
                 hintText: l10n.csNewGalleryInlineHint,
-                hintStyle: const TextStyle(
-                  color: AppColors.textSecondary,
+                hintStyle: TextStyle(
+                  color: context.palette.textSecondary,
                   fontSize: 13,
                 ),
               ),
@@ -1514,7 +1520,7 @@ class _RowIconButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadius.sm),
       child: Padding(
         padding: const EdgeInsets.all(3),
-        child: Icon(icon, size: 16, color: AppColors.textSecondary),
+        child: Icon(icon, size: 16, color: context.palette.textSecondary),
       ),
     ),
   );
@@ -1532,11 +1538,11 @@ class _CoverBox extends StatelessWidget {
     height: 36,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: AppColors.surface,
+      color: context.palette.surface,
       borderRadius: BorderRadius.circular(AppRadius.sm),
     ),
     child: IconTheme.merge(
-      data: const IconThemeData(color: AppColors.textSecondary),
+      data: IconThemeData(color: context.palette.textSecondary),
       child: child,
     ),
   );

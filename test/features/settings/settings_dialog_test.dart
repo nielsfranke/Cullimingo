@@ -6,6 +6,7 @@ import 'package:cullimingo/core/cache/memory_budget.dart';
 import 'package:cullimingo/core/secrets/secret_store.dart';
 import 'package:cullimingo/core/settings/app_settings.dart';
 import 'package:cullimingo/core/settings/performance_preset.dart';
+import 'package:cullimingo/core/settings/photo_background.dart';
 import 'package:cullimingo/core/version/app_version.g.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/filter/domain/photo_sort.dart';
@@ -110,8 +111,11 @@ void main() {
   /// tester's fake-async zone but do real file I/O, so this alternates
   /// [WidgetTester.pump] (drives their continuations) with
   /// [WidgetTester.runAsync] (lets the I/O events actually deliver).
-  Future<Map<String, dynamic>> drainApplyPersist(WidgetTester tester) async {
-    const required = {'hotCodes', 'showTooltips'};
+  Future<Map<String, dynamic>> drainApplyPersist(
+    WidgetTester tester, {
+    Set<String> extraKeys = const {},
+  }) async {
+    final required = {'hotCodes', 'showTooltips', ...extraKeys};
     final file = File(p.join(tempDir.path, 'settings.json'));
     // A wall-clock budget, not an iteration count: on a loaded CI runner
     // 400 × 2 ms wasn't always enough for the writes to land.
@@ -225,6 +229,66 @@ void main() {
     await escape();
     expect(find.text('Settings'), findsNothing);
   });
+
+  Future<void> choose(WidgetTester tester, String from, String to) async {
+    await tester.ensureVisible(find.text(from));
+    await tester.tap(find.text(from));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(to).last);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('appearance applies together, with no restart prompt', (
+    tester,
+  ) async {
+    final result = await pumpDialog(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.text('open')),
+    );
+    await choose(tester, 'Dark', 'Light');
+    await choose(tester, 'Default', 'Middle grey (50%)');
+    expect(container.read(themeModeSettingProvider), ThemeMode.dark);
+    expect(
+      container.read(photoBackgroundSettingProvider),
+      PhotoBackground.standard,
+    );
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+    expect(result(), isNull);
+    expect(container.read(themeModeSettingProvider), ThemeMode.light);
+    expect(
+      container.read(photoBackgroundSettingProvider),
+      PhotoBackground.middleGrey,
+    );
+    final saved = await drainApplyPersist(
+      tester,
+      extraKeys: {'themeMode', 'photoBackground'},
+    );
+    expect(saved['themeMode'], 'light');
+    expect(saved['photoBackground'], 'middleGrey');
+  });
+
+  for (final (from, to) in [('Dark', 'Light'), ('Default', 'White')]) {
+    testWidgets('Esc detects $to, Cancel discards it', (tester) async {
+      await pumpDialog(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.text('open')),
+      );
+      await choose(tester, from, to);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text('Discard changes?'), findsOneWidget);
+      await tester.tap(find.text('Keep editing'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(container.read(themeModeSettingProvider), ThemeMode.dark);
+      expect(
+        container.read(photoBackgroundSettingProvider),
+        PhotoBackground.standard,
+      );
+    });
+  }
 
   testWidgets('Apply saves the default order for new tabs only', (
     tester,

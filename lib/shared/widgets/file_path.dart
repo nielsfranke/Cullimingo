@@ -84,7 +84,7 @@ class _CopyableFilePathState extends State<CopyableFilePath> {
       Expanded(
         child: Text(
           nativePath(widget.path),
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 12, color: context.palette.textSecondary),
         ),
       ),
       IconButton(

@@ -213,6 +213,39 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsLanguageSystem => 'System';
 
   @override
+  String get settingsTheme => 'Design';
+
+  @override
+  String get themeDark => 'Dunkel';
+
+  @override
+  String get themeLight => 'Hell';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get settingsPhotoBackground => 'Fotohintergrund';
+
+  @override
+  String get photoBackgroundStandard => 'Standard';
+
+  @override
+  String get photoBackgroundBlack => 'Schwarz';
+
+  @override
+  String get photoBackgroundDarkGrey => 'Dunkelgrau';
+
+  @override
+  String get photoBackgroundMiddleGrey => 'Mittelgrau (50 %)';
+
+  @override
+  String get photoBackgroundLightGrey => 'Hellgrau';
+
+  @override
+  String get photoBackgroundWhite => 'Weiß';
+
+  @override
   String get settingsDefaultSort => 'Standardsortierung für neue Tabs';
 
   @override
@@ -1238,6 +1271,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shortcutActionShowJpegOnly => 'Zeigen: nur JPEG';
+
+  @override
+  String get shortcutActionCyclePhotoBackground => 'Fotohintergrund wechseln';
 
   @override
   String get shortcutActionStackBrackets =>
