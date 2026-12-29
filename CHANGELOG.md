@@ -3,7 +3,7 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
-## Unreleased
+## 1.29.0 — 2026-12-29
 
 ### Changed
 - Window controls now share the toolbar on macOS, Windows and Linux,
