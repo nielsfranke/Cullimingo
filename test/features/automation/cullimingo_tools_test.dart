@@ -34,6 +34,8 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 // ignore: depend_on_referenced_packages
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
+import '../../support/temp_dir.dart';
+
 class _FakePathProvider extends PathProviderPlatform
     with MockPlatformInterfaceMixin {
   _FakePathProvider(this.dir);
@@ -80,7 +82,7 @@ void main() {
     AppSettings.resetWriteQueueForTests();
     created.clear();
   });
-  tearDown(() => tempDir.deleteSync(recursive: true));
+  tearDown(() => deleteTempDir(tempDir));
 
   Future<void> pumpPage(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1600, 800);
