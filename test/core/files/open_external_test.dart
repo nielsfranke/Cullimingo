@@ -62,6 +62,20 @@ void main() {
     });
   }, skip: Platform.isMacOS ? 'uses `open` there' : null);
 
+  test('openErrorText drops the paths and the Dart source position', () {
+    const reason = 'The system cannot find the file specified.';
+    String text(String message) =>
+        openErrorText(ProcessException('tool', ['/a.nef'], message, 2));
+
+    expect(
+      text('$reason\r\n (at ../../dart/runtime/bin/process_win.cc:577)\r\n'),
+      reason,
+    );
+    expect(text('No such file (at home)'), 'No such file (at home)');
+    expect(text(''), contains('ProcessException'));
+    expect(openErrorText(StateError('x')), 'Bad state: x');
+  });
+
   test('a gvfs SMB path stays one URI for dbus-send (#14)', () {
     final uri = showItemsUri(
       '/run/user/1000/gvfs/smb-share:server=nas.local,share=photos/'

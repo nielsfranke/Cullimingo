@@ -58,6 +58,17 @@ Future<void> openInApp(
   await Process.start(exe, hostArgs, mode: ProcessStartMode.detached);
 }
 
+/// The reason [openInApp] failed, fit for a notice. A [ProcessException]'s own
+/// toString lists every photo path, and on Windows its message ends with a
+/// position in Dart's source (`(at ../../runtime/bin/process_win.cc:577)`).
+String openErrorText(Object error) {
+  if (error is! ProcessException) return '$error';
+  final message = error.message
+      .replaceFirst(RegExp(r'\s*\(at [^()]*\.cc:\d+\)\s*$'), '')
+      .trim();
+  return message.isEmpty ? '$error' : message;
+}
+
 /// The menu label for [revealInFileManager], named for the platform's own file
 /// manager so it reads native — "Reveal in Finder" is macOS-only wording.
 String get revealInFileManagerLabel {

@@ -320,8 +320,7 @@ mixin _CullJobs on _CullSelections {
         _notify(
           context.l10n.noticeCouldNotOpenEditor(
             editor.label,
-            // Its toString lists every photo path.
-            e is ProcessException && e.message.isNotEmpty ? e.message : '$e',
+            openErrorText(e),
           ),
           kind: NoticeKind.warning,
         );

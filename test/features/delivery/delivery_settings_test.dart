@@ -117,6 +117,14 @@ void main() {
     throw StateError('settings persist never completed within 20 s');
   }
 
+  /// Scrolls to [target] first: the extra Store app button on Windows wraps
+  /// onto its own line and pushes the servers under the dialog's footer.
+  Future<void> tapServerControl(WidgetTester tester, Finder target) async {
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    await tester.tap(target);
+  }
+
   Finder fieldWithHint(String hint) => find.byWidgetPredicate(
     (w) => w is TextField && w.decoration?.hintText == hint,
   );
@@ -130,7 +138,7 @@ void main() {
     tester,
   ) async {
     await pumpDialog(tester);
-    await tester.tap(find.text('Add server…'));
+    await tapServerControl(tester, find.text('Add server…'));
     await tester.pumpAndSettle();
 
     await tester.enterText(fieldWithHint('Name (e.g. AP wire)'), 'Reuters');
@@ -168,7 +176,7 @@ void main() {
     secrets.secrets[deliveryPasswordKey(seed.id)] = 'old-pass';
     await pumpDialog(tester);
 
-    await tester.tap(find.byTooltip('Edit server'));
+    await tapServerControl(tester, find.byTooltip('Edit server'));
     await tester.pumpAndSettle();
     // The stored password is pre-filled for editing.
     expect(
@@ -197,7 +205,7 @@ void main() {
     secrets.secrets[deliveryPasswordKey(seed.id)] = 'old-pass';
     await pumpDialog(tester);
 
-    await tester.tap(find.byTooltip('Remove server'));
+    await tapServerControl(tester, find.byTooltip('Remove server'));
     await tester.pump();
     expect(find.textContaining('AP wire'), findsNothing);
 
@@ -212,7 +220,7 @@ void main() {
     tester,
   ) async {
     await pumpDialog(tester);
-    await tester.tap(find.text('Add server…'));
+    await tapServerControl(tester, find.text('Add server…'));
     await tester.pumpAndSettle();
     await tester.enterText(fieldWithHint('Name (e.g. AP wire)'), 'Reuters');
     await tester.enterText(fieldWithHint('Host'), 'wire.example.com');
@@ -232,7 +240,7 @@ void main() {
     tester,
   ) async {
     await pumpDialog(tester);
-    await tester.tap(find.text('Add server…'));
+    await tapServerControl(tester, find.text('Add server…'));
     await tester.pumpAndSettle();
 
     FilledButton okButton() => tester.widget<FilledButton>(
