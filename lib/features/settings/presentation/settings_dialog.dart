@@ -23,6 +23,7 @@ import 'package:cullimingo/features/filter/domain/photo_sort.dart';
 import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:cullimingo/features/handoff/data/cs_credentials.dart';
 import 'package:cullimingo/features/handoff/domain/external_editor.dart';
+import 'package:cullimingo/features/handoff/presentation/editor_command_dialog.dart';
 import 'package:cullimingo/features/handoff/presentation/send_to_providers.dart';
 import 'package:cullimingo/features/metadata/domain/code_replacements.dart';
 import 'package:cullimingo/features/metadata/domain/hot_codes.dart';
@@ -50,11 +51,14 @@ import 'package:path/path.dart' as p;
 /// Returns the chosen [PerformancePreset] when the preset changed (the page
 /// then prompts a restart, since it only applies at next launch), or null
 /// otherwise. ContactSheet credentials are persisted on Apply; [onClearCache]
-/// is run inline from the Cache section.
+/// is run inline from the Cache section. Typed editor commands
+/// ([editorCommands]) are left out on macOS, where `open -a` drops the
+/// parameters of an app that is already running.
 Future<PerformancePreset?> showSettingsDialog(
   BuildContext context, {
   required SecretStore secrets,
   required Future<void> Function() onClearCache,
+  @visibleForTesting bool? editorCommands,
 }) async {
   // Load settings BEFORE building the dialog and pass the values in. Loading
   // async inside the dialog (and setState-ing) races the user: a late load can
@@ -72,6 +76,7 @@ Future<PerformancePreset?> showSettingsDialog(
     barrierDismissible: false,
     builder: (_) => _SettingsDialog(
       onClearCache: onClearCache,
+      editorCommands: editorCommands ?? !Platform.isMacOS,
       initialPreset: preset,
       initialBaseUrl: creds.baseUrl,
       initialToken: creds.token,
@@ -103,6 +108,7 @@ Future<PerformancePreset?> showSettingsDialog(
 class _SettingsDialog extends ConsumerStatefulWidget {
   const _SettingsDialog({
     required this.onClearCache,
+    required this.editorCommands,
     required this.initialPreset,
     required this.initialBaseUrl,
     required this.initialToken,
@@ -119,6 +125,7 @@ class _SettingsDialog extends ConsumerStatefulWidget {
   });
 
   final Future<void> Function() onClearCache;
+  final bool editorCommands;
   final PerformancePreset initialPreset;
   final String initialBaseUrl;
   final String initialToken;
@@ -421,15 +428,30 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
 
   void _appendEditor(String? path, {String? label}) {
     if (path == null || !mounted) return;
-    if (_editors.any((e) => e.path == path)) return;
-    setState(
-      () => _editors = [
-        ..._editors,
-        ExternalEditor(
-          label: label ?? p.basenameWithoutExtension(path),
-          path: path,
-        ),
+    final editor = ExternalEditor(
+      label: label ?? p.basenameWithoutExtension(path),
+      path: path,
+    );
+    if (_editors.any(editor.sameCommand)) return;
+    setState(() => _editors = [..._editors, editor]);
+  }
+
+  /// Adds an editor as a typed command, or changes [initial] in place (the
+  /// first editor is the one the shortcut opens).
+  Future<void> _enterEditorCommand([ExternalEditor? initial]) async {
+    final editor = await showEditorCommandDialog(
+      context,
+      initial: initial,
+      others: [
+        for (final e in _editors)
+          if (e != initial) e,
       ],
+    );
+    if (editor == null || !mounted) return;
+    setState(
+      () => _editors = initial == null
+          ? [..._editors, editor]
+          : [for (final e in _editors) e == initial ? editor : e],
     );
   }
 
@@ -1062,16 +1084,42 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  editor.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: context.palette.textPrimary,
-                    fontSize: 13,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      editor.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: context.palette.textPrimary,
+                        fontSize: 13,
+                      ),
+                    ),
+                    if (widget.editorCommands)
+                      Text(
+                        formatEditorCommand(
+                          editor,
+                          windows: Platform.isWindows,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: context.palette.textSecondary,
+                          fontSize: 11,
+                        ),
+                      ),
+                  ],
                 ),
               ),
+              if (widget.editorCommands)
+                IconButton(
+                  iconSize: 16,
+                  visualDensity: VisualDensity.compact,
+                  tooltip: l10n.commonEdit,
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () => unawaited(_enterEditorCommand(editor)),
+                ),
               IconButton(
                 iconSize: 16,
                 visualDensity: VisualDensity.compact,
@@ -1091,12 +1139,19 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
         alignment: Alignment.centerLeft,
         child: Wrap(
           spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
           children: [
             OutlinedButton.icon(
               onPressed: () => unawaited(_addEditor()),
               icon: const Icon(Icons.add, size: 16),
               label: Text(l10n.settingsAddEditor),
             ),
+            if (widget.editorCommands)
+              OutlinedButton.icon(
+                onPressed: () => unawaited(_enterEditorCommand()),
+                icon: const Icon(Icons.terminal, size: 16),
+                label: Text(l10n.settingsEnterEditorCommand),
+              ),
             if (Platform.isWindows)
               OutlinedButton.icon(
                 onPressed: () => unawaited(_addStoreApp()),

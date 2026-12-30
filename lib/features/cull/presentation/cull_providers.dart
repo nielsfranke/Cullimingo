@@ -1023,6 +1023,10 @@ class CullController extends _$CullController {
   // operations are recorded as one entry, so one ⌘Z takes back the whole batch.
   final UndoHistory _history = UndoHistory();
 
+  /// The keywords last saved in the keyword editor, offered for the next
+  /// photo without any (GitHub #45). Shared by all tabs, gone on quit.
+  List<String> lastKeywords = const [];
+
   /// Replaces the whole focus/selection state — used to restore a tab's saved
   /// view when switching tabs.
   // ignore: use_setters_to_change_properties
@@ -1517,10 +1521,15 @@ class CullController extends _$CullController {
   Future<void> setColor(int photoId, ColorLabel label) =>
       _setColorAll({photoId}, label);
 
-  /// Replaces the keyword list and mirrors it to the sidecar (`dc:subject`).
-  Future<void> setKeywords(int photoId, List<String> keywords) async {
-    await _db.setKeywords(photoId, keywords);
-    await _meta.writeSidecarForPhoto(photoId);
+  /// Replaces the keyword list on every photo in [photoIds] and mirrors it to
+  /// the sidecars (`dc:subject`). The database changes in one go, so a slow
+  /// sidecar run can't overwrite an edit made meanwhile. Each sidecar is then
+  /// written from the photo's row at that moment, which includes such an edit.
+  Future<void> setKeywordsAll(List<int> photoIds, List<String> keywords) async {
+    await _db.setKeywordsAll(photoIds, keywords);
+    for (final id in photoIds) {
+      await _meta.writeSidecarForPhoto(id);
+    }
   }
 
   /// Replaces the descriptive IPTC Core fields and mirrors them to the sidecar.

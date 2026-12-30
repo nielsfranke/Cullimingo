@@ -3,6 +3,24 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Added
+- On Linux and Windows, add an editor as a command with parameters in
+  **Settings → Delivery**, for example `darktable --library :memory:`.
+  Existing editors can be edited there too. Thanks to elfroggio for the
+  suggestion (#45).
+- The keyword editor (**K**) offers the last keywords you saved when a photo
+  has none yet. Enter applies them, typing replaces them (#45).
+
+### Fixed
+- Saving keywords now asks first when a photo would lose keywords the
+  editor didn't show, for example with several photos selected.
+- **Edit keywords** and **Edit metadata** in the menu no longer change a
+  photo that the current filter hides.
+- On macOS and in the Flatpak, sending photos to an editor now shows an
+  error when it can't be opened, instead of reporting success.
+
 ## 1.29.0 — 2026-12-29
 
 ### Changed

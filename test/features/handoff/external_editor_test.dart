@@ -44,6 +44,105 @@ void main() {
     });
   });
 
+  group('editor arguments (#45)', () {
+    const dt = ExternalEditor(
+      label: 'darktable',
+      path: 'darktable',
+      args: ['--library', ':memory:'],
+    );
+
+    test('round-trip, and compare by content', () {
+      final copy = ExternalEditor.fromJson(dt.toJson());
+      expect(copy, dt);
+      expect(copy.hashCode, dt.hashCode);
+      expect(
+        dt,
+        isNot(const ExternalEditor(label: 'darktable', path: 'darktable')),
+      );
+    });
+
+    test('entries saved before 1.30 have none and stay unchanged', () {
+      const old = {'label': 'GIMP', 'path': '/usr/bin/gimp'};
+      final editor = ExternalEditor.fromJson(old)!;
+      expect(editor.args, isEmpty);
+      expect(editor.toJson(), old);
+    });
+
+    test('malformed arguments drop the entry', () {
+      for (final args in [
+        'x',
+        [1],
+      ]) {
+        expect(
+          ExternalEditor.fromJson({'label': 'x', 'path': 'x', 'args': args}),
+          isNull,
+        );
+      }
+    });
+  });
+
+  group('parseEditorCommand', () {
+    List<String>? posix(String s) => parseEditorCommand(s, windows: false);
+    List<String>? windows(String s) => parseEditorCommand(s, windows: true);
+
+    test('splits the darktable command on both platforms', () {
+      const words = ['darktable', '--library', ':memory:'];
+      expect(posix('  darktable  --library :memory: '), words);
+      expect(windows('darktable --library :memory:'), words);
+    });
+
+    test('POSIX quotes and escapes', () {
+      expect(posix(r"'/opt/My App/x' a\ b"), ['/opt/My App/x', 'a b']);
+      expect(posix(r'"say \"hi\"" "a\b" ""'), ['say "hi"', r'a\b', '']);
+      expect(posix(r"'a\b'"), [r'a\b']);
+      expect(posix('--name="My Lib"'), ['--name=My Lib']);
+    });
+
+    test('Windows keeps backslashes and apostrophes', () {
+      expect(
+        windows(r'"C:\Program Files\dt\bin\dt.exe" --dir "D:\My Photos\"'),
+        [r'C:\Program Files\dt\bin\dt.exe', '--dir', r'D:\My Photos\'],
+      );
+      expect(windows(r"C:\Users\O'Brien\x.exe"), [r"C:\Users\O'Brien\x.exe"]);
+    });
+
+    test('open quotes are refused, blank text is empty', () {
+      expect(posix('"abc'), isNull);
+      expect(posix("it's"), isNull);
+      expect(posix(r'abc\'), [r'abc\']);
+      expect(windows('"abc'), isNull);
+      expect(posix('  '), isEmpty);
+    });
+
+    test('formatEditorCommand is the inverse', () {
+      const cases = [
+        (false, ['/opt/My App/x', '', "it's", r'a\b', '"q"', ':memory:']),
+        (true, [r'C:\Program Files\x.exe', '', r'D:\a b\', "it's"]),
+        (true, ['x.exe', 'say "Hi"', '"', 'a"b']),
+      ];
+      for (final (win, words) in cases) {
+        final editor = ExternalEditor(
+          label: 'x',
+          path: words.first,
+          args: words.sublist(1),
+        );
+        expect(
+          parseEditorCommand(
+            formatEditorCommand(editor, windows: win),
+            windows: win,
+          ),
+          words,
+        );
+      }
+    });
+
+    test('isBatchFile sees through case and trailing dots', () {
+      expect(isBatchFile('edit.BAT'), isTrue);
+      expect(isBatchFile('edit.cmd. '), isTrue);
+      expect(isBatchFile('batman.exe'), isFalse);
+    });
+  });
+
   group('AppSettings send-to editors', () {
     late Directory tempDir;
 

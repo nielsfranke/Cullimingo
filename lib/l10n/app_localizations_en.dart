@@ -408,6 +408,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAddEditor => 'Add editor…';
 
   @override
+  String get settingsEnterEditorCommand => 'Enter command…';
+
+  @override
+  String get editorCommandTitle => 'Editor command';
+
+  @override
+  String get editorCommandNameHint => 'Name in the menu (optional)';
+
+  @override
+  String get editorCommandNote =>
+      'The photos are added at the end. Put paths with spaces in double quotes. Shortcuts such as ~ and variables don’t work here.';
+
+  @override
+  String get editorCommandEmpty => 'Enter a command.';
+
+  @override
+  String get editorCommandOpenQuote => 'A quotation mark is not closed.';
+
+  @override
+  String get editorCommandBatchFile =>
+      'Batch files (.bat, .cmd) can’t be used here. Enter the program itself.';
+
+  @override
+  String get editorCommandDuplicate => 'This command is already in the list.';
+
+  @override
   String get settingsAddStoreApp => 'Add Store app…';
 
   @override
@@ -3504,6 +3530,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get darktableFooterNote =>
       'Marks save directly to each XMP. In darktable, enable checking for updated XMP files at startup and reload them. Picks are only visible in Cullimingo.';
+
+  @override
+  String get keywordsLastUsed =>
+      'Last used. Enter applies them, typing replaces them.';
+
+  @override
+  String get keywordsReplaceTitle => 'Remove other keywords?';
+
+  @override
+  String keywordsReplaceBody(String keywords) {
+    return 'Saving removes keywords that weren’t shown here: $keywords';
+  }
+
+  @override
+  String get keywordsReplaceConfirm => 'Remove';
 
   @override
   String get keywordsDialogTitle => 'Keywords';

@@ -40,6 +40,7 @@ import 'package:cullimingo/features/handoff/data/transfer_service.dart'
     show TransferMode;
 import 'package:cullimingo/features/handoff/domain/external_editor.dart';
 import 'package:cullimingo/features/handoff/presentation/contactsheet_dialog.dart';
+import 'package:cullimingo/features/handoff/presentation/editor_command_dialog.dart';
 import 'package:cullimingo/features/handoff/presentation/send_to_providers.dart';
 import 'package:cullimingo/features/handoff/presentation/transfer_dialog.dart';
 import 'package:cullimingo/features/ingest/data/ingest_service.dart';
@@ -630,12 +631,47 @@ void _layouts(Locale locale, Brightness brightness) {
       await settle(tester);
       await check(tester, locale, 'loupe-inspector');
 
+      // The keyword editor with a suggestion, then its question about
+      // keywords that arrived while it was open.
+      container.read(cullControllerProvider.notifier).lastKeywords = [
+        'animals',
+        'dogs',
+      ];
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await settle(tester);
+      expect(find.text(l10n.keywordsLastUsed), findsOneWidget);
+      await check(tester, locale, 'keywords');
+      final focused = container.read(cullControllerProvider).focusedId!;
+      await tester.runAsync(
+        () => db.setKeywords(focused, [
+          for (var i = 0; i < 60; i++) 'keyword number $i',
+        ]),
+      );
+      await settle(tester);
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await settle(tester);
+      expect(find.text(l10n.keywordsReplaceTitle), findsOneWidget);
+      await check(tester, locale, 'keywords-question');
+
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 10));
     });
   }
 
   layoutTest('settings', (tester) async {
+    await tester.runAsync(
+      () async => (await AppSettings.load()).setSendToEditors([
+        const ExternalEditor(
+          label: 'darktable',
+          path: 'darktable',
+          args: ['--library', ':memory:'],
+        ).toJson(),
+        ExternalEditor(
+          label: 'Affinity Photo 2 ' * 5,
+          path: '/opt/Affinity Photo 2/${'photo' * 20}',
+        ).toJson(),
+      ]),
+    );
     await checkDialog(
       tester,
       locale,
@@ -645,6 +681,7 @@ void _layouts(Locale locale, Brightness brightness) {
           context,
           secrets: InMemorySecretStore(),
           onClearCache: () async {},
+          editorCommands: true,
         ),
       ),
       then: () async {
@@ -669,6 +706,21 @@ void _layouts(Locale locale, Brightness brightness) {
     await dialog('shortcuts', showKeyboardShortcuts);
     await dialog('welcome', (c) => showKeyboardShortcuts(c, firstRun: true));
     await dialog('shortcut-editor', showShortcutEditor);
+    await checkDialog(
+      tester,
+      locale,
+      'editor-command',
+      (c) => unawaited(showEditorCommandDialog(c, windows: true)),
+      then: () async {
+        await tester.enterText(
+          find.byKey(const ValueKey('editor-command')),
+          'edit.bat',
+        );
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await settle(tester);
+        await check(tester, locale, 'editor-command-error');
+      },
+    );
     await dialog(
       'find-similar',
       (c) => unawaited(

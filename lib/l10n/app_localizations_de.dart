@@ -420,6 +420,34 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsAddEditor => 'Editor hinzufügen…';
 
   @override
+  String get settingsEnterEditorCommand => 'Befehl eingeben…';
+
+  @override
+  String get editorCommandTitle => 'Editor-Befehl';
+
+  @override
+  String get editorCommandNameHint => 'Name im Menü (optional)';
+
+  @override
+  String get editorCommandNote =>
+      'Die Fotos werden am Ende angehängt. Setz Pfade mit Leerzeichen in gerade Anführungszeichen (\"). Kürzel wie ~ und Variablen funktionieren hier nicht.';
+
+  @override
+  String get editorCommandEmpty => 'Gib einen Befehl ein.';
+
+  @override
+  String get editorCommandOpenQuote =>
+      'Ein Anführungszeichen ist nicht geschlossen.';
+
+  @override
+  String get editorCommandBatchFile =>
+      'Batch-Dateien (.bat, .cmd) gehen hier nicht. Gib das Programm selbst an.';
+
+  @override
+  String get editorCommandDuplicate =>
+      'Dieser Befehl steht schon in der Liste.';
+
+  @override
   String get settingsAddStoreApp => 'Store-App hinzufügen…';
 
   @override
@@ -3842,6 +3870,21 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get darktableFooterNote =>
       'Markierungen werden direkt in die jeweilige XMP-Datei gespeichert. Schalte in darktable die Suche nach aktualisierten XMP-Dateien beim Start ein und lade sie neu. Picks sind nur in Cullimingo sichtbar.';
+
+  @override
+  String get keywordsLastUsed =>
+      'Zuletzt verwendet. Enter übernimmt sie, Tippen ersetzt sie.';
+
+  @override
+  String get keywordsReplaceTitle => 'Andere Stichwörter entfernen?';
+
+  @override
+  String keywordsReplaceBody(String keywords) {
+    return 'Beim Speichern gehen Stichwörter verloren, die hier nicht zu sehen waren: $keywords';
+  }
+
+  @override
+  String get keywordsReplaceConfirm => 'Entfernen';
 
   @override
   String get keywordsDialogTitle => 'Stichwörter';

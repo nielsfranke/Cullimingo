@@ -61,6 +61,7 @@ void main() {
   Future<PerformancePreset? Function()> pumpDialog(
     WidgetTester tester, {
     Future<void> Function()? onClearCache,
+    bool? editorCommands,
   }) async {
     await tallSurface(tester);
     PerformancePreset? result;
@@ -81,6 +82,7 @@ void main() {
                     context,
                     secrets: InMemorySecretStore(),
                     onClearCache: onClearCache ?? () async {},
+                    editorCommands: editorCommands,
                   );
                 },
                 child: const Text('open'),
@@ -428,6 +430,59 @@ void main() {
       expect(find.text('editors: 0'), findsOneWidget);
     },
   );
+
+  testWidgets('an editor command is added, edited in place and saved (#45)', (
+    tester,
+  ) async {
+    File(p.join(tempDir.path, 'settings.json')).writeAsStringSync(
+      jsonEncode({
+        'sendToEditors': [
+          {'label': 'darktable', 'path': 'darktable'},
+          {'label': 'GIMP', 'path': 'gimp'},
+        ],
+      }),
+    );
+    await pumpDialog(tester, editorCommands: true);
+    await openTab(tester, 'Delivery');
+
+    Future<void> command(String text) async {
+      await tester.enterText(
+        find.byKey(const ValueKey('editor-command')),
+        text,
+      );
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.byTooltip('Edit').first);
+    await tester.pumpAndSettle();
+    await command('darktable --library :memory:');
+    expect(find.text('darktable --library :memory:'), findsOneWidget);
+
+    // The same program again, with other parameters.
+    await tester.tap(find.text('Enter command…'));
+    await tester.pumpAndSettle();
+    await command('darktable');
+
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+    expect((await drainApplyPersist(tester))['sendToEditors'], [
+      {
+        'label': 'darktable',
+        'path': 'darktable',
+        'args': ['--library', ':memory:'],
+      },
+      {'label': 'GIMP', 'path': 'gimp'},
+      {'label': 'darktable', 'path': 'darktable'},
+    ]);
+  });
+
+  testWidgets('macOS offers no editor commands', (tester) async {
+    await pumpDialog(tester, editorCommands: false);
+    await openTab(tester, 'Delivery');
+    expect(find.text('Add editor…'), findsOneWidget);
+    expect(find.text('Enter command…'), findsNothing);
+  });
 
   testWidgets('Clear thumbnail cache runs the callback', (tester) async {
     var cleared = false;

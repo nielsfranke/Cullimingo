@@ -61,6 +61,26 @@ void main() {
     expect(photos, hasLength(1));
   });
 
+  test('batches larger than the SQLite variable limit work', () async {
+    const count = 40000;
+    final importId = await db.createImport(sourcePath: '/s');
+    await db.insertPhotos([
+      for (var i = 0; i < count; i++)
+        PhotosCompanion.insert(
+          importId: Value(importId),
+          path: '/s/$i.ARW',
+          mtime: DateTime(2026, 6),
+        ),
+    ]);
+    final ids = [for (final p in await db.photosForImport(importId)) p.id];
+    await db.setKeywordsAll(ids, ['cat']);
+    await db.setRatingAll(ids, 3);
+    final rows = await db.photosByIds(ids);
+    expect(rows, hasLength(count));
+    expect(rows.every((p) => p.rating == 3), isTrue);
+    expect(rows.every((p) => p.keywords.single == 'cat'), isTrue);
+  });
+
   test('bulk mark setters hit only the listed photos', () async {
     final importId = await db.createImport(sourcePath: '/s');
     await db.insertPhotos([

@@ -809,6 +809,54 @@ abstract class AppLocalizations {
   /// **'Add editor…'**
   String get settingsAddEditor;
 
+  /// Button in Settings > Delivery to add an editor by typing a command with parameters.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter command…'**
+  String get settingsEnterEditorCommand;
+
+  /// Title of the dialog for typing or editing an editor command.
+  ///
+  /// In en, this message translates to:
+  /// **'Editor command'**
+  String get editorCommandTitle;
+
+  /// Hint in the optional name field of the editor command dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in the menu (optional)'**
+  String get editorCommandNameHint;
+
+  /// Help text in the editor command dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'The photos are added at the end. Put paths with spaces in double quotes. Shortcuts such as ~ and variables don’t work here.'**
+  String get editorCommandNote;
+
+  /// Error when the editor command is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a command.'**
+  String get editorCommandEmpty;
+
+  /// Error when a quote in the editor command is not closed.
+  ///
+  /// In en, this message translates to:
+  /// **'A quotation mark is not closed.'**
+  String get editorCommandOpenQuote;
+
+  /// Windows error when the editor command is a batch file.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch files (.bat, .cmd) can’t be used here. Enter the program itself.'**
+  String get editorCommandBatchFile;
+
+  /// Error when the same editor command is already configured.
+  ///
+  /// In en, this message translates to:
+  /// **'This command is already in the list.'**
+  String get editorCommandDuplicate;
+
   /// Windows-only button in Settings > Delivery to add a Microsoft Store app.
   ///
   /// In en, this message translates to:
@@ -5478,6 +5526,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Marks save directly to each XMP. In darktable, enable checking for updated XMP files at startup and reload them. Picks are only visible in Cullimingo.'**
   String get darktableFooterNote;
+
+  /// Shown when the keyword field is prefilled with the last used keywords.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used. Enter applies them, typing replaces them.'**
+  String get keywordsLastUsed;
+
+  /// Title of the question before saving would remove keywords the editor did not show.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove other keywords?'**
+  String get keywordsReplaceTitle;
+
+  /// Body of that question, ending with the keywords that would be lost.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving removes keywords that weren’t shown here: {keywords}'**
+  String keywordsReplaceBody(String keywords);
+
+  /// Button that confirms removing those keywords.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get keywordsReplaceConfirm;
 
   /// Title of the Keywords dialog and label for the Keywords template field.
   ///

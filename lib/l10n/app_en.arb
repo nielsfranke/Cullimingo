@@ -559,6 +559,38 @@
   "@settingsAddEditor": {
     "description": "Button in Settings > Delivery to add an external editor."
   },
+  "settingsEnterEditorCommand": "Enter command…",
+  "@settingsEnterEditorCommand": {
+    "description": "Button in Settings > Delivery to add an editor by typing a command with parameters."
+  },
+  "editorCommandTitle": "Editor command",
+  "@editorCommandTitle": {
+    "description": "Title of the dialog for typing or editing an editor command."
+  },
+  "editorCommandNameHint": "Name in the menu (optional)",
+  "@editorCommandNameHint": {
+    "description": "Hint in the optional name field of the editor command dialog."
+  },
+  "editorCommandNote": "The photos are added at the end. Put paths with spaces in double quotes. Shortcuts such as ~ and variables don’t work here.",
+  "@editorCommandNote": {
+    "description": "Help text in the editor command dialog."
+  },
+  "editorCommandEmpty": "Enter a command.",
+  "@editorCommandEmpty": {
+    "description": "Error when the editor command is empty."
+  },
+  "editorCommandOpenQuote": "A quotation mark is not closed.",
+  "@editorCommandOpenQuote": {
+    "description": "Error when a quote in the editor command is not closed."
+  },
+  "editorCommandBatchFile": "Batch files (.bat, .cmd) can’t be used here. Enter the program itself.",
+  "@editorCommandBatchFile": {
+    "description": "Windows error when the editor command is a batch file."
+  },
+  "editorCommandDuplicate": "This command is already in the list.",
+  "@editorCommandDuplicate": {
+    "description": "Error when the same editor command is already configured."
+  },
   "settingsAddStoreApp": "Add Store app…",
   "@settingsAddStoreApp": {
     "description": "Windows-only button in Settings > Delivery to add a Microsoft Store app."
@@ -4901,6 +4933,28 @@
   "darktableFooterNote": "Marks save directly to each XMP. In darktable, enable checking for updated XMP files at startup and reload them. Picks are only visible in Cullimingo.",
   "@darktableFooterNote": {
     "description": "Footer instructions in the darktable duplicates dialog."
+  },
+  "keywordsLastUsed": "Last used. Enter applies them, typing replaces them.",
+  "@keywordsLastUsed": {
+    "description": "Shown when the keyword field is prefilled with the last used keywords."
+  },
+  "keywordsReplaceTitle": "Remove other keywords?",
+  "@keywordsReplaceTitle": {
+    "description": "Title of the question before saving would remove keywords the editor did not show."
+  },
+  "keywordsReplaceBody": "Saving removes keywords that weren’t shown here: {keywords}",
+  "@keywordsReplaceBody": {
+    "description": "Body of that question, ending with the keywords that would be lost.",
+    "placeholders": {
+      "keywords": {
+        "type": "String",
+        "example": "beach, sunset"
+      }
+    }
+  },
+  "keywordsReplaceConfirm": "Remove",
+  "@keywordsReplaceConfirm": {
+    "description": "Button that confirms removing those keywords."
   },
   "keywordsDialogTitle": "Keywords",
   "@keywordsDialogTitle": {

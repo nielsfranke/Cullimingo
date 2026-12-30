@@ -22,15 +22,40 @@ Future<void> openExternally(String path) async {
 /// launched via `open -a` (all files land in one instance); elsewhere it's an
 /// executable invoked with the file paths as arguments, detached so it outlives
 /// this process (via the host under Flatpak — the editor lives outside the
-/// sandbox).
-Future<void> openInApp(String appPath, List<String> paths) async {
+/// sandbox). [args] go before the paths; macOS only honours them when the app
+/// isn't running yet, so Settings doesn't offer them there.
+///
+/// Throws a [ProcessException] when the program can't be started. Wrong [args]
+/// go unnoticed, since the editor is on its own once started.
+Future<void> openInApp(
+  String appPath,
+  List<String> paths, {
+  List<String> args = const [],
+}) async {
   if (paths.isEmpty) return;
   if (Platform.isMacOS) {
-    await Process.run('open', ['-a', appPath, ...paths]);
-  } else {
-    final (exe, args) = hostCommand(appPath, paths);
-    await Process.start(exe, args, mode: ProcessStartMode.detached);
+    final result = await Process.run('open', [
+      '-a',
+      appPath,
+      ...paths,
+      if (args.isNotEmpty) ...['--args', ...args],
+    ]);
+    if (result.exitCode != 0) {
+      throw ProcessException(
+        appPath,
+        args,
+        '${result.stderr}'.trim(),
+        result.exitCode,
+      );
+    }
+    return;
   }
+  // flatpak-spawn itself always starts, so it can't report a missing editor.
+  if (runningInFlatpak && !await hostProgramExists(appPath)) {
+    throw ProcessException(appPath, args, 'Program not found', 2);
+  }
+  final (exe, hostArgs) = hostCommand(appPath, [...args, ...paths]);
+  await Process.start(exe, hostArgs, mode: ProcessStartMode.detached);
 }
 
 /// The menu label for [revealInFileManager], named for the platform's own file

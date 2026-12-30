@@ -26,6 +26,25 @@ final bool runningInFlatpak =
     ? ('flatpak-spawn', ['--host', executable, ...arguments])
     : (executable, arguments);
 
+/// Whether the host can run [program] (a path or a name on its `PATH`), asked
+/// from inside the Flatpak sandbox.
+Future<bool> hostProgramExists(
+  String program, {
+  bool? sandboxed,
+}) async {
+  // flatpak-spawn would take it for an option of its own.
+  if (program.startsWith('-')) return false;
+  // The name travels as an argument, never as part of the script.
+  final (exe, args) = hostCommand('sh', [
+    '-c',
+    // The file test rules out what only the shell knows, such as `export`.
+    r'p=$(command -v "$1") && [ -f "$p" ] && [ -x "$p" ]',
+    'sh',
+    program,
+  ], sandboxed: sandboxed);
+  return (await Process.run(exe, args)).exitCode == 0;
+}
+
 /// A temp directory a host tool started via [hostCommand] can write to. The
 /// sandbox's `/tmp` is private, so under Flatpak this is the app's cache dir
 /// (`~/.var/app/<id>/cache`, the same path on both sides); otherwise the

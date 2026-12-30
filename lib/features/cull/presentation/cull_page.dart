@@ -276,20 +276,26 @@ class _CullPageState extends ConsumerState<CullPage>
                     onLoadSelection: total > 0 ? _loadSelection : null,
                     onDeleteSelection: total > 0 ? _deleteSelection : null,
                     onEditKeywords: total > 0
-                        ? () => unawaited(
-                            showKeywordEditor(
-                              context,
-                              ref,
-                            ).then((_) => _gridFocus.requestFocus()),
-                          )
+                        ? () {
+                            _leaveHiddenFocus();
+                            unawaited(
+                              showKeywordEditor(
+                                context,
+                                ref,
+                              ).then((_) => _gridFocus.requestFocus()),
+                            );
+                          }
                         : null,
                     onEditMetadata: total > 0
-                        ? () => unawaited(
-                            showIptcEditor(
-                              context,
-                              ref,
-                            ).then((_) => _gridFocus.requestFocus()),
-                          )
+                        ? () {
+                            _leaveHiddenFocus();
+                            unawaited(
+                              showIptcEditor(
+                                context,
+                                ref,
+                              ).then((_) => _gridFocus.requestFocus()),
+                            );
+                          }
                         : null,
                     onApplyTemplate: total > 0
                         ? () => unawaited(_applyTemplate())

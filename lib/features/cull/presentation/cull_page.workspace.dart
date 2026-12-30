@@ -331,6 +331,17 @@ mixin _CullWorkspace on _CullGrid {
     );
   }
 
+  /// Moves a focus the filter hides to the first shown photo, like the grid
+  /// keys do, so a menu editor never changes a photo nobody can see.
+  void _leaveHiddenFocus() {
+    final photos = ref.read(filteredPhotosProvider);
+    final controller = ref.read(cullControllerProvider.notifier);
+    final targets = controller.visibleMarkTargets;
+    if (photos.isEmpty || targets.isEmpty) return;
+    if (photos.any((photo) => targets.contains(photo.id))) return;
+    controller.focus(photos.first.id);
+  }
+
   Future<void> _applyTemplate() async {
     final outcome = await applySavedTemplateToSelection(ref);
     if (!mounted) return;

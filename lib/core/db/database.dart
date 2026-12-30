@@ -1,3 +1,5 @@
+import 'dart:math' show min;
+
 import 'package:cullimingo/core/db/connection.dart';
 import 'package:cullimingo/core/db/tables.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
@@ -234,9 +236,34 @@ class AppDatabase extends _$AppDatabase {
   }
 
   /// The current rows for [ids] (missing ids are simply absent).
-  Future<List<Photo>> photosByIds(List<int> ids) {
-    if (ids.isEmpty) return Future.value(const []);
-    return (select(photos)..where((t) => t.id.isIn(ids))).get();
+  Future<List<Photo>> photosByIds(List<int> ids) async => [
+    for (final part in _statementParts(ids))
+      ...await (select(photos)..where((t) => t.id.isIn(part))).get(),
+  ];
+
+  // SQLite allows 32766 variables per statement; this leaves room for the
+  // values an UPDATE sets.
+  static const _maxIdsPerStatement = 30000;
+
+  static Iterable<List<int>> _statementParts(List<int> ids) sync* {
+    for (var start = 0; start < ids.length; start += _maxIdsPerStatement) {
+      yield ids.sublist(start, min(start + _maxIdsPerStatement, ids.length));
+    }
+  }
+
+  /// Writes [values] to every photo in [ids]: one UPDATE, or for a huge
+  /// selection several in one transaction, so the stream still emits once.
+  Future<void> _writeAll(List<int> ids, PhotosCompanion values) async {
+    Future<void> write(List<int> part) =>
+        (update(photos)..where((t) => t.id.isIn(part))).write(values);
+
+    if (ids.isEmpty) return;
+    if (ids.length <= _maxIdsPerStatement) return write(ids);
+    await transaction(() async {
+      for (final part in _statementParts(ids)) {
+        await write(part);
+      }
+    });
   }
 
   /// The row for [photoId], or null when it no longer exists.
@@ -271,8 +298,8 @@ class AppDatabase extends _$AppDatabase {
   /// a batch mark costs a single stream emit (one grid rebuild), not one per
   /// photo (§0.6).
   Future<void> setRatingAll(List<int> photoIds, int rating) {
-    if (photoIds.isEmpty) return Future.value();
-    return (update(photos)..where((t) => t.id.isIn(photoIds))).write(
+    return _writeAll(
+      photoIds,
       PhotosCompanion(rating: Value(rating.clamp(0, 5)), marksMtime: _now),
     );
   }
@@ -283,8 +310,8 @@ class AppDatabase extends _$AppDatabase {
   /// Stamps [Photos.marksMtime] like the other setters so the change mirrors to
   /// the sidecar.
   Future<void> setStackIdAll(List<int> photoIds, String? stackId) {
-    if (photoIds.isEmpty) return Future.value();
-    return (update(photos)..where((t) => t.id.isIn(photoIds))).write(
+    return _writeAll(
+      photoIds,
       PhotosCompanion(stackId: Value(stackId), marksMtime: _now),
     );
   }
@@ -324,8 +351,8 @@ class AppDatabase extends _$AppDatabase {
   /// Sets the same [flag] on every photo in [photoIds] with one UPDATE (see
   /// [setRatingAll]).
   Future<void> setFlagAll(List<int> photoIds, PickFlag flag) {
-    if (photoIds.isEmpty) return Future.value();
-    return (update(photos)..where((t) => t.id.isIn(photoIds))).write(
+    return _writeAll(
+      photoIds,
       PhotosCompanion(flag: Value(flag), marksMtime: _now),
     );
   }
@@ -350,8 +377,8 @@ class AppDatabase extends _$AppDatabase {
   /// Sets the same [label] on every photo in [photoIds] with one UPDATE (see
   /// [setRatingAll]).
   Future<void> setColorLabelAll(List<int> photoIds, ColorLabel label) {
-    if (photoIds.isEmpty) return Future.value();
-    return (update(photos)..where((t) => t.id.isIn(photoIds))).write(
+    return _writeAll(
+      photoIds,
       PhotosCompanion(colorLabel: Value(label), marksMtime: _now),
     );
   }
@@ -400,6 +427,15 @@ class AppDatabase extends _$AppDatabase {
   /// Replaces the keyword list for a photo (`dc:subject`).
   Future<void> setKeywords(int photoId, List<String> keywords) {
     return (update(photos)..where((t) => t.id.equals(photoId))).write(
+      PhotosCompanion(keywords: Value(keywords), marksMtime: _now),
+    );
+  }
+
+  /// Replaces the keyword list on every photo in [photoIds] at once (see
+  /// [setRatingAll]).
+  Future<void> setKeywordsAll(List<int> photoIds, List<String> keywords) {
+    return _writeAll(
+      photoIds,
       PhotosCompanion(keywords: Value(keywords), marksMtime: _now),
     );
   }

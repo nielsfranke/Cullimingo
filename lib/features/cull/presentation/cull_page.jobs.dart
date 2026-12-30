@@ -309,7 +309,7 @@ mixin _CullJobs on _CullSelections {
     final paths = _selectionPaths();
     if (paths.isEmpty) return;
     try {
-      await openInApp(editor.path, paths);
+      await openInApp(editor.path, paths, args: editor.args);
       if (mounted) {
         _notify(
           context.l10n.noticeOpeningInEditor(paths.length, editor.label),
@@ -318,7 +318,11 @@ mixin _CullJobs on _CullSelections {
     } on Object catch (e) {
       if (mounted) {
         _notify(
-          context.l10n.noticeCouldNotOpenEditor(editor.label, '$e'),
+          context.l10n.noticeCouldNotOpenEditor(
+            editor.label,
+            // Its toString lists every photo path.
+            e is ProcessException && e.message.isNotEmpty ? e.message : '$e',
+          ),
           kind: NoticeKind.warning,
         );
       }

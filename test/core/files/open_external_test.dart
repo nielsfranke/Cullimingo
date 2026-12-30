@@ -2,10 +2,66 @@
 @TestOn('mac-os || linux')
 library;
 
+import 'dart:io';
+
+import 'package:cullimingo/core/files/host_command.dart';
 import 'package:cullimingo/core/files/open_external.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('hostProgramExists finds names and paths, runs nothing', () async {
+    expect(await hostProgramExists('sh', sandboxed: false), isTrue);
+    expect(await hostProgramExists('/bin/sh', sandboxed: false), isTrue);
+    expect(await hostProgramExists('no-such-app', sandboxed: false), isFalse);
+    expect(await hostProgramExists('x; true', sandboxed: false), isFalse);
+    expect(await hostProgramExists('export', sandboxed: false), isFalse);
+    expect(await hostProgramExists('--env=A=b', sandboxed: false), isFalse);
+    expect(await hostProgramExists('/tmp', sandboxed: false), isFalse);
+  });
+
+  test('macOS: a failing `open` throws', () async {
+    await expectLater(
+      openInApp('/no/such/App.app', ['/no/such.nef']),
+      throwsA(isA<ProcessException>()),
+    );
+  }, skip: Platform.isMacOS ? null : 'macOS only');
+
+  group('openInApp off macOS', () {
+    test('passes the arguments, then each path as one word (#45)', () async {
+      final dir = Directory.systemTemp.createTempSync('cm_open');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final out = File('${dir.path}/out');
+      final script = File('${dir.path}/editor')
+        ..writeAsStringSync(
+          '#!/bin/sh\nprintf "%s\\n" "\$@" > "${out.path}.tmp"\n'
+          'mv "${out.path}.tmp" "${out.path}"\n',
+        );
+      await Process.run('chmod', ['755', script.path]);
+
+      await openInApp(
+        script.path,
+        ['/a b/1.nef', r'/x/$HOME;2.nef'],
+        args: ['--library', ':memory:'],
+      );
+      for (var i = 0; i < 200 && !out.existsSync(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+      expect(out.readAsLinesSync(), [
+        '--library',
+        ':memory:',
+        '/a b/1.nef',
+        r'/x/$HOME;2.nef',
+      ]);
+    });
+
+    test('a missing program throws', () async {
+      await expectLater(
+        openInApp('no-such-app', ['/a.nef']),
+        throwsA(isA<ProcessException>()),
+      );
+    });
+  }, skip: Platform.isMacOS ? 'uses `open` there' : null);
+
   test('a gvfs SMB path stays one URI for dbus-send (#14)', () {
     final uri = showItemsUri(
       '/run/user/1000/gvfs/smb-share:server=nas.local,share=photos/'

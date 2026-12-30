@@ -420,6 +420,33 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsAddEditor => 'Ajouter un éditeur…';
 
   @override
+  String get settingsEnterEditorCommand => 'Saisir une commande…';
+
+  @override
+  String get editorCommandTitle => 'Commande de l’éditeur';
+
+  @override
+  String get editorCommandNameHint => 'Nom dans le menu (facultatif)';
+
+  @override
+  String get editorCommandNote =>
+      'Les photos sont ajoutées à la fin. Mettez les chemins contenant des espaces entre guillemets droits (\"). Les raccourcis comme ~ et les variables ne fonctionnent pas ici.';
+
+  @override
+  String get editorCommandEmpty => 'Saisissez une commande.';
+
+  @override
+  String get editorCommandOpenQuote => 'Un guillemet n’est pas fermé.';
+
+  @override
+  String get editorCommandBatchFile =>
+      'Les fichiers de commandes (.bat, .cmd) ne sont pas acceptés ici. Indiquez le programme lui-même.';
+
+  @override
+  String get editorCommandDuplicate =>
+      'Cette commande figure déjà dans la liste.';
+
+  @override
   String get settingsAddStoreApp => 'Ajouter une app du Store…';
 
   @override
@@ -3942,6 +3969,21 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get darktableFooterNote =>
       'Les annotations sont enregistrées directement dans chaque fichier XMP. Dans darktable, activez la recherche des fichiers XMP mis à jour au démarrage et rechargez-les. Le marqueur « Marquée » n’est visible que dans Cullimingo.';
+
+  @override
+  String get keywordsLastUsed =>
+      'Derniers utilisés. Entrée les applique, la saisie les remplace.';
+
+  @override
+  String get keywordsReplaceTitle => 'Supprimer d’autres mots-clés ?';
+
+  @override
+  String keywordsReplaceBody(String keywords) {
+    return 'L’enregistrement supprime des mots-clés qui n’étaient pas affichés ici : $keywords';
+  }
+
+  @override
+  String get keywordsReplaceConfirm => 'Supprimer';
 
   @override
   String get keywordsDialogTitle => 'Mots-clés';
