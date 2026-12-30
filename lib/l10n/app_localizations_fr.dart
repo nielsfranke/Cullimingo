@@ -443,7 +443,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les fichiers de commandes (.bat, .cmd) ne sont pas acceptés ici. Indiquez le programme lui-même.';
 
   @override
-  String get editorCommandTwoPlaceholders => 'N’utilisez %f qu’une seule fois.';
+  String get editorCommandTwoPlaceholders =>
+      'N’utilisez %f ou %F qu’une seule fois.';
 
   @override
   String get editorCommandDuplicate =>

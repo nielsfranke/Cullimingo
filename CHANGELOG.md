@@ -6,9 +6,9 @@ All notable user-facing changes to Cullimingo. The format loosely follows
 ## Unreleased
 
 ### Added
-- Editor commands can say where the photos go: write `%f`, for example
-  `darktable --library :memory: %f`. Without it they are added at the end, as
-  before. Thanks to elfroggio for the suggestion (#45).
+- On Linux and Windows, editor commands can say where the photos go: write
+  `%f`, for example `editor %f --new-window`. Without it they are added at the
+  end, as before. Thanks to elfroggio for the suggestion (#45).
 
 ## 1.30.1 — 2026-12-30
 

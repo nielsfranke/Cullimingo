@@ -430,7 +430,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get editorCommandNote =>
-      'Die Pfade der ausgewählten Fotos werden automatisch am Ende angehängt, oder dort eingesetzt, wo %f steht. Setz Pfade mit Leerzeichen in gerade Anführungszeichen (\"). Kürzel wie ~ und Umgebungsvariablen funktionieren hier nicht.';
+      'Die Pfade der ausgewählten Fotos werden automatisch am Ende angehängt oder dort eingesetzt, wo %f steht. Setz Pfade mit Leerzeichen in gerade Anführungszeichen (\"). Kürzel wie ~ und Umgebungsvariablen funktionieren hier nicht.';
 
   @override
   String get editorCommandEmpty => 'Gib einen Befehl ein.';
@@ -444,7 +444,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Batch-Dateien (.bat, .cmd) gehen hier nicht. Gib das Programm selbst an.';
 
   @override
-  String get editorCommandTwoPlaceholders => 'Verwende %f nur einmal.';
+  String get editorCommandTwoPlaceholders => 'Verwende %f oder %F nur einmal.';
 
   @override
   String get editorCommandDuplicate =>

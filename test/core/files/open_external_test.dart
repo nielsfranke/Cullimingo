@@ -27,32 +27,37 @@ void main() {
   }, skip: Platform.isMacOS ? null : 'macOS only');
 
   group('openInApp off macOS', () {
-    test('passes each path as one word, in place of %f (#45)', () async {
-      final dir = Directory.systemTemp.createTempSync('cm_open');
-      addTearDown(() => dir.deleteSync(recursive: true));
-      final out = File('${dir.path}/out');
-      final script = File('${dir.path}/editor')
-        ..writeAsStringSync(
-          '#!/bin/sh\nprintf "%s\\n" "\$@" > "${out.path}.tmp"\n'
-          'mv "${out.path}.tmp" "${out.path}"\n',
-        );
-      await Process.run('chmod', ['755', script.path]);
+    const paths = ['/a b/1.nef', r'/x/$HOME;2.nef'];
+    for (final (name, args, expected) in [
+      (
+        'after the arguments',
+        ['--library', ':memory:'],
+        ['--library', ':memory:', ...paths],
+      ),
+      (
+        'in place of %f',
+        ['--library', '%f', ':memory:'],
+        ['--library', ...paths, ':memory:'],
+      ),
+    ]) {
+      test('passes each path as one word, $name (#45)', () async {
+        final dir = Directory.systemTemp.createTempSync('cm_open');
+        addTearDown(() => dir.deleteSync(recursive: true));
+        final out = File('${dir.path}/out');
+        final script = File('${dir.path}/editor')
+          ..writeAsStringSync(
+            '#!/bin/sh\nprintf "%s\\n" "\$@" > "${out.path}.tmp"\n'
+            'mv "${out.path}.tmp" "${out.path}"\n',
+          );
+        await Process.run('chmod', ['755', script.path]);
 
-      await openInApp(
-        script.path,
-        ['/a b/1.nef', r'/x/$HOME;2.nef'],
-        args: ['--library', '%f', ':memory:'],
-      );
-      for (var i = 0; i < 200 && !out.existsSync(); i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-      }
-      expect(out.readAsLinesSync(), [
-        '--library',
-        '/a b/1.nef',
-        r'/x/$HOME;2.nef',
-        ':memory:',
-      ]);
-    });
+        await openInApp(script.path, paths, args: args);
+        for (var i = 0; i < 200 && !out.existsSync(); i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        }
+        expect(out.readAsLinesSync(), expected);
+      });
+    }
 
     test('a missing program throws', () async {
       await expectLater(

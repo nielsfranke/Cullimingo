@@ -418,7 +418,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editorCommandNote =>
-      'The paths of the selected photos are added at the end, or where you write %f. Put paths with spaces in double quotes. Shortcuts such as ~ and environment variables don’t work here.';
+      'The paths of the selected photos are added automatically at the end, or where you write %f. Put paths with spaces in double quotes. Shortcuts such as ~ and environment variables don’t work here.';
 
   @override
   String get editorCommandEmpty => 'Enter a command.';
@@ -431,7 +431,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Batch files (.bat, .cmd) can’t be used here. Enter the program itself.';
 
   @override
-  String get editorCommandTwoPlaceholders => 'Use %f only once.';
+  String get editorCommandTwoPlaceholders => 'Use %f or %F only once.';
 
   @override
   String get editorCommandDuplicate => 'This command is already in the list.';

@@ -830,7 +830,7 @@ abstract class AppLocalizations {
   /// Help text in the editor command dialog.
   ///
   /// In en, this message translates to:
-  /// **'The paths of the selected photos are added at the end, or where you write %f. Put paths with spaces in double quotes. Shortcuts such as ~ and environment variables don’t work here.'**
+  /// **'The paths of the selected photos are added automatically at the end, or where you write %f. Put paths with spaces in double quotes. Shortcuts such as ~ and environment variables don’t work here.'**
   String get editorCommandNote;
 
   /// Error when the editor command is empty.
@@ -854,7 +854,7 @@ abstract class AppLocalizations {
   /// Error when the photo placeholder %f (or %F) appears more than once in the editor command.
   ///
   /// In en, this message translates to:
-  /// **'Use %f only once.'**
+  /// **'Use %f or %F only once.'**
   String get editorCommandTwoPlaceholders;
 
   /// Error when the same editor command is already configured.

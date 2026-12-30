@@ -79,7 +79,7 @@ void main() {
       ('', 'Enter a command.'),
       ('"abc', 'A quotation mark is not closed.'),
       (r'C:\x\edit.cmd', 'Batch files'),
-      ('darktable %f "%F"', 'Use %f only once.'),
+      ('darktable %f "%F"', 'Use %f or %F only once.'),
       ('darktable --library :memory:', 'already in the list'),
     ]) {
       await tester.enterText(command, text);

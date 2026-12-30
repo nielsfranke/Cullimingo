@@ -571,7 +571,7 @@
   "@editorCommandNameHint": {
     "description": "Hint in the optional name field of the editor command dialog."
   },
-  "editorCommandNote": "The paths of the selected photos are added at the end, or where you write %f. Put paths with spaces in double quotes. Shortcuts such as ~ and environment variables don’t work here.",
+  "editorCommandNote": "The paths of the selected photos are added automatically at the end, or where you write %f. Put paths with spaces in double quotes. Shortcuts such as ~ and environment variables don’t work here.",
   "@editorCommandNote": {
     "description": "Help text in the editor command dialog."
   },
@@ -587,7 +587,7 @@
   "@editorCommandBatchFile": {
     "description": "Windows error when the editor command is a batch file."
   },
-  "editorCommandTwoPlaceholders": "Use %f only once.",
+  "editorCommandTwoPlaceholders": "Use %f or %F only once.",
   "@editorCommandTwoPlaceholders": {
     "description": "Error when the photo placeholder %f (or %F) appears more than once in the editor command."
   },

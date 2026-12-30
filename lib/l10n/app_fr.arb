@@ -124,7 +124,7 @@
   "editorCommandEmpty": "Saisissez une commande.",
   "editorCommandOpenQuote": "Un guillemet n’est pas fermé.",
   "editorCommandBatchFile": "Les fichiers de commandes (.bat, .cmd) ne sont pas acceptés ici. Indiquez le programme lui-même.",
-  "editorCommandTwoPlaceholders": "N’utilisez %f qu’une seule fois.",
+  "editorCommandTwoPlaceholders": "N’utilisez %f ou %F qu’une seule fois.",
   "editorCommandDuplicate": "Cette commande figure déjà dans la liste.",
   "settingsAddStoreApp": "Ajouter une app du Store…",
   "settingsAddStoreAppTitle": "Ajouter une app du Store",
