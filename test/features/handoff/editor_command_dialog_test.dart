@@ -66,12 +66,20 @@ void main() {
     expect(result(), const ExternalEditor(label: 'Plain', path: 'darktable'));
   });
 
+  testWidgets('keeps %f as typed (#45)', (tester) async {
+    final result = await open(tester);
+    await tester.enterText(command, 'darktable --library :memory: "%f"');
+    await save(tester);
+    expect(result()?.args, ['--library', ':memory:', '%f']);
+  });
+
   testWidgets('says why a command is refused, and stays open', (tester) async {
     final result = await open(tester, others: [_darktable], windows: true);
     for (final (text, message) in [
       ('', 'Enter a command.'),
       ('"abc', 'A quotation mark is not closed.'),
       (r'C:\x\edit.cmd', 'Batch files'),
+      ('darktable %f "%F"', 'Use %f only once.'),
       ('darktable --library :memory:', 'already in the list'),
     ]) {
       await tester.enterText(command, text);

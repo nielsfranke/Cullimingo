@@ -21,7 +21,7 @@ class ExternalEditor {
   final String path;
 
   /// Arguments passed before the photo paths, e.g. `--library :memory:` for
-  /// darktable (GitHub #45).
+  /// darktable (GitHub #45). A `%f` among them marks where the paths go.
   final List<String> args;
 
   /// Whether [other] launches the same thing, whatever it is called.

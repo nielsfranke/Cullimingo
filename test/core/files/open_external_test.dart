@@ -27,7 +27,7 @@ void main() {
   }, skip: Platform.isMacOS ? null : 'macOS only');
 
   group('openInApp off macOS', () {
-    test('passes the arguments, then each path as one word (#45)', () async {
+    test('passes each path as one word, in place of %f (#45)', () async {
       final dir = Directory.systemTemp.createTempSync('cm_open');
       addTearDown(() => dir.deleteSync(recursive: true));
       final out = File('${dir.path}/out');
@@ -41,16 +41,16 @@ void main() {
       await openInApp(
         script.path,
         ['/a b/1.nef', r'/x/$HOME;2.nef'],
-        args: ['--library', ':memory:'],
+        args: ['--library', '%f', ':memory:'],
       );
       for (var i = 0; i < 200 && !out.existsSync(); i++) {
         await Future<void>.delayed(const Duration(milliseconds: 50));
       }
       expect(out.readAsLinesSync(), [
         '--library',
-        ':memory:',
         '/a b/1.nef',
         r'/x/$HOME;2.nef',
+        ':memory:',
       ]);
     });
 

@@ -430,7 +430,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get editorCommandNote =>
-      'Les photos sont ajoutées à la fin. Mettez les chemins contenant des espaces entre guillemets droits (\"). Les raccourcis comme ~ et les variables ne fonctionnent pas ici.';
+      'Les chemins des photos sélectionnées sont ajoutés automatiquement à la fin, ou à la place de %f. Mettez les chemins contenant des espaces entre guillemets droits (\"). Les raccourcis comme ~ et les variables d’environnement ne fonctionnent pas ici.';
 
   @override
   String get editorCommandEmpty => 'Saisissez une commande.';
@@ -441,6 +441,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get editorCommandBatchFile =>
       'Les fichiers de commandes (.bat, .cmd) ne sont pas acceptés ici. Indiquez le programme lui-même.';
+
+  @override
+  String get editorCommandTwoPlaceholders => 'N’utilisez %f qu’une seule fois.';
 
   @override
   String get editorCommandDuplicate =>

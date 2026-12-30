@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cullimingo/app/theme/tokens.dart';
+import 'package:cullimingo/core/files/open_external.dart';
 import 'package:cullimingo/features/handoff/domain/external_editor.dart';
 import 'package:cullimingo/l10n/l10n.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
@@ -71,6 +72,9 @@ class _EditorCommandDialogState extends State<_EditorCommandDialog> {
     final program = words.first;
     if (widget.windows && isBatchFile(program)) {
       return _fail(l10n.editorCommandBatchFile);
+    }
+    if (words.skip(1).where(isPhotoPlaceholder).length > 1) {
+      return _fail(l10n.editorCommandTwoPlaceholders);
     }
     final name = _name.text.trim();
     final fallback = editorLabelFor(program, windows: widget.windows);

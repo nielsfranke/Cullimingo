@@ -22,8 +22,9 @@ Future<void> openExternally(String path) async {
 /// launched via `open -a` (all files land in one instance); elsewhere it's an
 /// executable invoked with the file paths as arguments, detached so it outlives
 /// this process (via the host under Flatpak — the editor lives outside the
-/// sandbox). [args] go before the paths; macOS only honours them when the app
-/// isn't running yet, so Settings doesn't offer them there.
+/// sandbox). [args] go before the paths unless they say where the photos belong
+/// ([editorArguments]); macOS only honours them when the app isn't running yet,
+/// so Settings doesn't offer them there.
 ///
 /// Throws a [ProcessException] when the program can't be started. Wrong [args]
 /// go unnoticed, since the editor is on its own once started.
@@ -54,9 +55,23 @@ Future<void> openInApp(
   if (runningInFlatpak && !await hostProgramExists(appPath)) {
     throw ProcessException(appPath, args, 'Program not found', 2);
   }
-  final (exe, hostArgs) = hostCommand(appPath, [...args, ...paths]);
+  final (exe, hostArgs) = hostCommand(appPath, editorArguments(args, paths));
   await Process.start(exe, hostArgs, mode: ProcessStartMode.detached);
 }
+
+/// Whether [arg] stands for the photos in an editor's parameters: `%f`, or `%F`
+/// as in `.desktop` files. Only as a whole word, so Windows variables and paths
+/// containing a percent sign stay literal.
+bool isPhotoPlaceholder(String arg) => arg == '%f' || arg == '%F';
+
+/// The arguments an editor starts with: [paths] in place of the photo
+/// placeholder in [args], or after them when there is none (GitHub #45). Unlike
+/// in `.desktop` files, `%f` takes every photo too: one start, not one each.
+List<String> editorArguments(List<String> args, List<String> paths) => [
+  for (final arg in args)
+    if (isPhotoPlaceholder(arg)) ...paths else arg,
+  if (!args.any(isPhotoPlaceholder)) ...paths,
+];
 
 /// The reason [openInApp] failed, fit for a notice. A [ProcessException]'s own
 /// toString lists every photo path, and on Windows its message ends with a

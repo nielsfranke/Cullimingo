@@ -3,6 +3,13 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Added
+- Editor commands can say where the photos go: write `%f`, for example
+  `darktable --library :memory: %f`. Without it they are added at the end, as
+  before. Thanks to elfroggio for the suggestion (#45).
+
 ## 1.30.1 — 2026-12-30
 
 ### Fixed
