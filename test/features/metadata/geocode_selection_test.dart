@@ -3,6 +3,7 @@ import 'package:cullimingo/core/db/database.dart';
 import 'package:cullimingo/core/raw/preview_extractor.dart';
 import 'package:cullimingo/features/cull/presentation/cull_page.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
+import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:cullimingo/features/metadata/data/metadata_repository.dart';
 import 'package:cullimingo/features/metadata/domain/reverse_geocoder.dart';
 import 'package:cullimingo/features/metadata/presentation/geocoding_providers.dart';
@@ -158,6 +159,33 @@ void main() {
     final ocean = after.singleWhere((r) => r.path.endsWith('DSC_0002.jpg'));
     expect(ocean.iptc.city, isEmpty);
   });
+
+  for (final selectAll in [true, false]) {
+    testWidgets('leaves a photo the filter hides alone '
+        '(${selectAll ? 'selection' : 'focus'})', (tester) async {
+      await pumpPage(tester);
+      final rows = await tester.runAsync(
+        () => db.watchPhotosForImport(importId).first,
+      );
+      container.read(cullControllerProvider.notifier).setSelection({
+        for (final r in rows!)
+          if (selectAll || r.path.endsWith('DSC_0001.jpg')) r.id,
+      });
+      container.read(photoFilterControllerProvider.notifier).setQuery('0003');
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Fill location from GPS'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('No location filled'), findsWidgets);
+      final after = await tester.runAsync(
+        () => db.watchPhotosForImport(importId).first,
+      );
+      expect([for (final r in after!) r.iptc.city], ['', '', '']);
+    });
+  }
 
   testWidgets('with nothing geocodable the notice explains why', (
     tester,

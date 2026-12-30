@@ -1295,21 +1295,43 @@ class CullController extends _$CullController {
     return siblings.length;
   }
 
-  /// Manually stacks every [CullSelection.markTargets] photo into one exposure
+  /// The photos stacking and unstacking act on: [visibleMarkTargets] plus the
+  /// selected frames a shown cell stands for, namely the siblings in a
+  /// collapsed bracket and the hidden JPEG of a RAW+JPEG pair. Without those a
+  /// collapsed stack could only be taken apart after expanding it.
+  Set<int> get _stackTargets {
+    final shown = visibleMarkTargets;
+    final filter = ref.read(photoFilterControllerProvider);
+    var cells = shown;
+    if (filter.collapseBrackets) {
+      final brackets = ref.read(bracketGroupsProvider);
+      cells = {for (final id in cells) ...brackets.groupOf(id)};
+    }
+    if (filter.hideJpegPairs) {
+      final pairs = ref.read(rawJpegPairsProvider);
+      cells = {
+        ...cells,
+        for (final id in cells) ...pairs.groupOf(id).where(pairs.isHiddenJpeg),
+      };
+    }
+    return {...shown, ...state.markTargets.intersection(cells)};
+  }
+
+  /// Manually stacks every photo in [_stackTargets] into one exposure
   /// bracket, overriding automatic detection (a fresh stack id, mirrored to the
   /// sidecar). Needs ≥ 2 photos; returns the count stacked (0 = nothing done).
   Future<int> stackSelection() async {
-    final ids = state.markTargets;
+    final ids = _stackTargets;
     if (ids.length < 2) return 0;
     await _setStackAll(ids, _newStackId(), stacking: true);
     return ids.length;
   }
 
-  /// Manually removes every [CullSelection.markTargets] photo from any bracket
+  /// Manually removes every photo in [_stackTargets] from any bracket
   /// (the empty-string override — automatic detection won't re-group it).
   /// Returns the count unstacked.
   Future<int> unstackSelection() async {
-    final ids = state.markTargets;
+    final ids = _stackTargets;
     if (ids.isEmpty) return 0;
     await _setStackAll(ids, '', stacking: false);
     return ids.length;

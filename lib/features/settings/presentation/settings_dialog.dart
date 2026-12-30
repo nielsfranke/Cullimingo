@@ -59,6 +59,7 @@ Future<PerformancePreset?> showSettingsDialog(
   required SecretStore secrets,
   required Future<void> Function() onClearCache,
   @visibleForTesting bool? editorCommands,
+  @visibleForTesting bool? windows,
 }) async {
   // Load settings BEFORE building the dialog and pass the values in. Loading
   // async inside the dialog (and setState-ing) races the user: a late load can
@@ -77,6 +78,7 @@ Future<PerformancePreset?> showSettingsDialog(
     builder: (_) => _SettingsDialog(
       onClearCache: onClearCache,
       editorCommands: editorCommands ?? !Platform.isMacOS,
+      windows: windows ?? Platform.isWindows,
       initialPreset: preset,
       initialBaseUrl: creds.baseUrl,
       initialToken: creds.token,
@@ -109,6 +111,7 @@ class _SettingsDialog extends ConsumerStatefulWidget {
   const _SettingsDialog({
     required this.onClearCache,
     required this.editorCommands,
+    required this.windows,
     required this.initialPreset,
     required this.initialBaseUrl,
     required this.initialToken,
@@ -126,6 +129,9 @@ class _SettingsDialog extends ConsumerStatefulWidget {
 
   final Future<void> Function() onClearCache;
   final bool editorCommands;
+
+  /// Whether the Windows rules for editors apply.
+  final bool windows;
   final PerformancePreset initialPreset;
   final String initialBaseUrl;
   final String initialToken;
@@ -386,16 +392,33 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
   }
 
   /// Picks an application and appends it as a "Send to" editor (label derived
-  /// from the app/executable name; a duplicate path is ignored).
+  /// from the app/executable name; a duplicate path is ignored). The Windows
+  /// panel lists only `.exe`, but takes any file name typed into it, so batch
+  /// files are refused here as in the command dialog.
   Future<void> _addEditor() async {
     final l10n = context.l10n;
-    _appendEditor(
-      await pickApplication(
-        applicationsLabel: l10n.filePickerApplications,
-        programsLabel: l10n.filePickerPrograms,
-        confirmButtonText: l10n.commonAdd,
-      ),
+    final path = await pickApplication(
+      applicationsLabel: l10n.filePickerApplications,
+      programsLabel: l10n.filePickerPrograms,
+      confirmButtonText: l10n.commonAdd,
     );
+    if (path != null && widget.windows && isBatchFile(path)) {
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          content: Text(l10n.editorCommandBatchFile),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.commonOk),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    _appendEditor(path);
   }
 
   /// Windows: picks a Store app (Paint, Photos, …) by its execution alias,
@@ -1100,7 +1123,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
                       Text(
                         formatEditorCommand(
                           editor,
-                          windows: Platform.isWindows,
+                          windows: widget.windows,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -1152,7 +1175,7 @@ class _SettingsDialogState extends ConsumerState<_SettingsDialog> {
                 icon: const Icon(Icons.terminal, size: 16),
                 label: Text(l10n.settingsEnterEditorCommand),
               ),
-            if (Platform.isWindows)
+            if (widget.windows)
               OutlinedButton.icon(
                 onPressed: () => unawaited(_addStoreApp()),
                 icon: const Icon(Icons.storefront_outlined, size: 16),

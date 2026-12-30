@@ -6,6 +6,7 @@ import 'package:cullimingo/core/db/database.dart';
 import 'package:cullimingo/core/raw/preview_extractor.dart';
 import 'package:cullimingo/features/cull/presentation/cull_page.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
+import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:cullimingo/features/metadata/data/metadata_repository.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -158,6 +159,38 @@ void main() {
     expect(rows!.first.iptc.credit, 'Reuters');
     expect(rows[1].iptc.credit, isEmpty); // only the focused photo
   });
+
+  for (final selectAll in [true, false]) {
+    testWidgets('the menu leaves a photo the filter hides alone '
+        '(${selectAll ? 'selection' : 'focus'})', (tester) async {
+      seedSettings({
+        'metadataTemplate': {
+          'fields': {'credit': 'Reuters'},
+        },
+      });
+      await pumpPage(tester);
+      final rows = await tester.runAsync(
+        () => db.watchPhotosForImport(importId).first,
+      );
+      container.read(cullControllerProvider.notifier).setSelection({
+        rows!.first.id,
+        if (selectAll) rows.last.id,
+      });
+      container.read(photoFilterControllerProvider.notifier).setQuery('0002');
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apply metadata template (T)'));
+      await tester.pumpAndSettle();
+
+      final after = await tester.runAsync(
+        () => db.watchPhotosForImport(importId).first,
+      );
+      // A focus the filter hides moves on to a shown photo.
+      expect([for (final r in after!) r.iptc.credit], ['', 'Reuters']);
+    });
+  }
 
   testWidgets('T stamps the active snapshot, not the others', (tester) async {
     seedSettings({

@@ -3,6 +3,14 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Fixed
+- On Windows, **Add editor…** now refuses batch files (`.bat`, `.cmd`) typed
+  into the file window, like the command dialog already does.
+- Stacking and unstacking no longer change selected photos that the current
+  filter hides. Frames inside a collapsed stack still come along.
+
 ## 1.30.0 — 2026-12-30
 
 ### Added

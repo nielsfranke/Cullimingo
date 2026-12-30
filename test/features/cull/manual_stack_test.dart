@@ -5,6 +5,7 @@ import 'package:cullimingo/core/db/database.dart';
 import 'package:cullimingo/core/raw/preview_extractor.dart';
 import 'package:cullimingo/features/cull/presentation/cull_page.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
+import 'package:cullimingo/features/filter/domain/photo_filter.dart';
 import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:cullimingo/features/metadata/data/metadata_repository.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
@@ -193,5 +194,103 @@ void main() {
       () => db.watchPhotosForImport(importId).first,
     );
     expect(rows!.every((r) => r.stackId == ''), isTrue);
+  });
+
+  group('with a filter', () {
+    Future<List<String?>> stacks(WidgetTester tester) async => [
+      for (final row in (await tester.runAsync(
+        () => db.watchPhotosForImport(importId).first,
+      ))!)
+        row.stackId,
+    ];
+
+    testWidgets('selected photos it hides are left alone', (tester) async {
+      final ids = await pumpPage(tester);
+      final notifier = container.read(cullControllerProvider.notifier);
+      final filter = container.read(photoFilterControllerProvider.notifier);
+      await tester.runAsync(() => db.setRatingAll(ids.take(2).toList(), 3));
+      await tester.pumpAndSettle();
+
+      filter.setQuery('0001');
+      notifier.setSelection(ids.toSet());
+      await tester.pumpAndSettle();
+      expect(await notifier.stackSelection(), 0); // one shown photo only
+      expect(await stacks(tester), [null, null, null]);
+
+      filter
+        ..setQuery('')
+        ..toggleMinRating(3);
+      notifier.setSelection(ids.toSet());
+      await tester.pumpAndSettle();
+      expect(await notifier.stackSelection(), 2);
+      await tester.pumpAndSettle();
+      final stacked = await stacks(tester);
+      expect(stacked.first, isNotEmpty);
+      expect(stacked, [stacked.first, stacked.first, null]);
+
+      filter.setQuery('0002');
+      notifier.setSelection({ids[1], ids[0], ids[2]});
+      await tester.pumpAndSettle();
+      expect(await notifier.unstackSelection(), 1);
+      expect(await stacks(tester), [stacked.first, '', null]);
+    });
+
+    testWidgets('the frames of a collapsed stack still come along', (
+      tester,
+    ) async {
+      final ids = await pumpPage(tester);
+      final notifier = container.read(cullControllerProvider.notifier)
+        ..setSelection({ids[0], ids[1]});
+      await notifier.stackSelection();
+      container.read(photoFilterControllerProvider.notifier)
+        ..toggleCollapseBrackets()
+        ..setQuery('IMG_000');
+      await tester.pumpAndSettle();
+      expect(container.read(filteredPhotosProvider), hasLength(2));
+
+      final cell = container.read(filteredPhotosProvider).first.id;
+      notifier.setSelection({cell, ids[0], ids[1]});
+      await tester.pumpAndSettle();
+      expect(await notifier.unstackSelection(), 2);
+      expect(await stacks(tester), ['', '', null]);
+    });
+
+    testWidgets('the hidden JPEG of a selected pair comes along', (
+      tester,
+    ) async {
+      final ids = await pumpPage(tester);
+      await tester.runAsync(
+        () => db.insertPhotos([
+          PhotosCompanion.insert(
+            importId: Value(importId),
+            path: '/shoot/IMG_0003.nef',
+            mtime: DateTime(2026, 6, 1, 10, 3),
+            capturedAt: Value(DateTime(2026, 6, 1, 10, 3)),
+            isRaw: const Value(true),
+          ),
+        ]),
+      );
+      container
+          .read(photoFilterControllerProvider.notifier)
+          .toggleHideJpegPairs();
+      await tester.pumpAndSettle();
+      final shown = container.read(filteredPhotosProvider);
+      expect(shown.map((p) => p.id), isNot(contains(ids[2])));
+
+      final notifier = container.read(cullControllerProvider.notifier)
+        ..setSelection({for (final p in shown) p.id, ids[2]});
+      await tester.pumpAndSettle();
+      expect(await notifier.stackSelection(), 4);
+      expect((await stacks(tester)).toSet(), hasLength(1));
+
+      // "JPEG only" hides the RAW itself, so it stays as it is.
+      container
+          .read(photoFilterControllerProvider.notifier)
+          .setFileType(FileTypeFilter.jpeg);
+      notifier.setSelection({...ids, for (final p in shown) p.id});
+      await tester.pumpAndSettle();
+      expect(await notifier.unstackSelection(), 3);
+      expect((await stacks(tester)).where((s) => s != ''), hasLength(1));
+    });
   });
 }

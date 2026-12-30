@@ -12,6 +12,9 @@ import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/filter/domain/photo_sort.dart';
 import 'package:cullimingo/features/handoff/presentation/send_to_providers.dart';
 import 'package:cullimingo/features/settings/presentation/settings_dialog.dart';
+// Test-only transitive dep (via file_selector) for mocking the file panel.
+// ignore: depend_on_referenced_packages
+import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,6 +37,19 @@ class _FakePathProvider extends PathProviderPlatform
   final String supportDir;
   @override
   Future<String?> getApplicationSupportPath() async => supportDir;
+}
+
+/// Answers every file panel with [path].
+class _FakeFileSelector extends FileSelectorPlatform
+    with MockPlatformInterfaceMixin {
+  _FakeFileSelector(this.path);
+  final String path;
+  @override
+  Future<XFile?> openFile({
+    List<XTypeGroup>? acceptedTypeGroups,
+    String? initialDirectory,
+    String? confirmButtonText,
+  }) async => XFile(path);
 }
 
 void main() {
@@ -62,6 +78,7 @@ void main() {
     WidgetTester tester, {
     Future<void> Function()? onClearCache,
     bool? editorCommands,
+    bool? windows,
   }) async {
     await tallSurface(tester);
     PerformancePreset? result;
@@ -83,6 +100,7 @@ void main() {
                     secrets: InMemorySecretStore(),
                     onClearCache: onClearCache ?? () async {},
                     editorCommands: editorCommands,
+                    windows: windows,
                   );
                 },
                 child: const Text('open'),
@@ -476,6 +494,32 @@ void main() {
       {'label': 'darktable', 'path': 'darktable'},
     ]);
   });
+
+  for (final (windows, path, added) in [
+    (true, '/tools/edit.BAT', false),
+    (true, '/tools/edit.cmd', false),
+    (true, '/tools/edit.exe', true),
+    (false, '/tools/edit.bat', true),
+  ]) {
+    testWidgets('Add editor… with $path (Windows: $windows)', (tester) async {
+      final original = FileSelectorPlatform.instance;
+      FileSelectorPlatform.instance = _FakeFileSelector(path);
+      addTearDown(() => FileSelectorPlatform.instance = original);
+      await pumpDialog(tester, editorCommands: true, windows: windows);
+      await openTab(tester, 'Delivery');
+
+      await tester.tap(find.text('Add editor…'));
+      await tester.pumpAndSettle();
+      final refusal = find.textContaining('Batch files (.bat, .cmd)');
+      expect(refusal, added ? findsNothing : findsOneWidget);
+      if (!added) {
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        expect(refusal, findsNothing);
+      }
+      expect(find.text('edit'), added ? findsOneWidget : findsNothing);
+    });
+  }
 
   testWidgets('macOS offers no editor commands', (tester) async {
     await pumpDialog(tester, editorCommands: false);
