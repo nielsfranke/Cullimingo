@@ -3,7 +3,7 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
-## Unreleased
+## 1.30.0 — 2026-12-30
 
 ### Added
 - On Linux and Windows, add an editor as a command with parameters in
