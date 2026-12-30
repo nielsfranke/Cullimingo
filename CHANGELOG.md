@@ -3,7 +3,7 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
-## Unreleased
+## 1.30.1 — 2026-12-30
 
 ### Fixed
 - On Windows, **Add editor…** now refuses batch files (`.bat`, `.cmd`) typed
