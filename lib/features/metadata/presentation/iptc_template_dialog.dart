@@ -727,6 +727,8 @@ class _KeywordsField extends StatelessWidget {
           decoration: InputDecoration(
             isDense: true,
             hintText: l10n.iptcTemplateKeywordsHint,
+            helperText: l10n.keywordsCommaSeparated,
+            helperMaxLines: 2,
             border: const OutlineInputBorder(),
           ),
         ),

@@ -8,6 +8,7 @@ import 'package:cullimingo/features/metadata/domain/keyword_text.dart';
 import 'package:cullimingo/l10n/l10n.dart';
 import 'package:cullimingo/shared/widgets/escape.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Opens the keyword editor for the current cull target (`dc:subject`, §4):
@@ -25,11 +26,12 @@ Future<void> showKeywordEditor(BuildContext context, WidgetRef ref) async {
 
   // Resolved against the *unfiltered* set: the focused photo may be hidden by
   // the active filter and is still the target then.
-  final targets = [
+  final rows = [
     for (final photo in ref.read(photosProvider).value ?? const <Photo>[])
       if (targetIds.contains(photo.id)) photo,
   ];
-  if (targets.isEmpty) return;
+  final targets = await controller.withKeywordLevels(rows);
+  if (targets.isEmpty || !context.mounted) return;
 
   // The filter can hide the focused photo while others of its selection show;
   // its keywords say nothing about the photos being edited then.
@@ -190,7 +192,7 @@ class _KeywordDialogState extends State<_KeywordDialog> {
         backgroundColor: context.palette.surfaceElevated,
         title: Text(l10n.keywordsDialogTitle),
         content: SizedBox(
-          width: 360,
+          width: 480,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,6 +201,14 @@ class _KeywordDialogState extends State<_KeywordDialog> {
                 controller: _text,
                 focusNode: _focus,
                 autofocus: true,
+                // Grows for long lists; Enter still saves.
+                maxLines: 4,
+                minLines: 1,
+                keyboardType: TextInputType.text,
+                textInputAction: TextInputAction.done,
+                inputFormatters: [
+                  FilteringTextInputFormatter.singleLineFormatter,
+                ],
                 onSubmitted: (_) => unawaited(_save()),
                 decoration: InputDecoration(
                   hintText: l10n.keywordsDialogHint,
@@ -211,12 +221,9 @@ class _KeywordDialogState extends State<_KeywordDialog> {
                   l10n.keywordsLastUsed,
                   style: hintStyle.copyWith(color: context.palette.textPrimary),
                 ),
-              Text(
-                count > 1
-                    ? l10n.keywordsAppliesToPhotos(count)
-                    : l10n.keywordsCommaSeparated,
-                style: hintStyle,
-              ),
+              Text(l10n.keywordsCommaSeparated, style: hintStyle),
+              if (count > 1)
+                Text(l10n.keywordsAppliesToPhotos(count), style: hintStyle),
             ],
           ),
         ),

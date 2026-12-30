@@ -1,10 +1,12 @@
 import 'package:cullimingo/features/metadata/data/xmp_codec.dart';
+import 'package:cullimingo/features/metadata/data/xmp_keywords.dart';
+import 'package:cullimingo/features/metadata/domain/keyword_text.dart';
 import 'package:cullimingo/features/metadata/domain/xmp_data.dart';
+import 'package:flutter/foundation.dart' show listEquals, setEquals;
 import 'package:xml/xml.dart';
 
 // The namespace URIs encodeXmp writes under.
 const String _nsXmp = 'http://ns.adobe.com/xap/1.0/';
-const String _nsDc = 'http://purl.org/dc/elements/1.1/';
 const String _nsPhotoshop = 'http://ns.adobe.com/photoshop/1.0/';
 const String _nsIptcCore = 'http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/';
 const String _nsIptcExt = 'http://iptc.org/std/Iptc4xmpExt/2008-02-29/';
@@ -18,7 +20,7 @@ const String _nsXml = 'http://www.w3.org/XML/1998/namespace';
 /// Every property [encodeXmp] can write, keyed by namespace URI. A merge
 /// removes exactly these from the existing packet — attribute *or* element
 /// form, wherever they live — and re-adds the current values. Everything else
-/// (`crs:*` develop settings and crop, GPS, `lr:hierarchicalSubject`, …) is
+/// (`crs:*` develop settings and crop, GPS, …) is
 /// foreign and passes through untouched. Keep this in sync with [encodeXmp]:
 /// a property written but not listed here duplicates on every merge; one
 /// listed but no longer written can never be cleared.
@@ -27,7 +29,8 @@ const Map<String, Set<String>> _ownedByNs = {
   kCullimingoNs: {'flag', 'StackId', 'EditStatus'},
   kDarktableNs: {'colorlabels'},
   _nsTiff: {'Orientation'},
-  _nsDc: {'subject', 'description', 'title', 'rights', 'creator'},
+  kDcNs: {'subject', 'description', 'title', 'rights', 'creator'},
+  kLightroomNs: {'hierarchicalSubject'},
   _nsPhotoshop: {
     'DateCreated',
     'Headline',
@@ -93,7 +96,8 @@ const Map<String, Set<String>> _ownedByNs = {
 const Map<String, Set<String>> _marksOwnedByNs = {
   _nsXmp: {'Rating', 'Label'},
   kCullimingoNs: {'flag'},
-  _nsDc: {'subject'},
+  kDcNs: {'subject'},
+  kLightroomNs: {'hierarchicalSubject'},
 };
 
 /// Preferred prefixes when the existing packet has no binding of its own.
@@ -102,7 +106,8 @@ const Map<String, String> _canonicalPrefix = {
   kCullimingoNs: 'cullimingo',
   kDarktableNs: 'darktable',
   _nsTiff: 'tiff',
-  _nsDc: 'dc',
+  kDcNs: 'dc',
+  kLightroomNs: 'lr',
   _nsPhotoshop: 'photoshop',
   _nsIptcCore: 'Iptc4xmpCore',
   _nsIptcExt: 'Iptc4xmpExt',
@@ -113,7 +118,7 @@ const Map<String, String> _canonicalPrefix = {
 
 /// Rewrites [existing] (a full XMP packet) so it carries [data]'s values for
 /// every Cullimingo-owned property while leaving all foreign properties —
-/// Lightroom develop settings, GPS, hierarchical keywords, anything we don't
+/// Lightroom develop settings, GPS, darktable's own tags, anything we don't
 /// model — untouched. This is what makes a rating keystroke safe on a sidecar
 /// that Lightroom or Capture One also writes to.
 ///
@@ -126,13 +131,36 @@ const Map<String, String> _canonicalPrefix = {
 /// The marks are written in darktable's dialect ([encodeXmp]) when [darktable]
 /// is set or [existing] already is a darktable packet — so writing into a
 /// sidecar darktable owns never plants an `xmp:Label` there (GitHub #35).
-String mergeXmp(String existing, XmpData data, {bool darktable = false}) =>
-    _merge(
-      existing,
-      data,
-      _ownedByNs,
-      darktable: darktable || isDarktablePacket(existing),
-    );
+///
+/// With [keepKeywords] both keyword fields stay exactly as they are; pass it
+/// unless the keywords were changed here (GitHub #46). The one exception: a
+/// packet with the same words but no levels gets [data]'s levels.
+String mergeXmp(
+  String existing,
+  XmpData data, {
+  bool darktable = false,
+  bool keepKeywords = false,
+}) => mergeXmpWithKeywords(
+  existing,
+  data,
+  darktable: darktable,
+  keepKeywords: keepKeywords,
+).packet;
+
+/// [mergeXmp], together with the keywords the resulting packet stands for.
+/// With `keepKeywords` those can differ from [data]'s.
+({String packet, List<String> keywords}) mergeXmpWithKeywords(
+  String existing,
+  XmpData data, {
+  bool darktable = false,
+  bool keepKeywords = false,
+}) => _merge(
+  existing,
+  data,
+  _ownedByNs,
+  darktable: darktable || isDarktablePacket(existing),
+  keepKeywords: keepKeywords,
+);
 
 /// Edits one numbered darktable sidecar. Keep keywords, orientation, IPTC,
 /// history, and unrelated labels intact even if the library never read them.
@@ -145,13 +173,21 @@ String mergeDarktableVariant(String existing, XmpData data) => _merge(
     kDarktableNs: {'colorlabels'},
   },
   darktable: true,
-);
+  keepKeywords: true,
+).packet;
 
 /// Like [mergeXmp] but replaces only the marks — rating, colour label,
 /// pick/reject and keywords — and leaves every other property (IPTC,
 /// orientation, stack id…) exactly as it was. For packets inside the user's
 /// original files.
-String mergeXmpMarks(String existing, XmpData data) => _merge(
+///
+/// With [keepKeywords], keywords already in the packet stay as they are, and
+/// [data]'s are only written when it has none.
+String mergeXmpMarks(
+  String existing,
+  XmpData data, {
+  bool keepKeywords = false,
+}) => _merge(
   existing,
   XmpData(
     rating: data.rating,
@@ -160,15 +196,37 @@ String mergeXmpMarks(String existing, XmpData data) => _merge(
     keywords: data.keywords,
   ),
   _marksOwnedByNs,
-);
+  keepKeywords: keepKeywords,
+  fillKeywords: true,
+).packet;
 
-String _merge(
+({String packet, List<String> keywords}) _merge(
   String existing,
   XmpData data,
   Map<String, Set<String>> ownedByNs, {
   bool darktable = false,
+  bool keepKeywords = false,
+  bool fillKeywords = false,
 }) {
   final doc = XmlDocument.parse(existing);
+  final before = packetKeywords(doc);
+  final current = keywordsOf(before, darktable: isDarktablePacket(existing));
+  final wanted = normalizeKeywords(data.keywords);
+  final empty = before.subjects.isEmpty && before.hierarchical.isEmpty;
+  // Also untouched when the packet says the same already, unless a flat word
+  // still holds a literal `|`.
+  final sameKeywords =
+      listEquals(current, wanted) &&
+      !before.subjects.any((k) => k.contains(kKeywordLevelSeparator));
+  // Older versions wrote only the words of a photo with levels. Putting the
+  // levels back changes no word, so it is no keyword edit either.
+  final restoresLevels =
+      before.hierarchical.every((t) => t.startsWith(kDarktableTagPrefix)) &&
+      wanted.any(hasKeywordLevels) &&
+      setEquals(current.toSet(), flattenKeywords(wanted).toSet());
+  final leaveKeywords =
+      sameKeywords ||
+      (keepKeywords && !(fillKeywords && empty) && !restoresLevels);
   // darktable allows several colour labels; Cullimingo shows the first. Leave
   // them all alone unless the colour actually changed.
   final ownedNow = darktable && darktableColorOf(doc) == data.color
@@ -191,15 +249,21 @@ String _merge(
     throw const FormatException('XMP packet has no rdf:Description');
   }
 
-  bool owned(String? uri, String local) =>
-      uri != null && (ownedNow[uri]?.contains(local) ?? false);
+  bool owned(String? uri, String local) {
+    if (uri == null) return false;
+    final isKeywords =
+        (uri == kDcNs && local == 'subject') ||
+        (uri == kLightroomNs && local == 'hierarchicalSubject');
+    if (isKeywords && leaveKeywords) return false;
+    return ownedNow[uri]?.contains(local) ?? false;
+  }
 
   for (final desc in descs) {
     desc.attributes.removeWhere(
       (a) => owned(_attributeUri(desc, a), a.name.local),
     );
     desc.children.removeWhere(
-      (c) => c is XmlElement && owned(_elementUri(c), c.name.local),
+      (c) => c is XmlElement && owned(elementNamespace(c), c.name.local),
     );
   }
 
@@ -208,7 +272,15 @@ String _merge(
   // prefixes into the target document's bindings.
   final freshDesc =
       XmlDocument.parse(
-        encodeXmp(data, darktable: darktable),
+        encodeXmp(
+          data,
+          darktable: darktable,
+          hierarchy: before.hierarchical.isNotEmpty,
+          keptTags: [
+            for (final tag in before.hierarchical)
+              if (tag.startsWith(kDarktableTagPrefix)) tag,
+          ],
+        ),
       ).descendants.whereType<XmlElement>().firstWhere(
         (e) => e.name.local == 'Description',
       );
@@ -242,7 +314,7 @@ String _merge(
   }
 
   XmlElement graft(XmlElement e) => XmlElement(
-    XmlName.parts(e.name.local, prefix: prefixFor(_elementUri(e))),
+    XmlName.parts(e.name.local, prefix: prefixFor(elementNamespace(e))),
     [
       for (final a in e.attributes)
         if (!_isXmlnsDeclaration(a))
@@ -261,7 +333,7 @@ String _merge(
   // attribute lands, so every declaration they need is already in place.
   final freshChildren = [
     for (final c in freshDesc.childElements)
-      if (owned(_elementUri(c), c.name.local)) graft(c),
+      if (owned(elementNamespace(c), c.name.local)) graft(c),
   ];
   // Build the new properties first and append them in one go: prefixFor may
   // declare a namespace on the target, and interleaving those declarations
@@ -285,28 +357,19 @@ String _merge(
   ];
   target.attributes.addAll(freshAttributes);
   target.children.addAll(freshChildren);
-  return doc.toXmlString();
+  return (
+    packet: doc.toXmlString(),
+    keywords: leaveKeywords ? current : wanted,
+  );
 }
 
 bool _isXmlnsDeclaration(XmlAttribute a) =>
     a.name.prefix == 'xmlns' || a.name.qualified == 'xmlns';
-
-// xml 7 does not resolve namespace URIs at parse time, so look the prefix up
-// in the node's in-scope bindings (nearest declaration wins).
-String? _elementUri(XmlElement e) =>
-    e.name.namespaceUri ?? _lookupPrefix(e, e.name.prefix ?? '');
 
 // Per the XML spec an unprefixed attribute has *no* namespace (the default
 // namespace does not apply to attributes).
 String? _attributeUri(XmlElement owner, XmlAttribute a) {
   final prefix = a.name.prefix;
   if (prefix == null) return a.name.namespaceUri;
-  return a.name.namespaceUri ?? _lookupPrefix(owner, prefix);
-}
-
-String? _lookupPrefix(XmlElement scope, String prefix) {
-  for (final n in scope.namespaces) {
-    if (n.prefix == prefix) return n.uri;
-  }
-  return null;
+  return a.name.namespaceUri ?? lookupXmlPrefix(owner, prefix);
 }

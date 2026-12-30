@@ -8,6 +8,8 @@ import 'package:cullimingo/features/cull/presentation/cull_page.dart';
 import 'package:cullimingo/features/cull/presentation/cull_providers.dart';
 import 'package:cullimingo/features/filter/presentation/filter_providers.dart';
 import 'package:cullimingo/features/metadata/data/metadata_repository.dart';
+import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
+import 'package:cullimingo/features/metadata/domain/iptc_template.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -227,5 +229,22 @@ void main() {
       () => db.watchPhotosForImport(importId).first,
     );
     expect(rows!.first.iptc.credit, 'dpa');
+  });
+
+  testWidgets('a template without keywords is no keyword edit (#46)', (
+    tester,
+  ) async {
+    seedSettings({
+      'metadataTemplate': const IptcTemplate(
+        fields: {IptcField.city: 'Zurich'},
+      ).toJson(),
+    });
+    await pumpPage(tester);
+    await pressT(tester);
+    final rows = await tester.runAsync(
+      () => db.watchPhotosForImport(importId).first,
+    );
+    expect(rows!.first.iptc.city, 'Zurich');
+    expect(rows.first.keywordsEdited, isFalse);
   });
 }

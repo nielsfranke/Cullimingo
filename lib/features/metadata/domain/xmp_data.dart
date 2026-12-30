@@ -16,12 +16,14 @@ class XmpData {
     this.color = ColorLabel.none,
     this.flag = PickFlag.none,
     this.keywords = const [],
+    List<String>? flatKeywords,
+    this.listsKeywordLevels = false,
     this.iptc = const IptcCore(),
     this.dateCreated,
     this.orientation,
     this.crop,
     this.stackId,
-  });
+  }) : flatKeywords = flatKeywords ?? keywords;
 
   /// Star rating 0–5 (`xmp:Rating`).
   final int rating;
@@ -32,8 +34,17 @@ class XmpData {
   /// Pick/reject flag (private `cullimingo:flag`).
   final PickFlag flag;
 
-  /// Keywords (`dc:subject` bag).
+  /// Keywords, one entry each. Levels are joined by `|` (`dc:subject` plus
+  /// `lr:hierarchicalSubject`, see `keyword_text.dart`).
   final List<String> keywords;
+
+  /// What versions before 1.31 read as [keywords]: `dc:subject` alone. Only
+  /// for telling an old database row from a real edit (GitHub #46).
+  final List<String> flatKeywords;
+
+  /// Whether `lr:hierarchicalSubject` lists keywords of the user, with levels
+  /// or without. Then a plain word there is meant to be plain.
+  final bool listsKeywordLevels;
 
   /// Descriptive IPTC Core fields (caption, creator, credit, location…).
   final IptcCore iptc;

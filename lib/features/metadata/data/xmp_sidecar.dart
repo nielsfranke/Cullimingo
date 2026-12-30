@@ -33,17 +33,28 @@ Future<XmpData?> readSidecar(
 /// A missing or unparseable sidecar gets a fresh packet. Pass a shared
 /// [resolver] when writing a batch; its darktable mode also picks darktable's
 /// dialect for the marks (GitHub #35).
-Future<void> writeSidecar(
+///
+/// With [keepKeywords] an existing sidecar's keywords stay untouched, for every
+/// write that isn't about keywords (GitHub #46). Returns the keywords the
+/// sidecar holds afterwards.
+Future<List<String>> writeSidecar(
   String photoPath,
   XmpData data, {
   SidecarResolver? resolver,
+  bool keepKeywords = false,
 }) async {
   final sidecars = resolver ?? SidecarResolver();
   final file = File(await sidecars.resolveForWrite(photoPath));
   final darktable = sidecars.darktable;
   String packet;
+  var keywords = data.keywords;
   try {
-    packet = mergeXmp(await file.readAsString(), data, darktable: darktable);
+    (:packet, :keywords) = mergeXmpWithKeywords(
+      await file.readAsString(),
+      data,
+      darktable: darktable,
+      keepKeywords: keepKeywords,
+    );
   } on Object {
     // No sidecar yet, or one we can't parse (readers already treat that as
     // "no marks") — start a fresh packet rather than failing the write.
@@ -56,6 +67,7 @@ Future<void> writeSidecar(
     await tmp.writeAsString(packet, flush: true);
     await tmp.rename(file.path);
     await sidecars.noteWritten(file.path);
+    return keywords;
   } on Object {
     try {
       await tmp.delete();

@@ -31,6 +31,8 @@ String darktablePacket({
       ' <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">\n'
       '  <rdf:Description rdf:about=""\n'
       '    xmlns:xmp="http://ns.adobe.com/xap/1.0/"\n'
+      '    xmlns:dc="http://purl.org/dc/elements/1.1/"\n'
+      '    xmlns:lr="http://ns.adobe.com/lightroom/1.0/"\n'
       '    xmlns:darktable="http://darktable.sf.net/"\n'
       '   xmp:Rating="$rating"\n'
       '   darktable:xmp_version="5"$extra>\n'

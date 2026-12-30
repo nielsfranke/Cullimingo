@@ -280,13 +280,19 @@ mixin _CullWorkspace on _CullGrid {
   /// originals, so it asks first.
   Future<void> _embedMarksInJpegs() async {
     final all = ref.read(photosProvider).value ?? const <Photo>[];
+    final jpegs = await ref
+        .read(cullControllerProvider.notifier)
+        .withKeywordLevels([
+          for (final photo in all)
+            if (isJpegPath(photo.path)) photo,
+        ]);
+    if (!mounted) return;
     final targets = [
-      for (final photo in all)
-        if (isJpegPath(photo.path) &&
-            (photo.rating != 0 ||
-                photo.colorLabel != ColorLabel.none ||
-                photo.flag != PickFlag.none ||
-                photo.keywords.isNotEmpty))
+      for (final photo in jpegs)
+        if (photo.rating != 0 ||
+            photo.colorLabel != ColorLabel.none ||
+            photo.flag != PickFlag.none ||
+            photo.keywords.isNotEmpty)
           photo.id,
     ];
     if (targets.isEmpty) {

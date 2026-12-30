@@ -4977,9 +4977,9 @@
       }
     }
   },
-  "keywordsCommaSeparated": "Comma-separated",
+  "keywordsCommaSeparated": "Separate with commas; use | for levels (e.g. animals | dogs)",
   "@keywordsCommaSeparated": {
-    "description": "Subtitle in the Keywords dialog when editing one photo."
+    "description": "How to type keywords, under the field in the Keywords dialog and the Metadata template. | is the separator itself."
   },
   "iptcTableRemoveRowTooltip": "Remove row",
   "@iptcTableRemoveRowTooltip": {

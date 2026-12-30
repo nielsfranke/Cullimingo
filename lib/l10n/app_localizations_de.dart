@@ -3901,7 +3901,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get keywordsCommaSeparated => 'Mit Komma getrennt';
+  String get keywordsCommaSeparated =>
+      'Mit Komma trennen, Ebenen mit | (z. B. Tiere | Hunde)';
 
   @override
   String get iptcTableRemoveRowTooltip => 'Zeile entfernen';

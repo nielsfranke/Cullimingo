@@ -14,8 +14,8 @@ mixin _CullJobs on _CullSelections {
   /// set when nothing is selected) — the bottom "Export N Photos" bar
   /// (`BUILD_PLAN.md` §6).
   Future<void> _export() async {
-    final sources = _exportSources();
-    if (sources.isEmpty) return;
+    final sources = await _exportSources();
+    if (sources.isEmpty || !mounted) return;
     final request = await showExportDialog(context, sources: sources);
     if (!mounted) return;
     _gridFocus.requestFocus();
@@ -342,13 +342,15 @@ mixin _CullJobs on _CullSelections {
 
   /// Builds the export sources for the current selection (or whole filtered set
   /// when nothing is selected), the shared input to export + ContactSheet.
-  List<ExportSource> _exportSources() {
+  Future<List<ExportSource>> _exportSources() async {
     final filtered = ref.read(filteredPhotosProvider);
     final selected = ref.read(cullControllerProvider).selectedIds;
+    final photos = [
+      for (final photo in filtered)
+        if (selected.isEmpty || selected.contains(photo.id)) photo,
+    ];
     return exportSourcesFor(
-      selected.isEmpty
-          ? filtered
-          : filtered.where((p) => selected.contains(p.id)),
+      await ref.read(cullControllerProvider.notifier).withKeywordLevels(photos),
     );
   }
 
@@ -356,7 +358,8 @@ mixin _CullJobs on _CullSelections {
   /// run non-modally with the floating progress card. [pullMode] opens straight
   /// into pull (used by the right-click "Pull marks…" entry).
   Future<void> _openContactSheet({bool pullMode = false}) async {
-    final sources = _exportSources();
+    final sources = await _exportSources();
+    if (!mounted) return;
     final action = await showContactSheetDialog(
       context,
       sources: sources,

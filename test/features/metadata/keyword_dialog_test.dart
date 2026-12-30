@@ -133,6 +133,37 @@ void main() {
     expect(rows!.first.keywords, ['sunset', 'beach']);
   });
 
+  testWidgets('levels are typed with | and shown the same way (#46)', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('use | for levels'), findsOneWidget);
+    final field = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextField),
+    );
+    // A pasted line break doesn't end up in a keyword.
+    await tester.enterText(field, 'animals|dogs |\n chihuahua, park');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    final rows = await tester.runAsync(
+      () => db.watchPhotosForImport(importId).first,
+    );
+    expect(rows!.first.keywords, ['animals|dogs|chihuahua', 'park']);
+    expect(rows.first.keywordsEdited, isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(field).controller!.text,
+      'animals | dogs | chihuahua, park',
+    );
+  });
+
   testWidgets('a click outside the editor does not discard it', (tester) async {
     await pumpPage(tester);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);

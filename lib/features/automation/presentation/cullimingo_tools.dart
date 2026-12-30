@@ -30,6 +30,7 @@ import 'package:cullimingo/features/handoff/domain/gallery_tree.dart';
 import 'package:cullimingo/features/handoff/domain/pull_marks.dart';
 import 'package:cullimingo/features/handoff/presentation/contactsheet_dialog.dart';
 import 'package:cullimingo/features/handoff/presentation/transfer_dialog.dart';
+import 'package:cullimingo/features/metadata/domain/keyword_text.dart';
 import 'package:cullimingo/l10n/l10n.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -133,7 +134,10 @@ List<McpTool> cullimingoTools(Ref ref) {
         },
         'keyword': {
           'type': 'string',
-          'description': 'Has a keyword equal to this (case ignored).',
+          'description':
+              'Has a keyword equal to this (case ignored). Keywords with '
+              'levels look like animals|dogs: give one level or the '
+              'whole keyword.',
         },
         'selected_only': {'type': 'boolean'},
         'bracket_references_only': {
@@ -704,7 +708,10 @@ class _Tools {
     final camera = _string(args, 'camera')?.toLowerCase();
     final after = _date(args, 'captured_after');
     final before = _date(args, 'captured_before');
-    final keyword = _string(args, 'keyword')?.toLowerCase();
+    final keywordArg = _string(args, 'keyword');
+    final keyword = keywordArg == null
+        ? null
+        : keywordLevels(keywordArg.toLowerCase()).join('|');
     final matching = [
       for (final photo in photos)
         if ((flag == null || photo.flag == flag) &&
@@ -720,7 +727,10 @@ class _Tools {
                 (photo.capturedAt != null &&
                     photo.capturedAt!.isBefore(before))) &&
             (keyword == null ||
-                photo.keywords.any((k) => k.toLowerCase() == keyword)) &&
+                photo.keywords.any((k) {
+                  final own = k.toLowerCase();
+                  return own == keyword || keywordLevels(own).contains(keyword);
+                })) &&
             (fileType == null ||
                 (fileType == 'raw' ? photo.isRaw : isJpegPath(photo.path))) &&
             (!selectedOnly || selected.contains(photo.id)) &&
@@ -1023,6 +1033,9 @@ class _Tools {
     return approve(request);
   }
 
+  Future<List<Photo>> _withKeywordLevels(List<Photo> photos) =>
+      ref.read(cullControllerProvider.notifier).withKeywordLevels(photos);
+
   Future<Object?> exportPhotos(Map<String, Object?> args) async {
     final snap = await _snapshot();
     final chosen = _jobPhotos(snap, args);
@@ -1058,7 +1071,10 @@ class _Tools {
       quality: quality,
       format: format,
     );
-    final plan = buildExportPlan(exportSourcesFor(chosen), preset);
+    final plan = buildExportPlan(
+      exportSourcesFor(await _withKeywordLevels(chosen)),
+      preset,
+    );
     final outputs = [for (final item in plan) joinRelPath(dest, item.relPath)];
     final existing = [
       for (final o in outputs)
@@ -1419,6 +1435,7 @@ class _Tools {
         parentId = gallery.id;
       }
 
+      final sources = exportSourcesFor(await _withKeywordLevels(chosen));
       unawaited(
         ref
             .read(cullJobRunnerProvider)
@@ -1426,7 +1443,7 @@ class _Tools {
               ContactSheetRequest(
                 baseUrl: creds.baseUrl,
                 token: creds.token,
-                sources: exportSourcesFor(chosen),
+                sources: sources,
                 preset: ExportPreset(longEdge: longEdge, quality: quality),
                 galleryId: gallery!.id,
                 folder: folder,

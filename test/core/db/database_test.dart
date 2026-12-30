@@ -318,6 +318,25 @@ void main() {
     expect(row.rating, 4);
   });
 
+  test('v14 marks every row for one more keyword read', () async {
+    final importId = await db.createImport(sourcePath: '/s');
+    await db.insertPhotos([
+      PhotosCompanion.insert(
+        importId: Value(importId),
+        path: '/s/a.jpg',
+        mtime: DateTime(2026),
+        keywords: const Value(['a']),
+      ),
+    ]);
+    expect((await db.photosForImport(importId)).single.keywordsEdited, false);
+
+    await db.migration.onUpgrade(Migrator(db), 13, db.schemaVersion);
+
+    final row = (await db.photosForImport(importId)).single;
+    expect(row.keywordsEdited == null, isTrue);
+    expect(row.keywords, ['a']);
+  });
+
   test(
     'folder membership: Windows paths, odd names, roots, direct only',
     () async {

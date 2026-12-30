@@ -77,6 +77,14 @@ void main() {
       container.read(cullControllerProvider.notifier);
   CullSelection state() => container.read(cullControllerProvider);
 
+  test('withKeywordLevels returns the current rows (#46)', () async {
+    final before = await db.photosByIds(ids.reversed.toList());
+    await db.setKeywords(before.first.id, ['cats']);
+    final now = await controller().withKeywordLevels(before);
+    expect(now.first.keywords, ['cats']);
+    expect([for (final p in now) p.id], [for (final p in before) p.id]);
+  });
+
   test('selectOnly replaces the selection and sets focus + anchor', () {
     controller()
       ..selectOnly(ids[2])

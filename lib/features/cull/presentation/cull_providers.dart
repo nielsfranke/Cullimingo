@@ -1543,6 +1543,16 @@ class CullController extends _$CullController {
   Future<void> setColor(int photoId, ColorLabel label) =>
       _setColorAll({photoId}, label);
 
+  /// The current rows of [photos] with keyword levels, see
+  /// [MetadataRepository.withKeywordLevels].
+  Future<List<Photo>> withKeywordLevels(List<Photo> photos) async {
+    final now = {
+      for (final photo in await _db.photosByIds([for (final p in photos) p.id]))
+        photo.id: photo,
+    };
+    return _meta.withKeywordLevels([for (final p in photos) ?now[p.id]]);
+  }
+
   /// Replaces the keyword list on every photo in [photoIds] and mirrors it to
   /// the sidecars (`dc:subject`). The database changes in one go, so a slow
   /// sidecar run can't overwrite an edit made meanwhile. Each sidecar is then

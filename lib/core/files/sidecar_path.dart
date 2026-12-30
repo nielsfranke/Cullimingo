@@ -185,7 +185,8 @@ Future<String?> conflictingVersion(
 /// With [darktable] (Settings → darktable sidecars, #35) every photo uses the
 /// per-file sidecar darktable reads (`DSC1.ARW.xmp`). Until that exists, an
 /// existing stem sidecar is still read ([forWrite] false) so earlier marks
-/// show; the next write ([forWrite] true) creates the per-file one.
+/// show, unless it belongs to a RAW sibling; the next write ([forWrite] true)
+/// creates the per-file one.
 String chooseSidecarPath(
   String photoPath, {
   required bool hasRawSibling,
@@ -196,7 +197,9 @@ String chooseSidecarPath(
 }) {
   final onlyFile = hasFileSidecar && !hasStemSidecar;
   if (darktable) {
-    return forWrite || hasFileSidecar || !hasStemSidecar
+    // Next to a RAW the stem sidecar is the RAW's, never the JPEG's.
+    final stemIsOurs = isRawPath(photoPath) || !hasRawSibling;
+    return forWrite || hasFileSidecar || !hasStemSidecar || !stemIsOurs
         ? fileSidecarPath(photoPath)
         : stemSidecarPath(photoPath);
   }

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:cullimingo/core/db/database.dart';
+import 'package:cullimingo/core/db/tables.dart' show IptcCoreConverter;
 import 'package:cullimingo/core/files/supported_files.dart';
 import 'package:cullimingo/core/logging/app_logger.dart';
 import 'package:cullimingo/core/raw/orientation_math.dart';
@@ -8,9 +9,10 @@ import 'package:cullimingo/features/metadata/data/jpeg_xmp_writer.dart';
 import 'package:cullimingo/features/metadata/data/marks_reader.dart';
 import 'package:cullimingo/features/metadata/data/xmp_sidecar.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
+import 'package:cullimingo/features/metadata/domain/keyword_text.dart';
 import 'package:cullimingo/features/metadata/domain/xmp_data.dart';
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/foundation.dart' show compute, listEquals;
 
 /// Outcome of a disk → DB sync pass (`BUILD_PLAN.md` §4).
 class SyncResult {
@@ -51,7 +53,7 @@ class MetadataRepository {
   /// [darktableSidecars] (optional) is asked on every read and write whether
   /// to use darktable's per-file sidecars and dialect (Settings → darktable,
   /// GitHub #35); null means never.
-  const MetadataRepository(
+  MetadataRepository(
     AppDatabase db, {
     this.onSync,
     this.onWriteError,
@@ -77,6 +79,19 @@ class MetadataRepository {
 
   bool get _darktable => darktableSidecars?.call() ?? false;
 
+  // The last queued file access (see [_queued]).
+  Future<void> _lastWrite = Future.value();
+
+  /// Runs [job] after every earlier one. Two batches must never write the same
+  /// photo at once: the older one could land last and undo the newer edit. And
+  /// a read in the middle of a batch would take our own file for an outside
+  /// edit. Never await a queued method from within a job.
+  Future<T> _queued<T>(Future<T> Function() job) {
+    final result = _lastWrite.then((_) => job());
+    _lastWrite = result.then<void>((_) {}, onError: (_) {});
+    return result;
+  }
+
   /// Mirrors a photo's current marks out to its XMP sidecar (call after a
   /// rating/flag/colour/keyword change) and records the new sidecar mtime so a
   /// later sync won't mistake our own write for an external edit.
@@ -90,16 +105,23 @@ class MetadataRepository {
   /// grid rebuilds once after a batch mark (§0.6).
   Future<void> writeSidecarsForPhotos(List<int> photoIds) async {
     if (photoIds.isEmpty) return;
-    final rows = await _db.photosByIds(photoIds);
-    if (rows.isEmpty) return;
-
-    onSync?.call(rows.length);
+    final count = (await _db.photosByIds(photoIds)).length;
+    if (count == 0) return;
+    // Counted before it waits its turn, so quitting waits for it too.
+    onSync?.call(count);
     try {
-      final failed = await _writeSidecarsForRows(rows);
+      final failed = await _queued(() => _writeSidecarsNow(photoIds));
       if (failed > 0) onWriteError?.call(failed);
     } finally {
-      onSync?.call(-rows.length);
+      onSync?.call(-count);
     }
+  }
+
+  /// Reads the rows when it is this batch's turn, so the files get the latest
+  /// marks. Returns the number of failures.
+  Future<int> _writeSidecarsNow(List<int> photoIds) async {
+    final rows = await _db.photosByIds(photoIds);
+    return rows.isEmpty ? 0 : _writeSidecarsForRows(rows);
   }
 
   /// Writes each row's sidecar (a few files at a time), then records the sync
@@ -110,12 +132,17 @@ class MetadataRepository {
   /// it's re-written the next time that photo is marked) and counts toward the
   /// returned failure total, which the caller surfaces to the user. Returns the
   /// number of photos whose sidecar write failed.
-  Future<int> _writeSidecarsForRows(List<Photo> rows) async {
+  Future<int> _writeSidecarsForRows(List<Photo> photos) async {
+    final rows = await withKeywordLevels(photos);
+    // Keywords an unedited photo's sidecar turned out to have.
+    final foundKeywords = <int, List<String>>{};
     final mtimes = <int, DateTime?>{};
     // New photo mtimes for JPEGs we embedded into, so the next folder refresh
     // doesn't report our own write as an outside edit.
     final photoMtimes = <int, DateTime>{};
     final failed = <int>{};
+    // Failed after the sidecar was written, i.e. only the JPEG is behind.
+    final sidecarOnly = <int>{};
     // One folder listing for the whole batch (RAW+JPEG pairing, see
     // [SidecarResolver]).
     final resolver = SidecarResolver(darktable: _darktable);
@@ -139,20 +166,36 @@ class MetadataRepository {
             orientation: orientation,
             stackId: photo.stackId,
           );
-          await writeSidecar(photo.path, data, resolver: resolver);
-          // Opt-in: the same marks inside the JPEG itself, for Lightroom
-          // Classic (#32). After the sidecar, so the durable copy lands first;
-          // a failure here counts like a sidecar failure.
-          if (embed &&
-              isJpegPath(photo.path) &&
-              await writeEmbeddedXmpToJpeg(photo.path, data)) {
-            // ignore: avoid_slow_async_io — one stat per embedded JPEG.
-            photoMtimes[photo.id] = await File(photo.path).lastModified();
+          // Only a keyword edit may replace what the files say (#46).
+          final keepKeywords = photo.keywordsEdited != true;
+          final keywords = await writeSidecar(
+            photo.path,
+            data,
+            resolver: resolver,
+            keepKeywords: keepKeywords,
+          );
+          if (keepKeywords && !listEquals(keywords, photo.keywords)) {
+            foundKeywords[photo.id] = keywords;
           }
           mtimes[photo.id] = await readSidecarMtime(
             photo.path,
             resolver: resolver,
           );
+          sidecarOnly.add(photo.id);
+          // Opt-in: the same marks inside the JPEG itself, for Lightroom
+          // Classic (#32). After the sidecar, so the durable copy lands first;
+          // a failure here counts like a sidecar failure.
+          if (embed &&
+              isJpegPath(photo.path) &&
+              await writeEmbeddedXmpToJpeg(
+                photo.path,
+                data,
+                keepKeywords: keepKeywords,
+              )) {
+            // ignore: avoid_slow_async_io — one stat per embedded JPEG.
+            photoMtimes[photo.id] = await File(photo.path).lastModified();
+          }
+          sidecarOnly.remove(photo.id);
         } on Object catch (e) {
           // Counted (the caller warns with the total); the *reason* would be
           // lost without a trace — read-only volume vs full disk matters.
@@ -173,9 +216,29 @@ class MetadataRepository {
       for (final p in rows)
         if (!failed.contains(p.id)) p,
     ];
-    if (written.isNotEmpty) {
+    if (written.isNotEmpty || sidecarOnly.isNotEmpty) {
       await _db.transaction(() async {
+        // Our own sidecar must not look like an outside edit, or the next sync
+        // would adopt it and forget that the JPEG still has to be written.
+        for (final id in sidecarOnly) {
+          await (_db.update(_db.photos)..where((t) => t.id.equals(id))).write(
+            PhotosCompanion(
+              hasXmp: const Value(true),
+              xmpMtime: Value(mtimes[id]),
+            ),
+          );
+        }
+        final now = {
+          for (final photo in await _db.photosByIds([
+            for (final photo in written) photo.id,
+          ]))
+            photo.id: photo,
+        };
         for (final photo in written) {
+          // Marked again while the files were being written: that change is
+          // still to be written, so it must stay pending.
+          final current = now[photo.id];
+          final clean = current != null && _sameMarks(photo, current);
           await (_db.update(
             _db.photos,
           )..where((t) => t.id.equals(photo.id))).write(
@@ -185,17 +248,109 @@ class MetadataRepository {
               // DB and sidecar now match → no pending local change. (Also
               // dodges a false "locally dirty" from sub-second marksMtime vs
               // second-truncated file mtime.)
-              marksMtime: const Value(null),
-              xmpConflict: const Value(false),
+              marksMtime: clean ? const Value(null) : const Value.absent(),
+              xmpConflict: clean ? const Value(false) : const Value.absent(),
               mtime: photoMtimes.containsKey(photo.id)
                   ? Value(photoMtimes[photo.id]!)
                   : const Value.absent(),
             ),
           );
         }
+        // Separate and conditional: a keyword edit made while the files were
+        // being written must stay marked as unwritten.
+        await _db.storeReadKeywords([
+          for (final photo in written)
+            if (photo.keywordsEdited ?? false)
+              (before: photo, keywords: photo.keywords, edited: false),
+          // Even when the JPEG failed: the sync won't read this sidecar again.
+          for (final photo in rows)
+            if (foundKeywords[photo.id] case final keywords?)
+              (before: photo, keywords: keywords, edited: false),
+        ]);
       });
     }
     return failed.length;
+  }
+
+  /// Whether [a] and [b] would be written to the files the same way.
+  static bool _sameMarks(Photo a, Photo b) =>
+      a.rating == b.rating &&
+      a.colorLabel == b.colorLabel &&
+      a.flag == b.flag &&
+      listEquals(a.keywords, b.keywords) &&
+      _iptcText(a.iptc) == _iptcText(b.iptc) &&
+      a.orientation == b.orientation &&
+      a.userRotation == b.userRotation &&
+      a.stackId == b.stackId;
+
+  static String _iptcText(IptcCore iptc) =>
+      const IptcCoreConverter().toSql(iptc);
+
+  /// [rows] with their keyword levels. Rows whose keywords were never read, or
+  /// only by a version that didn't know levels, have them read from disk now
+  /// (GitHub #46). Await it before keywords are exported or changed; later
+  /// calls return [rows] as they are.
+  Future<List<Photo>> withKeywordLevels(List<Photo> rows) async {
+    final old = [
+      for (final photo in rows)
+        if (photo.keywordsEdited == null) photo,
+    ];
+    if (old.isEmpty) return rows;
+    final reads = await compute(readKeywordsForPathsIn, (
+      paths: [for (final photo in old) photo.path],
+      darktable: _darktable,
+      embedded: embedInJpeg?.call() ?? false,
+    ));
+    await _db.storeReadKeywords([
+      for (final (i, photo) in old.indexed)
+        if (reads[i] case final read?) _firstKeywords(photo, read),
+    ]);
+    final fresh = {
+      for (final photo in await _db.photosByIds([for (final p in rows) p.id]))
+        photo.id: photo,
+    };
+    return [for (final photo in rows) ?fresh[photo.id]];
+  }
+
+  /// What to store for [photo], whose keywords were not [read] before.
+  static ({Photo before, List<String> keywords, bool edited}) _firstKeywords(
+    Photo photo,
+    KeywordsRead read,
+  ) {
+    // Says what an older version found: nobody edited it.
+    if (listEquals(photo.keywords, read.flat)) {
+      return (before: photo, keywords: read.keywords, edited: false);
+    }
+    final own = normalizeKeywords(photo.keywords);
+    // Nothing found can also mean unreadable: keep what is known.
+    if (photo.marksMtime == null) {
+      return (
+        before: photo,
+        keywords: read.keywords.isEmpty ? own : read.keywords,
+        edited: false,
+      );
+    }
+    // Either these were edited here and never reached the files, or another app
+    // changed the files and the pending change is a rating given a moment ago.
+    // File times can't tell the two apart, so keep the keywords of both sides.
+    final known = {...read.keywords, ...flattenKeywords(read.keywords)};
+    if (own.every(known.contains)) {
+      return (before: photo, keywords: read.keywords, edited: false);
+    }
+    // Now the files get rewritten, the JPEG too: its keywords must come along.
+    // Only our own words are checked against levels. A plain word that a file
+    // lists beside its path is a keyword of its own.
+    final files = normalizeKeywords([...read.keywords, ...read.embedded]);
+    final inFiles = {...files, ...flattenKeywords(files)};
+    return (
+      before: photo,
+      keywords: [
+        ...files,
+        for (final keyword in own)
+          if (!inFiles.contains(keyword)) keyword,
+      ],
+      edited: true,
+    );
   }
 
   /// Writes the current marks of [photoIds]' JPEGs into each file's embedded
@@ -208,54 +363,61 @@ class MetadataRepository {
   Future<({int written, int unchanged, int failed})> embedMarksInJpegs(
     List<int> photoIds,
   ) async {
-    final rows = [
+    // Counted before it waits its turn, so quitting waits for it too.
+    onSync?.call(photoIds.length);
+    try {
+      return await _queued(() => _embedMarksInJpegs(photoIds));
+    } finally {
+      onSync?.call(-photoIds.length);
+    }
+  }
+
+  Future<({int written, int unchanged, int failed})> _embedMarksInJpegs(
+    List<int> photoIds,
+  ) async {
+    final rows = await withKeywordLevels([
       for (final photo in await _db.photosByIds(photoIds))
         if (isJpegPath(photo.path)) photo,
-    ];
+    ]);
     if (rows.isEmpty) return (written: 0, unchanged: 0, failed: 0);
     final mtimes = <int, DateTime>{};
     var unchanged = 0;
     var failed = 0;
-    onSync?.call(rows.length);
-    try {
-      var next = 0;
-      Future<void> worker() async {
-        while (next < rows.length) {
-          final photo = rows[next++];
-          final data = XmpData(
-            rating: photo.rating,
-            color: photo.colorLabel,
-            flag: photo.flag,
-            keywords: photo.keywords,
-          );
-          try {
-            if (await writeEmbeddedXmpToJpeg(photo.path, data)) {
-              // ignore: avoid_slow_async_io — one stat per written JPEG.
-              mtimes[photo.id] = await File(photo.path).lastModified();
-            } else {
-              unchanged++;
-            }
-          } on Object catch (e) {
-            appTalker.warning('Embedding XMP failed (${photo.path}): $e');
-            failed++;
+    var next = 0;
+    Future<void> worker() async {
+      while (next < rows.length) {
+        final photo = rows[next++];
+        final data = XmpData(
+          rating: photo.rating,
+          color: photo.colorLabel,
+          flag: photo.flag,
+          keywords: photo.keywords,
+        );
+        try {
+          if (await writeEmbeddedXmpToJpeg(photo.path, data)) {
+            // ignore: avoid_slow_async_io — one stat per written JPEG.
+            mtimes[photo.id] = await File(photo.path).lastModified();
+          } else {
+            unchanged++;
           }
+        } on Object catch (e) {
+          appTalker.warning('Embedding XMP failed (${photo.path}): $e');
+          failed++;
         }
       }
+    }
 
-      const concurrency = 4;
-      await Future.wait([
-        for (var w = 0; w < concurrency && w < rows.length; w++) worker(),
-      ]);
-      if (mtimes.isNotEmpty) {
-        await _db.transaction(() async {
-          for (final entry in mtimes.entries) {
-            await (_db.update(_db.photos)..where((t) => t.id.equals(entry.key)))
-                .write(PhotosCompanion(mtime: Value(entry.value)));
-          }
-        });
-      }
-    } finally {
-      onSync?.call(-rows.length);
+    const concurrency = 4;
+    await Future.wait([
+      for (var w = 0; w < concurrency && w < rows.length; w++) worker(),
+    ]);
+    if (mtimes.isNotEmpty) {
+      await _db.transaction(() async {
+        for (final entry in mtimes.entries) {
+          await (_db.update(_db.photos)..where((t) => t.id.equals(entry.key)))
+              .write(PhotosCompanion(mtime: Value(entry.value)));
+        }
+      });
     }
     return (written: mtimes.length, unchanged: unchanged, failed: failed);
   }
@@ -264,13 +426,14 @@ class MetadataRepository {
   /// Capture One / Lightroom are the durable truth, so they override the
   /// freshly-scanned defaults. Marks come from a `.xmp` sidecar (RAW) or from
   /// XMP embedded in the image file (exported JPEG/HEIC/TIFF).
-  Future<void> applySidecarsForImport(int importId) => _applyMarks(importId);
+  Future<void> applySidecarsForImport(int importId) =>
+      _queued(() => _applyMarks(importId));
 
   /// Like [applySidecarsForImport] but limited to [paths] — folder refresh uses
   /// it so freshly-appeared files get their marks without re-adopting (and thus
   /// clobbering) local edits on photos that were already in the grid.
   Future<void> applyMarksForPaths(int importId, Set<String> paths) =>
-      _applyMarks(importId, onlyPaths: paths);
+      _queued(() => _applyMarks(importId, onlyPaths: paths));
 
   Future<void> _applyMarks(int importId, {Set<String>? onlyPaths}) async {
     if (onlyPaths != null && onlyPaths.isEmpty) return;
@@ -295,10 +458,23 @@ class MetadataRepository {
     // per photo. A per-row write made ratings/flags trickle in after the
     // thumbnails and forced every visible cell (and the burst grouping) to
     // rebuild N times as the marks landed.
-    await _db.batch((b) {
+    void apply(Batch b) {
       for (var i = 0; i < targets.length; i++) {
         final (xmp, mtime) = reads[i];
         if (xmp == null) continue;
+        // Adopt a read-only Lightroom/Camera-Raw crop for display.
+        b.update(
+          _db.photos,
+          PhotosCompanion(
+            hasCrop: Value(xmp.crop != null),
+            cropLeft: Value(xmp.crop?.left),
+            cropTop: Value(xmp.crop?.top),
+            cropRight: Value(xmp.crop?.right),
+            cropBottom: Value(xmp.crop?.bottom),
+            cropAngle: Value(xmp.crop?.angle),
+          ),
+          where: (t) => t.id.equals(targets[i].id),
+        );
         final turns = _turnsFromSidecar(targets[i].orientation, xmp);
         b.update(
           _db.photos,
@@ -307,29 +483,40 @@ class MetadataRepository {
             colorLabel: Value(xmp.color),
             flag: Value(xmp.flag),
             keywords: Value(xmp.keywords),
+            keywordsEdited: const Value(false),
             iptc: Value(_adoptedIptc(targets[i], xmp)),
             hasXmp: const Value(true),
             xmpMtime: Value(mtime),
             // DB now matches the sidecar → no pending local change.
             marksMtime: const Value(null),
             xmpConflict: const Value(false),
-            // Adopt a read-only Lightroom/Camera-Raw crop for display.
-            hasCrop: Value(xmp.crop != null),
-            cropLeft: Value(xmp.crop?.left),
-            cropTop: Value(xmp.crop?.top),
-            cropRight: Value(xmp.crop?.right),
-            cropBottom: Value(xmp.crop?.bottom),
-            cropAngle: Value(xmp.crop?.angle),
             // Adopt a manual bracket-stack decision the sidecar carries.
             stackId: Value(xmp.stackId),
             // Adopt an external rotation (see [_turnsFromSidecar]).
             userRotation: turns == null ? const Value.absent() : Value(turns),
           ),
-          where: (t) => t.id.equals(targets[i].id),
+          // The grid is live during an import: a photo marked since the read
+          // keeps those marks.
+          where: (t) => _untouched(t, targets[i]) & t.marksMtime.isNull(),
         );
       }
+    }
+
+    await _db.transaction(() async {
+      await _db.batch(apply);
+      await _db.markKeywordsRead([
+        for (final (i, photo) in targets.indexed)
+          if (reads[i].$1 == null) photo.id,
+      ]);
     });
   }
+
+  /// Matches [photo]'s row while it was neither marked nor written since
+  /// [photo] was read.
+  static Expression<bool> _untouched($PhotosTable t, Photo photo) =>
+      t.id.equals(photo.id) &
+      t.marksMtime.equalsNullable(photo.marksMtime) &
+      t.xmpMtime.equalsNullable(photo.xmpMtime);
 
   /// The `userRotation` to adopt from a sidecar's `tiff:Orientation`, or null
   /// to leave the stored value untouched: an absent orientation makes no
@@ -364,8 +551,13 @@ class MetadataRepository {
   /// (call to pick up edits made in another app). External edits are adopted;
   /// a photo changed on both sides keeps whichever mtime is newer and is
   /// flagged as a conflict. Returns counts for the UI to surface.
-  Future<SyncResult> syncSidecarsFromDisk(int importId) async {
-    final rows = await _db.photosForImport(importId);
+  Future<SyncResult> syncSidecarsFromDisk(int importId) =>
+      _queued(() => _syncSidecarsFromDisk(importId));
+
+  Future<SyncResult> _syncSidecarsFromDisk(int importId) async {
+    final rows = await withKeywordLevels(
+      await _db.photosForImport(importId),
+    );
     if (rows.isEmpty) return const SyncResult();
 
     // Scan every sidecar's mtime + (when changed) parse its marks on a
@@ -399,7 +591,7 @@ class MetadataRepository {
 
       if (!localChanged) {
         // Only the sidecar moved → adopt it (last-writer-wins, trivially).
-        // `onlyIfClean` re-checks marksMtime *inside* the UPDATE: this loop
+        // [_adoptSidecar] re-checks the row *inside* the UPDATE: this loop
         // runs from a snapshot while the grid is already live (background
         // resync on folder open), so the user may have marked this photo
         // since — blindly adopting would silently erase that fresh mark.
@@ -408,7 +600,6 @@ class MetadataRepository {
           photo,
           xmp,
           mtime: fileMtime,
-          onlyIfClean: true,
         );
         if (adopted) updated++;
         continue;
@@ -417,12 +608,23 @@ class MetadataRepository {
       // Both sides changed since the last sync → conflict; newer mtime wins.
       conflicts++;
       if (fileMtime.isAfter(photo.marksMtime!)) {
-        await _adoptSidecar(photo, xmp, mtime: fileMtime, conflict: true);
-        updated++;
+        final adopted = await _adoptSidecar(
+          photo,
+          xmp,
+          mtime: fileMtime,
+          conflict: true,
+        );
+        if (adopted) updated++;
       } else {
         // Local marks are newer: keep them, push back to the sidecar, but flag
         // that an external change was overruled.
-        await writeSidecarForPhoto(photo.id);
+        onSync?.call(1);
+        try {
+          final failed = await _writeSidecarsNow([photo.id]);
+          if (failed > 0) onWriteError?.call(failed);
+        } finally {
+          onSync?.call(-1);
+        }
         await (_db.update(
           _db.photos,
         )..where((t) => t.id.equals(photo.id))).write(
@@ -433,49 +635,43 @@ class MetadataRepository {
     return SyncResult(updated: updated, conflicts: conflicts);
   }
 
-  /// Adopts [xmp] into [photo]'s row. With [onlyIfClean] the UPDATE only
-  /// applies while the row still has no pending local change (`marksMtime`
-  /// IS NULL) — the guard against a mark made while a background sync was
-  /// running from its snapshot. Returns whether the row was written.
+  /// Adopts [xmp] into [photo]'s row, unless the row was marked or written
+  /// while the sync was running from its snapshot ([_untouched]). Returns
+  /// whether the row was written.
   Future<bool> _adoptSidecar(
     Photo photo,
     XmpData xmp, {
     DateTime? mtime,
     bool conflict = false,
-    bool onlyIfClean = false,
   }) async {
     final turns = _turnsFromSidecar(photo.orientation, xmp);
     final rows =
-        await (_db.update(_db.photos)..where(
-              (t) => onlyIfClean
-                  ? t.id.equals(photo.id) & t.marksMtime.isNull()
-                  : t.id.equals(photo.id),
-            ))
-            .write(
-              PhotosCompanion(
-                rating: Value(xmp.rating),
-                colorLabel: Value(xmp.color),
-                flag: Value(xmp.flag),
-                keywords: Value(xmp.keywords),
-                iptc: Value(_adoptedIptc(photo, xmp)),
-                hasXmp: const Value(true),
-                xmpMtime: Value(mtime ?? await _sidecarMtime(photo.path)),
-                // DB now matches the sidecar → no pending local change.
-                marksMtime: const Value(null),
-                xmpConflict: Value(conflict),
-                hasCrop: Value(xmp.crop != null),
-                cropLeft: Value(xmp.crop?.left),
-                cropTop: Value(xmp.crop?.top),
-                cropRight: Value(xmp.crop?.right),
-                cropBottom: Value(xmp.crop?.bottom),
-                cropAngle: Value(xmp.crop?.angle),
-                stackId: Value(xmp.stackId),
-                // Adopt an external rotation (see [_turnsFromSidecar]).
-                userRotation: turns == null
-                    ? const Value.absent()
-                    : Value(turns),
-              ),
-            );
+        await (_db.update(
+          _db.photos,
+        )..where((t) => _untouched(t, photo))).write(
+          PhotosCompanion(
+            rating: Value(xmp.rating),
+            colorLabel: Value(xmp.color),
+            flag: Value(xmp.flag),
+            keywords: Value(xmp.keywords),
+            keywordsEdited: const Value(false),
+            iptc: Value(_adoptedIptc(photo, xmp)),
+            hasXmp: const Value(true),
+            xmpMtime: Value(mtime ?? await _sidecarMtime(photo.path)),
+            // DB now matches the sidecar → no pending local change.
+            marksMtime: const Value(null),
+            xmpConflict: Value(conflict),
+            hasCrop: Value(xmp.crop != null),
+            cropLeft: Value(xmp.crop?.left),
+            cropTop: Value(xmp.crop?.top),
+            cropRight: Value(xmp.crop?.right),
+            cropBottom: Value(xmp.crop?.bottom),
+            cropAngle: Value(xmp.crop?.angle),
+            stackId: Value(xmp.stackId),
+            // Adopt an external rotation (see [_turnsFromSidecar]).
+            userRotation: turns == null ? const Value.absent() : Value(turns),
+          ),
+        );
     return rows > 0;
   }
 

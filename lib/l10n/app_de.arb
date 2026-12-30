@@ -909,7 +909,7 @@
   "keywordsDialogTitle": "Stichwörter",
   "keywordsDialogHint": "Sonnenuntergang, Strand, Porträt",
   "keywordsAppliesToPhotos": "Gilt für {count} Fotos (ersetzt ihre Stichwörter)",
-  "keywordsCommaSeparated": "Mit Komma getrennt",
+  "keywordsCommaSeparated": "Mit Komma trennen, Ebenen mit | (z. B. Tiere | Hunde)",
   "iptcTableRemoveRowTooltip": "Zeile entfernen",
   "iptcTableAddRow": "Zeile hinzufügen",
   "iptcTableLocationsShown": "Gezeigte Orte",

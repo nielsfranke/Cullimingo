@@ -1,5 +1,6 @@
 import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_structured.dart';
+import 'package:cullimingo/features/metadata/domain/keyword_text.dart';
 
 /// How a text field (caption) merges with a photo's existing value.
 enum TextApplyMode {
@@ -302,11 +303,15 @@ TemplateApplication applyTemplate(
         : _mergeText(existing.valueFor(entry.key), entry.value, mode);
   }
 
+  // Normalized after expansion: a variable can leave a level empty.
   final keywords = switch (template.keywords) {
     null => existingKeywords,
     final incoming when template.keywordMode == KeywordApplyMode.replace =>
-      incoming,
-    final incoming => _mergeKeywords(existingKeywords, incoming),
+      normalizeKeywords(incoming),
+    final incoming => _mergeKeywords(
+      existingKeywords,
+      normalizeKeywords(incoming),
+    ),
   };
 
   // Structured tables replace the photo's when the template carries any (like

@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:cullimingo/core/files/supported_files.dart';
+import 'package:cullimingo/features/metadata/data/embedded_xmp.dart';
 import 'package:cullimingo/features/metadata/data/xmp_codec.dart';
 import 'package:cullimingo/features/metadata/data/xmp_merge.dart';
 import 'package:cullimingo/features/metadata/domain/xmp_data.dart';
@@ -14,9 +15,6 @@ import 'package:cullimingo/shared/models/cull_marks.dart';
 // With the opt-in setting on, marks are written there too (the sidecar is
 // still written as well). Only the XMP APP1 segment is swapped — the
 // compressed image data is copied byte for byte, never re-encoded.
-
-/// The APP1 signature of a standard XMP packet (`XMP Part 3`, §1.1.3).
-const String _xmpSignature = 'http://ns.adobe.com/xap/1.0/\x00';
 
 /// The APP1 signature of an Extended XMP chunk.
 const String _extendedSignature = 'http://ns.adobe.com/xmp/extension/\x00';
@@ -33,12 +31,23 @@ const int _maxPayload = 0xFFFF - 2;
 /// won't safely touch (malformed header, Extended XMP, a packet too big for one
 /// segment). Throws on an I/O failure so the caller can count it. Runs on a
 /// background isolate (the UI isolate never does large file I/O).
-Future<bool> writeEmbeddedXmpToJpeg(String path, XmpData data) async {
+///
+/// With [keepKeywords], keywords the file already has stay as they are
+/// ([mergeXmpMarks]).
+Future<bool> writeEmbeddedXmpToJpeg(
+  String path,
+  XmpData data, {
+  bool keepKeywords = false,
+}) async {
   if (!isJpegPath(path)) return false;
   // ignore: avoid_slow_async_io — a cheap stat; skips spawning a worker.
   if (!await File(path).exists()) return false;
   return Isolate.run(() {
-    final patched = setJpegXmp(File(path).readAsBytesSync(), data);
+    final patched = setJpegXmp(
+      File(path).readAsBytesSync(),
+      data,
+      keepKeywords: keepKeywords,
+    );
     if (patched == null) return false;
     // Write-to-tmp + atomic rename (as for rotation): the file *is* the user's
     // original, so a crash mid-write must never leave a truncated JPEG. The
@@ -65,7 +74,11 @@ Future<bool> writeEmbeddedXmpToJpeg(String path, XmpData data) async {
 /// XMP (split over several segments — rewriting only the main packet could
 /// orphan the rest), a packet too big for one segment, or nothing to change.
 /// Pure — unit-testable without touching the disk.
-Uint8List? setJpegXmp(Uint8List bytes, XmpData data) {
+Uint8List? setJpegXmp(
+  Uint8List bytes,
+  XmpData data, {
+  bool keepKeywords = false,
+}) {
   if (bytes.length < 4 || bytes[0] != 0xFF || bytes[1] != 0xD8) return null;
 
   // Walk the header segments up to the scan data.
@@ -92,7 +105,7 @@ Uint8List? setJpegXmp(Uint8List bytes, XmpData data) {
 
     if (marker == 0xE1) {
       if (_startsWith(bytes, dataStart, end, _extendedSignature)) return null;
-      if (_startsWith(bytes, dataStart, end, _xmpSignature)) {
+      if (_startsWith(bytes, dataStart, end, kJpegXmpSignature)) {
         if (xmpStart != null) return null; // two main packets: ambiguous
         xmpStart = offset;
         xmpEnd = end;
@@ -109,13 +122,13 @@ Uint8List? setJpegXmp(Uint8List bytes, XmpData data) {
 
   String packet;
   if (xmpStart != null) {
-    final payloadStart = xmpStart + 4 + _xmpSignature.length;
+    final payloadStart = xmpStart + 4 + kJpegXmpSignature.length;
     final existing = utf8.decode(
       Uint8List.sublistView(bytes, payloadStart, xmpEnd),
       allowMalformed: true,
     );
     try {
-      packet = mergeXmpMarks(existing, data);
+      packet = mergeXmpMarks(existing, data, keepKeywords: keepKeywords);
     } on Object {
       return null; // a packet we can't parse: don't clobber foreign metadata
     }
@@ -139,7 +152,7 @@ Uint8List? setJpegXmp(Uint8List bytes, XmpData data) {
     );
   }
 
-  final payload = [...latin1.encode(_xmpSignature), ...utf8.encode(packet)];
+  final payload = [...latin1.encode(kJpegXmpSignature), ...utf8.encode(packet)];
   if (payload.length > _maxPayload) return null;
   final segLen = payload.length + 2;
   final segment = [0xFF, 0xE1, (segLen >> 8) & 0xFF, segLen & 0xFF, ...payload];

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
+import 'package:cullimingo/features/metadata/domain/keyword_text.dart';
 import 'package:cullimingo/features/metadata/domain/xmp_data.dart';
 
 // Legacy IPTC IIM *reader* — the inverse of `iptc_iim.dart`'s writer. Photo
@@ -188,7 +189,8 @@ XmpData? _datasetsToXmpData(Uint8List data) {
 
   if (iptc.isEmpty && keywords.isEmpty) return null;
   return XmpData(
-    keywords: keywords,
+    keywords: normalizeKeywords(keywords),
+    flatKeywords: keywords,
     iptc: iptc,
     dateCreated: _dateFrom(decode(_dsDateCreated), decode(_dsTimeCreated)),
   );

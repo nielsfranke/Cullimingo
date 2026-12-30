@@ -10,6 +10,7 @@ import 'package:cullimingo/features/inspector/domain/exif_format.dart';
 import 'package:cullimingo/features/inspector/presentation/inspector_providers.dart';
 import 'package:cullimingo/features/metadata/domain/crop_rect.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
+import 'package:cullimingo/features/metadata/domain/keyword_text.dart';
 import 'package:cullimingo/features/metadata/presentation/darktable_badge.dart';
 import 'package:cullimingo/features/metadata/presentation/iptc_editor_dialog.dart';
 import 'package:cullimingo/l10n/l10n.dart';
@@ -830,7 +831,7 @@ class _Keywords extends StatelessWidget {
             border: Border.all(color: context.palette.border),
           ),
           child: Text(
-            k,
+            displayKeyword(k),
             style: TextStyle(
               color: context.palette.textPrimary,
               fontSize: 12,

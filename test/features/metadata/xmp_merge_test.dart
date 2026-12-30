@@ -63,7 +63,8 @@ void main() {
       expect(merged, contains('crs:Exposure2012="+0.55"'));
       expect(merged, contains('crs:HasCrop="True"'));
       expect(merged, contains('exif:GPSLatitude="47,22.56N"'));
-      expect(merged, contains('places|zurich'));
+      // The keywords with levels were replaced along with the flat ones.
+      expect(merged, isNot(contains('places|zurich')));
 
       // The owned properties carry the new values (old rating replaced).
       final decoded = decodeXmp(merged);

@@ -690,6 +690,26 @@ void main() {
     );
   });
 
+  testWidgets('list_photos finds a keyword by path or by one level (#46)', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    await tester.runAsync(
+      () => db.setKeywords(ids[1], ['Animals|Dogs|Chihuahua', 'park']),
+    );
+    await tester.pumpAndSettle();
+    for (final (keyword, total) in [
+      ('animals | dogs | chihuahua', 1),
+      ('dogs', 1),
+      ('Park', 1),
+      ('dogs|chihuahua', 0),
+      ('dog', 0),
+    ]) {
+      final found = await call(tester, 'list_photos', {'keyword': keyword});
+      expect(found['total'], total, reason: keyword);
+    }
+  });
+
   testWidgets('a saved selection can be restored by name', (tester) async {
     await pumpPage(tester);
     await call(tester, 'save_selection', {

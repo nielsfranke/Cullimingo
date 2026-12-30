@@ -653,6 +653,21 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
         requiredDuringInsert: false,
         defaultValue: const Constant(''),
       ).withConverter<List<String>>($PhotosTable.$converterkeywords);
+  static const VerificationMeta _keywordsEditedMeta = const VerificationMeta(
+    'keywordsEdited',
+  );
+  @override
+  late final GeneratedColumn<bool> keywordsEdited = GeneratedColumn<bool>(
+    'keywords_edited',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("keywords_edited" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   late final GeneratedColumnWithTypeConverter<IptcCore, String> iptc =
       GeneratedColumn<String>(
@@ -802,6 +817,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
     flag,
     colorLabel,
     keywords,
+    keywordsEdited,
     iptc,
     hasXmp,
     xmpMtime,
@@ -977,6 +993,15 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
       context.handle(
         _ratingMeta,
         rating.isAcceptableOrUnknown(data['rating']!, _ratingMeta),
+      );
+    }
+    if (data.containsKey('keywords_edited')) {
+      context.handle(
+        _keywordsEditedMeta,
+        keywordsEdited.isAcceptableOrUnknown(
+          data['keywords_edited']!,
+          _keywordsEditedMeta,
+        ),
       );
     }
     if (data.containsKey('has_xmp')) {
@@ -1164,6 +1189,10 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
           data['${effectivePrefix}keywords'],
         )!,
       ),
+      keywordsEdited: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}keywords_edited'],
+      ),
       iptc: $PhotosTable.$converteriptc.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -1307,8 +1336,16 @@ class Photo extends DataClass implements Insertable<Photo> {
   /// Colour label, stored as [ColorLabel] index.
   final ColorLabel colorLabel;
 
-  /// Keywords (`dc:subject` bag), stored as a JSON array (Phase 4).
+  /// Keywords, stored as a JSON array (Phase 4). Levels are joined by `|`
+  /// (`animals|dogs`, GitHub #46).
   final List<String> keywords;
+
+  /// Whether [keywords] were changed here and still have to reach the files.
+  /// Every other write leaves the files' keyword fields alone. NULL = not read
+  /// yet: a new row whose import is still running, or one from a version before
+  /// 1.31, which didn't know levels. `MetadataRepository.withKeywordLevels`
+  /// reads those (GitHub #46).
+  final bool? keywordsEdited;
 
   /// Descriptive IPTC Core fields (caption, creator, credit, location…),
   /// stored as a compact JSON object (Phase 9 Layer 1 / Phase 4b).
@@ -1381,6 +1418,7 @@ class Photo extends DataClass implements Insertable<Photo> {
     required this.flag,
     required this.colorLabel,
     required this.keywords,
+    this.keywordsEdited,
     required this.iptc,
     required this.hasXmp,
     this.xmpMtime,
@@ -1462,6 +1500,9 @@ class Photo extends DataClass implements Insertable<Photo> {
       map['keywords'] = Variable<String>(
         $PhotosTable.$converterkeywords.toSql(keywords),
       );
+    }
+    if (!nullToAbsent || keywordsEdited != null) {
+      map['keywords_edited'] = Variable<bool>(keywordsEdited);
     }
     {
       map['iptc'] = Variable<String>($PhotosTable.$converteriptc.toSql(iptc));
@@ -1546,6 +1587,9 @@ class Photo extends DataClass implements Insertable<Photo> {
       flag: Value(flag),
       colorLabel: Value(colorLabel),
       keywords: Value(keywords),
+      keywordsEdited: keywordsEdited == null && nullToAbsent
+          ? const Value.absent()
+          : Value(keywordsEdited),
       iptc: Value(iptc),
       hasXmp: Value(hasXmp),
       xmpMtime: xmpMtime == null && nullToAbsent
@@ -1605,6 +1649,7 @@ class Photo extends DataClass implements Insertable<Photo> {
         serializer.fromJson<int>(json['colorLabel']),
       ),
       keywords: serializer.fromJson<List<String>>(json['keywords']),
+      keywordsEdited: serializer.fromJson<bool?>(json['keywordsEdited']),
       iptc: serializer.fromJson<IptcCore>(json['iptc']),
       hasXmp: serializer.fromJson<bool>(json['hasXmp']),
       xmpMtime: serializer.fromJson<DateTime?>(json['xmpMtime']),
@@ -1649,6 +1694,7 @@ class Photo extends DataClass implements Insertable<Photo> {
         $PhotosTable.$convertercolorLabel.toJson(colorLabel),
       ),
       'keywords': serializer.toJson<List<String>>(keywords),
+      'keywordsEdited': serializer.toJson<bool?>(keywordsEdited),
       'iptc': serializer.toJson<IptcCore>(iptc),
       'hasXmp': serializer.toJson<bool>(hasXmp),
       'xmpMtime': serializer.toJson<DateTime?>(xmpMtime),
@@ -1689,6 +1735,7 @@ class Photo extends DataClass implements Insertable<Photo> {
     PickFlag? flag,
     ColorLabel? colorLabel,
     List<String>? keywords,
+    Value<bool?> keywordsEdited = const Value.absent(),
     IptcCore? iptc,
     bool? hasXmp,
     Value<DateTime?> xmpMtime = const Value.absent(),
@@ -1726,6 +1773,9 @@ class Photo extends DataClass implements Insertable<Photo> {
     flag: flag ?? this.flag,
     colorLabel: colorLabel ?? this.colorLabel,
     keywords: keywords ?? this.keywords,
+    keywordsEdited: keywordsEdited.present
+        ? keywordsEdited.value
+        : this.keywordsEdited,
     iptc: iptc ?? this.iptc,
     hasXmp: hasXmp ?? this.hasXmp,
     xmpMtime: xmpMtime.present ? xmpMtime.value : this.xmpMtime,
@@ -1781,6 +1831,9 @@ class Photo extends DataClass implements Insertable<Photo> {
           ? data.colorLabel.value
           : this.colorLabel,
       keywords: data.keywords.present ? data.keywords.value : this.keywords,
+      keywordsEdited: data.keywordsEdited.present
+          ? data.keywordsEdited.value
+          : this.keywordsEdited,
       iptc: data.iptc.present ? data.iptc.value : this.iptc,
       hasXmp: data.hasXmp.present ? data.hasXmp.value : this.hasXmp,
       xmpMtime: data.xmpMtime.present ? data.xmpMtime.value : this.xmpMtime,
@@ -1833,6 +1886,7 @@ class Photo extends DataClass implements Insertable<Photo> {
           ..write('flag: $flag, ')
           ..write('colorLabel: $colorLabel, ')
           ..write('keywords: $keywords, ')
+          ..write('keywordsEdited: $keywordsEdited, ')
           ..write('iptc: $iptc, ')
           ..write('hasXmp: $hasXmp, ')
           ..write('xmpMtime: $xmpMtime, ')
@@ -1875,6 +1929,7 @@ class Photo extends DataClass implements Insertable<Photo> {
     flag,
     colorLabel,
     keywords,
+    keywordsEdited,
     iptc,
     hasXmp,
     xmpMtime,
@@ -1916,6 +1971,7 @@ class Photo extends DataClass implements Insertable<Photo> {
           other.flag == this.flag &&
           other.colorLabel == this.colorLabel &&
           other.keywords == this.keywords &&
+          other.keywordsEdited == this.keywordsEdited &&
           other.iptc == this.iptc &&
           other.hasXmp == this.hasXmp &&
           other.xmpMtime == this.xmpMtime &&
@@ -1955,6 +2011,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
   final Value<PickFlag> flag;
   final Value<ColorLabel> colorLabel;
   final Value<List<String>> keywords;
+  final Value<bool?> keywordsEdited;
   final Value<IptcCore> iptc;
   final Value<bool> hasXmp;
   final Value<DateTime?> xmpMtime;
@@ -1992,6 +2049,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     this.flag = const Value.absent(),
     this.colorLabel = const Value.absent(),
     this.keywords = const Value.absent(),
+    this.keywordsEdited = const Value.absent(),
     this.iptc = const Value.absent(),
     this.hasXmp = const Value.absent(),
     this.xmpMtime = const Value.absent(),
@@ -2030,6 +2088,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     this.flag = const Value.absent(),
     this.colorLabel = const Value.absent(),
     this.keywords = const Value.absent(),
+    this.keywordsEdited = const Value.absent(),
     this.iptc = const Value.absent(),
     this.hasXmp = const Value.absent(),
     this.xmpMtime = const Value.absent(),
@@ -2069,6 +2128,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     Expression<int>? flag,
     Expression<int>? colorLabel,
     Expression<String>? keywords,
+    Expression<bool>? keywordsEdited,
     Expression<String>? iptc,
     Expression<bool>? hasXmp,
     Expression<DateTime>? xmpMtime,
@@ -2107,6 +2167,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
       if (flag != null) 'flag': flag,
       if (colorLabel != null) 'color_label': colorLabel,
       if (keywords != null) 'keywords': keywords,
+      if (keywordsEdited != null) 'keywords_edited': keywordsEdited,
       if (iptc != null) 'iptc': iptc,
       if (hasXmp != null) 'has_xmp': hasXmp,
       if (xmpMtime != null) 'xmp_mtime': xmpMtime,
@@ -2147,6 +2208,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     Value<PickFlag>? flag,
     Value<ColorLabel>? colorLabel,
     Value<List<String>>? keywords,
+    Value<bool?>? keywordsEdited,
     Value<IptcCore>? iptc,
     Value<bool>? hasXmp,
     Value<DateTime?>? xmpMtime,
@@ -2185,6 +2247,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
       flag: flag ?? this.flag,
       colorLabel: colorLabel ?? this.colorLabel,
       keywords: keywords ?? this.keywords,
+      keywordsEdited: keywordsEdited ?? this.keywordsEdited,
       iptc: iptc ?? this.iptc,
       hasXmp: hasXmp ?? this.hasXmp,
       xmpMtime: xmpMtime ?? this.xmpMtime,
@@ -2285,6 +2348,9 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
         $PhotosTable.$converterkeywords.toSql(keywords.value),
       );
     }
+    if (keywordsEdited.present) {
+      map['keywords_edited'] = Variable<bool>(keywordsEdited.value);
+    }
     if (iptc.present) {
       map['iptc'] = Variable<String>(
         $PhotosTable.$converteriptc.toSql(iptc.value),
@@ -2349,6 +2415,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
           ..write('flag: $flag, ')
           ..write('colorLabel: $colorLabel, ')
           ..write('keywords: $keywords, ')
+          ..write('keywordsEdited: $keywordsEdited, ')
           ..write('iptc: $iptc, ')
           ..write('hasXmp: $hasXmp, ')
           ..write('xmpMtime: $xmpMtime, ')
@@ -3172,6 +3239,7 @@ typedef $$PhotosTableCreateCompanionBuilder =
       Value<PickFlag> flag,
       Value<ColorLabel> colorLabel,
       Value<List<String>> keywords,
+      Value<bool?> keywordsEdited,
       Value<IptcCore> iptc,
       Value<bool> hasXmp,
       Value<DateTime?> xmpMtime,
@@ -3211,6 +3279,7 @@ typedef $$PhotosTableUpdateCompanionBuilder =
       Value<PickFlag> flag,
       Value<ColorLabel> colorLabel,
       Value<List<String>> keywords,
+      Value<bool?> keywordsEdited,
       Value<IptcCore> iptc,
       Value<bool> hasXmp,
       Value<DateTime?> xmpMtime,
@@ -3380,6 +3449,11 @@ class $$PhotosTableFilterComposer
   get keywords => $composableBuilder(
     column: $table.keywords,
     builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<bool> get keywordsEdited => $composableBuilder(
+    column: $table.keywordsEdited,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnWithTypeConverterFilters<IptcCore, IptcCore, String> get iptc =>
@@ -3591,6 +3665,11 @@ class $$PhotosTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get keywordsEdited => $composableBuilder(
+    column: $table.keywordsEdited,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get iptc => $composableBuilder(
     column: $table.iptc,
     builder: (column) => ColumnOrderings(column),
@@ -3766,6 +3845,11 @@ class $$PhotosTableAnnotationComposer
   GeneratedColumnWithTypeConverter<List<String>, String> get keywords =>
       $composableBuilder(column: $table.keywords, builder: (column) => column);
 
+  GeneratedColumn<bool> get keywordsEdited => $composableBuilder(
+    column: $table.keywordsEdited,
+    builder: (column) => column,
+  );
+
   GeneratedColumnWithTypeConverter<IptcCore, String> get iptc =>
       $composableBuilder(column: $table.iptc, builder: (column) => column);
 
@@ -3884,6 +3968,7 @@ class $$PhotosTableTableManager
                 Value<PickFlag> flag = const Value.absent(),
                 Value<ColorLabel> colorLabel = const Value.absent(),
                 Value<List<String>> keywords = const Value.absent(),
+                Value<bool?> keywordsEdited = const Value.absent(),
                 Value<IptcCore> iptc = const Value.absent(),
                 Value<bool> hasXmp = const Value.absent(),
                 Value<DateTime?> xmpMtime = const Value.absent(),
@@ -3921,6 +4006,7 @@ class $$PhotosTableTableManager
                 flag: flag,
                 colorLabel: colorLabel,
                 keywords: keywords,
+                keywordsEdited: keywordsEdited,
                 iptc: iptc,
                 hasXmp: hasXmp,
                 xmpMtime: xmpMtime,
@@ -3960,6 +4046,7 @@ class $$PhotosTableTableManager
                 Value<PickFlag> flag = const Value.absent(),
                 Value<ColorLabel> colorLabel = const Value.absent(),
                 Value<List<String>> keywords = const Value.absent(),
+                Value<bool?> keywordsEdited = const Value.absent(),
                 Value<IptcCore> iptc = const Value.absent(),
                 Value<bool> hasXmp = const Value.absent(),
                 Value<DateTime?> xmpMtime = const Value.absent(),
@@ -3997,6 +4084,7 @@ class $$PhotosTableTableManager
                 flag: flag,
                 colorLabel: colorLabel,
                 keywords: keywords,
+                keywordsEdited: keywordsEdited,
                 iptc: iptc,
                 hasXmp: hasXmp,
                 xmpMtime: xmpMtime,

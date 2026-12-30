@@ -634,8 +634,8 @@ void _layouts(Locale locale, Brightness brightness) {
       // The keyword editor with a suggestion, then its question about
       // keywords that arrived while it was open.
       container.read(cullControllerProvider.notifier).lastKeywords = [
-        'animals',
-        'dogs',
+        'animals|dogs|chihuahua',
+        'places|europe|germany',
       ];
       await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
       await settle(tester);

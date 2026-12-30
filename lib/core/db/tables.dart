@@ -165,9 +165,18 @@ class Photos extends Table {
   IntColumn get colorLabel =>
       intEnum<ColorLabel>().withDefault(const Constant(0))();
 
-  /// Keywords (`dc:subject` bag), stored as a JSON array (Phase 4).
+  /// Keywords, stored as a JSON array (Phase 4). Levels are joined by `|`
+  /// (`animals|dogs`, GitHub #46).
   TextColumn get keywords =>
       text().map(const KeywordsConverter()).withDefault(const Constant(''))();
+
+  /// Whether [keywords] were changed here and still have to reach the files.
+  /// Every other write leaves the files' keyword fields alone. NULL = not read
+  /// yet: a new row whose import is still running, or one from a version before
+  /// 1.31, which didn't know levels. `MetadataRepository.withKeywordLevels`
+  /// reads those (GitHub #46).
+  BoolColumn get keywordsEdited =>
+      boolean().nullable().withDefault(const Constant(false))();
 
   /// Descriptive IPTC Core fields (caption, creator, credit, location…),
   /// stored as a compact JSON object (Phase 9 Layer 1 / Phase 4b).

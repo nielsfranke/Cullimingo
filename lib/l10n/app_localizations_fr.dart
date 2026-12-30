@@ -4001,7 +4001,8 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get keywordsCommaSeparated => 'Séparés par des virgules';
+  String get keywordsCommaSeparated =>
+      'Séparer par des virgules, niveaux avec | (ex. animaux | chiens)';
 
   @override
   String get iptcTableRemoveRowTooltip => 'Retirer la ligne';

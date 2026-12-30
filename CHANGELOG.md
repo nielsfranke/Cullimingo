@@ -9,6 +9,26 @@ All notable user-facing changes to Cullimingo. The format loosely follows
 - On Linux and Windows, editor commands can say where the photos go: write
   `%f`, for example `editor %f --new-window`. Without it they are added at the
   end, as before. Thanks to elfroggio for the suggestion (#45).
+- Keywords can have levels: type `animals | dogs | chihuahua` in the keyword
+  editor (**K**) or a metadata template. darktable reads them as a keyword
+  tree, and levels written by darktable or Lightroom now show in Cullimingo.
+  Thanks to elfroggio for the suggestion (#46).
+
+### Changed
+- Rating or labelling a photo no longer rewrites the keywords in its files.
+  Only editing keywords does.
+- A keyword containing a comma is shown in quotes in the editor and stays one
+  keyword when saved.
+
+### Fixed
+- Keywords changed in Cullimingo now also reach darktable when the file
+  already had keywords with levels.
+- Marking a photo while a large batch is still being saved no longer risks the
+  older marks landing in the file last.
+- A JPEG that could not be written (see **Settings → JPEG metadata**) is tried
+  again the next time the photo is marked.
+- With darktable sidecars on, a JPEG next to a RAW file no longer takes over
+  the RAW file's marks.
 
 ## 1.30.1 — 2026-12-30
 

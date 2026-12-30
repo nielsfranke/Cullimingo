@@ -5575,10 +5575,10 @@ abstract class AppLocalizations {
   /// **'Applies to {count} photos (replaces their keywords)'**
   String keywordsAppliesToPhotos(int count);
 
-  /// Subtitle in the Keywords dialog when editing one photo.
+  /// How to type keywords, under the field in the Keywords dialog and the Metadata template. | is the separator itself.
   ///
   /// In en, this message translates to:
-  /// **'Comma-separated'**
+  /// **'Separate with commas; use | for levels (e.g. animals | dogs)'**
   String get keywordsCommaSeparated;
 
   /// Tooltip on the remove-row icon button in structured IPTC tables.

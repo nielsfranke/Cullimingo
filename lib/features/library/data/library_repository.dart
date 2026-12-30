@@ -77,6 +77,8 @@ class LibraryRepository {
           path: f.path,
           mtime: f.mtime,
           isRaw: Value(f.isRaw),
+          // Not read yet: a photo can be marked before the import is done.
+          keywordsEdited: const Value(null),
         ),
       ),
     );
@@ -175,6 +177,8 @@ class LibraryRepository {
             path: f.path,
             mtime: f.mtime,
             isRaw: Value(f.isRaw),
+            // Not read yet: a photo can be marked before the import is done.
+            keywordsEdited: const Value(null),
           ),
         ),
       );

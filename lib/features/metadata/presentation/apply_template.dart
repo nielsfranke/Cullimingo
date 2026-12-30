@@ -94,15 +94,18 @@ CodeReplacements loadCodeReplacements(AppSettings settings) {
       : CodeReplacements.fromJson(raw);
 }
 
-/// Expands [template] for one [photo] (its variables + the shared [codes]) at
-/// position [sequence], then applies it and writes IPTC + keywords through.
+/// Expands [template] for the photo in [row] (its variables + the shared
+/// [codes]) at position [sequence], then applies it and writes IPTC + keywords
+/// through.
 Future<void> _stamp(
   CullController controller,
-  Photo photo,
+  Photo row,
   IptcTemplate template,
   CodeReplacements codes,
   int sequence,
 ) async {
+  final photo = (await controller.withKeywordLevels([row])).firstOrNull;
+  if (photo == null) return;
   final vars = templateVariables(
     path: photo.path,
     capturedAt: photo.capturedAt,
@@ -112,5 +115,10 @@ Future<void> _stamp(
   );
   final expanded = expandTemplate(template, vars: vars, codes: codes);
   final out = applyTemplate(photo.iptc, photo.keywords, expanded);
-  await controller.setIptcAndKeywords(photo.id, out.iptc, out.keywords);
+  // A template without keywords must not count as a keyword edit.
+  if (expanded.keywords == null) {
+    await controller.setIptc(photo.id, out.iptc);
+  } else {
+    await controller.setIptcAndKeywords(photo.id, out.iptc, out.keywords);
+  }
 }

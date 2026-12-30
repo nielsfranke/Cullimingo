@@ -1,8 +1,12 @@
+import 'dart:io';
+
 import 'package:cullimingo/core/files/supported_files.dart';
 import 'package:cullimingo/features/metadata/data/embedded_xmp.dart';
 import 'package:cullimingo/features/metadata/data/iptc_iim_reader.dart';
 import 'package:cullimingo/features/metadata/data/xmp_sidecar.dart';
+import 'package:cullimingo/features/metadata/domain/keyword_text.dart';
 import 'package:cullimingo/features/metadata/domain/xmp_data.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 
 /// Reads a photo's external marks the way Capture One / Lightroom store them,
 /// in priority order:
@@ -114,3 +118,67 @@ Future<List<MarksRead>> readMarksForPathsIn(
 Future<List<SidecarSyncState>> readSidecarSyncStatesIn(
   ({List<SidecarSyncQuery> queries, bool darktable}) request,
 ) => readSidecarSyncStates(request.queries, darktable: request.darktable);
+
+/// A photo's keywords on disk: now, and as versions before 1.31 read them.
+/// `embedded` holds those inside a JPEG, if they were asked for: a sidecar
+/// beside it can say something else.
+typedef KeywordsRead = ({
+  List<String> keywords,
+  List<String> flat,
+  List<String> embedded,
+});
+
+/// Reads the keywords of every path again, for rows from before keyword levels
+/// (GitHub #46). Null for a photo that isn't there, e.g. on an unplugged drive.
+/// A `compute` entry point like [readMarksForPathsIn].
+Future<List<KeywordsRead?>> readKeywordsForPathsIn(
+  ({List<String> paths, bool darktable, bool embedded}) request,
+) async {
+  final paths = request.paths;
+  final results = List<KeywordsRead?>.filled(paths.length, null);
+  final resolver = SidecarResolver(darktable: request.darktable);
+  const concurrency = 16;
+  for (var start = 0; start < paths.length; start += concurrency) {
+    final end = (start + concurrency).clamp(0, paths.length);
+    await Future.wait([
+      for (var i = start; i < end; i++)
+        Future(() async {
+          results[i] = await _readKeywords(
+            paths[i],
+            resolver,
+            withEmbedded: request.embedded,
+          );
+        }),
+    ]);
+  }
+  return results;
+}
+
+Future<KeywordsRead?> _readKeywords(
+  String path,
+  SidecarResolver resolver, {
+  required bool withEmbedded,
+}) async {
+  // ignore: avoid_slow_async_io — off the UI isolate, one stat per photo.
+  if (!await File(path).exists()) return null;
+  final marks = await readMarks(path, resolver: resolver);
+  final keywords = marks?.keywords ?? const [];
+  final flat = marks?.flatKeywords ?? const [];
+  final embedded = withEmbedded && isJpegPath(path)
+      ? (await readEmbeddedXmp(path))?.keywords ?? const <String>[]
+      : const <String>[];
+  // Older versions gave a JPEG with levels a sidecar that has only the words,
+  // never the field with levels.
+  if (keywords.isNotEmpty &&
+      !(marks?.listsKeywordLevels ?? false) &&
+      !keywords.any(hasKeywordLevels) &&
+      carriesEmbeddedXmp(path)) {
+    final image = await readEmbeddedXmp(path);
+    if (image != null &&
+        image.keywords.any(hasKeywordLevels) &&
+        setEquals(image.flatKeywords.toSet(), flat.toSet())) {
+      return (keywords: image.keywords, flat: flat, embedded: embedded);
+    }
+  }
+  return (keywords: keywords, flat: flat, embedded: embedded);
+}

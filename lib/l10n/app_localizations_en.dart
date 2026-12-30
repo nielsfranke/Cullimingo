@@ -3561,7 +3561,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get keywordsCommaSeparated => 'Comma-separated';
+  String get keywordsCommaSeparated =>
+      'Separate with commas; use | for levels (e.g. animals | dogs)';
 
   @override
   String get iptcTableRemoveRowTooltip => 'Remove row';

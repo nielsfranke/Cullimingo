@@ -909,7 +909,7 @@
   "keywordsDialogTitle": "Mots-clés",
   "keywordsDialogHint": "coucher de soleil, plage, portrait",
   "keywordsAppliesToPhotos": "S’applique à {count} photos (remplace leurs mots-clés)",
-  "keywordsCommaSeparated": "Séparés par des virgules",
+  "keywordsCommaSeparated": "Séparer par des virgules, niveaux avec | (ex. animaux | chiens)",
   "iptcTableRemoveRowTooltip": "Retirer la ligne",
   "iptcTableAddRow": "Ajouter une ligne",
   "iptcTableLocationsShown": "Lieux représentés",

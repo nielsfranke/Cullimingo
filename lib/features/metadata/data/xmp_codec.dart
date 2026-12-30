@@ -1,7 +1,9 @@
 import 'package:cullimingo/core/format/dates.dart';
+import 'package:cullimingo/features/metadata/data/xmp_keywords.dart';
 import 'package:cullimingo/features/metadata/domain/crop_rect.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_structured.dart';
+import 'package:cullimingo/features/metadata/domain/keyword_text.dart';
 import 'package:cullimingo/features/metadata/domain/xmp_data.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:xml/xml.dart';
@@ -48,7 +50,20 @@ bool isDarktablePacket(String packet) => packet.contains(kDarktableNs);
 /// without one its default import rating, 1 star), and the colour goes to
 /// `darktable:colorlabels` — never `xmp:Label`, which darktable reads but never
 /// writes, so a stale one would override every later label change made there.
-String encodeXmp(XmpData data, {bool darktable = false}) {
+///
+/// Keywords go to `dc:subject` as single words, never with a `|` (Lightroom
+/// can hang on those). `lr:hierarchicalSubject` gets the complete list once a
+/// keyword has levels, or with [hierarchy] because the file had that field
+/// already; darktable reads only this field when it exists (GitHub #46).
+/// [keptTags] are entries of that field to carry along (darktable's own).
+/// Without [levels] it is left out, for packets that would grow too big.
+String encodeXmp(
+  XmpData data, {
+  bool darktable = false,
+  bool levels = true,
+  bool hierarchy = false,
+  List<String> keptTags = const [],
+}) {
   final attrs = StringBuffer();
   if (darktable) {
     final rating = data.flag == PickFlag.reject ? -1 : data.rating;
@@ -233,16 +248,18 @@ String encodeXmp(XmpData data, {bool darktable = false}) {
       ], seq: false),
     );
 
-  final lis = data.keywords
-      .map((k) => '     <rdf:li>${_escape(k)}</rdf:li>')
-      .join('\n');
-  final subject = data.keywords.isEmpty
+  final keywords = normalizeKeywords(data.keywords);
+  final subject = keywords.isEmpty
       ? ''
-      : '   <dc:subject>\n'
-            '    <rdf:Bag>\n'
-            '$lis\n'
-            '    </rdf:Bag>\n'
-            '   </dc:subject>\n';
+      : _bag('dc:subject', flattenKeywords(keywords));
+  final tags = [
+    ...keptTags,
+    if (levels && (hierarchy || keywords.any(hasKeywordLevels))) ...keywords,
+  ];
+  final hierarchicalSubject = tags.isEmpty
+      ? ''
+      : _bag('lr:hierarchicalSubject', tags);
+  final lightroomNs = tags.isEmpty ? '' : '\n    xmlns:lr="$kLightroomNs"';
   final darktableIndex = darktable ? _labelToDarktable[data.color] : null;
   final colorlabels = darktableIndex == null
       ? ''
@@ -265,9 +282,10 @@ String encodeXmp(XmpData data, {bool darktable = false}) {
       '    xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/"\n'
       '    xmlns:plus="http://ns.useplus.org/ldf/xmp/1.0/"\n'
       '    xmlns:tiff="http://ns.adobe.com/tiff/1.0/"\n'
-      '    xmlns:cullimingo="$kCullimingoNs"$darktableNs$attrs>\n'
+      '    xmlns:cullimingo="$kCullimingoNs"$darktableNs$lightroomNs$attrs>\n'
       '$colorlabels'
       '$subject'
+      '$hierarchicalSubject'
       '$children'
       '  </rdf:Description>\n'
       ' </rdf:RDF>\n'
@@ -792,11 +810,19 @@ XmpData decodeXmp(String source) {
       ? _labelFromXmp(label)
       : _labelFromDarktable(lisUnder('colorlabels'));
 
+  final packet = packetKeywords(doc);
   return XmpData(
     rating: rejectedByRating ? 0 : (rawRating ?? 0).clamp(0, 5),
     color: color,
     flag: flag,
-    keywords: _withoutDarktableTags(
+    keywords: keywordsOf(
+      packet,
+      darktable: isDarktablePacket(source),
+    ),
+    listsKeywordLevels: packet.hierarchical.any(
+      (tag) => !tag.startsWith(kDarktableTagPrefix),
+    ),
+    flatKeywords: withoutDarktableTags(
       lisUnder('subject'),
       isDarktablePacket(source) ? lisUnder('hierarchicalSubject') : const [],
     ),
@@ -858,26 +884,6 @@ ColorLabel _labelFromXmp(String? raw) {
     if (entry.value.toLowerCase() == lower) return entry.key;
   }
   return ColorLabel.none;
-}
-
-/// [keywords] without darktable's automatic tags: darktable writes its
-/// internal `darktable|format|arw`-style tags into a sidecar as hierarchical
-/// keywords, which flatten into `dc:subject` as "darktable", "format", "arw".
-/// A word that is also part of a user tag in [hierarchical] stays.
-List<String> _withoutDarktableTags(
-  List<String> keywords,
-  List<String> hierarchical,
-) {
-  final internal = <String>{};
-  final user = <String>{};
-  for (final tag in hierarchical) {
-    (tag.startsWith('darktable|') ? internal : user).addAll(tag.split('|'));
-  }
-  if (internal.isEmpty) return keywords;
-  return [
-    for (final k in keywords)
-      if (!internal.contains(k) || user.contains(k)) k,
-  ];
 }
 
 /// The first `darktable:colorlabels` entry Cullimingo knows, or none.

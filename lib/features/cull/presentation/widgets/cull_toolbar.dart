@@ -1,5 +1,6 @@
 import 'package:cullimingo/app/theme/tokens.dart';
 import 'package:cullimingo/core/db/database.dart';
+import 'package:cullimingo/features/metadata/domain/keyword_text.dart';
 import 'package:cullimingo/l10n/l10n.dart';
 import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
@@ -71,7 +72,9 @@ class CullToolbar extends StatelessWidget {
               : context.palette.accent,
           tooltip: photo.keywords.isEmpty
               ? l10n.cullToolbarKeywordsTooltip
-              : l10n.cullToolbarKeywordsListTooltip(photo.keywords.join(', ')),
+              : l10n.cullToolbarKeywordsListTooltip(
+                  photo.keywords.map(displayKeyword).join(', '),
+                ),
           onTap: onKeywords,
         ),
         if (onEditMetadata != null)

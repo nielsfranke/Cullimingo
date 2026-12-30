@@ -162,5 +162,11 @@ Uint8List? renderExportJpeg(
 /// (APP13) block, so modern *and* purely-IIM readers see the caption/credit.
 Uint8List _withMeta(Uint8List jpeg, XmpData? meta) {
   if (meta == null) return jpeg;
-  return embedIptcIimInJpeg(embedXmpInJpeg(jpeg, encodeXmp(meta)), meta);
+  var withXmp = embedXmpInJpeg(jpeg, encodeXmp(meta));
+  // Too big for one segment: keep the rest of the metadata and give up only
+  // the keyword levels, whose words are in `dc:subject` as well.
+  if (identical(withXmp, jpeg)) {
+    withXmp = embedXmpInJpeg(jpeg, encodeXmp(meta, levels: false));
+  }
+  return embedIptcIimInJpeg(withXmp, meta);
 }

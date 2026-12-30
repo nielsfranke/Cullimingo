@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:cullimingo/features/metadata/domain/keyword_text.dart';
 import 'package:cullimingo/features/metadata/domain/xmp_data.dart';
 
 // Legacy IPTC IIM writer: emits a Photoshop APP13 (`8BIM`, resource `0x0404`)
@@ -53,7 +54,7 @@ Uint8List buildIptcIim(XmpData data) {
   for (final cat in _splitComma(iptc.supplementalCategories)) {
     _dataset(body, 2, _dsSupplementalCategory, utf8.encode(cat));
   }
-  for (final keyword in data.keywords) {
+  for (final keyword in flattenKeywords(data.keywords)) {
     _dataset(body, 2, _dsKeywords, utf8.encode(keyword));
   }
   put(_dsInstructions, iptc.instructions);

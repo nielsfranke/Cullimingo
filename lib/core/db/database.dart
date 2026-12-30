@@ -17,7 +17,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -107,6 +107,12 @@ class AppDatabase extends _$AppDatabase {
               : 'UPDATE photos SET exposure_time = NULL '
                     "WHERE camera LIKE 'NIKON%'",
         );
+      }
+      if (from < 14) {
+        // Keyword levels: earlier versions only read `dc:subject`. NULL
+        // schedules one more read (see the column).
+        await addPhotoColumn(photos.keywordsEdited);
+        await customStatement('UPDATE photos SET keywords_edited = NULL');
       }
     },
   );
@@ -427,7 +433,11 @@ class AppDatabase extends _$AppDatabase {
   /// Replaces the keyword list for a photo (`dc:subject`).
   Future<void> setKeywords(int photoId, List<String> keywords) {
     return (update(photos)..where((t) => t.id.equals(photoId))).write(
-      PhotosCompanion(keywords: Value(keywords), marksMtime: _now),
+      PhotosCompanion(
+        keywords: Value(keywords),
+        keywordsEdited: const Value(true),
+        marksMtime: _now,
+      ),
     );
   }
 
@@ -436,8 +446,45 @@ class AppDatabase extends _$AppDatabase {
   Future<void> setKeywordsAll(List<int> photoIds, List<String> keywords) {
     return _writeAll(
       photoIds,
-      PhotosCompanion(keywords: Value(keywords), marksMtime: _now),
+      PhotosCompanion(
+        keywords: Value(keywords),
+        keywordsEdited: const Value(true),
+        marksMtime: _now,
+      ),
     );
+  }
+
+  /// Stores the keywords the files turned out to have, unless a row's were
+  /// changed or read again in the meantime. `edited` marks them as still to be
+  /// written.
+  Future<void> storeReadKeywords(
+    List<({Photo before, List<String> keywords, bool edited})> reads,
+  ) => batch((b) {
+    for (final read in reads) {
+      final known = read.before.keywordsEdited;
+      b.update(
+        photos,
+        PhotosCompanion(
+          keywords: Value(read.keywords),
+          keywordsEdited: Value(read.edited),
+        ),
+        where: (t) =>
+            t.id.equals(read.before.id) &
+            t.keywords.equalsValue(read.before.keywords) &
+            (known == null
+                ? t.keywordsEdited.isNull()
+                : t.keywordsEdited.equals(known)),
+      );
+    }
+  });
+
+  /// Records that the files of [photoIds] were read and have no keywords.
+  Future<void> markKeywordsRead(List<int> photoIds) async {
+    for (final part in _statementParts(photoIds)) {
+      await (update(photos)
+            ..where((t) => t.id.isIn(part) & t.keywordsEdited.isNull()))
+          .write(const PhotosCompanion(keywordsEdited: Value(false)));
+    }
   }
 
   /// Replaces the descriptive IPTC Core fields for a photo (Phase 4b). Stamps
