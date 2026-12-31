@@ -92,7 +92,7 @@ void main() {
   test('ambiguous stems include unsupported formats, but not masks', () async {
     add('IMG.v2.xmp');
     add('IMG.v2.jpg');
-    for (final ext in ['fff', 'exr', 'mov']) {
+    for (final ext in ['psb', 'exr', 'mov']) {
       add('frame_$ext.ARW.$ext');
       add('frame_$ext.arw.xmp');
       add('other.$ext.xmp');

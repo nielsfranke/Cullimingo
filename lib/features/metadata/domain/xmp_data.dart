@@ -23,6 +23,8 @@ class XmpData {
     this.orientation,
     this.crop,
     this.stackId,
+    this.starsUnknown = false,
+    this.darktable = false,
   }) : flatKeywords = flatKeywords ?? keywords;
 
   /// Star rating 0–5 (`xmp:Rating`).
@@ -69,4 +71,11 @@ class XmpData {
   /// re-runs on import): a non-empty id = manually stacked; the empty string =
   /// manually unstacked; null = no manual decision (don't write it).
   final String? stackId;
+
+  /// Read as `xmp:Rating="-1"`: rejected, with nothing said about the stars.
+  final bool starsUnknown;
+
+  /// Read from a packet in darktable's dialect, where stars and reject share
+  /// one field. Writing into it keeps that dialect.
+  final bool darktable;
 }

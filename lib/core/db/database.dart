@@ -17,11 +17,15 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? openConnection());
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) => m.createAll(),
+    onCreate: (m) async {
+      await m.createAll();
+      await customStatement(_marksBaseTrigger);
+      await customStatement(_marksBaseExifTrigger);
+    },
     onUpgrade: (m, from, to) async {
       // A development database can drift out of step: a table recreated during
       // an earlier build may already carry a column while the stored schema
@@ -114,8 +118,44 @@ class AppDatabase extends _$AppDatabase {
         await addPhotoColumn(photos.keywordsEdited);
         await customStatement('UPDATE photos SET keywords_edited = NULL');
       }
+      if (from < 15) {
+        // Changes already pending keep a NULL base: nobody knows it any more.
+        await addPhotoColumn(photos.marksBase);
+        await customStatement(_marksBaseTrigger);
+        await customStatement(_marksBaseExifTrigger);
+      }
     },
   );
+
+  /// Keeps [Photos.marksBase]. The keys are those of `encodeMarksBase`.
+  static const _marksBaseTrigger = '''
+CREATE TRIGGER IF NOT EXISTS photos_marks_base
+AFTER UPDATE OF marks_mtime ON photos
+WHEN (OLD.marks_mtime IS NULL) <> (NEW.marks_mtime IS NULL)
+BEGIN
+  UPDATE photos SET marks_base = CASE WHEN NEW.marks_mtime IS NULL THEN NULL
+    ELSE json_object(
+      'rating', OLD.rating, 'flag', OLD.flag, 'color', OLD.color_label,
+      'stack', OLD.stack_id, 'orientation', OLD.orientation,
+      'rotation', OLD.user_rotation, 'keywords', OLD.keywords,
+      'iptc', OLD.iptc)
+    END
+  WHERE id = NEW.id;
+END''';
+
+  /// EXIF read after the first mark: the orientation it brings is the file's
+  /// own, not a turn made here.
+  static const _marksBaseExifTrigger = r'''
+CREATE TRIGGER IF NOT EXISTS photos_marks_base_exif
+AFTER UPDATE OF exposure_time ON photos
+WHEN OLD.exposure_time IS NULL AND NEW.exposure_time IS NOT NULL
+  AND NEW.marks_base IS NOT NULL
+  AND json_extract(NEW.marks_base, '$.orientation') = OLD.orientation
+BEGIN
+  UPDATE photos
+  SET marks_base = json_set(marks_base, '$.orientation', NEW.orientation)
+  WHERE id = NEW.id;
+END''';
 
   /// The column names physically present on [table] (via `PRAGMA table_info`),
   /// used to keep migrations idempotent against a drifted dev database.

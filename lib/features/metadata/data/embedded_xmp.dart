@@ -42,7 +42,8 @@ Future<XmpData?> readEmbeddedXmp(String path) async {
     final segment = await _jpegXmpPacket(raf, length);
     if (segment != null) {
       try {
-        return decodeXmp(segment);
+        final data = decodeXmpOrNull(segment);
+        if (data != null) return data;
       } on Object {
         // Not XML as a whole: the scan below may still find a packet in it.
       }
@@ -52,7 +53,7 @@ Future<XmpData?> readEmbeddedXmp(String path) async {
     final bytes = await raf.read(count);
     final packet = extractXmpPacket(utf8.decode(bytes, allowMalformed: true));
     if (packet == null) return null;
-    return decodeXmp(packet);
+    return decodeXmpOrNull(packet);
   } on Object {
     return null;
   } finally {

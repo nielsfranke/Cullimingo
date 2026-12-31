@@ -713,6 +713,17 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _marksBaseMeta = const VerificationMeta(
+    'marksBase',
+  );
+  @override
+  late final GeneratedColumn<String> marksBase = GeneratedColumn<String>(
+    'marks_base',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _xmpConflictMeta = const VerificationMeta(
     'xmpConflict',
   );
@@ -822,6 +833,7 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
     hasXmp,
     xmpMtime,
     marksMtime,
+    marksBase,
     xmpConflict,
     previewCached,
     isRaw,
@@ -1022,6 +1034,12 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
         marksMtime.isAcceptableOrUnknown(data['marks_mtime']!, _marksMtimeMeta),
       );
     }
+    if (data.containsKey('marks_base')) {
+      context.handle(
+        _marksBaseMeta,
+        marksBase.isAcceptableOrUnknown(data['marks_base']!, _marksBaseMeta),
+      );
+    }
     if (data.containsKey('xmp_conflict')) {
       context.handle(
         _xmpConflictMeta,
@@ -1211,6 +1229,10 @@ class $PhotosTable extends Photos with TableInfo<$PhotosTable, Photo> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}marks_mtime'],
       ),
+      marksBase: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}marks_base'],
+      ),
       xmpConflict: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}xmp_conflict'],
@@ -1362,6 +1384,13 @@ class Photo extends DataClass implements Insertable<Photo> {
   /// [xmpMtime] for last-writer-wins and conflict detection (Phase 4 sync).
   final DateTime? marksMtime;
 
+  /// The marks as they were before the first change that still has to reach the
+  /// files, as JSON. A write needs it to tell what was changed here from what
+  /// another app changed in the sidecar meanwhile. Filled and cleared together
+  /// with [marksMtime] by a trigger (see `AppDatabase`), so no setter can
+  /// forget it.
+  final String? marksBase;
+
   /// True when a sidecar was edited externally while Cullimingo also had local
   /// changes since the last sync — surfaced to the user (Phase 4 sync).
   final bool xmpConflict;
@@ -1423,6 +1452,7 @@ class Photo extends DataClass implements Insertable<Photo> {
     required this.hasXmp,
     this.xmpMtime,
     this.marksMtime,
+    this.marksBase,
     required this.xmpConflict,
     required this.previewCached,
     required this.isRaw,
@@ -1514,6 +1544,9 @@ class Photo extends DataClass implements Insertable<Photo> {
     if (!nullToAbsent || marksMtime != null) {
       map['marks_mtime'] = Variable<DateTime>(marksMtime);
     }
+    if (!nullToAbsent || marksBase != null) {
+      map['marks_base'] = Variable<String>(marksBase);
+    }
     map['xmp_conflict'] = Variable<bool>(xmpConflict);
     map['preview_cached'] = Variable<bool>(previewCached);
     map['is_raw'] = Variable<bool>(isRaw);
@@ -1598,6 +1631,9 @@ class Photo extends DataClass implements Insertable<Photo> {
       marksMtime: marksMtime == null && nullToAbsent
           ? const Value.absent()
           : Value(marksMtime),
+      marksBase: marksBase == null && nullToAbsent
+          ? const Value.absent()
+          : Value(marksBase),
       xmpConflict: Value(xmpConflict),
       previewCached: Value(previewCached),
       isRaw: Value(isRaw),
@@ -1654,6 +1690,7 @@ class Photo extends DataClass implements Insertable<Photo> {
       hasXmp: serializer.fromJson<bool>(json['hasXmp']),
       xmpMtime: serializer.fromJson<DateTime?>(json['xmpMtime']),
       marksMtime: serializer.fromJson<DateTime?>(json['marksMtime']),
+      marksBase: serializer.fromJson<String?>(json['marksBase']),
       xmpConflict: serializer.fromJson<bool>(json['xmpConflict']),
       previewCached: serializer.fromJson<bool>(json['previewCached']),
       isRaw: serializer.fromJson<bool>(json['isRaw']),
@@ -1699,6 +1736,7 @@ class Photo extends DataClass implements Insertable<Photo> {
       'hasXmp': serializer.toJson<bool>(hasXmp),
       'xmpMtime': serializer.toJson<DateTime?>(xmpMtime),
       'marksMtime': serializer.toJson<DateTime?>(marksMtime),
+      'marksBase': serializer.toJson<String?>(marksBase),
       'xmpConflict': serializer.toJson<bool>(xmpConflict),
       'previewCached': serializer.toJson<bool>(previewCached),
       'isRaw': serializer.toJson<bool>(isRaw),
@@ -1740,6 +1778,7 @@ class Photo extends DataClass implements Insertable<Photo> {
     bool? hasXmp,
     Value<DateTime?> xmpMtime = const Value.absent(),
     Value<DateTime?> marksMtime = const Value.absent(),
+    Value<String?> marksBase = const Value.absent(),
     bool? xmpConflict,
     bool? previewCached,
     bool? isRaw,
@@ -1780,6 +1819,7 @@ class Photo extends DataClass implements Insertable<Photo> {
     hasXmp: hasXmp ?? this.hasXmp,
     xmpMtime: xmpMtime.present ? xmpMtime.value : this.xmpMtime,
     marksMtime: marksMtime.present ? marksMtime.value : this.marksMtime,
+    marksBase: marksBase.present ? marksBase.value : this.marksBase,
     xmpConflict: xmpConflict ?? this.xmpConflict,
     previewCached: previewCached ?? this.previewCached,
     isRaw: isRaw ?? this.isRaw,
@@ -1840,6 +1880,7 @@ class Photo extends DataClass implements Insertable<Photo> {
       marksMtime: data.marksMtime.present
           ? data.marksMtime.value
           : this.marksMtime,
+      marksBase: data.marksBase.present ? data.marksBase.value : this.marksBase,
       xmpConflict: data.xmpConflict.present
           ? data.xmpConflict.value
           : this.xmpConflict,
@@ -1891,6 +1932,7 @@ class Photo extends DataClass implements Insertable<Photo> {
           ..write('hasXmp: $hasXmp, ')
           ..write('xmpMtime: $xmpMtime, ')
           ..write('marksMtime: $marksMtime, ')
+          ..write('marksBase: $marksBase, ')
           ..write('xmpConflict: $xmpConflict, ')
           ..write('previewCached: $previewCached, ')
           ..write('isRaw: $isRaw, ')
@@ -1934,6 +1976,7 @@ class Photo extends DataClass implements Insertable<Photo> {
     hasXmp,
     xmpMtime,
     marksMtime,
+    marksBase,
     xmpConflict,
     previewCached,
     isRaw,
@@ -1976,6 +2019,7 @@ class Photo extends DataClass implements Insertable<Photo> {
           other.hasXmp == this.hasXmp &&
           other.xmpMtime == this.xmpMtime &&
           other.marksMtime == this.marksMtime &&
+          other.marksBase == this.marksBase &&
           other.xmpConflict == this.xmpConflict &&
           other.previewCached == this.previewCached &&
           other.isRaw == this.isRaw &&
@@ -2016,6 +2060,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
   final Value<bool> hasXmp;
   final Value<DateTime?> xmpMtime;
   final Value<DateTime?> marksMtime;
+  final Value<String?> marksBase;
   final Value<bool> xmpConflict;
   final Value<bool> previewCached;
   final Value<bool> isRaw;
@@ -2054,6 +2099,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     this.hasXmp = const Value.absent(),
     this.xmpMtime = const Value.absent(),
     this.marksMtime = const Value.absent(),
+    this.marksBase = const Value.absent(),
     this.xmpConflict = const Value.absent(),
     this.previewCached = const Value.absent(),
     this.isRaw = const Value.absent(),
@@ -2093,6 +2139,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     this.hasXmp = const Value.absent(),
     this.xmpMtime = const Value.absent(),
     this.marksMtime = const Value.absent(),
+    this.marksBase = const Value.absent(),
     this.xmpConflict = const Value.absent(),
     this.previewCached = const Value.absent(),
     this.isRaw = const Value.absent(),
@@ -2133,6 +2180,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     Expression<bool>? hasXmp,
     Expression<DateTime>? xmpMtime,
     Expression<DateTime>? marksMtime,
+    Expression<String>? marksBase,
     Expression<bool>? xmpConflict,
     Expression<bool>? previewCached,
     Expression<bool>? isRaw,
@@ -2172,6 +2220,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
       if (hasXmp != null) 'has_xmp': hasXmp,
       if (xmpMtime != null) 'xmp_mtime': xmpMtime,
       if (marksMtime != null) 'marks_mtime': marksMtime,
+      if (marksBase != null) 'marks_base': marksBase,
       if (xmpConflict != null) 'xmp_conflict': xmpConflict,
       if (previewCached != null) 'preview_cached': previewCached,
       if (isRaw != null) 'is_raw': isRaw,
@@ -2213,6 +2262,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     Value<bool>? hasXmp,
     Value<DateTime?>? xmpMtime,
     Value<DateTime?>? marksMtime,
+    Value<String?>? marksBase,
     Value<bool>? xmpConflict,
     Value<bool>? previewCached,
     Value<bool>? isRaw,
@@ -2252,6 +2302,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
       hasXmp: hasXmp ?? this.hasXmp,
       xmpMtime: xmpMtime ?? this.xmpMtime,
       marksMtime: marksMtime ?? this.marksMtime,
+      marksBase: marksBase ?? this.marksBase,
       xmpConflict: xmpConflict ?? this.xmpConflict,
       previewCached: previewCached ?? this.previewCached,
       isRaw: isRaw ?? this.isRaw,
@@ -2365,6 +2416,9 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
     if (marksMtime.present) {
       map['marks_mtime'] = Variable<DateTime>(marksMtime.value);
     }
+    if (marksBase.present) {
+      map['marks_base'] = Variable<String>(marksBase.value);
+    }
     if (xmpConflict.present) {
       map['xmp_conflict'] = Variable<bool>(xmpConflict.value);
     }
@@ -2420,6 +2474,7 @@ class PhotosCompanion extends UpdateCompanion<Photo> {
           ..write('hasXmp: $hasXmp, ')
           ..write('xmpMtime: $xmpMtime, ')
           ..write('marksMtime: $marksMtime, ')
+          ..write('marksBase: $marksBase, ')
           ..write('xmpConflict: $xmpConflict, ')
           ..write('previewCached: $previewCached, ')
           ..write('isRaw: $isRaw, ')
@@ -3244,6 +3299,7 @@ typedef $$PhotosTableCreateCompanionBuilder =
       Value<bool> hasXmp,
       Value<DateTime?> xmpMtime,
       Value<DateTime?> marksMtime,
+      Value<String?> marksBase,
       Value<bool> xmpConflict,
       Value<bool> previewCached,
       Value<bool> isRaw,
@@ -3284,6 +3340,7 @@ typedef $$PhotosTableUpdateCompanionBuilder =
       Value<bool> hasXmp,
       Value<DateTime?> xmpMtime,
       Value<DateTime?> marksMtime,
+      Value<String?> marksBase,
       Value<bool> xmpConflict,
       Value<bool> previewCached,
       Value<bool> isRaw,
@@ -3474,6 +3531,11 @@ class $$PhotosTableFilterComposer
 
   ColumnFilters<DateTime> get marksMtime => $composableBuilder(
     column: $table.marksMtime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get marksBase => $composableBuilder(
+    column: $table.marksBase,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3690,6 +3752,11 @@ class $$PhotosTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get marksBase => $composableBuilder(
+    column: $table.marksBase,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get xmpConflict => $composableBuilder(
     column: $table.xmpConflict,
     builder: (column) => ColumnOrderings(column),
@@ -3864,6 +3931,9 @@ class $$PhotosTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get marksBase =>
+      $composableBuilder(column: $table.marksBase, builder: (column) => column);
+
   GeneratedColumn<bool> get xmpConflict => $composableBuilder(
     column: $table.xmpConflict,
     builder: (column) => column,
@@ -3973,6 +4043,7 @@ class $$PhotosTableTableManager
                 Value<bool> hasXmp = const Value.absent(),
                 Value<DateTime?> xmpMtime = const Value.absent(),
                 Value<DateTime?> marksMtime = const Value.absent(),
+                Value<String?> marksBase = const Value.absent(),
                 Value<bool> xmpConflict = const Value.absent(),
                 Value<bool> previewCached = const Value.absent(),
                 Value<bool> isRaw = const Value.absent(),
@@ -4011,6 +4082,7 @@ class $$PhotosTableTableManager
                 hasXmp: hasXmp,
                 xmpMtime: xmpMtime,
                 marksMtime: marksMtime,
+                marksBase: marksBase,
                 xmpConflict: xmpConflict,
                 previewCached: previewCached,
                 isRaw: isRaw,
@@ -4051,6 +4123,7 @@ class $$PhotosTableTableManager
                 Value<bool> hasXmp = const Value.absent(),
                 Value<DateTime?> xmpMtime = const Value.absent(),
                 Value<DateTime?> marksMtime = const Value.absent(),
+                Value<String?> marksBase = const Value.absent(),
                 Value<bool> xmpConflict = const Value.absent(),
                 Value<bool> previewCached = const Value.absent(),
                 Value<bool> isRaw = const Value.absent(),
@@ -4089,6 +4162,7 @@ class $$PhotosTableTableManager
                 hasXmp: hasXmp,
                 xmpMtime: xmpMtime,
                 marksMtime: marksMtime,
+                marksBase: marksBase,
                 xmpConflict: xmpConflict,
                 previewCached: previewCached,
                 isRaw: isRaw,

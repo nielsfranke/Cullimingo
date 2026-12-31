@@ -470,7 +470,7 @@ void main() {
           xmp: levels,
         );
         File(path('a.xmp')).setLastModifiedSync(DateTime(2026, 5));
-        expect((await meta.syncSidecarsFromDisk(importId)).conflicts, 1);
+        expect((await meta.syncSidecarsFromDisk(importId)).conflicts, 0);
         expect((await row(id)).keywords, ['animals|dogs', 'june']);
         expect((await readSidecar(path('a.jpg')))!.keywords, [
           'animals|dogs',

@@ -539,13 +539,17 @@ String _seq(String prop, String value) =>
 /// Parses an XMP packet back into [XmpData]. Tolerant of namespace prefixes and
 /// missing fields; returns defaults for anything absent. Plain IPTC fields are
 /// read from either an attribute or an element (Lightroom/Bridge write elements).
-XmpData decodeXmp(String source) {
+XmpData decodeXmp(String source) => decodeXmpOrNull(source) ?? const XmpData();
+
+/// Like [decodeXmp], but null for a packet without any `rdf:Description`. That
+/// is a damaged file, not one whose marks were removed.
+XmpData? decodeXmpOrNull(String source) {
   final doc = XmlDocument.parse(source);
   final descs = doc.descendants
       .whereType<XmlElement>()
       .where((e) => e.name.local == 'Description')
       .toList();
-  if (descs.isEmpty) return const XmpData();
+  if (descs.isEmpty) return null;
 
   // Attribute lookup across *all* descriptions — exiftool splits the packet
   // into one rdf:Description per namespace, so a mark can sit on any of them.
@@ -832,6 +836,8 @@ XmpData decodeXmp(String source) {
     crop: _cropFromXmp(simpleOrNull),
     // Preserves the null (absent) / "" (unstacked) / id (stacked) trichotomy.
     stackId: simpleOrNull('StackId'),
+    starsUnknown: rejectedByRating,
+    darktable: isDarktablePacket(source),
   );
 }
 

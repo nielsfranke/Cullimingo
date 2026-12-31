@@ -8,6 +8,7 @@ import 'package:cullimingo/core/raw/orientation_math.dart';
 import 'package:cullimingo/features/library/data/exif_columns.dart';
 import 'package:cullimingo/features/library/data/folder_scanner.dart';
 import 'package:cullimingo/features/metadata/data/jpeg_xmp_writer.dart';
+import 'package:cullimingo/features/metadata/data/marks_merge.dart';
 import 'package:cullimingo/features/metadata/data/marks_reader.dart';
 import 'package:cullimingo/features/metadata/data/xmp_sidecar.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
@@ -221,21 +222,41 @@ class MetadataRepository {
     // doesn't report our own write as an outside edit.
     final photoMtimes = <int, DateTime>{};
     final failed = <int>{};
+    // What the files say after the write.
+    final merged = <int, Photo>{};
     // Failed after the sidecar was written, i.e. only the JPEG is behind.
     final sidecarOnly = <int>{};
     // One folder listing for the whole batch (RAW+JPEG pairing, see
     // [SidecarResolver]).
     final resolver = SidecarResolver(darktable: _darktable);
+    final (marks: outside, :stamps) = await _changedOutside(rows, resolver);
     final embed = embedInJpeg?.call() ?? false;
     var next = 0;
     Future<void> worker() async {
       while (next < rows.length) {
-        final photo = rows[next++];
-        final orientation = rotateOrientation(
-          photo.orientation,
-          photo.userRotation,
-        );
+        final row = rows[next++];
         try {
+          // A big batch takes a while: look again right before the write.
+          if (_knowsBase(row) &&
+              await readMarksStamp(row.path, resolver: resolver) !=
+                  stamps[row.id]) {
+            final again = await _changedOutside([row], resolver);
+            if (again.marks[row.id] case final marks?) outside[row.id] = marks;
+          }
+          final file = outside[row.id];
+          final photo = file == null
+              ? row
+              : mergeMarks(
+                  row,
+                  file,
+                  base: row.marksBase ?? encodeMarksBase(row),
+                  fileIptc: _adoptedIptc(row, file),
+                  darktable: _darktable,
+                );
+          final orientation = rotateOrientation(
+            photo.orientation,
+            photo.userRotation,
+          );
           final data = XmpData(
             rating: photo.rating,
             color: photo.colorLabel,
@@ -254,7 +275,7 @@ class MetadataRepository {
             resolver: resolver,
             keepKeywords: keepKeywords,
           );
-          if (keepKeywords && !listEquals(keywords, photo.keywords)) {
+          if (keepKeywords && !listEquals(keywords, row.keywords)) {
             foundKeywords[photo.id] = keywords;
           }
           mtimes[photo.id] = await readSidecarMtime(
@@ -262,6 +283,7 @@ class MetadataRepository {
             resolver: resolver,
           );
           sidecarOnly.add(photo.id);
+          merged[photo.id] = photo.copyWith(keywords: keywords);
           // Opt-in: the same marks inside the JPEG itself, for Lightroom
           // Classic (#32). After the sidecar, so the durable copy lands first;
           // a failure here counts like a sidecar failure.
@@ -282,8 +304,8 @@ class MetadataRepository {
         } on Object catch (e) {
           // Counted (the caller warns with the total); the *reason* would be
           // lost without a trace — read-only volume vs full disk matters.
-          appTalker.warning('Sidecar write failed (${photo.path}): $e');
-          failed.add(photo.id);
+          appTalker.warning('Sidecar write failed (${row.path}): $e');
+          failed.add(row.id);
         }
       }
     }
@@ -303,35 +325,95 @@ class MetadataRepository {
       await _db.transaction(() async {
         // Our own sidecar must not look like an outside edit, or the next sync
         // would adopt it and forget that the JPEG still has to be written.
-        for (final id in sidecarOnly) {
-          await (_db.update(_db.photos)..where((t) => t.id.equals(id))).write(
-            PhotosCompanion(
+        final now = {
+          for (final photo in await _db.photosByIds(merged.keys.toList()))
+            photo.id: photo,
+        };
+        // What the row has to take over from the files. A change made while
+        // they were being written stays, on top of what they say now.
+        PhotosCompanion taken(Photo written, {bool clean = false}) {
+          final current = now[written.id];
+          if (current == null) return const PhotosCompanion();
+          final row = _onExifOf(current, written);
+          final photo = identical(row, written)
+              ? merged[row.id]!
+              : _onExifOf(
+                  current,
+                  merged[row.id]!,
+                  stated: outside[row.id]?.orientation,
+                );
+          final base = clean || current.marksMtime == null
+              ? const Value<String?>.absent()
+              : Value<String?>(encodeMarksBase(photo));
+          final file = outside[row.id];
+          if (file == null && listEquals(photo.keywords, row.keywords)) {
+            return PhotosCompanion(marksBase: base);
+          }
+          final next = mergeMarks(
+            current,
+            XmpData(
+              rating: photo.rating,
+              flag: photo.flag,
+              color: photo.colorLabel,
+              stackId: photo.stackId,
+              keywords: photo.keywords,
+              orientation: rotateOrientation(
+                photo.orientation,
+                photo.userRotation,
+              ),
+            ),
+            base: encodeMarksBase(row),
+            fileIptc: photo.iptc,
+            darktable: _darktable,
+          );
+          final crop = file == null ? const PhotosCompanion() : _cropFrom(file);
+          return crop.copyWith(
+            rating: Value(next.rating),
+            flag: Value(next.flag),
+            colorLabel: Value(next.colorLabel),
+            stackId: Value(next.stackId),
+            userRotation: Value(next.userRotation),
+            iptc: Value(next.iptc),
+            // Unedited ones are stored below.
+            keywords: next.keywordsEdited ?? false
+                ? Value(next.keywords)
+                : const Value.absent(),
+            marksBase: base,
+          );
+        }
+
+        for (final row in rows) {
+          if (!sidecarOnly.contains(row.id)) continue;
+          await (_db.update(
+            _db.photos,
+          )..where((t) => t.id.equals(row.id))).write(
+            taken(row).copyWith(
               hasXmp: const Value(true),
-              xmpMtime: Value(mtimes[id]),
+              xmpMtime: Value(mtimes[row.id]),
             ),
           );
         }
-        final now = {
-          for (final photo in await _db.photosByIds([
-            for (final photo in written) photo.id,
-          ]))
-            photo.id: photo,
-        };
         for (final photo in written) {
           // Marked again while the files were being written: that change is
           // still to be written, so it must stay pending.
           final current = now[photo.id];
-          final clean = current != null && _sameMarks(photo, current);
+          final clean =
+              current != null && _sameMarks(_onExifOf(current, photo), current);
           await (_db.update(
             _db.photos,
           )..where((t) => t.id.equals(photo.id))).write(
-            PhotosCompanion(
+            taken(photo, clean: clean).copyWith(
               hasXmp: const Value(true),
               xmpMtime: Value(mtimes[photo.id]),
               // DB and sidecar now match → no pending local change. (Also
               // dodges a false "locally dirty" from sub-second marksMtime vs
               // second-truncated file mtime.)
               marksMtime: clean ? const Value(null) : const Value.absent(),
+              marksBase: clean ? const Value(null) : null,
+              // Set again to what they were: nothing is left to write.
+              keywordsEdited: clean && (current.keywordsEdited ?? false)
+                  ? const Value(false)
+                  : const Value.absent(),
               xmpConflict: clean ? const Value(false) : const Value.absent(),
               mtime: photoMtimes.containsKey(photo.id)
                   ? Value(photoMtimes[photo.id]!)
@@ -343,8 +425,15 @@ class MetadataRepository {
         // being written must stay marked as unwritten.
         await _db.storeReadKeywords([
           for (final photo in written)
-            if (photo.keywordsEdited ?? false)
-              (before: photo, keywords: photo.keywords, edited: false),
+            // [taken] has just stored the merged ones. Left out if they were
+            // edited again.
+            if ((photo.keywordsEdited ?? false) &&
+                listEquals(now[photo.id]?.keywords, photo.keywords))
+              (
+                before: merged[photo.id]!,
+                keywords: merged[photo.id]!.keywords,
+                edited: false,
+              ),
           // Even when the JPEG failed: the sync won't read this sidecar again.
           for (final photo in rows)
             if (foundKeywords[photo.id] case final keywords?)
@@ -353,6 +442,76 @@ class MetadataRepository {
       });
     }
     return failed.length;
+  }
+
+  /// [photo] on top of the EXIF orientation that [current] got while the files
+  /// were being written. It is the file's own, not a turn made here. [stated]
+  /// is the orientation another app gave the photo, if any. A photo turned here
+  /// stays as it is: the file then has the turn on the wrong orientation, and
+  /// the next write has to correct that.
+  static Photo _onExifOf(Photo current, Photo photo, {int? stated}) {
+    if (photo.exposureTime != null ||
+        current.exposureTime == null ||
+        photo.orientation == current.orientation ||
+        (photo.userRotation != 0 && stated == null)) {
+      return photo;
+    }
+    return photo.copyWith(
+      orientation: current.orientation,
+      userRotation: stated == null
+          ? 0
+          : quarterTurnsBetween(current.orientation, stated) ?? 0,
+    );
+  }
+
+  /// Whether it is known what was changed here in [photo]. Not for a change
+  /// that has been pending since before `Photos.marksBase` existed.
+  static bool _knowsBase(Photo photo) =>
+      photo.marksMtime == null || photo.marksBase != null;
+
+  /// What the files of [photos] say, by photo id, where another app changed
+  /// them since we last read or wrote them. Leaves out those without a base
+  /// ([_knowsBase]). The stamps are from just before the files were read.
+  Future<({Map<int, XmpData> marks, Map<int, MarksStamp> stamps})>
+  _changedOutside(
+    List<Photo> photos,
+    SidecarResolver resolver,
+  ) async {
+    final known = [
+      for (final photo in photos)
+        if (_knowsBase(photo)) photo,
+    ];
+    final stamps = <int, MarksStamp>{};
+    const concurrency = 16;
+    for (var i = 0; i < known.length; i += concurrency) {
+      await Future.wait([
+        for (final photo in known.skip(i).take(concurrency))
+          readMarksStamp(
+            photo.path,
+            resolver: resolver,
+          ).then((stamp) => stamps[photo.id] = stamp),
+      ]);
+    }
+    final changed = [
+      for (final photo in known)
+        if (changedOutside(
+          stamps[photo.id]!,
+          sidecar: photo.xmpMtime,
+          image: photo.mtime,
+        ))
+          photo,
+    ];
+    final marks = <int, XmpData>{};
+    if (changed.isNotEmpty) {
+      final reads = await compute(readOutsideMarksIn, (
+        paths: [for (final photo in changed) photo.path],
+        darktable: _darktable,
+      ));
+      for (final (i, photo) in changed.indexed) {
+        if (reads[i] case final read?) marks[photo.id] = read;
+      }
+    }
+    return (marks: marks, stamps: stamps);
   }
 
   /// Whether [a] and [b] would be written to the files the same way.
@@ -441,6 +600,21 @@ class MetadataRepository {
         }
         if (xmp == null) continue;
         if (row.marksMtime != null) {
+          // From here on, only what differs from the file was changed here.
+          final file = photo.copyWith(
+            rating: xmp.rating,
+            flag: xmp.flag,
+            colorLabel: xmp.color,
+            stackId: Value(xmp.stackId),
+            userRotation: _turnsFromSidecar(photo.orientation, xmp) ?? 0,
+            keywords: xmp.keywords,
+            iptc: _adoptedIptc(photo, xmp),
+          );
+          b.update(
+            _db.photos,
+            PhotosCompanion(marksBase: Value(encodeMarksBase(file))),
+            where: (t) => t.id.equals(row.id),
+          );
           _fileMarks[row.id] = (
             rating: xmp.rating,
             color: xmp.color,
@@ -735,8 +909,9 @@ class MetadataRepository {
 
   /// Re-reads sidecars from disk for [importId] and reconciles them with the DB
   /// (call to pick up edits made in another app). External edits are adopted;
-  /// a photo changed on both sides keeps whichever mtime is newer and is
-  /// flagged as a conflict. Returns counts for the UI to surface.
+  /// a photo changed on both sides keeps both changes. Only if they hit the
+  /// same field, the newer mtime wins and the photo is flagged as a conflict.
+  /// Returns counts for the UI to surface.
   Future<SyncResult> syncSidecarsFromDisk(int importId) =>
       _queued(() => _syncSidecarsFromDisk(importId));
 
@@ -791,6 +966,20 @@ class MetadataRepository {
         continue;
       }
 
+      // Both sides changed, but not the same field: the write keeps both.
+      final base = photo.marksBase;
+      if (base != null &&
+          !marksCollide(
+            photo,
+            xmp,
+            base: base,
+            fileIptc: _adoptedIptc(photo, xmp),
+            darktable: _darktable,
+          )) {
+        if (await _pushBack(photo.id)) updated++;
+        continue;
+      }
+
       // Both sides changed since the last sync → conflict; newer mtime wins.
       conflicts++;
       if (fileMtime.isAfter(photo.marksMtime!)) {
@@ -804,13 +993,7 @@ class MetadataRepository {
       } else {
         // Local marks are newer: keep them, push back to the sidecar, but flag
         // that an external change was overruled.
-        onSync?.call(1);
-        try {
-          final failed = await _writeSidecarsNow([photo.id]);
-          if (failed > 0) onWriteError?.call(failed);
-        } finally {
-          onSync?.call(-1);
-        }
+        await _pushBack(photo.id);
         await (_db.update(
           _db.photos,
         )..where((t) => t.id.equals(photo.id))).write(
@@ -819,6 +1002,19 @@ class MetadataRepository {
       }
     }
     return SyncResult(updated: updated, conflicts: conflicts);
+  }
+
+  /// Writes one photo's pending marks from within a sync. Returns whether that
+  /// worked.
+  Future<bool> _pushBack(int photoId) async {
+    onSync?.call(1);
+    try {
+      final failed = await _writeSidecarsNow([photoId]);
+      if (failed > 0) onWriteError?.call(failed);
+      return failed == 0;
+    } finally {
+      onSync?.call(-1);
+    }
   }
 
   /// Adopts [xmp] into [photo]'s row, unless the row was marked or written

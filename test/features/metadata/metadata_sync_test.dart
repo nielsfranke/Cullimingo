@@ -416,7 +416,7 @@ void main() {
       // Then BOTH change again: external sidecar edited with a newer mtime,
       // local marks touched but kept older.
       final path = p.join(tmp.path, 'c.jpg');
-      await db.setColorLabel(id, ColorLabel.blue); // local edit (older mtime)
+      await db.setRating(id, 3); // local edit (older mtime)
       await writeSidecar(path, const XmpData(rating: 1));
       await _bumpMtime(path); // external is the newer write
 
@@ -426,6 +426,26 @@ void main() {
       final photo = await single(importId);
       expect(photo.rating, 1); // external won (newer)
       expect(photo.xmpConflict, isTrue);
+    });
+
+    test('changes to different fields are both kept', () async {
+      final importId = await insertPhoto('c.jpg');
+      final id = (await single(importId)).id;
+      await db.setRating(id, 4);
+      await meta.writeSidecarForPhoto(id);
+      final path = p.join(tmp.path, 'c.jpg');
+      await db.setColorLabel(id, ColorLabel.blue);
+      await writeSidecar(path, const XmpData(rating: 1));
+      await _bumpMtime(path);
+
+      final result = await meta.syncSidecarsFromDisk(importId);
+
+      expect([result.updated, result.conflicts], [1, 0]);
+      final photo = await single(importId);
+      expect([photo.rating, photo.colorLabel], [1, ColorLabel.blue]);
+      expect(photo.marksMtime, isNull);
+      final file = (await readSidecar(path))!;
+      expect([file.rating, file.color], [1, ColorLabel.blue]);
     });
   });
 }

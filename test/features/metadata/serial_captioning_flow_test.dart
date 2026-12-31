@@ -182,4 +182,38 @@ void main() {
     expect(rows!.first.iptc.caption, 'First: DSC_0001');
     expect(rows[1].iptc.caption, 'Second');
   });
+
+  testWidgets('a position the import finds later enables From GPS', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyM);
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => db
+          .update(db.photos)
+          .write(
+            const PhotosCompanion(latitude: Value(46.9), longitude: Value(7.4)),
+          ),
+    );
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+    await tester.pumpAndSettle();
+    expect(find.text('2 of 2'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Location'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final button = find.ancestor(
+      of: find.text('From GPS'),
+      matching: find.bySubtype<ButtonStyleButton>(),
+    );
+    expect(tester.widget<ButtonStyleButton>(button).enabled, isTrue);
+  });
 }

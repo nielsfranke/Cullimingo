@@ -21,7 +21,7 @@ Future<XmpData?> readSidecar(
   // ignore: avoid_slow_async_io
   if (!await file.exists()) return null;
   try {
-    return decodeXmp(await file.readAsString());
+    return decodeXmpOrNull(await file.readAsString());
   } on Object {
     return null;
   }

@@ -122,6 +122,12 @@ Future<void> showIptcEditor(BuildContext context, WidgetRef ref) async {
         .indexWhere((photo) => photo.id == targets.single.id)
         .clamp(0, photos.length - 1);
     iptcs[start] = targets.single.iptc;
+    // The rows behind the editor. The import may still be filling in positions
+    // and capture times, so each one is read again when the walk gets there.
+    final rows = [...photos]..[start] = targets.single;
+    bool gps(Photo photo) => photo.latitude != null && photo.longitude != null;
+    final hasGps = [for (final photo in rows) gps(photo)];
+    final captureTimes = [for (final photo in rows) photo.capturedAt];
     await showDialog<Map<IptcField, String>>(
       context: context,
       // A form — an outside click must not discard the edits being typed.
@@ -149,8 +155,13 @@ Future<void> showIptcEditor(BuildContext context, WidgetRef ref) async {
             return next ?? iptcs[index];
           },
           onLoad: (index) async {
-            final rows = await controller.withKeywordLevels([photos[index]]);
-            return rows.firstOrNull?.iptc ?? iptcs[index];
+            final now = await controller.withKeywordLevels([rows[index]]);
+            final photo = now.firstOrNull;
+            if (photo == null) return iptcs[index];
+            rows[index] = photo;
+            hasGps[index] = gps(photo);
+            captureTimes[index] = photo.capturedAt;
+            return photo.iptc;
           },
           // Keep the grid oriented: its focus follows the walk.
           onShow: (index) => controller.focus(photos[index].id),
@@ -158,12 +169,9 @@ Future<void> showIptcEditor(BuildContext context, WidgetRef ref) async {
             key: ValueKey(photos[index].path),
             path: photos[index].path,
           ),
-          hasGps: [
-            for (final photo in photos)
-              photo.latitude != null && photo.longitude != null,
-          ],
+          hasGps: hasGps,
           onGeocode: (index) async {
-            final photo = photos[index];
+            final photo = rows[index];
             final (lat, lon) = (photo.latitude, photo.longitude);
             if (lat == null || lon == null) return null;
             // Loads the gazetteer lazily on first use (parsed off the UI
@@ -171,7 +179,7 @@ Future<void> showIptcEditor(BuildContext context, WidgetRef ref) async {
             final geocoder = await ref.read(reverseGeocoderProvider.future);
             return geocoder.lookup(lat, lon);
           },
-          captureTimes: [for (final photo in photos) photo.capturedAt],
+          captureTimes: captureTimes,
         ),
       ),
     );
@@ -248,7 +256,8 @@ class SerialCaptioning {
   onApply;
 
   /// Reads the photo at an index again before the editor shows it, since
-  /// [iptcs] can be older (null = show those).
+  /// [iptcs] can be older (null = show those). May also update [hasGps] and
+  /// [captureTimes] at that index.
   final Future<IptcCore> Function(int index)? onLoad;
 
   /// Called when the editor lands on a photo, so the grid can follow.

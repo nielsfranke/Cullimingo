@@ -193,3 +193,71 @@ Future<KeywordsRead?> _readKeywords(
     marks: marks,
   );
 }
+
+/// When the file that holds a photo's marks last changed: its `sidecar`, or
+/// without one the `image` itself if that can carry marks. Exact times, unlike
+/// [readSidecarMtime].
+typedef MarksStamp = ({DateTime? sidecar, DateTime? image});
+
+/// Reads the [MarksStamp] of the photo at [path]. Only stats files, so it may
+/// run on the UI isolate.
+Future<MarksStamp> readMarksStamp(
+  String path, {
+  required SidecarResolver resolver,
+}) async {
+  Future<DateTime?> modified(String file) async {
+    // ignore: avoid_slow_async_io — a stat or two per write.
+    final stat = await File(file).stat();
+    return stat.type == FileSystemEntityType.notFound ? null : stat.modified;
+  }
+
+  final sidecar = await modified(await resolver.resolve(path));
+  return (
+    sidecar: sidecar,
+    // No sidecar yet: Lightroom writes into the JPEG itself.
+    image: sidecar == null && carriesEmbeddedXmp(path)
+        ? await modified(path)
+        : null,
+  );
+}
+
+/// Whether another app changed the marks since: [stamp] is no longer what we
+/// know from the last read or write ([sidecar] and [image], whole seconds).
+bool changedOutside(
+  MarksStamp stamp, {
+  required DateTime? sidecar,
+  required DateTime image,
+}) {
+  int seconds(DateTime time) => time.millisecondsSinceEpoch ~/ 1000;
+  if (stamp.sidecar case final now?) {
+    return sidecar == null || seconds(now) != seconds(sidecar);
+  }
+  final now = stamp.image;
+  return sidecar == null && now != null && seconds(now) != seconds(image);
+}
+
+/// What the files of every path say now, for photos [changedOutside]. A
+/// damaged sidecar says nothing: the marks inside the JPEG beside it can be
+/// much older. A `compute` entry point like [readMarksForPathsIn].
+Future<List<XmpData?>> readOutsideMarksIn(
+  ({List<String> paths, bool darktable}) request,
+) async {
+  final paths = request.paths;
+  final results = List<XmpData?>.filled(paths.length, null);
+  final resolver = SidecarResolver(darktable: request.darktable);
+  const concurrency = 16;
+  for (var start = 0; start < paths.length; start += concurrency) {
+    final end = (start + concurrency).clamp(0, paths.length);
+    await Future.wait([
+      for (var i = start; i < end; i++)
+        Future(() async {
+          final path = paths[i];
+          final sidecar = await readSidecarMtime(path, resolver: resolver);
+          results[i] = sidecar == null
+              ? await readMarks(path, resolver: resolver)
+              : await readSidecar(path, resolver: resolver);
+        }),
+    ]);
+  }
+  return results;
+}

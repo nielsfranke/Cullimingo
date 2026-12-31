@@ -194,6 +194,13 @@ class Photos extends Table {
   /// [xmpMtime] for last-writer-wins and conflict detection (Phase 4 sync).
   DateTimeColumn get marksMtime => dateTime().nullable()();
 
+  /// The marks as they were before the first change that still has to reach the
+  /// files, as JSON. A write needs it to tell what was changed here from what
+  /// another app changed in the sidecar meanwhile. Filled and cleared together
+  /// with [marksMtime] by a trigger (see `AppDatabase`), so no setter can
+  /// forget it.
+  TextColumn get marksBase => text().nullable()();
+
   /// True when a sidecar was edited externally while Cullimingo also had local
   /// changes since the last sync — surfaced to the user (Phase 4 sync).
   BoolColumn get xmpConflict => boolean().withDefault(const Constant(false))();
