@@ -1,6 +1,9 @@
 import 'package:cullimingo/core/naming/rename_template.dart';
 import 'package:cullimingo/features/naming/domain/name_element.dart';
 import 'package:cullimingo/features/naming/domain/name_preset.dart';
+import 'package:cullimingo/l10n/app_localizations.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -69,26 +72,84 @@ void main() {
   group('engineToDisplay / displayToEngine', () {
     test('rewrites engine tokens to friendly labels and back', () {
       const engine = '{shoot}_{seq:4}/{date:iso}';
-      final display = engineToDisplay(engine);
+      final display = engineToDisplay(engine, tokenDisplayLabels);
       expect(display, '{Job name}_{Counter 4}/{Date (2026-07-02)}');
-      expect(displayToEngine(display), engine);
+      expect(displayToEngine(display, tokenDisplayLabels), engine);
     });
 
     test('free-typed literal text and unknown tokens pass through', () {
-      expect(displayToEngine('my {Job name}-final'), 'my {shoot}-final');
-      expect(engineToDisplay('my {shoot}-final'), 'my {Job name}-final');
+      expect(
+        displayToEngine('my {Job name}-final', tokenDisplayLabels),
+        'my {shoot}-final',
+      );
+      expect(
+        engineToDisplay('my {shoot}-final', tokenDisplayLabels),
+        'my {Job name}-final',
+      );
       // An unknown token is left untouched (not a crash, not a rewrite).
-      expect(displayToEngine('{Mystery}'), '{Mystery}');
+      expect(displayToEngine('{Mystery}', tokenDisplayLabels), '{Mystery}');
     });
 
     test('every built-in pattern round-trips through the display layer', () {
       for (final p in NamePreset.builtIns) {
-        expect(displayToEngine(engineToDisplay(p.filePattern)), p.filePattern);
         expect(
-          displayToEngine(engineToDisplay(p.folderPattern)),
+          displayToEngine(
+            engineToDisplay(p.filePattern, tokenDisplayLabels),
+            tokenDisplayLabels,
+          ),
+          p.filePattern,
+        );
+        expect(
+          displayToEngine(
+            engineToDisplay(p.folderPattern, tokenDisplayLabels),
+            tokenDisplayLabels,
+          ),
           p.folderPattern,
         );
       }
+    });
+  });
+
+  group('element names in every language', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final labels = localizedTokenLabels(lookupAppLocalizations(locale));
+
+      test('$locale: every element keeps its token', () {
+        expect(labels.keys, tokenDisplayLabels.keys);
+        for (final MapEntry(key: token, value: label) in labels.entries) {
+          expect(label, isNot(matches(RegExp('[{}/]'))), reason: token);
+          final display = engineToDisplay('a_{$token}', labels);
+          expect(display, 'a_{$label}');
+          expect(displayToEngine(display, labels), 'a_{$token}');
+        }
+      });
+
+      test('$locale: English and engine names still work', () {
+        for (final MapEntry(key: token, value: label)
+            in tokenDisplayLabels.entries) {
+          expect(displayToEngine('{$label}', labels), '{$token}');
+          expect(displayToEngine('{$token}', labels), '{$token}');
+        }
+      });
+
+      test('$locale: palette and fields use the same name', () {
+        for (final group in paletteGroups) {
+          for (final el in group.elements) {
+            if (el.option != NameOption.none) continue;
+            expect(
+              localizedNameElement(lookupAppLocalizations(locale), el),
+              labels[el.token],
+            );
+          }
+        }
+      });
+    }
+
+    test('English is the built-in list', () {
+      expect(
+        localizedTokenLabels(lookupAppLocalizations(const Locale('en'))),
+        tokenDisplayLabels,
+      );
     });
   });
 

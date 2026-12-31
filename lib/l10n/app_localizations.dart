@@ -4801,6 +4801,96 @@ abstract class AppLocalizations {
   /// **'Save naming preset'**
   String get nameBuilderSavePresetTitle;
 
+  /// Naming element: the job name typed by the user. Must differ from the other naming elements and contain no braces.
+  ///
+  /// In en, this message translates to:
+  /// **'Job name'**
+  String get nameElementJobName;
+
+  /// Naming element: a running number; the digit count is added after it. Must differ from the other naming elements and contain no braces.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter'**
+  String get nameElementCounter;
+
+  /// Naming element: the capture date or time, opens a format menu. Must differ from the other naming elements and contain no braces.
+  ///
+  /// In en, this message translates to:
+  /// **'Date / time'**
+  String get nameElementDateTime;
+
+  /// Naming element: the filename before renaming. Must differ from the other naming elements and contain no braces.
+  ///
+  /// In en, this message translates to:
+  /// **'Original filename'**
+  String get nameElementOriginalFilename;
+
+  /// Naming element: the digits in the original filename. Must differ from the other naming elements and contain no braces.
+  ///
+  /// In en, this message translates to:
+  /// **'Original counter'**
+  String get nameElementOriginalCounter;
+
+  /// Naming element: the camera model. Must differ from the other naming elements and contain no braces.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get nameElementCamera;
+
+  /// Naming element: the camera serial number. Must differ from the other naming elements and contain no braces.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera serial'**
+  String get nameElementCameraSerial;
+
+  /// Naming element: the total number of shutter releases. Must differ from the other naming elements and contain no braces.
+  ///
+  /// In en, this message translates to:
+  /// **'Shutter count'**
+  String get nameElementShutterCount;
+
+  /// Naming element: a full date; an example follows in brackets. Must differ from the other naming elements and contain no braces.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get nameElementDate;
+
+  /// Naming element: year and month; an example follows in brackets. Must differ from the other naming elements and contain no braces.
+  ///
+  /// In en, this message translates to:
+  /// **'Year-month'**
+  String get nameElementYearMonth;
+
+  /// Naming element: the year; an example follows in brackets. Must differ from the other naming elements and contain no braces.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get nameElementYear;
+
+  /// Naming element: the month as a number; an example follows in brackets. Must differ from the other naming elements and contain no braces.
+  ///
+  /// In en, this message translates to:
+  /// **'Month number'**
+  String get nameElementMonthNumber;
+
+  /// Naming element: the month name; an example follows in brackets. Must differ from the other naming elements and contain no braces.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get nameElementMonth;
+
+  /// Naming element: the day of the week; an example follows in brackets. Must differ from the other naming elements and contain no braces.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekday'**
+  String get nameElementWeekday;
+
+  /// Naming element: the time of day; an example follows in brackets. Must differ from the other naming elements and contain no braces.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get nameElementTime;
+
   /// Display name for the built-in Keep filenames naming preset.
   ///
   /// In en, this message translates to:

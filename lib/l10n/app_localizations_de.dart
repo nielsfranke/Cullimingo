@@ -3306,7 +3306,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get renameJobNameHint => 'Auftragsname (für das Element „Job name“)';
+  String get renameJobNameHint => 'Auftragsname (für das gleichnamige Element)';
 
   @override
   String get renameSectionPreview => 'Vorschau';
@@ -3354,7 +3354,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nameBuilderJobNameHint =>
-      'z. B. Hochzeit-Anna (für das Element „Job name“)';
+      'z. B. Hochzeit-Anna (für das Element „Auftragsname“)';
 
   @override
   String get nameBuilderCustomPreset => 'Eigene';
@@ -3395,6 +3395,51 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nameBuilderSavePresetTitle => 'Namensvorgabe speichern';
+
+  @override
+  String get nameElementJobName => 'Auftragsname';
+
+  @override
+  String get nameElementCounter => 'Zähler';
+
+  @override
+  String get nameElementDateTime => 'Datum / Uhrzeit';
+
+  @override
+  String get nameElementOriginalFilename => 'Originaldateiname';
+
+  @override
+  String get nameElementOriginalCounter => 'Originalzähler';
+
+  @override
+  String get nameElementCamera => 'Kamera';
+
+  @override
+  String get nameElementCameraSerial => 'Kameraseriennummer';
+
+  @override
+  String get nameElementShutterCount => 'Auslösungen';
+
+  @override
+  String get nameElementDate => 'Datum';
+
+  @override
+  String get nameElementYearMonth => 'Jahr-Monat';
+
+  @override
+  String get nameElementYear => 'Jahr';
+
+  @override
+  String get nameElementMonthNumber => 'Monatszahl';
+
+  @override
+  String get nameElementMonth => 'Monat';
+
+  @override
+  String get nameElementWeekday => 'Wochentag';
+
+  @override
+  String get nameElementTime => 'Uhrzeit';
 
   @override
   String get namePresetKeepFilenames => 'Dateinamen behalten';

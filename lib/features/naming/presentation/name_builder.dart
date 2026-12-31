@@ -5,6 +5,7 @@ import 'package:cullimingo/features/naming/domain/name_preset.dart';
 import 'package:cullimingo/l10n/l10n.dart';
 import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 
 /// The naming builder (`BUILD_PLAN.md` §5/§6), Photo-Mechanic style: pick a
@@ -95,6 +96,11 @@ class _NameBuilderState extends State<NameBuilder> {
   /// type a job name; the editor opens automatically for a custom scheme.
   bool _customiseOpen = false;
 
+  /// The element names in the fields, in the language they are shown in.
+  Map<String, String> _labels = tokenDisplayLabels;
+
+  bool _loaded = false;
+
   RenameInput get _sample =>
       widget.sampleInput ??
       RenameInput(
@@ -121,6 +127,25 @@ class _NameBuilderState extends State<NameBuilder> {
     _folderFocus.addListener(() {
       if (_folderFocus.hasFocus) _active = _Field.folder;
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final before = _labels;
+    _labels = localizedTokenLabels(context.l10n);
+    if (_loaded) {
+      if (mapEquals(before, _labels)) return;
+      // The language changed: rename the elements in what was typed so far.
+      for (final ctrl in [_fileCtrl, _folderCtrl]) {
+        ctrl.text = engineToDisplay(
+          displayToEngine(ctrl.text, before),
+          _labels,
+        );
+      }
+      return;
+    }
+    _loaded = true;
     _loadFrom(widget.initial);
     // A custom scheme has no preset to stand for it — show its fields.
     _customiseOpen = _selectedName == null;
@@ -152,8 +177,8 @@ class _NameBuilderState extends State<NameBuilder> {
   }
 
   void _loadFrom(NamePreset preset) {
-    _fileCtrl.text = engineToDisplay(preset.filePattern);
-    _folderCtrl.text = engineToDisplay(preset.folderPattern);
+    _fileCtrl.text = engineToDisplay(preset.filePattern, _labels);
+    _folderCtrl.text = engineToDisplay(preset.folderPattern, _labels);
     _counterStart = preset.counterStart;
     _selectedName = _matchingPresetName();
   }
@@ -162,8 +187,10 @@ class _NameBuilderState extends State<NameBuilder> {
     name: name ?? _selectedName ?? '',
     // A folder-less builder (in-place rename) never contributes a sub-folder,
     // even if a chosen preset carries one — the file stays put.
-    folderPattern: widget.showFolder ? displayToEngine(_folderCtrl.text) : '',
-    filePattern: displayToEngine(_fileCtrl.text),
+    folderPattern: widget.showFolder
+        ? displayToEngine(_folderCtrl.text, _labels)
+        : '',
+    filePattern: displayToEngine(_fileCtrl.text, _labels),
     counterStart: _counterStart,
   );
 
@@ -187,7 +214,7 @@ class _NameBuilderState extends State<NameBuilder> {
     final sel = value.selection;
     final start = sel.start >= 0 ? sel.start : text.length;
     final end = sel.end >= 0 ? sel.end : text.length;
-    final insert = displayTokenFor(token);
+    final insert = displayTokenFor(token, _labels);
     ctrl.value = TextEditingValue(
       text: text.replaceRange(start, end, insert),
       selection: TextSelection.collapsed(offset: start + insert.length),
@@ -465,10 +492,11 @@ class _NameBuilderState extends State<NameBuilder> {
   }
 
   Widget _element(NameElement el) {
+    final label = localizedNameElement(context.l10n, el);
     switch (el.option) {
       case NameOption.counter:
         return _menuChip<int>(
-          label: el.label,
+          label: label,
           items: [
             for (final w in counterWidths)
               PopupMenuItem(
@@ -480,10 +508,13 @@ class _NameBuilderState extends State<NameBuilder> {
         );
       case NameOption.date:
         return _menuChip<String>(
-          label: el.label,
+          label: label,
           items: [
             for (final f in dateFormats)
-              PopupMenuItem(value: f.key, child: Text(f.label)),
+              PopupMenuItem(
+                value: f.key,
+                child: Text(_labels['date:${f.key}'] ?? f.label),
+              ),
           ],
           onSelected: (key) => _insert('date:$key'),
         );
@@ -492,9 +523,9 @@ class _NameBuilderState extends State<NameBuilder> {
         return Draggable<String>(
           data: el.token,
           dragAnchorStrategy: pointerDragAnchorStrategy,
-          feedback: _DragFeedback(el.label),
+          feedback: _DragFeedback(label),
           child: _PaletteButton(
-            label: el.label,
+            label: label,
             onTap: () => _insert(el.token),
           ),
         );

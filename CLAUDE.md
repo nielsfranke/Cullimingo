@@ -51,7 +51,7 @@ Riverpod (`@riverpod`), freezed, json_serializable and drift all use build_runne
 
 `lib/core/version/app_version.g.dart` is generated from pubspec's `version:` by `dart run tool/gen_version.dart` — lefthook regenerates it automatically when pubspec.yaml changes.
 
-UI strings use Flutter's built-in `gen-l10n` (`l10n.yaml`, `lib/l10n/app_en.arb`, `app_fr.arb`, `app_de.arb`). Always add new visible UI strings to all three ARB files and run `flutter gen-l10n`. Keep logs, MCP tool descriptions/responses (`lib/features/automation/`), XMP values, stored keys, and naming tokens (`name_element.dart`) in English.
+UI strings use Flutter's built-in `gen-l10n` (`l10n.yaml`, `lib/l10n/app_en.arb`, `app_fr.arb`, `app_de.arb`). Always add new visible UI strings to all three ARB files and run `flutter gen-l10n`. Keep logs, MCP tool descriptions/responses (`lib/features/automation/`), XMP values, stored keys, and naming tokens (`name_element.dart`) in English. The naming fields only show the tokens translated (`localizedTokenLabels`); each label must be unique per language.
 
 Show shortcuts and sizes through `localizedShortcut` and `localizedBytes` (`l10n_helpers.dart`), not `modShortcut` / `formatBytes`, which stay English.
 

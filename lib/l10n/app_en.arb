@@ -4298,6 +4298,66 @@
   "@nameBuilderSavePresetTitle": {
     "description": "Dialog title when saving a naming preset."
   },
+  "nameElementJobName": "Job name",
+  "@nameElementJobName": {
+    "description": "Naming element: the job name typed by the user. Must differ from the other naming elements and contain no braces."
+  },
+  "nameElementCounter": "Counter",
+  "@nameElementCounter": {
+    "description": "Naming element: a running number; the digit count is added after it. Must differ from the other naming elements and contain no braces."
+  },
+  "nameElementDateTime": "Date / time",
+  "@nameElementDateTime": {
+    "description": "Naming element: the capture date or time, opens a format menu. Must differ from the other naming elements and contain no braces."
+  },
+  "nameElementOriginalFilename": "Original filename",
+  "@nameElementOriginalFilename": {
+    "description": "Naming element: the filename before renaming. Must differ from the other naming elements and contain no braces."
+  },
+  "nameElementOriginalCounter": "Original counter",
+  "@nameElementOriginalCounter": {
+    "description": "Naming element: the digits in the original filename. Must differ from the other naming elements and contain no braces."
+  },
+  "nameElementCamera": "Camera",
+  "@nameElementCamera": {
+    "description": "Naming element: the camera model. Must differ from the other naming elements and contain no braces."
+  },
+  "nameElementCameraSerial": "Camera serial",
+  "@nameElementCameraSerial": {
+    "description": "Naming element: the camera serial number. Must differ from the other naming elements and contain no braces."
+  },
+  "nameElementShutterCount": "Shutter count",
+  "@nameElementShutterCount": {
+    "description": "Naming element: the total number of shutter releases. Must differ from the other naming elements and contain no braces."
+  },
+  "nameElementDate": "Date",
+  "@nameElementDate": {
+    "description": "Naming element: a full date; an example follows in brackets. Must differ from the other naming elements and contain no braces."
+  },
+  "nameElementYearMonth": "Year-month",
+  "@nameElementYearMonth": {
+    "description": "Naming element: year and month; an example follows in brackets. Must differ from the other naming elements and contain no braces."
+  },
+  "nameElementYear": "Year",
+  "@nameElementYear": {
+    "description": "Naming element: the year; an example follows in brackets. Must differ from the other naming elements and contain no braces."
+  },
+  "nameElementMonthNumber": "Month number",
+  "@nameElementMonthNumber": {
+    "description": "Naming element: the month as a number; an example follows in brackets. Must differ from the other naming elements and contain no braces."
+  },
+  "nameElementMonth": "Month",
+  "@nameElementMonth": {
+    "description": "Naming element: the month name; an example follows in brackets. Must differ from the other naming elements and contain no braces."
+  },
+  "nameElementWeekday": "Weekday",
+  "@nameElementWeekday": {
+    "description": "Naming element: the day of the week; an example follows in brackets. Must differ from the other naming elements and contain no braces."
+  },
+  "nameElementTime": "Time",
+  "@nameElementTime": {
+    "description": "Naming element: the time of day; an example follows in brackets. Must differ from the other naming elements and contain no braces."
+  },
   "namePresetKeepFilenames": "Keep filenames",
   "@namePresetKeepFilenames": {
     "description": "Display name for the built-in Keep filenames naming preset."

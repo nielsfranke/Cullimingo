@@ -98,11 +98,13 @@ const List<NameElementGroup> paletteGroups = [
   ]),
 ];
 
-/// Friendly display label for each engine token. The naming fields show a
+/// English display label for each engine token; `localizedTokenLabels` has them
+/// in the user's language. The naming fields show a
 /// readable `{Original filename}` / `{Counter 3}` / `{Date (2026-07-02)}`
 /// instead of the raw `{origname}` / `{seq:3}` / `{date:iso}` engine tokens;
-/// [engineToDisplay] / [displayToEngine] bridge the two. The map is bijective
-/// over the tokens the palette can produce, so the round-trip is lossless.
+/// [engineToDisplay] / [displayToEngine] bridge the two. No two tokens share a
+/// label, in any language, so the round-trip is lossless. Only engine tokens
+/// are ever stored.
 final Map<String, String> tokenDisplayLabels = {
   'shoot': 'Job name',
   'origname': 'Original filename',
@@ -123,19 +125,24 @@ final RegExp _brace = RegExp(r'\{([^}]+)\}');
 
 /// The friendly display token (e.g. `{Original filename}`) for an engine
 /// [token], for inserting into a naming field.
-String displayTokenFor(String token) =>
-    '{${tokenDisplayLabels[token] ?? token}}';
+String displayTokenFor(String token, Map<String, String> labels) =>
+    '{${labels[token] ?? token}}';
 
 /// Rewrites an engine pattern into the friendly text shown in a naming field.
 /// Unknown tokens (e.g. a hand-typed one) pass through unchanged.
-String engineToDisplay(String pattern) => pattern.replaceAllMapped(
-  _brace,
-  (m) => '{${tokenDisplayLabels[m[1]!] ?? m[1]!}}',
-);
+String engineToDisplay(String pattern, Map<String, String> labels) =>
+    pattern.replaceAllMapped(_brace, (m) => displayTokenFor(m[1]!, labels));
 
 /// Rewrites friendly field text back into an engine pattern. Free-typed literal
 /// text (anything not inside `{…}`) and unknown `{…}` pass through unchanged.
-String displayToEngine(String display) => display.replaceAllMapped(
-  _brace,
-  (m) => '{${_displayToToken[m[1]!] ?? m[1]!}}',
-);
+/// The English labels work in every language.
+String displayToEngine(String display, Map<String, String> labels) {
+  final tokens = {
+    ..._displayToToken,
+    for (final e in labels.entries) e.value: e.key,
+  };
+  return display.replaceAllMapped(
+    _brace,
+    (m) => '{${tokens[m[1]!] ?? m[1]!}}',
+  );
+}

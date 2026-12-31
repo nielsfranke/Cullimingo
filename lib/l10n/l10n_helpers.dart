@@ -21,6 +21,7 @@ import 'package:cullimingo/features/metadata/data/darktable_versions.dart';
 import 'package:cullimingo/features/metadata/data/template_file.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_template.dart';
+import 'package:cullimingo/features/naming/domain/name_element.dart';
 import 'package:cullimingo/features/naming/domain/name_preset.dart';
 import 'package:cullimingo/l10n/app_localizations.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
@@ -422,6 +423,50 @@ String localizedNameGroupTitle(AppLocalizations l10n, String title) =>
       'Date & time' => l10n.nameBuilderGroupDateTime,
       'File' => l10n.nameBuilderGroupFile,
       _ => title,
+    };
+
+/// [tokenDisplayLabels] in the user's language, for the naming fields and the
+/// element palette. Month and weekday examples stay English, because that is
+/// what lands in the filename.
+Map<String, String> localizedTokenLabels(AppLocalizations l10n) => {
+  'shoot': l10n.nameElementJobName,
+  'origname': l10n.nameElementOriginalFilename,
+  'originalcounter': l10n.nameElementOriginalCounter,
+  'camera': l10n.nameElementCamera,
+  'serial': l10n.nameElementCameraSerial,
+  'shuttercount': l10n.nameElementShutterCount,
+  'seq': l10n.nameElementCounter,
+  for (final w in counterWidths) 'seq:$w': '${l10n.nameElementCounter} $w',
+  for (final f in dateFormats) 'date:${f.key}': _dateFormatLabel(l10n, f),
+};
+
+String _dateFormatLabel(
+  AppLocalizations l10n,
+  ({String key, String label}) format,
+) {
+  final name = switch (format.key) {
+    'iso' || 'dmyDots' || 'dmyDotsShort' || 'compact' => l10n.nameElementDate,
+    'yearMonth' => l10n.nameElementYearMonth,
+    'year' => l10n.nameElementYear,
+    'monthNumber' => l10n.nameElementMonthNumber,
+    'monthName' || 'monthNameFull' => l10n.nameElementMonth,
+    'weekday' || 'weekdayFull' => l10n.nameElementWeekday,
+    'time' || 'timeHM' => l10n.nameElementTime,
+    _ => null, // an example alone, e.g. `Jul 02 2026`
+  };
+  final example = format.label.indexOf(' (');
+  return name == null || example < 0
+      ? format.label
+      : '$name${format.label.substring(example)}';
+}
+
+/// Localized palette button for [element].
+String localizedNameElement(AppLocalizations l10n, NameElement element) =>
+    switch (element.option) {
+      NameOption.counter => l10n.nameElementCounter,
+      NameOption.date => l10n.nameElementDateTime,
+      NameOption.none =>
+        localizedTokenLabels(l10n)[element.token] ?? element.label,
     };
 
 /// Localization helpers for [PullFilter].

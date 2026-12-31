@@ -3074,6 +3074,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nameBuilderSavePresetTitle => 'Save naming preset';
 
   @override
+  String get nameElementJobName => 'Job name';
+
+  @override
+  String get nameElementCounter => 'Counter';
+
+  @override
+  String get nameElementDateTime => 'Date / time';
+
+  @override
+  String get nameElementOriginalFilename => 'Original filename';
+
+  @override
+  String get nameElementOriginalCounter => 'Original counter';
+
+  @override
+  String get nameElementCamera => 'Camera';
+
+  @override
+  String get nameElementCameraSerial => 'Camera serial';
+
+  @override
+  String get nameElementShutterCount => 'Shutter count';
+
+  @override
+  String get nameElementDate => 'Date';
+
+  @override
+  String get nameElementYearMonth => 'Year-month';
+
+  @override
+  String get nameElementYear => 'Year';
+
+  @override
+  String get nameElementMonthNumber => 'Month number';
+
+  @override
+  String get nameElementMonth => 'Month';
+
+  @override
+  String get nameElementWeekday => 'Weekday';
+
+  @override
+  String get nameElementTime => 'Time';
+
+  @override
   String get namePresetKeepFilenames => 'Keep filenames';
 
   @override

@@ -1,5 +1,6 @@
 import 'package:cullimingo/features/naming/domain/name_preset.dart';
 import 'package:cullimingo/features/naming/presentation/name_builder.dart';
+import 'package:cullimingo/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,7 +11,11 @@ void main() {
     List<NamePreset> saved = const [],
     ValueChanged<NamePreset>? onSave,
     ValueChanged<String>? onDelete,
+    Locale? locale,
   }) => MaterialApp(
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: SingleChildScrollView(
         child: NameBuilder(
@@ -39,6 +44,36 @@ void main() {
         .pump(); // insert focuses the field; don't settle (cursor blink)
 
     expect(emitted?.filePattern, '{origname}');
+  });
+
+  testWidgets('German names on screen, English tokens stored', (tester) async {
+    NamePreset? emitted;
+    const initial = NamePreset(
+      name: '',
+      folderPattern: '',
+      filePattern: '{shoot}_',
+    );
+    Widget app(String language) => host(
+      initial: initial,
+      locale: Locale(language),
+      onChanged: (p) => emitted = p,
+    );
+    await tester.pumpWidget(app('de'));
+    expect(find.text('{Auftragsname}_'), findsOneWidget);
+    await tester.tap(find.text('Zähler ▾'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PopupMenuItem<int>).at(2));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('{Auftragsname}_{Zähler 3}'), findsOneWidget);
+    expect(emitted?.filePattern, '{shoot}_{seq:3}');
+
+    // Changing the language keeps what was typed.
+    await tester.pumpWidget(app('fr'));
+    await tester.pump();
+    expect(find.text('{Nom de la commande}_{Compteur 3}'), findsOneWidget);
+    await tester.tap(find.text('Appareil'));
+    await tester.pump();
+    expect(emitted?.filePattern, '{shoot}_{seq:3}{camera}');
   });
 
   testWidgets('original counter uses the digits in the preview filename', (
