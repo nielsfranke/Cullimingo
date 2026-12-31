@@ -58,189 +58,219 @@ class FilterBar extends ConsumerWidget {
         color: context.palette.surface,
         border: Border(bottom: BorderSide(color: context.palette.border)),
       ),
-      child: EdgeFadeScroll(
-        builder: (context, scrollController) => ListView(
-          controller: scrollController,
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          children: [
-            const _FilterPresetsButton(),
-            const _Divider(),
-            const _SearchField(),
-            const _Divider(),
-            _Chip(
-              label: l10n.filterAllCount(all.length),
-              selected: !filter.isActive,
-              onTap: controller.clear,
-            ),
-            _Chip(
-              label: l10n.filterSelectedCount(selectedCount),
-              selected: filter.selectedOnly,
-              onTap: controller.toggleSelectedOnly,
-            ),
-            const _Divider(),
-            _Chip(
-              label: l10n.filterPicksCount(
-                count((p) => p.flag == PickFlag.pick),
+      child: _Density(
+        child: EdgeFadeScroll(
+          builder: (context, scrollController) => ListView(
+            controller: scrollController,
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            children: [
+              const _FilterPresetsButton(),
+              const _Divider(),
+              const _SearchField(),
+              const _Divider(),
+              _Chip(
+                label: l10n.filterAllCount(all.length),
+                selected: !filter.isActive,
+                onTap: controller.clear,
               ),
-              selected: filter.flag == PickFlag.pick,
-              onTap: () => controller.toggleFlag(PickFlag.pick),
-            ),
-            _Chip(
-              label: l10n.filterRejectedCount(
-                count((p) => p.flag == PickFlag.reject),
+              _Chip(
+                label: l10n.filterSelectedCount(selectedCount),
+                selected: filter.selectedOnly,
+                onTap: controller.toggleSelectedOnly,
               ),
-              selected: filter.flag == PickFlag.reject,
-              onTap: () => controller.toggleFlag(PickFlag.reject),
-            ),
-            _Chip(
-              label: l10n.filterUnflaggedCount(
-                count((p) => p.flag == PickFlag.none),
+              const _Divider(),
+              _Chip(
+                label: l10n.filterPicksCount(
+                  count((p) => p.flag == PickFlag.pick),
+                ),
+                selected: filter.flag == PickFlag.pick,
+                onTap: () => controller.toggleFlag(PickFlag.pick),
               ),
-              selected: filter.flag == PickFlag.none,
-              onTap: () => controller.toggleFlag(PickFlag.none),
-            ),
-            const _Divider(),
-            _Chip(
-              label: l10n.filterUnratedCount(count((p) => p.rating == 0)),
-              selected: filter.unratedOnly,
-              onTap: controller.toggleUnratedOnly,
-            ),
-            _FilterMenuButton(
-              label: filter.ratingComparison.symbol,
-              active: filter.minRating > 0,
-              menuChildren: [
-                for (final comparison in RatingComparison.values)
-                  RadioMenuButton<RatingComparison>(
-                    value: comparison,
-                    groupValue: filter.ratingComparison,
-                    onChanged: (_) =>
-                        controller.setRatingComparison(comparison),
-                    child: Text(switch (comparison) {
-                      RatingComparison.atLeast => l10n.filterRatingAtLeast,
-                      RatingComparison.exactly => l10n.filterRatingExactly,
-                      RatingComparison.greaterThan =>
-                        l10n.filterRatingGreaterThan,
-                    }),
+              _Chip(
+                label: l10n.filterRejectedCount(
+                  count((p) => p.flag == PickFlag.reject),
+                ),
+                selected: filter.flag == PickFlag.reject,
+                onTap: () => controller.toggleFlag(PickFlag.reject),
+              ),
+              _Chip(
+                label: l10n.filterUnflaggedCount(
+                  count((p) => p.flag == PickFlag.none),
+                ),
+                selected: filter.flag == PickFlag.none,
+                onTap: () => controller.toggleFlag(PickFlag.none),
+              ),
+              const _Divider(),
+              _Chip(
+                label: l10n.filterUnratedCount(count((p) => p.rating == 0)),
+                selected: filter.unratedOnly,
+                onTap: controller.toggleUnratedOnly,
+              ),
+              _FilterMenuButton(
+                label: filter.ratingComparison.symbol,
+                active: filter.minRating > 0,
+                menuChildren: [
+                  for (final comparison in RatingComparison.values)
+                    RadioMenuButton<RatingComparison>(
+                      value: comparison,
+                      groupValue: filter.ratingComparison,
+                      onChanged: (_) =>
+                          controller.setRatingComparison(comparison),
+                      child: Text(switch (comparison) {
+                        RatingComparison.atLeast => l10n.filterRatingAtLeast,
+                        RatingComparison.exactly => l10n.filterRatingExactly,
+                        RatingComparison.greaterThan =>
+                          l10n.filterRatingGreaterThan,
+                      }),
+                    ),
+                ],
+              ),
+              for (var star = 1; star <= 5; star++)
+                _StarToggle(
+                  tooltip: l10n.filterRatingTooltip(
+                    filter.ratingComparison.symbol,
+                    star,
                   ),
-              ],
-            ),
-            for (var star = 1; star <= 5; star++)
-              _StarToggle(
-                tooltip: l10n.filterRatingTooltip(
-                  filter.ratingComparison.symbol,
-                  star,
+                  active: filter.minRating >= star,
+                  onTap: () => controller.toggleMinRating(star),
                 ),
-                active: filter.minRating >= star,
-                onTap: () => controller.toggleMinRating(star),
-              ),
-            const _Divider(),
-            for (final label in ColorLabel.values)
-              if (label != ColorLabel.none)
-                _ColorToggle(
-                  label: label,
-                  selected: filter.color == label,
-                  onTap: () => controller.toggleColor(label),
-                ),
-            const _Divider(),
-            // The situational attribute/grouping filters live in two grouped
-            // dropdowns so the bar stays scannable; the core cull filters above
-            // (flags / stars / colours) stay inline. Each dropdown tints when
-            // any of its filters is active, and its items carry live counts.
-            _FilterMenuButton(
-              label: l10n.filterMetadataMenu,
-              active: filter.hasKeyword || filter.needsCaption,
-              menuChildren: [
-                CheckboxMenuButton(
-                  value: filter.hasKeyword,
-                  closeOnActivate: false,
-                  onChanged: (_) => controller.toggleHasKeyword(),
-                  child: Text(
-                    l10n.filterKeywordedCount(
-                      count((p) => p.keywords.isNotEmpty),
+              const _Divider(),
+              for (final label in ColorLabel.values)
+                if (label != ColorLabel.none)
+                  _ColorToggle(
+                    label: label,
+                    selected: filter.color == label,
+                    onTap: () => controller.toggleColor(label),
+                  ),
+              const _Divider(),
+              // The situational attribute/grouping filters live in two grouped
+              // dropdowns so the bar stays scannable; the core cull filters
+              // above (flags / stars / colours) stay inline. Each dropdown
+              // tints when any of its filters is active, and its items carry
+              // live counts.
+              _FilterMenuButton(
+                label: l10n.filterMetadataMenu,
+                active: filter.hasKeyword || filter.needsCaption,
+                menuChildren: [
+                  CheckboxMenuButton(
+                    value: filter.hasKeyword,
+                    closeOnActivate: false,
+                    onChanged: (_) => controller.toggleHasKeyword(),
+                    child: Text(
+                      l10n.filterKeywordedCount(
+                        count((p) => p.keywords.isNotEmpty),
+                      ),
                     ),
                   ),
-                ),
-                CheckboxMenuButton(
-                  value: filter.needsCaption,
-                  closeOnActivate: false,
-                  onChanged: (_) => controller.toggleNeedsCaption(),
-                  child: Text(
-                    l10n.filterNeedsCaptionCount(
-                      count((p) => p.iptc.caption.trim().isEmpty),
+                  CheckboxMenuButton(
+                    value: filter.needsCaption,
+                    closeOnActivate: false,
+                    onChanged: (_) => controller.toggleNeedsCaption(),
+                    child: Text(
+                      l10n.filterNeedsCaptionCount(
+                        count((p) => p.iptc.caption.trim().isEmpty),
+                      ),
                     ),
-                  ),
-                ),
-              ],
-            ),
-            _FilterMenuButton(
-              label: l10n.filterGroupingMenu,
-              active:
-                  filter.burstsOnly ||
-                  filter.hideJpegPairs ||
-                  filter.collapseBrackets ||
-                  filter.fileType != FileTypeFilter.all,
-              menuChildren: [
-                CheckboxMenuButton(
-                  value: filter.burstsOnly,
-                  closeOnActivate: false,
-                  onChanged: (_) => controller.toggleBurstsOnly(),
-                  child: Text(
-                    l10n.filterGroupWithCount(groupLabel, groupCount),
-                  ),
-                ),
-                // Only offered when the folder actually has exposure brackets.
-                if (bracketCount > 0)
-                  CheckboxMenuButton(
-                    value: filter.collapseBrackets,
-                    closeOnActivate: false,
-                    onChanged: (_) => controller.toggleCollapseBrackets(),
-                    child: Text(l10n.filterStackBracketsCount(bracketCount)),
-                  ),
-                // Only offered when the folder actually has RAW+JPEG pairs.
-                if (pairCount > 0)
-                  CheckboxMenuButton(
-                    value: filter.hideJpegPairs,
-                    closeOnActivate: false,
-                    onChanged: (_) => controller.toggleHideJpegPairs(),
-                    child: Text(l10n.filterHideJpegCount(pairCount)),
-                  ),
-                // File-type radio (All / RAW / JPEG) — shown when the folder
-                // mixes both, or while a type filter is still active.
-                if (showFileType) ...[
-                  const Divider(height: 1),
-                  RadioMenuButton<FileTypeFilter>(
-                    value: FileTypeFilter.all,
-                    groupValue: filter.fileType,
-                    closeOnActivate: false,
-                    onChanged: (v) =>
-                        controller.setFileType(v ?? FileTypeFilter.all),
-                    child: Text(l10n.filterAllFileTypes),
-                  ),
-                  RadioMenuButton<FileTypeFilter>(
-                    value: FileTypeFilter.raw,
-                    groupValue: filter.fileType,
-                    closeOnActivate: false,
-                    onChanged: (v) =>
-                        controller.setFileType(v ?? FileTypeFilter.all),
-                    child: Text(l10n.filterRawOnlyCount(rawCount)),
-                  ),
-                  RadioMenuButton<FileTypeFilter>(
-                    value: FileTypeFilter.jpeg,
-                    groupValue: filter.fileType,
-                    closeOnActivate: false,
-                    onChanged: (v) =>
-                        controller.setFileType(v ?? FileTypeFilter.all),
-                    child: Text(l10n.filterJpegOnlyCount(jpegCount)),
                   ),
                 ],
-              ],
-            ),
-          ],
+              ),
+              _FilterMenuButton(
+                label: l10n.filterGroupingMenu,
+                active:
+                    filter.burstsOnly ||
+                    filter.hideJpegPairs ||
+                    filter.collapseBrackets ||
+                    filter.fileType != FileTypeFilter.all,
+                menuChildren: [
+                  CheckboxMenuButton(
+                    value: filter.burstsOnly,
+                    closeOnActivate: false,
+                    onChanged: (_) => controller.toggleBurstsOnly(),
+                    child: Text(
+                      l10n.filterGroupWithCount(groupLabel, groupCount),
+                    ),
+                  ),
+                  // Only offered when the folder has exposure brackets.
+                  if (bracketCount > 0)
+                    CheckboxMenuButton(
+                      value: filter.collapseBrackets,
+                      closeOnActivate: false,
+                      onChanged: (_) => controller.toggleCollapseBrackets(),
+                      child: Text(l10n.filterStackBracketsCount(bracketCount)),
+                    ),
+                  // Only offered when the folder actually has RAW+JPEG pairs.
+                  if (pairCount > 0)
+                    CheckboxMenuButton(
+                      value: filter.hideJpegPairs,
+                      closeOnActivate: false,
+                      onChanged: (_) => controller.toggleHideJpegPairs(),
+                      child: Text(l10n.filterHideJpegCount(pairCount)),
+                    ),
+                  // File-type radio (All / RAW / JPEG) — shown when the folder
+                  // mixes both, or while a type filter is still active.
+                  if (showFileType) ...[
+                    const Divider(height: 1),
+                    RadioMenuButton<FileTypeFilter>(
+                      value: FileTypeFilter.all,
+                      groupValue: filter.fileType,
+                      closeOnActivate: false,
+                      onChanged: (v) =>
+                          controller.setFileType(v ?? FileTypeFilter.all),
+                      child: Text(l10n.filterAllFileTypes),
+                    ),
+                    RadioMenuButton<FileTypeFilter>(
+                      value: FileTypeFilter.raw,
+                      groupValue: filter.fileType,
+                      closeOnActivate: false,
+                      onChanged: (v) =>
+                          controller.setFileType(v ?? FileTypeFilter.all),
+                      child: Text(l10n.filterRawOnlyCount(rawCount)),
+                    ),
+                    RadioMenuButton<FileTypeFilter>(
+                      value: FileTypeFilter.jpeg,
+                      groupValue: filter.fileType,
+                      closeOnActivate: false,
+                      onChanged: (v) =>
+                          controller.setFileType(v ?? FileTypeFilter.all),
+                      child: Text(l10n.filterJpegOnlyCount(jpegCount)),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// Moves the controls closer together in a narrow window. German and French
+/// labels would otherwise push the colour dots out of view at the default size.
+class _Density extends StatelessWidget {
+  const _Density({required this.child});
+
+  final Widget child;
+
+  /// Whether the bar around [context] is a narrow one.
+  static bool isTight(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_DensityScope>()!.tight;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) =>
+        _DensityScope(tight: constraints.maxWidth < 1440, child: child),
+  );
+}
+
+class _DensityScope extends InheritedWidget {
+  const _DensityScope({required this.tight, required super.child});
+
+  final bool tight;
+
+  @override
+  bool updateShouldNotify(_DensityScope oldWidget) => tight != oldWidget.tight;
 }
 
 class _Chip extends StatelessWidget {
@@ -267,7 +297,11 @@ class _Chip extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.sm),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            padding: EdgeInsets.symmetric(
+              horizontal: _Density.isTight(context)
+                  ? AppSpacing.sm
+                  : AppSpacing.md,
+            ),
             child: Center(
               child: Text(
                 label,
@@ -349,7 +383,7 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 3),
       child: SizedBox(
-        width: 190,
+        width: _Density.isTight(context) ? 168 : 190,
         child: EscapeHandler(
           onEscape: _cancelSearch,
           child: CallbackShortcuts(
@@ -486,6 +520,11 @@ class _StarToggle extends StatelessWidget {
       onPressed: onTap,
       iconSize: 16,
       visualDensity: VisualDensity.compact,
+      // Same height, so only the gaps shrink.
+      constraints: _Density.isTight(context)
+          ? const BoxConstraints(minWidth: 34, minHeight: 40)
+          : null,
+      padding: _Density.isTight(context) ? EdgeInsets.zero : null,
       tooltip: tooltip,
       icon: Icon(
         active ? Icons.star_rounded : Icons.star_outline_rounded,

@@ -59,6 +59,7 @@ import 'package:cullimingo/features/naming/data/rename_service.dart';
 import 'package:cullimingo/features/naming/presentation/rename_dialog.dart';
 import 'package:cullimingo/features/settings/presentation/settings_dialog.dart';
 import 'package:cullimingo/l10n/l10n.dart';
+import 'package:cullimingo/l10n/l10n_helpers.dart';
 import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:cullimingo/shared/widgets/dialog_kit.dart';
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
@@ -533,6 +534,14 @@ void _layouts(Locale locale, Brightness brightness) {
             find.text(l10n.topBarOpenFolder).hitTestable(),
             findsOneWidget,
           );
+          // The colour dots fit without scrolling, clear of the edge fade.
+          final purple = find.byTooltip(
+            l10n.filterColorInactiveTooltip(
+              ColorLabel.purple.localizedName(l10n),
+            ),
+          );
+          expect(purple, findsOneWidget);
+          expect(tester.getRect(purple).right, lessThan(width - 24));
           await check(tester, locale, 'grid-default');
         }
         if (width == 1440) await check(tester, locale, 'grid-wide');
