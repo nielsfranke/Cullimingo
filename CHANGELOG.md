@@ -3,12 +3,16 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
-## Unreleased
+## 1.31.2 — 2026-12-31
 
 ### Changed
 - The naming elements (job name, counter, date and so on) are in German or
   French when Cullimingo is. Saved presets keep working, and the English names
   can still be typed.
+
+### Fixed
+- Clicking several naming elements one after another adds them to the pattern.
+  Before, each one replaced what was already in the field.
 
 ## 1.31.1 — 2026-12-31
 
