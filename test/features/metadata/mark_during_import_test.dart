@@ -295,7 +295,7 @@ void main() {
 
     setUp(() async {
       Directory(path('sub')).createSync();
-      photo = File(path('sub/a.jpg'))..writeAsBytesSync(_image(1));
+      photo = File(p.join(path('sub'), 'a.jpg'))..writeAsBytesSync(_image(1));
       library = LibraryRepository(db, metadata: meta);
       await photo.setLastModified(DateTime(2026, 6));
     });
