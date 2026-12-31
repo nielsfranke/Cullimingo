@@ -76,6 +76,45 @@ void main() {
     expect(emitted?.filePattern, '{shoot}_{seq:3}{camera}');
   });
 
+  testWidgets(
+    'elements add up on desktop, also from a menu and at the caret',
+    (tester) async {
+      NamePreset? emitted;
+      await tester.pumpWidget(
+        host(
+          initial: const NamePreset(
+            name: '',
+            folderPattern: '',
+            filePattern: 'x_',
+          ),
+          onChanged: (p) => emitted = p,
+        ),
+      );
+      Future<void> tap(Finder finder) async {
+        await tester.tap(finder);
+        for (var i = 0; i < 8; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      await tap(find.text('Camera'));
+      await tap(find.text('Counter ▾'));
+      await tap(find.byType(PopupMenuItem<int>).at(2));
+      expect(emitted?.filePattern, 'x_{camera}{seq:3}');
+
+      tester
+          .widget<TextField>(find.byType(TextField).first)
+          .controller!
+          .selection = const TextSelection.collapsed(
+        offset: 1,
+      );
+      await tap(find.text('Counter ▾'));
+      await tap(find.byType(PopupMenuItem<int>).first);
+      expect(emitted?.filePattern, 'x{seq:1}_{camera}{seq:3}');
+    },
+    variant: TargetPlatformVariant.desktop(),
+  );
+
   testWidgets('original counter uses the digits in the preview filename', (
     tester,
   ) async {

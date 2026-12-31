@@ -413,6 +413,9 @@ class _NameBuilderState extends State<NameBuilder> {
           builder: (_, candidate, _) => TextField(
             controller: ctrl,
             focusNode: focus,
+            // Desktop selects all on focus, so the next element would replace
+            // everything typed so far.
+            selectAllOnFocus: false,
             onTap: () => _active = field,
             onChanged: (_) => _emit(),
             style: TextStyle(
