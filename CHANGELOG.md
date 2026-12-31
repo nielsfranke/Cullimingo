@@ -3,15 +3,17 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
-## Unreleased
+## 1.31.0 — 2026-12-31
 
 ### Added
 - On Linux and Windows, editor commands can say where the photos go: write
   `%f`, for example `editor %f --new-window`. Without it they are added at the
   end, as before. Thanks to elfroggio for the suggestion (#45).
 - Keywords can have levels: type `animals | dogs | chihuahua` in the keyword
-  editor (**K**) or a metadata template. darktable reads them as a keyword
-  tree, and levels written by darktable or Lightroom now show in Cullimingo.
+  editor (**K**) or a metadata template. darktable, Lightroom Classic and
+  Capture One read them as a keyword tree, and levels written by darktable or
+  Lightroom now show in Cullimingo. Capture One also lists a middle level such
+  as `dogs` on its own, as it does with files from Lightroom.
   Thanks to elfroggio for the suggestion (#46).
 
 ### Changed
