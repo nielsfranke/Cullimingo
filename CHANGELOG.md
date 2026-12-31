@@ -3,9 +3,22 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
-## Unreleased
+## 1.31.1 — 2026-12-31
+
+### Added
+- Hasselblad `.fff` files (saved by Phocus) are shown next to `.3FR`. Checked
+  with files from the CFV, H3D, H4D, H6D, X1D II and X2D.
 
 ### Fixed
+- Marking a photo here after Lightroom or another app changed its sidecar no
+  longer undoes that app's changes. Each field you did not touch in Cullimingo
+  keeps what the other app wrote, and keywords from both sides are kept. Before,
+  this only worked after a Refresh.
+- The macOS menu bar is in German or French when Cullimingo is.
+- In German and French, the filter bar shows all colour labels at the default
+  window size.
+- The IPTC editor offers GPS lookup and capture time also for photos that were
+  still being read when it was opened.
 - Marking a photo while its folder is still being opened for the first time no
   longer erases what its sidecar already says: caption and other IPTC fields,
   colour label, rating, pick/reject and rotation. Undo brings back the
