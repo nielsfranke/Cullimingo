@@ -121,11 +121,12 @@ Future<List<SidecarSyncState>> readSidecarSyncStatesIn(
 
 /// A photo's keywords on disk: now, and as versions before 1.31 read them.
 /// `embedded` holds those inside a JPEG, if they were asked for: a sidecar
-/// beside it can say something else.
+/// beside it can say something else. `marks` is everything that was read.
 typedef KeywordsRead = ({
   List<String> keywords,
   List<String> flat,
   List<String> embedded,
+  XmpData? marks,
 });
 
 /// Reads the keywords of every path again, for rows from before keyword levels
@@ -177,8 +178,18 @@ Future<KeywordsRead?> _readKeywords(
     if (image != null &&
         image.keywords.any(hasKeywordLevels) &&
         setEquals(image.flatKeywords.toSet(), flat.toSet())) {
-      return (keywords: image.keywords, flat: flat, embedded: embedded);
+      return (
+        keywords: image.keywords,
+        flat: flat,
+        embedded: embedded,
+        marks: marks,
+      );
     }
   }
-  return (keywords: keywords, flat: flat, embedded: embedded);
+  return (
+    keywords: keywords,
+    flat: flat,
+    embedded: embedded,
+    marks: marks,
+  );
 }

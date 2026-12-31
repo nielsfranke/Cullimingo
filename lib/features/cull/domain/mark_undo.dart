@@ -10,6 +10,10 @@ sealed class CullUndoEntry {
   /// How many photos this entry touches.
   int get photoCount;
 
+  /// Photos whose old value nobody knew: their files had not been read yet
+  /// (import still running). Their value in the entry's `before` is empty.
+  Set<int> get unread => const {};
+
   /// Short lower-case name of what changed ("rating", "flag", …).
   String get noun;
 
@@ -20,7 +24,14 @@ sealed class CullUndoEntry {
 /// A star-rating change.
 class RatingUndoEntry extends CullUndoEntry {
   /// Captures [before] (photo id → previous rating) and the applied [after].
-  const RatingUndoEntry({required this.before, required this.after});
+  const RatingUndoEntry({
+    required this.before,
+    required this.after,
+    this.unread = const {},
+  });
+
+  @override
+  final Set<int> unread;
 
   /// Photo id → rating before the change.
   final Map<int, int> before;
@@ -38,7 +49,14 @@ class RatingUndoEntry extends CullUndoEntry {
 /// A pick/reject flag change.
 class FlagUndoEntry extends CullUndoEntry {
   /// Captures [before] (photo id → previous flag) and the applied [after].
-  const FlagUndoEntry({required this.before, required this.after});
+  const FlagUndoEntry({
+    required this.before,
+    required this.after,
+    this.unread = const {},
+  });
+
+  @override
+  final Set<int> unread;
 
   /// Photo id → flag before the change.
   final Map<int, PickFlag> before;
@@ -56,7 +74,14 @@ class FlagUndoEntry extends CullUndoEntry {
 /// A colour-label change.
 class ColorUndoEntry extends CullUndoEntry {
   /// Captures [before] (photo id → previous label) and the applied [after].
-  const ColorUndoEntry({required this.before, required this.after});
+  const ColorUndoEntry({
+    required this.before,
+    required this.after,
+    this.unread = const {},
+  });
+
+  @override
+  final Set<int> unread;
 
   /// Photo id → colour label before the change.
   final Map<int, ColorLabel> before;
@@ -101,7 +126,11 @@ class StackUndoEntry extends CullUndoEntry {
     required this.before,
     required this.after,
     required this.stacking,
+    this.unread = const {},
   });
+
+  @override
+  final Set<int> unread;
 
   /// Photo id → stackId before the change.
   final Map<int, String?> before;

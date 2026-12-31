@@ -170,7 +170,10 @@ class InspectorPanel extends ConsumerWidget {
           ? null
           : (field, value) => ref
                 .read(cullControllerProvider.notifier)
-                .setIptc(target.id, target.iptc.withOverrides({field: value})),
+                .editIptc(
+                  target.id,
+                  (photo) => photo.iptc.withOverrides({field: value}),
+                ),
     );
   }
 }

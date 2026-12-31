@@ -56,9 +56,11 @@ Future<void> showIptcEditor(BuildContext context, WidgetRef ref) async {
   if (targetIds.isEmpty) return;
 
   final byId = {for (final p in photos) p.id: p};
-  final targets = <Photo>[
+  final controller = ref.read(cullControllerProvider.notifier);
+  // As they are now: the import may still be reading what the files say.
+  final targets = await controller.withKeywordLevels([
     for (final id in targetIds) ?byId[id],
-  ];
+  ]);
   if (targets.isEmpty) return;
 
   final settings = await AppSettings.load();
@@ -75,8 +77,6 @@ Future<void> showIptcEditor(BuildContext context, WidgetRef ref) async {
     // Missing/corrupt asset → the field degrades to plain text.
   }
   if (!context.mounted) return;
-
-  final controller = ref.read(cullControllerProvider.notifier);
 
   // The saved template snapshots power the editor's Load menu; Save as… writes
   // back through the same settings key the Settings dialog manages.
@@ -121,6 +121,7 @@ Future<void> showIptcEditor(BuildContext context, WidgetRef ref) async {
     final start = photos
         .indexWhere((photo) => photo.id == targets.single.id)
         .clamp(0, photos.length - 1);
+    iptcs[start] = targets.single.iptc;
     await showDialog<Map<IptcField, String>>(
       context: context,
       // A form — an outside click must not discard the edits being typed.
@@ -139,13 +140,17 @@ Future<void> showIptcEditor(BuildContext context, WidgetRef ref) async {
           filenames: [for (final photo in photos) p.basename(photo.path)],
           initialIndex: start,
           onApply: (index, changes, applyTables) async {
-            final photo = photos[index];
-            final next = applyTables(
-              iptcs[index].withOverrides(expandFor(photo, index + 1, changes)),
+            final next = await controller.editIptc(
+              photos[index].id,
+              (photo) => applyTables(
+                photo.iptc.withOverrides(expandFor(photo, index + 1, changes)),
+              ),
             );
-            iptcs[index] = next;
-            await controller.setIptc(photo.id, next);
-            return next;
+            return next ?? iptcs[index];
+          },
+          onLoad: (index) async {
+            final rows = await controller.withKeywordLevels([photos[index]]);
+            return rows.firstOrNull?.iptc ?? iptcs[index];
           },
           // Keep the grid oriented: its focus follows the walk.
           onShow: (index) => controller.focus(photos[index].id),
@@ -191,9 +196,10 @@ Future<void> showIptcEditor(BuildContext context, WidgetRef ref) async {
   if (changes == null || changes.isEmpty) return;
 
   for (var i = 0; i < targets.length; i++) {
-    final photo = targets[i];
-    final expanded = expandFor(photo, i + 1, changes);
-    await controller.setIptc(photo.id, photo.iptc.withOverrides(expanded));
+    await controller.editIptc(
+      targets[i].id,
+      (photo) => photo.iptc.withOverrides(expandFor(photo, i + 1, changes)),
+    );
   }
 }
 
@@ -209,6 +215,7 @@ class SerialCaptioning {
     required this.filenames,
     required this.initialIndex,
     required this.onApply,
+    this.onLoad,
     this.onShow,
     this.preview,
     this.hasGps = const [],
@@ -239,6 +246,10 @@ class SerialCaptioning {
     IptcCore Function(IptcCore base) applyTables,
   )
   onApply;
+
+  /// Reads the photo at an index again before the editor shows it, since
+  /// [iptcs] can be older (null = show those).
+  final Future<IptcCore> Function(int index)? onLoad;
 
   /// Called when the editor lands on a photo, so the grid can follow.
   final void Function(int index)? onShow;
@@ -557,7 +568,7 @@ class _IptcEditorDialogState extends State<IptcEditorDialog> {
     final updated = await widget.serial!.onApply(
       _index,
       changes,
-      _tablesApplier(),
+      _tablesDirty ? _tablesApplier() : (base) => base,
     );
     _serialIptcs[_index] = updated;
   }
@@ -575,6 +586,9 @@ class _IptcEditorDialogState extends State<IptcEditorDialog> {
     _navigating = true;
     try {
       await _applyCurrent();
+      if (widget.serial!.onLoad case final load?) {
+        _serialIptcs[next] = await load(next);
+      }
     } finally {
       _navigating = false;
     }

@@ -24,9 +24,11 @@ Future<GeocodeOutcome> geocodeSelection(WidgetRef ref) async {
   var filled = 0;
   var noGps = 0;
   var noPlace = 0;
-  for (final id in targets) {
-    final photo = byId[id];
-    if (photo == null) continue;
+  // During an import the position may not have been read yet.
+  final rows = await controller.withKeywordLevels([
+    for (final id in targets) ?byId[id],
+  ]);
+  for (final photo in rows) {
     final (lat, lon) = (photo.latitude, photo.longitude);
     if (lat == null || lon == null) {
       noGps++;
@@ -37,9 +39,9 @@ Future<GeocodeOutcome> geocodeSelection(WidgetRef ref) async {
       noPlace++;
       continue;
     }
-    await controller.setIptc(
+    await controller.editIptc(
       photo.id,
-      photo.iptc.withOverrides({
+      (photo) => photo.iptc.withOverrides({
         IptcField.city: place.city,
         IptcField.state: place.state,
         IptcField.country: place.country,

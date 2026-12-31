@@ -146,6 +146,33 @@ void main() {
     expect(find.text('From capture time'), findsOneWidget);
   });
 
+  testWidgets('shows a photo as it is when the walk gets to it', (
+    tester,
+  ) async {
+    const tables = IptcCore(imageCreators: [IptcEntity(name: 'Jane Doe')]);
+    final saved = <int, IptcCore>{};
+    final s = SerialCaptioning(
+      // The import had not read the second photo when the editor opened.
+      iptcs: const [IptcCore(), IptcCore()],
+      filenames: const ['DSC_0001.jpg', 'DSC_0002.jpg'],
+      initialIndex: 0,
+      onLoad: (index) async => const IptcCore(caption: 'From the file'),
+      onApply: (index, changes, applyTables) async =>
+          saved[index] = applyTables(tables.withOverrides(changes)),
+    );
+    await pumpSerial(tester, s);
+    await tester.enterText(find.byType(TextField).first, 'One');
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await tester.pumpAndSettle();
+
+    expect(find.text('From the file'), findsOneWidget);
+    // Tables nobody touched stay as they are, even if the editor lacks them.
+    expect(saved[0]!.caption, 'One');
+    expect(saved[0]!.imageCreators.single.name, 'Jane Doe');
+  });
+
   testWidgets('the Tables section edits a photo’s structured tables', (
     tester,
   ) async {

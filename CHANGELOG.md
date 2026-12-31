@@ -3,6 +3,23 @@
 All notable user-facing changes to Cullimingo. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); dates are `YYYY-MM-DD`.
 
+## Unreleased
+
+### Fixed
+- Marking a photo while its folder is still being opened for the first time no
+  longer erases what its sidecar already says: caption and other IPTC fields,
+  colour label, rating, pick/reject and rotation. Undo brings back the
+  sidecar's mark.
+- Rotating a JPEG right after rating it no longer loses the rotation in the file
+  when marks are also written into JPEGs, and undo takes back quick changes in
+  the right order.
+- Rotating a photo in that time turns it from its real orientation. Before, a
+  portrait JPEG could get a wrong orientation written into the file.
+- The IPTC editor and the inspector only save the fields you changed, even if
+  the folder finished loading while they were open.
+- A folder whose first import was cut short gets the missing capture times,
+  sizes and orientations when it is opened again.
+
 ## 1.31.0 — 2026-12-31
 
 ### Added

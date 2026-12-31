@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:cullimingo/core/db/database.dart';
 import 'package:cullimingo/core/files/supported_files.dart';
+import 'package:cullimingo/features/library/data/exif_columns.dart';
 import 'package:cullimingo/features/library/data/folder_scanner.dart';
 import 'package:cullimingo/features/metadata/data/metadata_repository.dart';
 import 'package:drift/drift.dart';
@@ -70,6 +71,14 @@ class LibraryRepository {
       recursive: recursive,
       includeVideos: true,
     )).files;
+    // Photos another folder already brought in keep their rows.
+    final known = {
+      for (final row in await _db.photosForImport(
+        importId,
+        recursive: recursive,
+      ))
+        row.path: row,
+    };
     await _db.insertPhotos(
       files.map(
         (f) => PhotosCompanion.insert(
@@ -83,7 +92,15 @@ class LibraryRepository {
       ),
     );
     await Future.wait([
-      _backfillExif(files.map((f) => f.path).toList()),
+      _backfillExif([
+        for (final f in files)
+          if (known[f.path] case final row when row == null || _changed(f, row))
+            f.path,
+      ], known: known),
+      _backfillExposure([
+        for (final f in files)
+          if (known[f.path] case final row? when !_changed(f, row)) row,
+      ]),
       if (onScan != null) onScan!(files),
     ]);
     // Run the metadata pass when the scan saw either a `.xmp` sidecar (RAW) or
@@ -195,12 +212,9 @@ class LibraryRepository {
     // Files overwritten/edited in place: the on-disk mtime moved past the
     // stored row (compared at whole seconds — drift persists seconds). The
     // marks stay; mtime and EXIF-derived columns follow the new content.
-    int secs(DateTime t) => t.millisecondsSinceEpoch ~/ 1000;
     final changedFiles = [
       for (final f in files)
-        if (rowByPath[f.path] case final row?
-            when secs(f.mtime) != secs(row.mtime))
-          f,
+        if (rowByPath[f.path] case final row? when _changed(f, row)) f,
     ];
     if (changedFiles.isNotEmpty) {
       await _db.batch((b) {
@@ -212,7 +226,10 @@ class LibraryRepository {
           );
         }
       });
-      await _backfillExif(changedFiles.map((f) => f.path).toList());
+      await _backfillExif(
+        changedFiles.map((f) => f.path).toList(),
+        known: rowByPath,
+      );
     }
 
     // Backfill exposure fields for rows imported before the v8 schema. Runs
@@ -238,29 +255,32 @@ class LibraryRepository {
     return importId;
   }
 
-  Future<void> _backfillExif(List<String> paths) async {
+  /// Whether [file] was changed since [row] was stored (drift keeps seconds).
+  static bool _changed(ScannedFile file, Photo row) =>
+      file.mtime.millisecondsSinceEpoch ~/ 1000 !=
+      row.mtime.millisecondsSinceEpoch ~/ 1000;
+
+  /// Skips a photo that was marked or turned in the meantime: its EXIF was read
+  /// then, and the turn may have changed the file since. [known] has the rows
+  /// that existed before, by path. Those are updated unless they were turned.
+  Future<void> _backfillExif(
+    List<String> paths, {
+    Map<String, Photo> known = const {},
+  }) async {
+    if (paths.isEmpty) return;
     final exif = await scanExif(paths);
     if (exif.isEmpty) return;
     await _db.batch((b) {
       for (final e in exif) {
         b.update(
           _db.photos,
-          PhotosCompanion(
-            capturedAt: Value(e.capturedAt),
-            camera: Value(e.camera),
-            cameraSerial: Value(e.cameraSerial),
-            shutterCount: Value(e.shutterCount),
-            width: Value(e.width),
-            height: Value(e.height),
-            latitude: Value(e.latitude),
-            longitude: Value(e.longitude),
-            orientation: Value(e.orientation ?? 1),
-            exposureBias: Value(e.exposureBias),
-            // 0.0 sentinel = "scanned, no shutter tag" so the legacy backfill
-            // (which keys off NULL) never re-scans this row again.
-            exposureTime: Value(e.exposureTime ?? 0),
-          ),
-          where: (t) => t.path.equals(e.path),
+          exifColumns(e),
+          where: (t) =>
+              t.path.equals(e.path) &
+              switch (known[e.path]) {
+                null => t.exposureTime.isNull(),
+                final row => t.orientation.equals(row.orientation),
+              },
         );
       }
     });
@@ -269,6 +289,7 @@ class LibraryRepository {
   /// Refresh camera serial, shutter count and exposure for older rows.
   /// Only fill missing GPS so manual edits and sidecar updates survive.
   /// The 0.0 sentinel marks a completed scan with no exposure time.
+  /// A photo whose import was cut short gets all of its EXIF.
   Future<void> _backfillExposure(List<Photo> existing) async {
     final stale = {
       for (final row in existing)
@@ -280,6 +301,14 @@ class LibraryRepository {
     await _db.batch((b) {
       for (final e in exif) {
         final row = stale[e.path];
+        if (row != null && exifUnread(row)) {
+          b.update(
+            _db.photos,
+            exifColumns(e),
+            where: (t) => t.path.equals(e.path) & t.exposureTime.isNull(),
+          );
+          continue;
+        }
         final fillGps =
             row != null &&
             row.latitude == null &&

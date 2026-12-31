@@ -5,14 +5,40 @@ import 'package:cullimingo/core/db/tables.dart' show IptcCoreConverter;
 import 'package:cullimingo/core/files/supported_files.dart';
 import 'package:cullimingo/core/logging/app_logger.dart';
 import 'package:cullimingo/core/raw/orientation_math.dart';
+import 'package:cullimingo/features/library/data/exif_columns.dart';
+import 'package:cullimingo/features/library/data/folder_scanner.dart';
 import 'package:cullimingo/features/metadata/data/jpeg_xmp_writer.dart';
 import 'package:cullimingo/features/metadata/data/marks_reader.dart';
 import 'package:cullimingo/features/metadata/data/xmp_sidecar.dart';
 import 'package:cullimingo/features/metadata/domain/iptc_core.dart';
 import 'package:cullimingo/features/metadata/domain/keyword_text.dart';
 import 'package:cullimingo/features/metadata/domain/xmp_data.dart';
+import 'package:cullimingo/shared/models/cull_marks.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show compute, listEquals;
+
+/// The marks that undo can take back one by one.
+enum MarkField {
+  /// Stars.
+  rating,
+
+  /// Pick or reject.
+  flag,
+
+  /// Colour label.
+  color,
+
+  /// Manual bracket stack.
+  stack,
+}
+
+/// The marks a photo's files had before it was marked here.
+typedef FileMarks = ({
+  int rating,
+  ColorLabel color,
+  PickFlag flag,
+  String? stackId,
+});
 
 /// Outcome of a disk → DB sync pass (`BUILD_PLAN.md` §4).
 class SyncResult {
@@ -81,6 +107,60 @@ class MetadataRepository {
 
   // The last queued file access (see [_queued]).
   Future<void> _lastWrite = Future.value();
+
+  // What the files said about photos that were marked before they were read.
+  // Undoing such a mark has to bring this back.
+  final Map<int, FileMarks> _fileMarks = {};
+
+  /// What the files of a photo said that was marked before they were read, or
+  /// null if there is no such photo (yet).
+  FileMarks? fileMarks(int photoId) => _fileMarks[photoId];
+
+  // Marks set here before the photo's files were read, by photo id. Tells
+  // "cleared here" from "not read yet", which look the same in the row.
+  final Map<int, Set<MarkField>> _ownMarks = {};
+
+  /// Records that [field] of [photoIds] was set here, or with [own] false that
+  /// this was undone. Only matters until the files are read. Call it in the
+  /// transaction that stores the mark.
+  void setOwnMark(Iterable<int> photoIds, MarkField field, {bool own = true}) {
+    for (final id in photoIds) {
+      final fields = _ownMarks.putIfAbsent(id, () => {});
+      own ? fields.add(field) : fields.remove(field);
+    }
+  }
+
+  /// Whether nobody knows [photo]'s [field] yet: its files were not read, and
+  /// it was not set here.
+  bool isMarkUnknown(Photo photo, MarkField field) =>
+      marksUnread(photo) && !(_ownMarks[photo.id]?.contains(field) ?? false);
+
+  // The last rewrite of each JPEG that is still going on, by path.
+  final Map<String, Future<void>> _jpegRewrites = {};
+
+  /// Runs [rewrite] after earlier ones of the same JPEG. Embedding marks and
+  /// turning the photo both replace the whole file, so at the same time one
+  /// would undo the other.
+  Future<T> rewriteJpeg<T>(String path, Future<T> Function() rewrite) async {
+    final result = (_jpegRewrites[path] ?? Future<void>.value()).then(
+      (_) => rewrite(),
+    );
+    final done = result.then<void>((_) {}, onError: (_) {});
+    _jpegRewrites[path] = done;
+    try {
+      return await result;
+    } finally {
+      if (identical(_jpegRewrites[path], done)) {
+        // The value is the future that just finished.
+        // ignore: unawaited_futures
+        _jpegRewrites.remove(path);
+      }
+    }
+  }
+
+  /// Whether the marks in [photo]'s files were never read (import running).
+  static bool marksUnread(Photo photo) =>
+      photo.keywordsEdited == null && !photo.hasXmp;
 
   /// Runs [job] after every earlier one. Two batches must never write the same
   /// photo at once: the older one could land last and undo the newer edit. And
@@ -187,10 +267,13 @@ class MetadataRepository {
           // a failure here counts like a sidecar failure.
           if (embed &&
               isJpegPath(photo.path) &&
-              await writeEmbeddedXmpToJpeg(
+              await rewriteJpeg(
                 photo.path,
-                data,
-                keepKeywords: keepKeywords,
+                () => writeEmbeddedXmpToJpeg(
+                  photo.path,
+                  data,
+                  keepKeywords: keepKeywords,
+                ),
               )) {
             // ignore: avoid_slow_async_io — one stat per embedded JPEG.
             photoMtimes[photo.id] = await File(photo.path).lastModified();
@@ -286,31 +369,136 @@ class MetadataRepository {
   static String _iptcText(IptcCore iptc) =>
       const IptcCoreConverter().toSql(iptc);
 
-  /// [rows] with their keyword levels. Rows whose keywords were never read, or
-  /// only by a version that didn't know levels, have them read from disk now
+  /// [rows] with their keyword levels. Rows whose keywords were never read,
+  /// or only by a version that didn't know levels, have them read from disk now
   /// (GitHub #46). Await it before keywords are exported or changed; later
-  /// calls return [rows] as they are.
+  /// calls return [rows] as they are. Photos of a running import get all
+  /// their marks this way, see [_fillUnread].
   Future<List<Photo>> withKeywordLevels(List<Photo> rows) async {
     final old = [
       for (final photo in rows)
         if (photo.keywordsEdited == null) photo,
     ];
     if (old.isEmpty) return rows;
-    final reads = await compute(readKeywordsForPathsIn, (
-      paths: [for (final photo in old) photo.path],
-      darktable: _darktable,
-      embedded: embedInJpeg?.call() ?? false,
-    ));
-    await _db.storeReadKeywords([
-      for (final (i, photo) in old.indexed)
-        if (reads[i] case final read?) _firstKeywords(photo, read),
-    ]);
+    final noExif = [
+      for (final photo in old)
+        if (marksUnread(photo) && exifUnread(photo)) photo.path,
+    ];
+    final (reads, exif) = await (
+      compute(readKeywordsForPathsIn, (
+        paths: [for (final photo in old) photo.path],
+        darktable: _darktable,
+        embedded: embedInJpeg?.call() ?? false,
+      )),
+      noExif.isEmpty ? Future.value(<ScannedExif>[]) : scanExif(noExif),
+    ).wait;
+    final exifByPath = {for (final e in exif) e.path: e};
+    await _db.transaction(() async {
+      await _fillUnread({
+        for (final (i, photo) in old.indexed)
+          if (reads[i] case final read?)
+            photo.id: (marks: read.marks, exif: exifByPath[photo.path]),
+      });
+      await _db.storeReadKeywords([
+        for (final (i, photo) in old.indexed)
+          if (reads[i] case final read?) _firstKeywords(photo, read),
+      ]);
+    });
     final fresh = {
       for (final photo in await _db.photosByIds([for (final p in rows) p.id]))
         photo.id: photo,
     };
     return [for (final photo in rows) ?fresh[photo.id]];
   }
+
+  /// Gives the photos of an import that is still running what their files say
+  /// ([files] by photo id), except where they were marked here already. The
+  /// next write replaces all of it in the sidecar, so without this a rating
+  /// given early would erase captions, labels and the rest from the file. The
+  /// EXIF comes along because a rotation only means something on top of it.
+  Future<void> _fillUnread(
+    Map<int, ({XmpData? marks, ScannedExif? exif})> files,
+  ) async {
+    final rows = await _db.photosByIds(files.keys.toList());
+    await _db.batch((b) {
+      for (final row in rows) {
+        // Rows from before schema 14 have their marks and only lack levels.
+        if (!marksUnread(row)) continue;
+        final own = _ownMarks.remove(row.id) ?? const {};
+        final (marks: xmp, :exif) = files[row.id]!;
+        var photo = row;
+        // The import may have stored it while the files were read.
+        if (exif != null && exifUnread(row)) {
+          b.update(
+            _db.photos,
+            exifColumns(exif),
+            where: (t) => t.id.equals(row.id),
+          );
+          photo = row.copyWith(
+            orientation: exif.orientation ?? 1,
+            capturedAt: Value(exif.capturedAt),
+          );
+        }
+        if (xmp == null) continue;
+        if (row.marksMtime != null) {
+          _fileMarks[row.id] = (
+            rating: xmp.rating,
+            color: xmp.color,
+            flag: xmp.flag,
+            stackId: xmp.stackId,
+          );
+        }
+        final turns = row.userRotation != 0
+            ? null
+            : _turnsFromSidecar(photo.orientation, xmp);
+        b.update(
+          _db.photos,
+          _cropFrom(xmp).copyWith(
+            rating: Value(
+              row.rating == 0 && !own.contains(MarkField.rating)
+                  ? xmp.rating
+                  : row.rating,
+            ),
+            colorLabel: Value(
+              row.colorLabel == ColorLabel.none &&
+                      !own.contains(MarkField.color)
+                  ? xmp.color
+                  : row.colorLabel,
+            ),
+            flag: Value(
+              row.flag == PickFlag.none && !own.contains(MarkField.flag)
+                  ? xmp.flag
+                  : row.flag,
+            ),
+            iptc: Value(
+              IptcCore.fromJson({
+                ..._adoptedIptc(photo, xmp).toJson(),
+                ...row.iptc.toJson(),
+              }),
+            ),
+            stackId: Value(
+              own.contains(MarkField.stack)
+                  ? row.stackId
+                  : row.stackId ?? xmp.stackId,
+            ),
+            userRotation: turns == null ? const Value.absent() : Value(turns),
+            hasXmp: const Value(true),
+          ),
+          where: (t) => t.id.equals(row.id),
+        );
+      }
+    });
+  }
+
+  /// The read-only Lightroom/Camera Raw crop in [xmp], for display.
+  static PhotosCompanion _cropFrom(XmpData xmp) => PhotosCompanion(
+    hasCrop: Value(xmp.crop != null),
+    cropLeft: Value(xmp.crop?.left),
+    cropTop: Value(xmp.crop?.top),
+    cropRight: Value(xmp.crop?.right),
+    cropBottom: Value(xmp.crop?.bottom),
+    cropAngle: Value(xmp.crop?.angle),
+  );
 
   /// What to store for [photo], whose keywords were not [read] before.
   static ({Photo before, List<String> keywords, bool edited}) _firstKeywords(
@@ -394,7 +582,10 @@ class MetadataRepository {
           keywords: photo.keywords,
         );
         try {
-          if (await writeEmbeddedXmpToJpeg(photo.path, data)) {
+          if (await rewriteJpeg(
+            photo.path,
+            () => writeEmbeddedXmpToJpeg(photo.path, data),
+          )) {
             // ignore: avoid_slow_async_io — one stat per written JPEG.
             mtimes[photo.id] = await File(photo.path).lastModified();
           } else {
@@ -462,17 +653,12 @@ class MetadataRepository {
       for (var i = 0; i < targets.length; i++) {
         final (xmp, mtime) = reads[i];
         if (xmp == null) continue;
-        // Adopt a read-only Lightroom/Camera-Raw crop for display.
+        // Our own write, e.g. of a mark made during the import. It can say less
+        // than the row: a darktable sidecar has no stars for a rejected photo.
+        if (mtime != null && mtime == targets[i].xmpMtime) continue;
         b.update(
           _db.photos,
-          PhotosCompanion(
-            hasCrop: Value(xmp.crop != null),
-            cropLeft: Value(xmp.crop?.left),
-            cropTop: Value(xmp.crop?.top),
-            cropRight: Value(xmp.crop?.right),
-            cropBottom: Value(xmp.crop?.bottom),
-            cropAngle: Value(xmp.crop?.angle),
-          ),
+          _cropFrom(xmp),
           where: (t) => t.id.equals(targets[i].id),
         );
         final turns = _turnsFromSidecar(targets[i].orientation, xmp);

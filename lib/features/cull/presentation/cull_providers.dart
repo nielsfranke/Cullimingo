@@ -1285,7 +1285,9 @@ class CullController extends _$CullController {
     // groupOf returns just [id] for a non-member, so a lone frame is a no-op.
     final group = ref.read(bracketGroupsProvider).groupOf(sourceId);
     if (group.length < 2) return 0;
-    final rows = await _photosByIds({sourceId});
+    final rows = await _meta.withKeywordLevels(
+      await _db.photosByIds([sourceId]),
+    );
     if (rows.isEmpty) return 0;
     final source = rows.first;
     final siblings = {...group}..remove(sourceId);
@@ -1340,21 +1342,22 @@ class CullController extends _$CullController {
   /// Undoes the most recent mark change (rating/flag/colour/rotation), batch
   /// or single. Returns the undone entry, or `null` when there is nothing to
   /// undo.
-  Future<CullUndoEntry?> undoEntry() async {
-    final entry = _history.takeUndo();
+  Future<CullUndoEntry?> undoEntry() => _counted(() async {
+    // In a transaction, so marks made just before are in the history.
+    final entry = await _db.transaction(() async => _history.takeUndo());
     if (entry == null) return null;
     await _revert(entry);
     return entry;
-  }
+  });
 
   /// Re-applies the most recently undone mark change. Returns the redone entry,
   /// or `null` when there is nothing to redo.
-  Future<CullUndoEntry?> redoEntry() async {
-    final entry = _history.takeRedo();
+  Future<CullUndoEntry?> redoEntry() => _counted(() async {
+    final entry = await _db.transaction(() async => _history.takeRedo());
     if (entry == null) return null;
     await _reapply(entry);
     return entry;
-  }
+  });
 
   /// Undoes the most recent mark change (rating/flag/colour/rotation), batch
   /// or single. Returns a short description for the notice bar ("rating
@@ -1374,98 +1377,185 @@ class CullController extends _$CullController {
   Future<void> _revert(CullUndoEntry entry) async {
     switch (entry) {
       case RatingUndoEntry(:final before):
-        await _db.setRatings(before);
+        await _db.transaction(
+          () => _db.setRatings(
+            _known(entry, MarkField.rating, before, 0, (f) => f.rating),
+          ),
+        );
         await _meta.writeSidecarsForPhotos(before.keys.toList());
       case FlagUndoEntry(:final before):
-        await _db.setFlags(before);
+        await _db.transaction(
+          () => _db.setFlags(
+            _known(entry, MarkField.flag, before, PickFlag.none, (f) => f.flag),
+          ),
+        );
         await _meta.writeSidecarsForPhotos(before.keys.toList());
       case ColorUndoEntry(:final before):
-        await _db.setColorLabels(before);
+        await _db.transaction(
+          () => _db.setColorLabels(
+            _known(
+              entry,
+              MarkField.color,
+              before,
+              ColorLabel.none,
+              (f) => f.color,
+            ),
+          ),
+        );
         await _meta.writeSidecarsForPhotos(before.keys.toList());
       case RotationUndoEntry(:final photoIds, :final quarterTurnsCW):
         for (final id in photoIds) {
           await _rotateOne(id, -quarterTurnsCW);
         }
       case StackUndoEntry(:final before):
-        await _db.setStackIds(before);
+        await _db.transaction(
+          () => _db.setStackIds(
+            _known(entry, MarkField.stack, before, null, (f) => f.stackId),
+          ),
+        );
         await _meta.writeSidecarsForPhotos(before.keys.toList());
     }
+  }
+
+  /// The values in [before], with what the file said for photos whose old
+  /// value was not known. Call it in the transaction that stores them, so it
+  /// can't run while the files are being read. If they still aren't, the empty
+  /// value yields to the file at the next write.
+  Map<int, T> _known<T>(
+    CullUndoEntry entry,
+    MarkField field,
+    Map<int, T> before,
+    T empty,
+    T Function(FileMarks) pick,
+  ) {
+    _meta.setOwnMark(entry.unread, field, own: false);
+    return {
+      ...before,
+      for (final id in entry.unread)
+        id: switch (_meta.fileMarks(id)) {
+          final file? => pick(file),
+          null => empty,
+        },
+    };
   }
 
   Future<void> _reapply(CullUndoEntry entry) async {
     switch (entry) {
       case RatingUndoEntry(:final before, :final after):
-        await _db.setRatingAll(before.keys.toList(), after);
+        await _db.transaction(() {
+          _meta.setOwnMark(entry.unread, MarkField.rating);
+          return _db.setRatingAll(before.keys.toList(), after);
+        });
         await _meta.writeSidecarsForPhotos(before.keys.toList());
       case FlagUndoEntry(:final before, :final after):
-        await _db.setFlagAll(before.keys.toList(), after);
+        await _db.transaction(() {
+          _meta.setOwnMark(entry.unread, MarkField.flag);
+          return _db.setFlagAll(before.keys.toList(), after);
+        });
         await _meta.writeSidecarsForPhotos(before.keys.toList());
       case ColorUndoEntry(:final before, :final after):
-        await _db.setColorLabelAll(before.keys.toList(), after);
+        await _db.transaction(() {
+          _meta.setOwnMark(entry.unread, MarkField.color);
+          return _db.setColorLabelAll(before.keys.toList(), after);
+        });
         await _meta.writeSidecarsForPhotos(before.keys.toList());
       case RotationUndoEntry(:final photoIds, :final quarterTurnsCW):
         for (final id in photoIds) {
           await _rotateOne(id, quarterTurnsCW);
         }
       case StackUndoEntry(:final before, :final after):
-        await _db.setStackIdAll(before.keys.toList(), after);
+        await _db.transaction(() {
+          _meta.setOwnMark(entry.unread, MarkField.stack);
+          return _db.setStackIdAll(before.keys.toList(), after);
+        });
         await _meta.writeSidecarsForPhotos(before.keys.toList());
     }
   }
 
-  /// The current rows for [ids] (missing ids are simply absent) — the
-  /// before-values an undo entry captures.
-  Future<List<Photo>> _photosByIds(Set<int> ids) =>
-      _db.photosByIds(ids.toList());
-
   // The batch mark paths: one UPDATE for the whole batch (single stream emit,
-  // one grid rebuild), then the sidecar mirror as one batch (§0.6).
-  Future<void> _setRatingAll(Set<int> ids, int rating) async {
-    final rows = await _photosByIds(ids);
-    if (rows.isEmpty) return;
-    _history.push(
-      RatingUndoEntry(
-        before: {for (final r in rows) r.id: r.rating},
-        after: rating,
-      ),
-    );
-    final idList = [for (final r in rows) r.id];
-    await _db.setRatingAll(idList, rating);
+  // one grid rebuild), then the sidecar mirror as one batch (§0.6). [entry]
+  // gets the rows as they are when [store] changes them.
+  Future<void> _markAll(
+    Set<int> ids,
+    MarkField field,
+    CullUndoEntry Function(List<Photo> rows, Set<int> unread) entry,
+    Future<void> Function(List<int> ids) store,
+  ) async {
+    final idList = await _db.transaction(() async {
+      final rows = await _db.photosByIds(ids.toList());
+      if (rows.isEmpty) return const <int>[];
+      final unknown = {
+        for (final r in rows)
+          if (_meta.isMarkUnknown(r, field)) r.id,
+      };
+      _history.push(entry(rows, unknown));
+      _meta.setOwnMark(unknown, field);
+      final found = [for (final r in rows) r.id];
+      await store(found);
+      return found;
+    });
     await _meta.writeSidecarsForPhotos(idList);
   }
 
-  Future<void> _setFlagAll(Set<int> ids, PickFlag flag) async {
-    final rows = await _photosByIds(ids);
-    if (rows.isEmpty) return;
-    _history.push(
-      FlagUndoEntry(before: {for (final r in rows) r.id: r.flag}, after: flag),
-    );
-    final idList = [for (final r in rows) r.id];
-    await _db.setFlagAll(idList, flag);
-    await _meta.writeSidecarsForPhotos(idList);
-  }
+  Future<void> _setRatingAll(Set<int> ids, int rating) => _markAll(
+    ids,
+    MarkField.rating,
+    (rows, unread) => RatingUndoEntry(
+      before: {for (final r in rows) r.id: r.rating},
+      after: rating,
+      unread: unread,
+    ),
+    (ids) => _db.setRatingAll(ids, rating),
+  );
 
-  Future<void> _setColorAll(Set<int> ids, ColorLabel label) async {
-    final rows = await _photosByIds(ids);
-    if (rows.isEmpty) return;
-    _history.push(
-      ColorUndoEntry(
-        before: {for (final r in rows) r.id: r.colorLabel},
-        after: label,
-      ),
-    );
-    final idList = [for (final r in rows) r.id];
-    await _db.setColorLabelAll(idList, label);
-    await _meta.writeSidecarsForPhotos(idList);
-  }
+  Future<void> _setFlagAll(Set<int> ids, PickFlag flag) => _markAll(
+    ids,
+    MarkField.flag,
+    (rows, unread) => FlagUndoEntry(
+      before: {for (final r in rows) r.id: r.flag},
+      after: flag,
+      unread: unread,
+    ),
+    (ids) => _db.setFlagAll(ids, flag),
+  );
+
+  Future<void> _setColorAll(Set<int> ids, ColorLabel label) => _markAll(
+    ids,
+    MarkField.color,
+    (rows, unread) => ColorUndoEntry(
+      before: {for (final r in rows) r.id: r.colorLabel},
+      after: label,
+      unread: unread,
+    ),
+    (ids) => _db.setColorLabelAll(ids, label),
+  );
 
   Future<void> _rotateAll(List<int> ids, int quarterTurnsCW) async {
     if (ids.isEmpty) return;
-    _history.push(
-      RotationUndoEntry(photoIds: ids, quarterTurnsCW: quarterTurnsCW),
-    );
-    for (final id in ids) {
-      await _rotateOne(id, quarterTurnsCW);
+    await _counted(() async {
+      // In a transaction like the other marks, so the history keeps the order.
+      final rows = await _db.transaction(() async {
+        _history.push(
+          RotationUndoEntry(photoIds: ids, quarterTurnsCW: quarterTurnsCW),
+        );
+        return _db.photosByIds(ids);
+      });
+      // Photos of a running import are read once for all, not one by one.
+      await _meta.withKeywordLevels(rows);
+      for (final id in ids) {
+        await _rotateOne(id, quarterTurnsCW);
+      }
+    });
+  }
+
+  /// Runs [job] so that quitting waits for it. For changes that read a file
+  /// before they reach the database.
+  Future<T> _counted<T>(Future<T> Function() job) async {
+    _meta.onSync?.call(1);
+    try {
+      return await job();
+    } finally {
+      _meta.onSync?.call(-1);
     }
   }
 
@@ -1473,20 +1563,17 @@ class CullController extends _$CullController {
     Set<int> ids,
     String? stackId, {
     required bool stacking,
-  }) async {
-    final rows = await _photosByIds(ids);
-    if (rows.isEmpty) return;
-    _history.push(
-      StackUndoEntry(
-        before: {for (final r in rows) r.id: r.stackId},
-        after: stackId,
-        stacking: stacking,
-      ),
-    );
-    final idList = [for (final r in rows) r.id];
-    await _db.setStackIdAll(idList, stackId);
-    await _meta.writeSidecarsForPhotos(idList);
-  }
+  }) => _markAll(
+    ids,
+    MarkField.stack,
+    (rows, unread) => StackUndoEntry(
+      before: {for (final r in rows) r.id: r.stackId},
+      after: stackId,
+      stacking: stacking,
+      unread: unread,
+    ),
+    (ids) => _db.setStackIdAll(ids, stackId),
+  );
 
   // A fresh, unique stack id. Monotonic microsecond clock plus a per-notifier
   // counter guards against two stacks made in the same microsecond colliding.
@@ -1507,15 +1594,34 @@ class CullController extends _$CullController {
   /// evict the stale cached preview. For RAW (embedded EXIF not writable)
   /// we keep the rotation as a widget-layer delta. Either way the new effective
   /// orientation is mirrored to the XMP sidecar (`tiff:Orientation`).
-  Future<void> _rotateOne(int photoId, int quarterTurnsCW) async {
-    final photo = await _db.photoById(photoId);
+  Future<void> _rotateOne(int photoId, int quarterTurnsCW) =>
+      _inOrder(() => _rotateNow(photoId, quarterTurnsCW));
+
+  /// Runs [change] after earlier ones. Turns and IPTC edits read the photo's
+  /// files first, and a later one builds on what the earlier one stored.
+  Future<T> _inOrder<T>(Future<T> Function() change) {
+    final result = _lastChange.then((_) => change());
+    _lastChange = result.then<void>((_) {}, onError: (_) {});
+    return result;
+  }
+
+  Future<void> _lastChange = Future.value();
+
+  Future<void> _rotateNow(int photoId, int quarterTurnsCW) async {
+    final row = await _db.photoById(photoId);
+    if (row == null) return;
+    // During an import: turn what the file says, not on top of nothing.
+    final photo = (await _meta.withKeywordLevels([row])).firstOrNull;
     if (photo == null) return;
 
     final effective = rotateOrientation(
       photo.orientation,
       photo.userRotation + quarterTurnsCW,
     );
-    final committed = await writeEmbeddedOrientation(photo.path, effective);
+    final committed = await _meta.rewriteJpeg(
+      photo.path,
+      () => writeEmbeddedOrientation(photo.path, effective),
+    );
     if (committed) {
       await _db.setBakedOrientation(photoId, effective);
       // The file's EXIF (and thus what libvips bakes) changed → drop the stale
@@ -1569,6 +1675,30 @@ class CullController extends _$CullController {
     await _db.setIptc(photoId, iptc);
     await _meta.writeSidecarForPhoto(photoId);
   }
+
+  /// Changes a photo's IPTC fields. [change] gets the photo as it is now, with
+  /// what its files say even while an import is still reading them. Editors use
+  /// this and not [setIptc], since the photo they show can be older. Returns
+  /// the new fields, or null if the photo is gone.
+  Future<IptcCore?> editIptc(
+    int photoId,
+    IptcCore Function(Photo photo) change,
+  ) => _counted(() async {
+    final next = await _inOrder(() async {
+      final row = await _db.photoById(photoId);
+      if (row == null) return null;
+      await _meta.withKeywordLevels([row]);
+      return _db.transaction(() async {
+        final photo = await _db.photoById(photoId);
+        if (photo == null) return null;
+        final iptc = change(photo);
+        await _db.setIptc(photoId, iptc);
+        return iptc;
+      });
+    });
+    if (next != null) await _meta.writeSidecarForPhoto(photoId);
+    return next;
+  });
 
   /// Writes both IPTC fields and keywords for a photo in one sidecar flush —
   /// used by template application, which can change both at once.
