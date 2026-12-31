@@ -13,6 +13,8 @@ void main() {
       expect(isRawPath('/x/DSC_0001.ARW'), isTrue);
       expect(isRawPath('/x/img.cr3'), isTrue);
       expect(isRawPath('/x/photo.NEF'), isTrue);
+      expect(isRawPath('/x/B0001.3FR'), isTrue);
+      expect(isRawPath('/x/B0001.fff'), isTrue);
     });
 
     test('treats JPEG/PNG as non-RAW', () {

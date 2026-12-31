@@ -62,7 +62,8 @@ const Set<String> kRawExtensions = {
   'pef', // Pentax
   'srw', // Samsung
   'dng', // Adobe / generic
-  'raw', '3fr', 'iiq', 'erf', 'mef', 'mos', 'mrw', 'x3f',
+  '3fr', 'fff', // Hasselblad (camera / Phocus)
+  'raw', 'iiq', 'erf', 'mef', 'mos', 'mrw', 'x3f',
 };
 
 /// Whether [path] looks like a RAW file based on its extension.
