@@ -47,6 +47,11 @@ class MainFlutterWindow: NSWindow {
         result(nil)
         return
       }
+      if call.method == "setLanguage", let language = call.arguments as? String {
+        MenuLanguage.apply(language)
+        result(nil)
+        return
+      }
       guard call.method == "setTheme", let theme = call.arguments as? String else {
         result(FlutterMethodNotImplemented)
         return

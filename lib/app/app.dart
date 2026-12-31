@@ -136,7 +136,7 @@ class _CullimingoAppState extends ConsumerState<CullimingoApp>
         child: WindowFrame(
           platform: widget.windowPlatform,
           routes: _routes,
-          child: child ?? const SizedBox.shrink(),
+          child: MenuBarLanguage(child: child ?? const SizedBox.shrink()),
         ),
       ),
       // The main page supplies its own toolbar inside the safe area.

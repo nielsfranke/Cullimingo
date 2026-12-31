@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cullimingo/app/theme/tokens.dart';
@@ -38,4 +39,44 @@ Future<void> syncWindowTheme(ThemeMode mode) async {
   } on PlatformException catch (e) {
     appTalker.warning('Could not update the window theme: $e');
   }
+}
+
+/// Keeps the macOS menu bar in the language the app shows.
+class MenuBarLanguage extends StatefulWidget {
+  /// Creates the widget above [child], below the app's `Localizations`.
+  const MenuBarLanguage({required this.child, super.key});
+
+  /// The app's content.
+  final Widget child;
+
+  @override
+  State<MenuBarLanguage> createState() => _MenuBarLanguageState();
+}
+
+class _MenuBarLanguageState extends State<MenuBarLanguage> {
+  String? _language;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final language = Localizations.localeOf(context).languageCode;
+    if (!Platform.isMacOS || language == _language) return;
+    _language = language;
+    unawaited(_sync(language));
+  }
+
+  Future<void> _sync(String language) async {
+    try {
+      await const MethodChannel(
+        'cullimingo/appearance',
+      ).invokeMethod<void>('setLanguage', language);
+    } on MissingPluginException {
+      // Widget tests have no desktop runner.
+    } on PlatformException catch (e) {
+      appTalker.warning('Could not translate the menu bar: $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
